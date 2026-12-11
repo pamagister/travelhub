@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   FALLBACK_FIREBASE_CONFIG,
+  initializeAppCheckOnce,
   initializeOfflinePersistence,
   resolveFirebaseConfig,
+  resolveRecaptchaSiteKey,
 } from './firebase';
 import type { Database } from 'firebase/database';
+import type { FirebaseApp } from 'firebase/app';
 
 describe('resolveFirebaseConfig', () => {
   it('falls back to the public defaults when env is empty', () => {
@@ -57,6 +60,19 @@ describe('resolveFirebaseConfig', () => {
     expect(() => initializeOfflinePersistence(fakeDatabase)).not.toThrow();
     expect(initializeOfflinePersistence(fakeDatabase)).toBe(false);
     expect(() => initializeOfflinePersistence(fakeDatabase)).not.toThrow();
+  });
+
+  it('keeps App Check inert without a site key (#8)', () => {
+    expect(resolveRecaptchaSiteKey({})).toBeNull();
+    expect(resolveRecaptchaSiteKey({ VITE_RECAPTCHA_SITE_KEY: '  ' })).toBeNull();
+    expect(
+      resolveRecaptchaSiteKey({ VITE_RECAPTCHA_SITE_KEY: ' site-key ' }),
+    ).toBe('site-key');
+    const fakeApp = {} as FirebaseApp;
+    expect(() => initializeAppCheckOnce(fakeApp, null)).not.toThrow();
+    expect(initializeAppCheckOnce(fakeApp, null)).toBeNull();
+    // At-most-once: a later call (even with a key) returns the cached null.
+    expect(initializeAppCheckOnce(fakeApp, 'site-key')).toBeNull();
   });
 
   it('never carries analytics config (no measurementId, §4/D12)', () => {

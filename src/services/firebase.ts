@@ -22,6 +22,11 @@
  */
 
 import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
+import {
+  initializeAppCheck,
+  ReCaptchaV3Provider,
+  type AppCheck,
+} from 'firebase/app-check';
 import * as firebaseDatabase from 'firebase/database';
 import { getDatabase, type Database } from 'firebase/database';
 
@@ -94,6 +99,49 @@ export function resolveFirebaseConfig(env: EnvLike): FirebaseWebConfig {
 let cachedApp: FirebaseApp | null = null;
 let cachedDatabase: Database | null = null;
 let persistenceAttempted = false;
+let cachedAppCheck: AppCheck | null = null;
+let appCheckAttempted = false;
+
+/**
+ * Resolve the optional reCAPTCHA v3 site key for App Check (#8). The site
+ * key is a public identifier (like the web API key), not a secret; empty
+ * or unset means App Check stays disabled and the app behaves exactly as
+ * before. Turning enforcement on is an operator step in the Firebase
+ * console (see README, "Missbrauchsschutz").
+ */
+export function resolveRecaptchaSiteKey(env: EnvLike): string | null {
+  const value = env.VITE_RECAPTCHA_SITE_KEY?.trim();
+  return value ? value : null;
+}
+
+/**
+ * Initialize Firebase App Check at most once, and only when a site key is
+ * configured. Never throws: any failure degrades to "no App Check" so a
+ * broken provider can never brick the app (enforcement on the server side
+ * remains the operator's explicit console decision).
+ */
+export function initializeAppCheckOnce(
+  app: FirebaseApp,
+  siteKey: string | null,
+): AppCheck | null {
+  if (appCheckAttempted) {
+    return cachedAppCheck;
+  }
+  appCheckAttempted = true;
+  if (!siteKey) {
+    return null;
+  }
+  try {
+    cachedAppCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(siteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+    return cachedAppCheck;
+  } catch {
+    cachedAppCheck = null;
+    return null;
+  }
+}
 
 /**
  * Attempt IndexedDB offline persistence exactly once (P6-W01, D10).
@@ -159,6 +207,11 @@ export function getFirebaseApp(): FirebaseApp {
   // Reuse an already-initialized default app if one exists.
   cachedApp =
     getApps()[0] ?? initializeApp(resolveFirebaseConfig(import.meta.env));
+  // App Check (optional, #8): inert unless VITE_RECAPTCHA_SITE_KEY is set.
+  initializeAppCheckOnce(
+    cachedApp,
+    resolveRecaptchaSiteKey(import.meta.env),
+  );
   return cachedApp;
 }
 

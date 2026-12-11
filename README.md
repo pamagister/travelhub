@@ -106,8 +106,12 @@ eigene Instanz:
    Projekt anlegen und darin eine **Realtime Database** erstellen
    (Standort `europe-west1`).
 2. Eine **Web-App** im Projekt registrieren und die Config-Werte
-   (API-Schlüssel, Auth-Domain, Projekt-ID, Storage-Bucket,
-   Messaging-Sender-ID, App-ID) übernehmen.
+   (API-Schlüssel, Auth-Domain, Datenbank-URL, Projekt-ID,
+   Storage-Bucket, Messaging-Sender-ID, App-ID) übernehmen. Die
+   Datenbank-URL muss auf die tatsächliche Instanz zeigen
+   (z. B. `https://<projekt>-default-rtdb.europe-west1.firebasedatabase.app`)
+   — sonst verbindet sich die App mit der falschen Region und
+   Schreibvorgänge hängen.
 3. Die Werte in `.env` als `VITE_FIREBASE_*` eintragen (siehe
    `.env.example` als Vorlage).
 4. Die Sicherheitsregeln deployen: Die Datei `database.rules.json` aus
@@ -122,6 +126,35 @@ eigene Instanz:
 verwenden — sonst kann jeder die gesamte Datenbank lesen und schreiben.
 TravelHub benötigt keine Benutzerkonten auf Firebase-Seite und aktiviert
 kein Firebase Analytics.
+
+### Missbrauchsschutz (optional, empfohlen)
+
+Der Firebase-Web-API-Schlüssel ist öffentlich (kein Geheimnis) — die
+Sicherheitsregeln schützen die Daten. Damit Dritte den Schlüssel nicht aus
+fremden Skripten nutzen (eigene Gruppen anlegen, Kontingent verbrauchen),
+kann der Betreiber einmalig in den Konsolen nachziehen:
+
+1. **App Check für die Realtime Database:** Ein reCAPTCHA-v3-Schlüsselpaar
+   in der Google Cloud Console erstellen (Domains: die Pages-Domain der
+   Instanz, für Entwicklung zusätzlich `localhost`). Den Site-Schlüssel
+   (öffentlich) als `VITE_RECAPTCHA_SITE_KEY` in `.env` bzw. als
+   Repository-Variable setzen und neu deployen. Erst danach in der
+   Firebase-Konsole unter **App Check → Realtime Database** die
+   Durchsetzung (Enforcement) aktivieren. Ohne gesetzten Schlüssel bleibt
+   App Check aus und die App verhält sich unverändert. Für die lokale
+   Entwicklung nach aktivierter Durchsetzung ein Debug-Token registrieren
+   (Firebase-Konsole: App Check → Debug-Tokens; im Browser einmalig
+   `window.FIREBASE_APPCHECK_DEBUG_TOKEN = true` setzen und den
+   ausgegebenen Token eintragen).
+2. **API-Schlüssel einschränken:** Google Cloud Console → APIs &
+   Dienste → Anmeldedaten → Web-API-Schlüssel: HTTP-Referrer-Beschränkung
+   auf die eigene Domain (z. B. `pamagister.github.io/*`, für Entwicklung
+   `localhost/*`) und die API-Beschränkung auf die benötigten
+   Firebase-APIs setzen. Änderungen wirken nach wenigen Minuten — danach
+   die Live-Instanz kurz prüfen.
+3. **Nutzungsalarm:** Für die Realtime Database ein Budget bzw. eine
+   Nutzungsbenachrichtigung setzen, falls je vom kostenlosen Plan
+   gewechselt wird.
 
 ## Veröffentlichen (GitHub Pages)
 
