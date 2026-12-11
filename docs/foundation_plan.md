@@ -427,16 +427,16 @@ versioned data — before any UI depends on it.
 
 **Objective:** Pure `calc/` logic reproducing the Excel arithmetic.
 
-- [ ] P2-W01: Aggregation — recipe contributions (per-person × personen ×
+- [x] P2-W01: Aggregation — recipe contributions (per-person × personen ×
   count), drink contributions (per-drinker × drinkers × rounds), beverage
   kinds 1–4 (§7), summed per shopping item in basis units.
-- [ ] P2-W02: Display amounts (kg/L 0.1-ceiling >999, raw Stück/Dosen),
+- [x] P2-W02: Display amounts (kg/L 0.1-ceiling >999, raw Stück/Dosen),
   pack labels, packs-to-buy rounding incl. Vorcrew subtraction (D9;
   override value from `shoppingOverrides/`, default 0).
-- [ ] P2-W03: Checks (breakfast/snack/dinner sums vs. tage, water/drinks
+- [x] P2-W03: Checks (breakfast/snack/dinner sums vs. tage, water/drinks
   targets, §9) and totals (price, weight, kJ/person/day, ex-drinks)
   for the stats panel (D8, displayed in P5-W05).
-- [ ] P2-W04: Vitest golden tests on the §7 fixture: per-item basis totals
+- [x] P2-W04: Vitest golden tests on the §7 fixture: per-item basis totals
   for all 150 items and pack counts match cached Excel values; headline
   totals ≈741 €, 684,319 kJ, 10,862 kJ/person/day. Document any deviation
   (known stats quirks, §7) in the test/fixture notes instead of forcing it.
@@ -453,7 +453,7 @@ versioned data — before any UI depends on it.
 **Objective:** Group lifecycle over Firebase; interim live rules (§6)
 versioned in the repo and extended with schema validation.
 
-- [ ] P3-W01: Initialize the Firebase project directory via MCP
+- [-] P3-W01: Initialize the Firebase project directory via MCP
   (`firebase_init`, database only → `firebase.json`, `.firebaserc`,
   `database.rules.json` seeded with the verified interim rules, §6);
   app init from env config; repository interfaces (`Group`, `Plan`,
@@ -646,12 +646,18 @@ scope or semantics; if they would, they reopen this section.
   per-group read OK); Firebase MCP checked — authenticated, active
   project `travelhub-webapp` set, web app listed ACTIVE (rules-read via
   MCP currently `Invalid URL` until `firebase.json` exists) — 2026-12-11.
-- **Active:** Phase 1 complete (scaffold + frozen seed, issues #1);
-  Phase 2 next in a fresh session.
-- **Next:** P2 calc engine + golden tests (§7 fixture) → P3-W01
-  `firebase_init` (MCP) → P3-W03 validated rules deployed before any real
-  trip data. Seed deviations for P2: 24 items `packSize: null`, 6 items
-  `pricePerPack: null` (see §7 import outcome).
+- **Active:** Phase 2 complete (pure `calc/` + golden tests, issue #2);
+  Phase 3 next (orchestrator runs MCP `firebase_init` first, then a fresh
+  session implements repositories/lifecycle).
+- **Next:** P3-W01 `firebase_init` (MCP) → P3-W02 repositories/group
+  lifecycle → P3-W03 validated rules deployed before any real trip data →
+  P3-W04 local switcher/delete. Calc golden deviations (all justified in
+  `src/calc/fixtures/excel-expected.json` + `golden.test.ts`): Non-Food×16
+  hardcoded totals hidden, Joghurt +200 g (Excel `Snacks!G101` missing
+  `=D101`), stale Pesto price ignored, loose-goods pricing via display
+  amount, clean weight (no 1.1 factor) 290.6 kg vs Excel-displayed 295 kg,
+  ex-drinks subtracts drink rounds only. UI sessions must seed beverage
+  defaults from `BeverageDefinition.defaultValue` (calc treats missing=0).
 - **Relevant files:** `temp/Einkaufsliste Essenplanung.xlsx`,
   `temp/firebase-config.md` (stale: still shows old open rules — §6),
   `docs/foundation_plan.md`, `README.md` (German), `LICENSE` (MIT).
@@ -663,9 +669,10 @@ scope or semantics; if they would, they reopen this section.
 - **Blockers:** operational only — interim rules are live but not yet
   versioned/validated in the repo (P3-W03); test data only until then.
   No decision blockers remain.
-- **Last verified:** 2026-12-11 — Phase 1: seed import deterministic
-  (byte-identical rerun), counts 984 foods / 34 recipes + pseudo / 150
-  shopping / 24 beverages / 0 unmapped; `npm test` 6/6 and
-  `npm run build` green (PWA/shell under `/travelhub/` base). Firebase MCP
-  environment and live RTDB rules probed earlier same day (§6).
+- **Last verified:** 2026-12-11 — Phase 2: `npm test` 44/44 (26 calc unit,
+  12 golden vs Excel fixture, 5 catalog, 1 App), typecheck clean, build
+  green; fixture extraction rerun byte-identical; `calc/` grep-clean of
+  React/Firebase/DOM. Phase 1 seed import deterministic (984/34+1/150/24,
+  0 unmapped). Firebase MCP environment and live RTDB rules probed
+  earlier same day (§6).
 - **Context status:** clean
