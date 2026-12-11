@@ -252,6 +252,17 @@ and defined names inspected 2026-12-11):
   totals (fixture): ≈741 € total, ≈295 kg total weight,
   10,862 kJ/person/day, 8,159 kJ ex-drinks vs. 8,400 kJ target.
 
+**Import outcome (P1, 2026-12-11; seed frozen, details in
+`src/data/seed/import-report.json` and `scripts/corrections.json`):**
+984 distinct foods from 985 sheet rows (duplicate `Pflaumenmus` rows
+619/620 identical, first kept); `Bier Alkoholfrei` is *not* missing — it
+exists as `Bier alkoholfrei` (Excel VLOOKUP is case-insensitive), handled
+via explicit alias so its energy is preserved; exactly 18 referenced
+names nutrition-less (2 recipes + 16 Non-Food), 0 unmapped. 24 shopping
+items have no pack size in Excel (loose goods → `packSize: null`) and 6
+have no price (`pricePerPack: null`) — P2 must handle both. Two drink
+`Eis` rows without amount are skipped (reported).
+
 Fixture for validation (the saved Excel state): personen 9, tage 7,
 antialkoholiker 2; Frühstück counts 12/4/3 + add-ons 3/3/1; Snacks
 0,1,1,1,1,0,0,1,1,0; Abendessen 1,0,1,1,0,0,1,0,0,0,0,0 + Restaurantbesuch 1;
@@ -390,18 +401,18 @@ them in `package.json`. Expected shape: `npm test`, `npm run build`,
 **Objective:** Project skeleton and the imported Excel catalog as reviewed,
 versioned data — before any UI depends on it.
 
-- [-] P1-W01: Scaffold Vite + React + TS app, PWA manifest/service worker
+- [x] P1-W01: Scaffold Vite + React + TS app, PWA manifest/service worker
   shell, test/build scripts, CI skeleton, `.env.example` (no analytics).
-- [ ] P1-W02: `scripts/import_excel.py` (stdlib zip/XML): parse sheets,
+- [x] P1-W02: `scripts/import_excel.py` (stdlib zip/XML): parse sheets,
   defined `*_zutaten` ranges, Drinks cards, `Getränke` kinds 1–4,
   `Einkaufsliste` master (basis, pack size/label, price per pack) and
   `Lebensmittel`; emit `src/data/seed/{foods,recipes,shopping,meta}.json`
   plus an import report. Per-person amounts from the per-person column (§7).
-- [ ] P1-W03: Explicit corrections file for the known mismatches
+- [x] P1-W03: Explicit corrections file for the known mismatches
   (`Muskat`, `Kreuzkümmel`, `Bier Alkoholfrei`, 16 Non-Food items) and
   review of the import report: every referenced name either mapped or
   listed as intentionally nutrition-less. (No Expedition import, D7.)
-- [ ] P1-W04: Seed TypeScript types + `CatalogRepository` loader with
+- [x] P1-W04: Seed TypeScript types + `CatalogRepository` loader with
   schema sanity checks (counts: 150 shopping items, 34 recipes + pseudo,
   24 beverage lines).
 
@@ -635,10 +646,12 @@ scope or semantics; if they would, they reopen this section.
   per-group read OK); Firebase MCP checked — authenticated, active
   project `travelhub-webapp` set, web app listed ACTIVE (rules-read via
   MCP currently `Invalid URL` until `firebase.json` exists) — 2026-12-11.
-- **Active:** none — plan settled; implementation is a separate step.
-- **Next:** P1-W01 scaffold → P1-W02 seed import (no Expedition, D7) →
-  P2 calc golden tests → P3-W01 `firebase_init` (MCP) → P3-W03 validated
-  rules deployed before any real trip data.
+- **Active:** Phase 1 complete (scaffold + frozen seed, issues #1);
+  Phase 2 next in a fresh session.
+- **Next:** P2 calc engine + golden tests (§7 fixture) → P3-W01
+  `firebase_init` (MCP) → P3-W03 validated rules deployed before any real
+  trip data. Seed deviations for P2: 24 items `packSize: null`, 6 items
+  `pricePerPack: null` (see §7 import outcome).
 - **Relevant files:** `temp/Einkaufsliste Essenplanung.xlsx`,
   `temp/firebase-config.md` (stale: still shows old open rules — §6),
   `docs/foundation_plan.md`, `README.md` (German), `LICENSE` (MIT).
@@ -650,10 +663,9 @@ scope or semantics; if they would, they reopen this section.
 - **Blockers:** operational only — interim rules are live but not yet
   versioned/validated in the repo (P3-W03); test data only until then.
   No decision blockers remain.
-- **Last verified:** 2026-12-11 — Excel parsed via zip/XML (no `openpyxl`
-  in this environment), counts recomputed without Expedition
-  (271 ingredient rows, 152 referenced names); Firebase MCP environment
-  (authenticated, `travelhub-webapp` active, web app ACTIVE) and live
-  RTDB rules behavior (`/` 401, `/groups` 401, `/groups/<id>` 200 null);
-  repo has no code/tests yet.
+- **Last verified:** 2026-12-11 — Phase 1: seed import deterministic
+  (byte-identical rerun), counts 984 foods / 34 recipes + pseudo / 150
+  shopping / 24 beverages / 0 unmapped; `npm test` 6/6 and
+  `npm run build` green (PWA/shell under `/travelhub/` base). Firebase MCP
+  environment and live RTDB rules probed earlier same day (§6).
 - **Context status:** clean
