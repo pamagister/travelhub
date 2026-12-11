@@ -146,3 +146,124 @@ body {
   color: #b91c1c;
   border-color: #b91c1c;
 }
+
+/* Phase 4 planning UI (P4-W02–P4-W05): steppers, recipe rows,
+   beverage groups and the checks panel. */
+.planning {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.planning .panel {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.planning h3 {
+  margin: 0.5rem 0 0;
+}
+
+.recipe-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.recipe-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.recipe-title {
+  font-weight: 600;
+}
+
+.count-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.count-stepper button {
+  width: 2rem;
+  padding: 0.25rem 0;
+}
+
+.count-stepper input {
+  width: 3.5rem;
+  text-align: center;
+}
+
+.recipe-detail {
+  margin-top: 0.25rem;
+}
+
+.recipe-detail summary {
+  cursor: pointer;
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.recipe-detail h4 {
+  margin: 0.5rem 0 0.25rem;
+}
+
+.recipe-detail ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.recipe-energy {
+  font-weight: 600;
+}
+
+.beverage-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.beverage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.beverage-row input {
+  width: 8rem;
+  flex-shrink: 0;
+}
+
+.checks-ok {
+  font-weight: 700;
+  color: #15803d;
+}
+
+.checks-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #b45309;
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

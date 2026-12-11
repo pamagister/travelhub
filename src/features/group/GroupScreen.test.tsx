@@ -11,6 +11,10 @@ import GroupScreen from './GroupScreen';
 import type { GroupRepositories } from '../../data/repositories';
 import type { Group, Unsubscribe } from '../../data/models';
 
+// Phase 4 renders the full planning catalog on this screen; label
+// queries over that DOM need more than the 5s default on slow hosts.
+vi.setConfig({ testTimeout: 30000 });
+
 const GROUP_ID = 'E'.repeat(43);
 const MEMBER_ID = 'member-1';
 

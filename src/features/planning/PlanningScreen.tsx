@@ -1,0 +1,222 @@
+/**
+ * Planning UI on the group screen (Phase 4, P4-W02–P4-W05; §9/§10).
+ *
+ * Subscribes to the plan selections via the injected plan repository
+ * (params come from the group screen's own subscription), renders
+ * the recipe catalogs with count steppers, the beverages screen and
+ * the drinks screen, and feeds params + selections + effective
+ * beverage values (stored ?? seed default, never written back) into
+ * `calculateTrip` for the live checks panel. Every edit writes
+ * exactly one leaf through the repository; the subscription state
+ * stays the single source of truth, so remote changes update live.
+ * UI text is German (D12); no shopping-list UI here (Phase 5).
+ */
+
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+
+import { calculateTrip } from '../../calc/calculate';
+import type { Food, Recipe, ShoppingItem } from '../../data/catalog';
+import {
+  EMPTY_SELECTIONS,
+  type PlanSelections,
+  type TripParams,
+} from '../../data/models';
+import type { SelectionBucket } from '../../data/paths';
+import type { GroupRepositories } from '../../data/repositories';
+import BeveragesSection from './BeveragesSection';
+import ChecksPanel from './ChecksPanel';
+import { sanitizeCount } from './format';
+import RecipeRow from './RecipeRow';
+
+/**
+ * Structural catalog view used by the planning UI. `CatalogRepository`
+ * satisfies it; tests may pass smaller fakes with the same shape.
+ */
+export interface PlanningCatalog {
+  foods: readonly Food[];
+  recipes: readonly Recipe[];
+  shoppingItems: readonly ShoppingItem[];
+}
+
+export interface PlanningScreenProps {
+  /** Repositories for this group; only the plan repository is used. */
+  repositories: Pick<GroupRepositories, 'plan'>;
+  catalog: PlanningCatalog;
+  params: TripParams;
+  /** Called when a single-leaf write fails (German error in parent). */
+  onWriteError?: () => void;
+}
+
+/**
+ * Effective beverage values for calc/UI: stored selection when set,
+ * otherwise the seed default. Defaults are displayed/computed with
+ * but never persisted on load (§13 handoff note).
+ */
+export function effectiveBeverageValues(
+  items: readonly ShoppingItem[],
+  stored: Record<string, number>,
+): Record<string, number> {
+  const effective: Record<string, number> = {};
+  for (const item of items) {
+    if (item.beverage !== null) {
+      effective[item.id] = stored[item.id] ?? item.beverage.defaultValue;
+    }
+  }
+  return effective;
+}
+
+function PlanningScreen({
+  repositories,
+  catalog,
+  params,
+  onWriteError,
+}: PlanningScreenProps) {
+  const [selections, setSelections] = useState<PlanSelections>(EMPTY_SELECTIONS);
+  const planRepository = repositories.plan;
+
+  useEffect(() => {
+    return planRepository.subscribeSelections(setSelections);
+  }, [planRepository]);
+
+  const foodsById = useMemo(
+    () => new Map(catalog.foods.map((food) => [food.id, food])),
+    [catalog.foods],
+  );
+
+  const beverageItems = useMemo(
+    () => catalog.shoppingItems.filter((item) => item.beverage !== null),
+    [catalog.shoppingItems],
+  );
+  const effectiveBeverages = useMemo(
+    () => effectiveBeverageValues(beverageItems, selections.beverages),
+    [beverageItems, selections.beverages],
+  );
+
+  const warnings = useMemo(() => {
+    const result = calculateTrip(
+      {
+        personen: params.personen,
+        tage: params.tage,
+        antialkoholiker: params.antialkoholiker,
+        breakfast: selections.breakfast,
+        snacks: selections.snacks,
+        dinners: selections.dinners,
+        drinkRounds: selections.drinkRounds,
+        beverages: effectiveBeverages,
+      },
+      {
+        foods: catalog.foods,
+        recipes: catalog.recipes,
+        shopping: catalog.shoppingItems,
+      },
+      {},
+    );
+    return result.warnings;
+  }, [params, selections, effectiveBeverages, catalog]);
+
+  const setSelection = useCallback(
+    (bucket: SelectionBucket, itemId: string, value: number): void => {
+      void planRepository
+        .setSelection(bucket, itemId, sanitizeCount(value))
+        .catch(() => {
+          onWriteError?.();
+        });
+    },
+    [planRepository, onWriteError],
+  );
+
+  const setBeverageValue = useCallback(
+    (itemId: string, value: number): void => {
+      void planRepository
+        .setBeverageValue(itemId, Number.isFinite(value) && value > 0 ? value : 0)
+        .catch(() => {
+          onWriteError?.();
+        });
+    },
+    [planRepository, onWriteError],
+  );
+
+  // Stable per-bucket handlers so memoized RecipeRows stay cheap.
+  const handleBreakfastCount = useCallback(
+    (recipeId: string, value: number) => setSelection('breakfast', recipeId, value),
+    [setSelection],
+  );
+  const handleSnackCount = useCallback(
+    (recipeId: string, value: number) => setSelection('snacks', recipeId, value),
+    [setSelection],
+  );
+  const handleDinnerCount = useCallback(
+    (recipeId: string, value: number) => setSelection('dinners', recipeId, value),
+    [setSelection],
+  );
+  const handleDrinkRounds = useCallback(
+    (recipeId: string, value: number) => setSelection('drinkRounds', recipeId, value),
+    [setSelection],
+  );
+
+  const byKind = (kind: Recipe['kind']): Recipe[] =>
+    catalog.recipes.filter((recipe) => recipe.kind === kind);
+
+  const renderRecipes = (
+    bucket: SelectionBucket,
+    recipes: readonly Recipe[],
+    onCountChange: (recipeId: string, value: number) => void,
+  ) => (
+    <ul className="recipe-list">
+      {recipes.map((recipe) => (
+        <RecipeRow
+          key={recipe.id}
+          recipe={recipe}
+          count={sanitizeCount(selections[bucket][recipe.id] ?? 0)}
+          onCountChange={onCountChange}
+          foodsById={foodsById}
+        />
+      ))}
+    </ul>
+  );
+
+  return (
+    <div className="planning">
+      <ChecksPanel warnings={warnings} />
+
+      <section className="panel" aria-labelledby="breakfast-heading">
+        <h2 id="breakfast-heading">Frühstück</h2>
+        <h3>Basic</h3>
+        {renderRecipes('breakfast', byKind('breakfast-basic'), handleBreakfastCount)}
+        <h3>Hauptfrühstücke</h3>
+        {renderRecipes('breakfast', byKind('breakfast-main'), handleBreakfastCount)}
+        <h3>Extras</h3>
+        {renderRecipes('breakfast', byKind('breakfast-addon'), handleBreakfastCount)}
+      </section>
+
+      <section className="panel" aria-labelledby="snacks-heading">
+        <h2 id="snacks-heading">Snacks</h2>
+        {renderRecipes('snacks', byKind('snack'), handleSnackCount)}
+      </section>
+
+      <section className="panel" aria-labelledby="dinners-heading">
+        <h2 id="dinners-heading">Abendessen</h2>
+        {renderRecipes('dinners', byKind('dinner'), handleDinnerCount)}
+      </section>
+
+      <BeveragesSection
+        items={beverageItems}
+        values={selections.beverages}
+        onValueChange={setBeverageValue}
+      />
+
+      <section className="panel" aria-labelledby="drinks-heading">
+        <h2 id="drinks-heading">Drinks</h2>
+        <p>Eine Runde versorgt alle Trinkerinnen und Trinker einmal.</p>
+        {renderRecipes('drinkRounds', byKind('drink'), handleDrinkRounds)}
+      </section>
+    </div>
+  );
+}
+
+/**
+ * Memoized: group-screen re-renders that do not change params,
+ * selections, catalog or repositories must not re-render the whole
+ * planning catalog.
+ */
+export default memo(PlanningScreen);

@@ -15,6 +15,7 @@ import {
   repositoriesForGroup,
   RtdbGroupDatabase,
 } from './data/rtdb';
+import { CatalogRepository } from './data/catalog';
 import type { GroupDatabase } from './data/repositories';
 import type { CreateGroupInput, Unsubscribe } from './data/models';
 import GroupScreen from './features/group/GroupScreen';
@@ -71,6 +72,10 @@ export default function App() {
     [],
   );
 
+  // Bundled catalog, loaded once at the app level and passed down to
+  // the planning UI (P4-W02: CatalogRepository.loadBundled() data).
+  const catalog = useMemo(() => CatalogRepository.loadBundled(), []);
+
   const groupRepositories = useMemo(() => {
     if (route.kind !== 'group') {
       return null;
@@ -92,6 +97,7 @@ export default function App() {
         repositories={groupRepositories}
         subscribeToConnected={handleSubscribeConnected}
         onNavigateHome={navigateHome}
+        catalog={catalog}
       />
     );
   }

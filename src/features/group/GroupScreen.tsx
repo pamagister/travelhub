@@ -3,14 +3,15 @@
  * parameters, member list with per-device display name, copyable
  * invite link, minimal connection status and delete-group flow.
  *
- * Meal planning and the shopping list are Phases 4–5 — the note at the
- * bottom is the only placeholder. The screen talks to Firebase only
- * through the injected repositories and connection subscription
+ * Meal planning (Phase 4) lives in the `PlanningScreen` child below;
+ * the shopping list follows in Phase 5. The screen talks to Firebase
+ * only through the injected repositories and connection subscription
  * (repository/sync layers wired up in `App.tsx`). UI text is German
  * (D12); edits are per-field writes on blur (repository contract, §8).
  */
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -18,10 +19,12 @@ import {
   type FocusEvent,
 } from 'react';
 
-import type {
-  Group,
-  Member,
-  Unsubscribe,
+import { CatalogRepository } from '../../data/catalog';
+import {
+  DEFAULT_TRIP_PARAMS,
+  type Group,
+  type Member,
+  type Unsubscribe,
 } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import {
@@ -34,6 +37,9 @@ import {
   unregisterLocalGroup,
   updateLocalGroupName,
 } from '../../storage/groupRegistry';
+import PlanningScreen, {
+  type PlanningCatalog,
+} from '../planning/PlanningScreen';
 import { buildGroupLink } from './routing';
 
 export interface GroupScreenProps {
@@ -44,6 +50,12 @@ export interface GroupScreenProps {
     callback: (connected: boolean) => void,
   ) => Unsubscribe;
   onNavigateHome: () => void;
+  /**
+   * Bundled catalog for the planning UI. Loaded once in `App.tsx` and
+   * passed down; when omitted (e.g. in older tests) it is loaded here
+   * once per screen instance.
+   */
+  catalog?: PlanningCatalog;
 }
 
 const PARAM_RANGES = {
@@ -75,7 +87,12 @@ export default function GroupScreen({
   repositories,
   subscribeToConnected,
   onNavigateHome,
+  catalog: catalogProp,
 }: GroupScreenProps) {
+  const catalog = useMemo(
+    () => catalogProp ?? CatalogRepository.loadBundled(),
+    [catalogProp],
+  );
   const memberId = useMemo(() => getOrCreateMemberId(), []);
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Record<string, Member>>({});
@@ -95,6 +112,10 @@ export default function GroupScreen({
     () => getStoredDisplayName() ?? '',
   );
   const joinedHandledRef = useRef(false);
+
+  const handlePlanningWriteError = useCallback(() => {
+    setError('Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut.');
+  }, []);
 
   const inviteLink = useMemo(() => buildGroupLink(groupId), [groupId]);
   const ownMember = members[memberId];
@@ -350,6 +371,13 @@ export default function GroupScreen({
         />
       </section>
 
+      <PlanningScreen
+        repositories={repositories}
+        catalog={catalog}
+        params={group?.params ?? DEFAULT_TRIP_PARAMS}
+        onWriteError={handlePlanningWriteError}
+      />
+
       <section className="panel" aria-labelledby="invite-heading">
         <h2 id="invite-heading">Einladungslink</h2>
         <label htmlFor="invite-link">Link zu dieser Gruppe</label>
@@ -432,8 +460,6 @@ export default function GroupScreen({
           </button>
         )}
       </section>
-
-      <p>Die Essensplanung folgt in Kürze.</p>
     </main>
   );
 }

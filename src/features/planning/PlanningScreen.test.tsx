@@ -1,0 +1,187 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { CatalogRepository } from '../../data/catalog';
+import { EMPTY_SELECTIONS, type PlanSelections, type TripParams } from '../../data/models';
+import type { PlanRepository } from '../../data/repositories';
+import PlanningScreen from './PlanningScreen';
+
+const PARAMS: TripParams = { personen: 9, tage: 7, antialkoholiker: 2 };
+const catalog = CatalogRepository.loadBundled();
+
+function clone(s: PlanSelections): PlanSelections {
+  return { breakfast: { ...s.breakfast }, snacks: { ...s.snacks }, dinners: { ...s.dinners }, drinkRounds: { ...s.drinkRounds }, beverages: { ...s.beverages } };
+}
+
+function fakePlan(initial: PlanSelections = EMPTY_SELECTIONS) {
+  let state = clone(initial);
+  const listeners = new Set<(s: PlanSelections) => void>();
+  const notify = () => listeners.forEach((l) => l(clone(state)));
+  const setSelection = vi.fn(async (bucket: keyof PlanSelections, id: string, value: number) => { state[bucket][id] = value; notify(); });
+  const setBeverageValue = vi.fn(async (id: string, value: number) => { state.beverages[id] = value; notify(); });
+  const repository: PlanRepository = {
+    groupId: 'P'.repeat(43),
+    subscribeSelections: (cb) => { listeners.add(cb); cb(clone(state)); return () => { listeners.delete(cb); }; },
+    subscribePlan: () => () => {},
+    setSelection,
+    setBreakfastCount: vi.fn(async () => {}),
+    setSnackCount: vi.fn(async () => {}),
+    setDinnerCount: vi.fn(async () => {}),
+    setDrinkRounds: vi.fn(async () => {}),
+    setBeverageValue,
+  };
+  return { repository, setSelection, setBeverageValue };
+}
+
+function renderPlanning(initial: PlanSelections = EMPTY_SELECTIONS, params: TripParams = PARAMS) {
+  const plan = fakePlan(initial);
+  render(<PlanningScreen repositories={{ plan: plan.repository }} catalog={catalog} params={params} />);
+  return plan;
+}
+
+vi.setConfig({ testTimeout: 30000 });
+
+function recipeRow(titlePart: string): HTMLElement {
+  const matches = screen.getAllByText(new RegExp(titlePart));
+  const title = matches.find((el) => el.classList.contains('recipe-title')) ?? matches[0];
+  const row = title.closest('li');
+  if (!row) throw new Error(`No row for ${titlePart}`);
+  return row;
+}
+
+afterEach(() => cleanup());
+
+describe('steppers', () => {
+  it('writes single leaves for breakfast main/basic/add-on, snack and dinner', () => {
+    const plan = renderPlanning({ breakfast: { frueh2: 4, frueh4: 3 }, snacks: { snack2: 1 }, dinners: { abend1: 1 }, drinkRounds: {}, beverages: {} });
+    const main = screen.getByLabelText('Frühstück 1: Brötchen mit Marmelade und Aufschnitt Anzahl');
+    expect(main).toHaveValue(4);
+    fireEvent.change(main, { target: { value: '12' } });
+    expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh2', 12);
+    expect(screen.getByLabelText('Frühstück EXTRA: Rühr- oder Spiegelei mit Bacon Anzahl')).toHaveValue(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Frühstück EXTRA: Rühr- oder Spiegelei mit Bacon erhöhen' }));
+    expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh4', 4);
+    fireEvent.change(screen.getByLabelText(/Frühstück Basic.*Anzahl/), { target: { value: '2' } });
+    expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh1', 2);
+    fireEvent.change(screen.getByLabelText(/Snack 2:.*Anzahl/), { target: { value: '0' } });
+    expect(plan.setSelection).toHaveBeenCalledWith('snacks', 'snack2', 0);
+    fireEvent.click(screen.getByRole('button', { name: /Abendessen 1:.*verringern/ }));
+    expect(plan.setSelection).toHaveBeenCalledWith('dinners', 'abend1', 0);
+  });
+
+  it('clamps to 0..99 and sanitizes empty input to 0', () => {
+    const plan = renderPlanning();
+    const input = screen.getByLabelText('Frühstück 2: Müsli mit Früchten Anzahl');
+    fireEvent.change(input, { target: { value: '150' } });
+    expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh3', 99);
+    fireEvent.change(input, { target: { value: '' } });
+    expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh3', 0);
+  });
+
+  it('writes drink rounds and restaurantbesuch', () => {
+    const plan = renderPlanning();
+    fireEvent.change(screen.getByLabelText('Gin Tonic Anzahl'), { target: { value: '4' } });
+    expect(plan.setSelection).toHaveBeenCalledWith('drinkRounds', 'gin-tonic', 4);
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurantbesuch erhöhen' }));
+    expect(plan.setSelection).toHaveBeenCalledWith('dinners', 'restaurantbesuch', 1);
+    expect(screen.getByLabelText('Restaurantbesuch Anzahl')).toHaveValue(1);
+  });
+});
+
+describe('recipe detail', () => {
+  it('shows ingredients per person and section 7 energy (41 kJ for Basic)', () => {
+    renderPlanning();
+    const row = recipeRow('Frühstück Basic');
+    expect(within(row).getByText('Kaffee: 9 g')).toBeInTheDocument();
+    expect(within(row).getByText('H-Milch: 15 ml')).toBeInTheDocument();
+    expect(within(row).getByText('Zutaten pro Person')).toBeInTheDocument();
+    expect(within(row).getByText('Energie pro Person: 41 kJ')).toBeInTheDocument();
+  });
+
+  it('marks energy approximate when nutrition is missing (Abendessen 4)', () => {
+    renderPlanning();
+    const row = recipeRow('Abendessen 4');
+    expect(within(row).getByText('Kreuzkümmel: 1,11')).toBeInTheDocument();
+    expect(within(row).getByText(/Energie pro Person: ca\. 3\.570 kJ/)).toBeInTheDocument();
+    expect(within(row).getByText(/ungefähre Angabe/)).toBeInTheDocument();
+  });
+
+  it('shows drink ingredients and energy per drinker', () => {
+    renderPlanning();
+    const row = recipeRow('Gin Tonic');
+    expect(within(row).getByText('Zutaten pro Trinker')).toBeInTheDocument();
+    expect(within(row).getByText('Gin: 40 ml')).toBeInTheDocument();
+    expect(within(row).getByText('Energie pro Trinker: 461 kJ')).toBeInTheDocument();
+  });
+
+  it('restaurantbesuch has no ingredient list', () => {
+    renderPlanning();
+    const row = recipeRow('Restaurantbesuch');
+    expect(within(row).queryByText(/Zutaten pro Person/)).not.toBeInTheDocument();
+    expect(within(row).queryByText(/Energie pro Person/)).not.toBeInTheDocument();
+    expect(within(row).queryByRole('list')).not.toBeInTheDocument();
+  });
+});
+
+describe('beverages', () => {
+  it('shows defaults with kind labels, groups and steps; no write on mount', () => {
+    const plan = renderPlanning();
+    expect(screen.getByRole('heading', { name: 'Grundversorgung pro Person und Tag' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Grundversorgung pro Trinker und Tag' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Getränke gesamt' })).toBeInTheDocument();
+    const water = screen.getByLabelText(/Stilles Wasser \(L\/Person\/Tag\)/);
+    expect(water).toHaveValue(1.5);
+    expect(water).toHaveAttribute('step', '0.1');
+    expect(screen.getByLabelText(/Bier \(L\/Trinker\/Tag\)/)).toHaveValue(0.66);
+    const juice = screen.getByLabelText(/Orangensaft \(L gesamt\)/);
+    expect(juice).toHaveValue(2);
+    expect(juice).toHaveAttribute('step', '0.5');
+    const chips = screen.getByLabelText(/Chips, Flips, Tacos etc\. \(Tüten\)/);
+    expect(chips).toHaveValue(4);
+    expect(chips).toHaveAttribute('step', '1');
+    expect(screen.getByLabelText(/Karotten \(g\)/)).toHaveValue(1000);
+    expect(plan.setBeverageValue).not.toHaveBeenCalled();
+    expect(plan.setSelection).not.toHaveBeenCalled();
+  });
+
+  it('writes the beverage leaf on edit', () => {
+    const plan = renderPlanning();
+    const water = screen.getByLabelText(/Stilles Wasser \(L\/Person\/Tag\)/);
+    fireEvent.change(water, { target: { value: '2' } });
+    expect(plan.setBeverageValue).toHaveBeenCalledWith('stilles-wasser', 2);
+    expect(water).toHaveValue(2);
+  });
+});
+
+describe('checks panel', () => {
+  const fixtureLike: PlanSelections = {
+    breakfast: { frueh2: 4, frueh3: 3, frueh4: 3, frueh5: 3, frueh6: 1 },
+    snacks: { snack2: 1, snack3: 1, snack4: 1, snack5: 1, snack8: 1, snack9: 1 },
+    dinners: { abend1: 1, abend3: 1, abend4: 1, abend7: 1, restaurantbesuch: 1 },
+    drinkRounds: { 'gin-tonic': 4, 'cuba-libre': 4, 'aperol-spritz': 4 },
+    beverages: {},
+  };
+
+  it('shows German snack/dinner/water warnings for the fixture-like state', () => {
+    renderPlanning(fixtureLike);
+    expect(screen.getByRole('heading', { name: 'Plausibilitätsprüfung' })).toBeInTheDocument();
+    expect(screen.getByText(/Snacks: geplant 6, erwartet 7\./)).toBeInTheDocument();
+    expect(screen.getByText(/Abendessen: geplant 5, erwartet 7\./)).toBeInTheDocument();
+    // 2.012857... L/day (defaults 2.0 plus recipe water contributions, cf. golden test).
+    expect(screen.getByText(/Wasser: geplant 2,01 L\/Person\/Tag, Ziel ungefähr 1,6 L\/Person\/Tag\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Alles plausibel/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Hauptfrühstücke: geplant/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Drinks: geplant/)).not.toBeInTheDocument();
+  });
+
+  it('shows Alles plausibel when sums match', () => {
+    renderPlanning({
+      ...fixtureLike,
+      snacks: { ...fixtureLike.snacks, snack1: 1 },
+      dinners: { ...fixtureLike.dinners, abend2: 1, abend5: 1 },
+      beverages: { 'stilles-wasser': 1.1 },
+    });
+    expect(screen.getByText(/Alles plausibel/)).toBeInTheDocument();
+    expect(screen.queryByText(/Snacks: geplant/)).not.toBeInTheDocument();
+  });
+});
