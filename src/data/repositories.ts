@@ -35,6 +35,10 @@ import type {
   Unsubscribe,
 } from './models';
 import type { SelectionBucket } from './paths';
+import type {
+  GroupExportEnvelope,
+  ImportGroupResult,
+} from './exportImport';
 
 /**
  * Minimal path-addressed database port used by the RTDB adapters.
@@ -81,6 +85,22 @@ export interface GroupRepository {
   setParams(patch: Partial<TripParams>): Promise<void>;
   /** Delete the whole group subtree (the only whole-subtree write, D10). */
   deleteGroup(): Promise<void>;
+  /**
+   * Read the whole group subtree once and wrap it in a versioned
+   * export envelope (P6-W02, §2 export guarantee). Rejects when the
+   * group does not exist.
+   */
+  exportGroup(): Promise<GroupExportEnvelope>;
+}
+
+/**
+ * Import a previously exported group under a NEW random group ID
+ * (P6-W02). Implemented by `importGroupWith` in `rtdb.ts`; input is
+ * the parsed export envelope (unknown JSON, validated/sanitized
+ * there) and the result carries the new group ID plus its name.
+ */
+export interface GroupImporter {
+  importGroup(input: unknown): Promise<ImportGroupResult>;
 }
 
 /**

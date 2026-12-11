@@ -16,6 +16,7 @@
  */
 
 import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
+import * as firebaseDatabase from 'firebase/database';
 import { getDatabase, type Database } from 'firebase/database';
 
 /** Public web config of the maintainer instance (fallback defaults). */
@@ -78,6 +79,63 @@ export function resolveFirebaseConfig(env: EnvLike): FirebaseWebConfig {
 
 let cachedApp: FirebaseApp | null = null;
 let cachedDatabase: Database | null = null;
+let persistenceAttempted = false;
+
+/**
+ * Attempt IndexedDB offline persistence exactly once (P6-W01, D10).
+ *
+ * Evidence for the installed SDK (firebase 12.19.0 /
+ * @firebase/database 1.1.5, `dist/public.d.ts`): the modular SDK does
+ * NOT export `enableIndexedDbPersistence` or
+ * `enableMultiTabIndexedDbPersistence` (those existed only in the
+ * compat SDK); it exports `goOffline`/`goOnline` only. Therefore this
+ * guard is deliberately a silent no-op today: RTDB queues writes while
+ * disconnected and flushes them on reconnect, the service-worker-cached
+ * app shell plus the bundled catalog seed keep the app usable offline,
+ * and the last synced group state stays readable for the lifetime of
+ * the session. If a future SDK reintroduces a persistence API, this is
+ * the single place to wire it up (before any other database use).
+ *
+ * The guard never throws: it is browser-only (`indexedDB` check),
+ * runs at most once, and swallows multi-tab/availability failures so
+ * the app degrades silently to memory-only behaviour (also in jsdom
+ * tests, where `indexedDB` is absent). Returns `true` only when a
+ * real persistence API was actually invoked.
+ */
+export function initializeOfflinePersistence(database: Database): boolean {
+  if (persistenceAttempted) {
+    return false;
+  }
+  persistenceAttempted = true;
+  if (typeof indexedDB === 'undefined') {
+    return false;
+  }
+  try {
+    const moduleRecord = firebaseDatabase as unknown as Record<
+      string,
+      unknown
+    >;
+    const enable =
+      moduleRecord.enableIndexedDbPersistence ??
+      moduleRecord.enableMultiTabIndexedDbPersistence;
+    if (typeof enable !== 'function') {
+      // Not available in the installed modular SDK (see doc comment).
+      return false;
+    }
+    const result = (enable as (db: Database) => unknown)(database);
+    if (
+      result !== null &&
+      typeof result === 'object' &&
+      'catch' in (result as Record<string, unknown>) &&
+      typeof (result as { catch: unknown }).catch === 'function'
+    ) {
+      void (result as Promise<unknown>).catch(() => undefined);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Lazily initialize (once) and return the default Firebase app. */
 export function getFirebaseApp(): FirebaseApp {
@@ -94,6 +152,10 @@ export function getFirebaseApp(): FirebaseApp {
 export function getFirebaseDatabase(): Database {
   if (!cachedDatabase) {
     cachedDatabase = getDatabase(getFirebaseApp());
+    // Exactly once, before any other database use (P6-W01/D10). With
+    // the installed modular SDK this is a documented no-op (see
+    // `initializeOfflinePersistence`); it must never break startup.
+    initializeOfflinePersistence(cachedDatabase);
   }
   return cachedDatabase;
 }

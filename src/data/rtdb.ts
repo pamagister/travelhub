@@ -49,6 +49,15 @@ import {
   parseTripParams,
 } from './parsers';
 import {
+  createGroupExportEnvelope,
+  flattenLeaves,
+  parseGroupExportJson,
+  sanitizeGroupExport,
+  validateGroupExportEnvelope,
+  type GroupExportEnvelope,
+  type ImportGroupResult,
+} from './exportImport';
+import {
   groupInfoPath,
   groupParamsPath,
   groupPath,
@@ -68,6 +77,7 @@ import {
 import type {
   GroupDatabase,
   GroupCreator,
+  GroupImporter,
   GroupRepositories,
   GroupRepository,
   ManualItemsRepository,
@@ -276,6 +286,73 @@ export function createGroupCreator(db: GroupDatabase): GroupCreator {
 }
 
 /* ------------------------------------------------------------------ */
+/* Group export / import (P6-W02, §2/§9)                               */
+/* ------------------------------------------------------------------ */
+
+export interface ExportGroupOptions {
+  /** Clock override for deterministic tests. */
+  now?: number;
+}
+
+/**
+ * Read the whole `groups/{groupId}` subtree once and return it as a
+ * versioned export envelope. Throws when the group is missing or not
+ * an object (callers show a German error, never crash).
+ */
+export async function exportGroupWith(
+  db: GroupDatabase,
+  groupId: string,
+  options: ExportGroupOptions = {},
+): Promise<GroupExportEnvelope> {
+  const subtree = await db.once(groupPath(groupId));
+  return createGroupExportEnvelope(subtree, options.now);
+}
+
+export interface ImportGroupOptions {
+  /** Explicit ID (tests); must be well-formed. Default: fresh random ID. */
+  groupId?: string;
+  /** Clock override for deterministic tests (sets `info/updatedAt`). */
+  now?: number;
+  /** ID generator override for deterministic tests. */
+  generateId?: () => string;
+}
+
+/**
+ * Import an exported group under a NEW random group ID with ONE
+ * atomic `update()` at the new group root carrying every sanitized
+ * leaf (like `createGroupWith`, so the prospective node satisfies
+ * the rules' `hasChildren` checks). Input may be the parsed envelope
+ * or its JSON string; it is validated and sanitized by
+ * `exportImport.ts` before writing. `info/createdAt` is preserved,
+ * `info/updatedAt` is set to now.
+ */
+export async function importGroupWith(
+  db: GroupDatabase,
+  input: unknown,
+  options: ImportGroupOptions = {},
+): Promise<ImportGroupResult> {
+  const envelope = validateGroupExportEnvelope(
+    typeof input === 'string' ? parseGroupExportJson(input) : input,
+  );
+  const now = options.now ?? Date.now();
+  const sanitized = sanitizeGroupExport(envelope, now);
+  const groupId = options.groupId ?? options.generateId?.() ?? generateGroupId();
+  if (!isValidGroupId(groupId)) {
+    throw new TypeError(`Invalid group ID: ${JSON.stringify(groupId)}`);
+  }
+  await db.update(groupPath(groupId), flattenLeaves(sanitized));
+  const info = sanitized.info as { name: string };
+  return { groupId, name: info.name };
+}
+
+/** `GroupImporter` backed by a `GroupDatabase` port. */
+export function createGroupImporter(db: GroupDatabase): GroupImporter {
+  return {
+    importGroup: (input) => importGroupWith(db, input),
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Per-group repository adapters                                       */
 /* ------------------------------------------------------------------ */
 
@@ -373,6 +450,10 @@ export class RtdbGroupRepository implements GroupRepository {
 
   async deleteGroup(): Promise<void> {
     await this.db.remove(groupPath(this.groupId));
+  }
+
+  async exportGroup(): Promise<GroupExportEnvelope> {
+    return exportGroupWith(this.db, this.groupId);
   }
 }
 
