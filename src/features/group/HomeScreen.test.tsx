@@ -96,6 +96,92 @@ describe('HomeScreen', () => {
     expect(onOpenGroup).toHaveBeenCalledWith(VALID_ID);
   });
 
+  it('imports a group JSON file, registers it locally and opens it (P6-W02)', async () => {
+    const imported = { groupId: OTHER_ID, name: 'Importierte Gruppe' };
+    const importGroup = vi.fn(async (_input: unknown) => imported);
+    const onOpenGroup = vi.fn();
+    render(
+      <HomeScreen
+        createGroup={vi.fn()}
+        importGroup={importGroup}
+        onOpenGroup={onOpenGroup}
+      />,
+    );
+
+    const envelope = {
+      format: 'travelhub-group',
+      version: 1,
+      exportedAt: '2026-12-11T00:00:00.000Z',
+      group: {
+        info: { name: 'Importierte Gruppe', schemaVersion: 1, createdAt: 1, updatedAt: 1 },
+        params: { personen: 2, tage: 3, antialkoholiker: 0 },
+      },
+    };
+    const file = new File([JSON.stringify(envelope)], 'gruppe.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(screen.getByLabelText('TravelHub-JSON-Datei'), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() => expect(importGroup).toHaveBeenCalled());
+    expect(importGroup.mock.calls[0][0]).toEqual(envelope);
+    await waitFor(() => expect(onOpenGroup).toHaveBeenCalledWith(OTHER_ID));
+    expect(screen.getByLabelText('TravelHub-JSON-Datei')).toHaveAttribute(
+      'accept',
+      '.json,application/json',
+    );
+  });
+
+  it('shows the German file error for an unreadable/invalid file (P6-W02)', async () => {
+    const onOpenGroup = vi.fn();
+    render(
+      <HomeScreen
+        createGroup={vi.fn()}
+        importGroup={vi.fn(async () => ({ groupId: OTHER_ID, name: 'X' }))}
+        onOpenGroup={onOpenGroup}
+      />,
+    );
+    const file = new File(['not json'], 'kaputt.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(screen.getByLabelText('TravelHub-JSON-Datei'), {
+      target: { files: [file] },
+    });
+
+    expect(
+      await screen.findByText(
+        'Datei konnte nicht gelesen werden. Bitte eine gültige TravelHub-JSON-Datei wählen.',
+      ),
+    ).toBeInTheDocument();
+    expect(onOpenGroup).not.toHaveBeenCalled();
+  });
+
+  it('shows the German file error when the import itself rejects', async () => {
+    const importGroup = vi.fn(async () => {
+      throw new Error('invalid envelope');
+    });
+    const onOpenGroup = vi.fn();
+    render(
+      <HomeScreen
+        createGroup={vi.fn()}
+        importGroup={importGroup}
+        onOpenGroup={onOpenGroup}
+      />,
+    );
+    const file = new File(['{"format":"nope"}'], 'fremd.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(screen.getByLabelText('TravelHub-JSON-Datei'), {
+      target: { files: [file] },
+    });
+
+    expect(
+      await screen.findByText(/Datei konnte nicht gelesen werden/),
+    ).toBeInTheDocument();
+    expect(onOpenGroup).not.toHaveBeenCalled();
+  });
+
   it('lists local groups and removes them from this device', () => {
     registerLocalGroup(OTHER_ID, { name: 'Alte Gruppe' });
     render(

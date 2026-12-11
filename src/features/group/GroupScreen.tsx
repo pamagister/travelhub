@@ -37,6 +37,16 @@ import {
   unregisterLocalGroup,
   updateLocalGroupName,
 } from '../../storage/groupRegistry';
+import {
+  groupExportFileName,
+  serializeGroupExport,
+} from '../../data/exportImport';
+import {
+  combineConnectionSignals,
+  connectionStatusText,
+  getBrowserOnline,
+  subscribeBrowserOnline,
+} from '../../sync/connection';
 import PlanningScreen, {
   type PlanningCatalog,
 } from '../planning/PlanningScreen';
@@ -66,6 +76,30 @@ const PARAM_RANGES = {
 } as const;
 
 type ParamField = keyof typeof PARAM_RANGES;
+
+/**
+ * Download `text` as a file via a temporary anchor element (P6-W02
+ * export). Throws when the Blob/URL APIs are unavailable so callers
+ * can show a German error instead of crashing.
+ */
+export function downloadTextFile(
+  fileName: string,
+  text: string,
+  mimeType = 'application/json',
+): void {
+  const blob = new Blob([text], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  try {
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 function parseParamValue(
   raw: string,
@@ -98,6 +132,10 @@ export default function GroupScreen({
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Record<string, Member>>({});
   const [connected, setConnected] = useState<boolean | null>(null);
+  const [browserOnline, setBrowserOnline] = useState<boolean>(() =>
+    getBrowserOnline(),
+  );
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resetNonce, setResetNonce] = useState(0);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -144,6 +182,12 @@ export default function GroupScreen({
   useEffect(() => {
     return subscribeToConnected(setConnected);
   }, [subscribeToConnected]);
+
+  // Browser online/offline events refine the status text only (P6-W01);
+  // the RTDB `.info/connected` signal remains authoritative for sync.
+  useEffect(() => {
+    return subscribeBrowserOnline(setBrowserOnline);
+  }, []);
 
   // Initial member upsert: with a stored display name, or once a member
   // record already exists (joined in an earlier session). Without a
@@ -253,6 +297,26 @@ export default function GroupScreen({
     }
   };
 
+  const handleExportGroup = async (): Promise<void> => {
+    setError(null);
+    setExportMessage(null);
+    try {
+      if (typeof repositories.group.exportGroup !== 'function') {
+        throw new Error('exportGroup repository method unavailable');
+      }
+      const envelope = await repositories.group.exportGroup();
+      const fileName = groupExportFileName(
+        group?.info?.name?.trim() ? group.info.name : groupId,
+      );
+      downloadTextFile(fileName, serializeGroupExport(envelope));
+      setExportMessage('Gruppe exportiert.');
+    } catch {
+      setError(
+        'Die Gruppe konnte nicht exportiert werden. Bitte versuche es erneut.',
+      );
+    }
+  };
+
   const handleDeleteGroup = async (): Promise<void> => {
     setError(null);
     setDeleting(true);
@@ -284,11 +348,9 @@ export default function GroupScreen({
       </button>
       <h1>{infoName || 'Gruppe'}</h1>
       <p aria-live="polite">
-        {connected === null
-          ? 'Verbinde…'
-          : connected
-            ? 'Verbunden'
-            : 'Offline – Änderungen werden synchronisiert, sobald wieder online.'}
+        {connectionStatusText(
+          combineConnectionSignals(connected, browserOnline),
+        )}
       </p>
       {error && (
         <p className="error" role="alert">
@@ -449,6 +511,19 @@ export default function GroupScreen({
             <button type="submit">Anzeigenamen speichern</button>
           </form>
         )}
+      </section>
+
+      <section className="panel" aria-labelledby="export-heading">
+        <h2 id="export-heading">Sicherung</h2>
+        <p>
+          Lade alle Daten dieser Gruppe als JSON-Datei herunter — zum
+          Sichern oder um sie auf der Startseite in eine neue Gruppe zu
+          importieren.
+        </p>
+        <button type="button" onClick={() => void handleExportGroup()}>
+          Gruppe exportieren (JSON)
+        </button>
+        {exportMessage && <p aria-live="polite">{exportMessage}</p>}
       </section>
 
       <section className="panel danger" aria-labelledby="delete-heading">

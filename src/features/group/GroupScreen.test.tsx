@@ -7,7 +7,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import GroupScreen from './GroupScreen';
+import GroupScreen, { downloadTextFile } from './GroupScreen';
 import type { GroupRepositories } from '../../data/repositories';
 import type { Group, Unsubscribe } from '../../data/models';
 
@@ -26,6 +26,7 @@ interface StubRepos {
     setTage: ReturnType<typeof vi.fn>;
     setAntialkoholiker: ReturnType<typeof vi.fn>;
     deleteGroup: ReturnType<typeof vi.fn>;
+    exportGroup: ReturnType<typeof vi.fn>;
   };
   members: {
     subscribeMembers: GroupRepositories['members']['subscribeMembers'];
@@ -58,6 +59,12 @@ function stubRepos(options: {
     setTage: vi.fn(async () => {}),
     setAntialkoholiker: vi.fn(async () => {}),
     deleteGroup: vi.fn(async () => {}),
+    exportGroup: vi.fn(async () => ({
+      format: 'travelhub-group' as const,
+      version: 1 as const,
+      exportedAt: '2026-12-11T00:00:00.000Z',
+      group: { info: { name: 'Ostsee-Törn' } },
+    })),
   };
   const members = {
     groupId: GROUP_ID,
@@ -116,7 +123,9 @@ describe('GroupScreen', () => {
     expect(
       screen.getByRole('heading', { name: 'Ostsee-Törn' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Verbunden')).toBeInTheDocument();
+    expect(
+      screen.getByText('Online – Änderungen werden synchronisiert'),
+    ).toBeInTheDocument();
     expect(screen.getByText(/Paul \(du\)/)).toBeInTheDocument();
     expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID, 'Paul');
 
@@ -182,5 +191,110 @@ describe('GroupScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ja, löschen' }));
     await waitFor(() => expect(group.deleteGroup).toHaveBeenCalled());
     await waitFor(() => expect(onNavigateHome).toHaveBeenCalled());
+  });
+
+  it('shows the German offline text on a browser offline event (P6-W01)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Paul');
+    const { repos } = stubRepos({ withOwnMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText('Online – Änderungen werden synchronisiert'),
+    ).toBeInTheDocument();
+
+    fireEvent(window, new Event('offline'));
+    expect(
+      screen.getByText(
+        'Offline – Änderungen werden gespeichert und beim nächsten Verbinden synchronisiert',
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent(window, new Event('online'));
+    expect(
+      screen.getByText('Online – Änderungen werden synchronisiert'),
+    ).toBeInTheDocument();
+  });
+
+  it('downloads the group JSON on export (P6-W02)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Paul');
+    const createObjectURL = vi.fn(() => 'blob:mock-url');
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal('URL', {
+      ...URL,
+      createObjectURL,
+      revokeObjectURL,
+    });
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+    try {
+      const { group, repos } = stubRepos({ withOwnMember: true });
+      render(
+        <GroupScreen
+          groupId={GROUP_ID}
+          repositories={repos}
+          subscribeToConnected={subscribeConnected}
+          onNavigateHome={vi.fn()}
+        />,
+      );
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Gruppe exportieren (JSON)' }),
+      );
+
+      await waitFor(() => expect(group.exportGroup).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(screen.getByText('Gruppe exportiert.')).toBeInTheDocument(),
+      );
+      expect(createObjectURL).toHaveBeenCalled();
+      expect(clickSpy).toHaveBeenCalled();
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
+    } finally {
+      clickSpy.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('shows a German error (no crash) when export fails', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Paul');
+    const { group, repos } = stubRepos({ withOwnMember: true });
+    group.exportGroup.mockRejectedValue(new Error('group missing'));
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Gruppe exportieren (JSON)' }),
+    );
+
+    expect(
+      await screen.findByText(/Gruppe konnte nicht exportiert werden/),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('downloadTextFile', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('throws when Blob URL creation is unavailable (caller shows error)', () => {
+    // jsdom has no URL.createObjectURL by default.
+    expect(() => downloadTextFile('x.json', '{}')).toThrow();
   });
 });

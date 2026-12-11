@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   createGroupWith,
+  importGroupWith,
   repositoriesForGroup,
   RtdbGroupDatabase,
 } from './data/rtdb';
@@ -66,6 +67,11 @@ export default function App() {
     [getDatabase],
   );
 
+  const handleImportGroup = useCallback(
+    async (input: unknown) => importGroupWith(getDatabase(), input),
+    [getDatabase],
+  );
+
   const handleSubscribeConnected = useCallback(
     (callback: (connected: boolean) => void): Unsubscribe =>
       subscribeConnected(callback),
@@ -111,6 +117,7 @@ export default function App() {
       )}
       <HomeScreen
         createGroup={handleCreateGroup}
+        importGroup={handleImportGroup}
         onOpenGroup={navigateToGroup}
         invalidLink={route.kind === 'invalid'}
       />

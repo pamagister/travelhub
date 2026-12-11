@@ -7,10 +7,11 @@
  * (repository layer wired up in `App.tsx`).
  */
 
-import { useState, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 
 import { parseGroupIdInput } from '../../data/groupId';
 import type { CreateGroupInput } from '../../data/models';
+import type { ImportGroupResult } from '../../data/exportImport';
 import {
   listLocalGroups,
   registerLocalGroup,
@@ -21,10 +22,32 @@ import {
 export interface HomeScreenProps {
   /** Create a group via the repository layer; resolves to the group ID. */
   createGroup(input: CreateGroupInput): Promise<string>;
+  /**
+   * Import a previously exported group as a NEW group (P6-W02, via
+   * the repository layer in `App.tsx`); resolves to the new ID + name.
+   * When omitted, the import section is hidden (older tests/embedders).
+   */
+  importGroup?(input: unknown): Promise<ImportGroupResult>;
   /** Navigate to a group's screen (sets the `#/g/<id>` fragment). */
   onOpenGroup(groupId: string): void;
   /** Show the German notice for a malformed `#/g/...` link. */
   invalidLink?: boolean;
+}
+
+const IMPORT_FILE_ERROR =
+  'Datei konnte nicht gelesen werden. Bitte eine gültige TravelHub-JSON-Datei wählen.';
+
+/** Read a selected file as text (Blob.text with a FileReader fallback). */
+export async function readFileText(file: File): Promise<string> {
+  if (typeof file.text === 'function') {
+    return file.text();
+  }
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(reader.error ?? new Error('read failed'));
+    reader.readAsText(file);
+  });
 }
 
 function parseBoundedInt(
@@ -46,6 +69,7 @@ function parseBoundedInt(
 
 export default function HomeScreen({
   createGroup,
+  importGroup,
   onOpenGroup,
   invalidLink = false,
 }: HomeScreenProps) {
@@ -60,6 +84,8 @@ export default function HomeScreen({
   const [busy, setBusy] = useState(false);
   const [joinInput, setJoinInput] = useState('');
   const [joinError, setJoinError] = useState<string | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importBusy, setImportBusy] = useState(false);
 
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -117,6 +143,37 @@ export default function HomeScreen({
     registerLocalGroup(groupId);
     setLocalGroups(listLocalGroups());
     onOpenGroup(groupId);
+  };
+
+  // Import an exported group JSON file as a NEW group (P6-W02).
+  // Reading/parsing happens here; validation, sanitization and the
+  // write itself live in the repository layer (`importGroup` prop).
+  const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Allow re-selecting the same file after a failed attempt.
+    event.target.value = '';
+    if (!file || !importGroup) {
+      return;
+    }
+    setImportError(null);
+    setImportBusy(true);
+    try {
+      const text = await readFileText(file);
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(text) as unknown;
+      } catch {
+        throw new Error('invalid JSON');
+      }
+      const result = await importGroup(parsed);
+      registerLocalGroup(result.groupId, { name: result.name });
+      setLocalGroups(listLocalGroups());
+      onOpenGroup(result.groupId);
+    } catch {
+      setImportError(IMPORT_FILE_ERROR);
+    } finally {
+      setImportBusy(false);
+    }
   };
 
   const handleRemoveLocal = (groupId: string) => {
@@ -208,6 +265,29 @@ export default function HomeScreen({
           <button type="submit">Beitreten</button>
         </form>
       </section>
+
+      {importGroup && (
+        <section className="panel" aria-labelledby="import-heading">
+          <h2 id="import-heading">Gruppe importieren</h2>
+          <p>
+            Stelle eine zuvor exportierte Gruppen-JSON-Datei wieder her.
+            Es wird eine neue Gruppe mit neuer ID angelegt.
+          </p>
+          <label htmlFor="import-file">TravelHub-JSON-Datei</label>
+          <input
+            id="import-file"
+            type="file"
+            accept=".json,application/json"
+            disabled={importBusy}
+            onChange={(event) => void handleImportFile(event)}
+          />
+          {importError && (
+            <p className="error" role="alert">
+              {importError}
+            </p>
+          )}
+        </section>
+      )}
 
       <section className="panel" aria-labelledby="local-groups-heading">
         <h2 id="local-groups-heading">Meine Gruppen auf diesem Gerät</h2>
