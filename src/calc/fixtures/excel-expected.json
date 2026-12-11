@@ -1,0 +1,4265 @@
+{
+  "formulas": {
+    "cells": {
+      "Drinks!C128": "IF(SUM(D128:M128)>0,(personen-antialkohol)*SUM(D128:M128),\"\")",
+      "Drinks!D141": "$B$3*B24",
+      "Einkaufsliste!AS3": "IFERROR(ex_früh*VLOOKUP(B3,ex_früh_zutaten,2,0),0)",
+      "Einkaufsliste!C3": "IF(I3>999,0.1*ROUNDUP(10*I3/IF(OR(J3=\"g\",J3=\"ml\"),1000,1),0),I3)",
+      "Einkaufsliste!D3": "IF(I3>999,IF(J3=\"g\",\"kg\",IF(J3=\"ml\",\"L\",J3)),J3)",
+      "Einkaufsliste!F3": "IF(H3=\"\",C3,ROUNDUP(I3/(IF(OR(J3=\"g\",J3=\"ml\"),1000,1)*H3),0)-E3)",
+      "Einkaufsliste!G3": "IF(J3=\"\",0,IF(H3=\"\",D3,IF(OR(J3=\"g\",J3=\"ml\"),(IF(J3=\"ml\",\"Flasche\",IF(J3=\"g\",\"Pack\",J3))&\" \"&1000*H3&J3),J3&\" a \"&IF(VLOOKUP(B3,nährwert,1,1)<>B3,\"\",VLOOKUP(B3,nährwert,3,1))&\"g\")))",
+      "Einkaufsliste!I3": "SUM(O3:AZ3)",
+      "Einkaufsliste!I4": "SUM(O4:AR4)",
+      "Einkaufsliste!J3": "IFERROR(IF(VLOOKUP(B3,nährwert,1,1)<>B3,\"\",VLOOKUP(B3,nährwert,2,1)),\"\")",
+      "Einkaufsliste!K3": "IFERROR(IF(VLOOKUP(B3,nährwert,1,1)<>B3,0,VLOOKUP(B3,nährwert,9,1)),0)",
+      "Einkaufsliste!L3": "K3*I3/100",
+      "Einkaufsliste!N3": "F3*M3/IF(OR(G3=\"g\",G3=\"ml\"),1000,1)",
+      "Einkaufsliste!N70": "F70*M70/IF(OR(G70=\"g\",G70=\"ml\"),1000,1)",
+      "Einkaufsliste!O3": "IFERROR(VLOOKUP(B3,getränke,2,0),0)",
+      "Einkaufsliste!P3": "IFERROR(VLOOKUP(B3,drinks,2,0),0)",
+      "Einkaufsliste!Q3": "IFERROR(früh1*VLOOKUP(B3,früh1_zutaten,2,0),0)",
+      "Getränke!D17": "IF(B17>0,C17*tage,\"\")",
+      "Getränke!D28": "B28*1000",
+      "Getränke!D48": "B48*200",
+      "Getränke!D5": "IF(B5>0,C5*tage,\"\")",
+      "Getränke!D54": "B54",
+      "Lebensmittel!I2": "C2*D2*4.184"
+    },
+    "sharedFormulaMasters": {
+      "Drinks": [
+        {
+          "formula": "$B$3*0",
+          "masterCell": "D127",
+          "range": "D127:D140",
+          "si": 1
+        },
+        {
+          "formula": "$B$4*0",
+          "masterCell": "E127",
+          "range": "E127:E137",
+          "si": 2
+        },
+        {
+          "formula": "$B$6*0",
+          "masterCell": "G127",
+          "range": "G127:G141",
+          "si": 3
+        },
+        {
+          "formula": "$B$7*0",
+          "masterCell": "H127",
+          "range": "H127:H131",
+          "si": 4
+        },
+        {
+          "formula": "$B$8*0",
+          "masterCell": "I127",
+          "range": "I127:I134",
+          "si": 5
+        },
+        {
+          "formula": "$B$9*0",
+          "masterCell": "J127",
+          "range": "J127:J159",
+          "si": 6
+        },
+        {
+          "formula": "$B$10*0",
+          "masterCell": "K127",
+          "range": "K127:K159",
+          "si": 7
+        },
+        {
+          "formula": "$B$11*0",
+          "masterCell": "L127",
+          "range": "L127:L159",
+          "si": 8
+        },
+        {
+          "formula": "$B$12*0",
+          "masterCell": "M127",
+          "range": "M127:M159",
+          "si": 9
+        },
+        {
+          "formula": "$B$5*0",
+          "masterCell": "F129",
+          "range": "F129:F136",
+          "si": 10
+        },
+        {
+          "formula": "$B$7*0",
+          "masterCell": "H133",
+          "range": "H133:H144",
+          "si": 11
+        },
+        {
+          "formula": "$B$8*0",
+          "masterCell": "I136",
+          "range": "I136:I144",
+          "si": 12
+        },
+        {
+          "formula": "$B$5*0",
+          "masterCell": "F138",
+          "range": "F138:F145",
+          "si": 13
+        },
+        {
+          "formula": "$B$4*0",
+          "masterCell": "E139",
+          "range": "E139:E143",
+          "si": 14
+        },
+        {
+          "formula": "$B$6*0",
+          "masterCell": "G143",
+          "range": "G143:G144",
+          "si": 15
+        },
+        {
+          "formula": "$B$3*0",
+          "masterCell": "D144",
+          "range": "D144:D146",
+          "si": 16
+        },
+        {
+          "formula": "$B$4*0",
+          "masterCell": "E145",
+          "range": "E145:E147",
+          "si": 17
+        },
+        {
+          "formula": "$B$6*0",
+          "masterCell": "G146",
+          "range": "G146:G147",
+          "si": 18
+        },
+        {
+          "formula": "$B$7*0",
+          "masterCell": "H146",
+          "range": "H146:H148",
+          "si": 19
+        },
+        {
+          "formula": "$B$8*0",
+          "masterCell": "I146",
+          "range": "I146:I147",
+          "si": 20
+        },
+        {
+          "formula": "$B$5*0",
+          "masterCell": "F147",
+          "range": "F147:F148",
+          "si": 21
+        },
+        {
+          "formula": "$B$3*0",
+          "masterCell": "D148",
+          "range": "D148:D159",
+          "si": 22
+        },
+        {
+          "formula": "$B$4*0",
+          "masterCell": "E149",
+          "range": "E149:E159",
+          "si": 23
+        },
+        {
+          "formula": "$B$6*0",
+          "masterCell": "G149",
+          "range": "G149:G159",
+          "si": 24
+        },
+        {
+          "formula": "$B$5*0",
+          "masterCell": "F150",
+          "range": "F150:F159",
+          "si": 25
+        },
+        {
+          "formula": "$B$7*0",
+          "masterCell": "H150",
+          "range": "H150:H159",
+          "si": 26
+        },
+        {
+          "formula": "$B$8*B76",
+          "masterCell": "I150",
+          "range": "I150:I152",
+          "si": 27
+        },
+        {
+          "formula": "$B$8*B80",
+          "masterCell": "I153",
+          "range": "I153:I154",
+          "si": 28
+        },
+        {
+          "formula": "$B$8*0",
+          "masterCell": "I156",
+          "range": "I156:I159",
+          "si": 29
+        }
+      ],
+      "Einkaufsliste": [
+        {
+          "formula": "IF(I3>999,0.1*ROUNDUP(10*I3/IF(OR(J3=\"g\",J3=\"ml\"),1000,1),0),I3)",
+          "masterCell": "C3",
+          "range": "C3:C176",
+          "si": 1
+        },
+        {
+          "formula": "IF(I3>999,IF(J3=\"g\",\"kg\",IF(J3=\"ml\",\"L\",J3)),J3)",
+          "masterCell": "D3",
+          "range": "D3:D176",
+          "si": 2
+        },
+        {
+          "formula": "IF(H3=\"\",C3,ROUNDUP(I3/(IF(OR(J3=\"g\",J3=\"ml\"),1000,1)*H3),0)-E3)",
+          "masterCell": "F3",
+          "range": "F3:F176",
+          "si": 3
+        },
+        {
+          "formula": "K3*I3/100",
+          "masterCell": "L3",
+          "range": "L3:L197",
+          "si": 4
+        },
+        {
+          "formula": "F3*M3/IF(OR(G3=\"g\",G3=\"ml\"),1000,1)",
+          "masterCell": "N3",
+          "range": "N3:N68",
+          "si": 5
+        },
+        {
+          "formula": "SUM(O4:AR4)",
+          "masterCell": "I4",
+          "range": "I4:I176",
+          "si": 6
+        },
+        {
+          "formula": "F70*M70/IF(OR(G70=\"g\",G70=\"ml\"),1000,1)",
+          "masterCell": "N70",
+          "range": "N70:N176",
+          "si": 7
+        },
+        {
+          "formula": "IF(I177>999,I177/IF(OR(J177=\"g\",J177=\"ml\"),1000,1),I177)",
+          "masterCell": "C177",
+          "range": "C177:C199",
+          "si": 8
+        },
+        {
+          "formula": "ROUNDUP(I177/(IF(OR(J177=\"g\",J177=\"ml\"),1000,1)*H177)-E177,0)",
+          "masterCell": "F177",
+          "range": "F177:F197",
+          "si": 9
+        },
+        {
+          "formula": "IF(D177=\"L\",\"ml\",IF(D177=\"kg\",\"g\",IF(D177=\"kg\",\"g\",D177)))",
+          "masterCell": "J177",
+          "range": "J177:J197",
+          "si": 10
+        },
+        {
+          "formula": "F177*M177",
+          "masterCell": "N177",
+          "range": "N177:N197",
+          "si": 11
+        },
+        {
+          "formula": "D179",
+          "masterCell": "G179",
+          "range": "G179:G192",
+          "si": 12
+        },
+        {
+          "formula": "SUM(O194:AM194)",
+          "masterCell": "I194",
+          "range": "I194:I197",
+          "si": 13
+        },
+        {
+          "formula": "IF(I198>0,ROUNDUP(I198/(#REF!(J198)*H198)-E198,0),\"\")",
+          "masterCell": "F198",
+          "range": "F198:F199",
+          "si": 14
+        },
+        {
+          "formula": "IF(I200>0,I200/#REF!(J200),\"\")",
+          "masterCell": "C200",
+          "range": "C200:C205",
+          "si": 15
+        },
+        {
+          "formula": "IF(I229>0,I229/#REF!,\"\")",
+          "masterCell": "C229",
+          "range": "C229:C251",
+          "si": 16
+        },
+        {
+          "formula": "IF(I229>0,ROUNDUP(C229/H229-E229,0),\"\")",
+          "masterCell": "F229",
+          "range": "F229:F494",
+          "si": 17
+        },
+        {
+          "formula": "IFERROR(snack5*VLOOKUP(B229,snack5_zutaten,2,\"\"),\"\")",
+          "masterCell": "AA229",
+          "range": "AA229:AA235",
+          "si": 18
+        },
+        {
+          "formula": "IFERROR(snack6*VLOOKUP(B229,snack6_zutaten,2,\"\"),\"\")",
+          "masterCell": "AB229",
+          "range": "AB229:AB235",
+          "si": 19
+        }
+      ],
+      "Getränke": [
+        {
+          "formula": "D1",
+          "masterCell": "H1",
+          "range": "H1:H11",
+          "si": 1
+        },
+        {
+          "formula": "F4",
+          "masterCell": "G4",
+          "range": "G4:G61",
+          "si": 2
+        },
+        {
+          "formula": "D13",
+          "masterCell": "H13",
+          "range": "H13:H22",
+          "si": 3
+        },
+        {
+          "formula": "D24",
+          "masterCell": "H24",
+          "range": "H24:H61",
+          "si": 4
+        },
+        {
+          "formula": "B28*1000",
+          "masterCell": "D28",
+          "range": "D28:D41",
+          "si": 5
+        },
+        {
+          "formula": "B48*200",
+          "masterCell": "D48",
+          "range": "D48:D50",
+          "si": 6
+        },
+        {
+          "formula": "\"=\"",
+          "masterCell": "C53",
+          "range": "C53:C61",
+          "si": 7
+        },
+        {
+          "formula": "B53",
+          "masterCell": "D53",
+          "range": "D53:D61",
+          "si": 8
+        }
+      ]
+    }
+  },
+  "headline": {
+    "checks": {
+      "Willkommen!C47": {
+        "cachedValue": "7x  -  Super",
+        "cell": "Willkommen!C47",
+        "formula": "SUM('Frühstück'!B4:B5) & \"x  -  \" & IF(SUM('Frühstück'!B4:B5)=tage,\"Super\",\"???\")",
+        "value": 7
+      },
+      "Willkommen!C50": {
+        "cachedValue": "7x  -  Super",
+        "cell": "Willkommen!C50",
+        "formula": "SUM('Frühstück'!B6:B8) & \"x  -  \" & IF(ABS(SUM('Frühstück'!B6:B8)-tage)<2,\"Super\",\"???\")",
+        "value": 7
+      },
+      "Willkommen!C53": {
+        "cachedValue": "6x  -  ???",
+        "cell": "Willkommen!C53",
+        "formula": "SUM(Snacks!B2:B11) & \"x  -  \" & IF(SUM(Snacks!B2:B11)=tage,\"Super\",\"???\")",
+        "value": 6
+      },
+      "Willkommen!C56": {
+        "cachedValue": "5x  -  ???",
+        "cell": "Willkommen!C56",
+        "formula": "SUM(Abendessen!B2:B14) & \"x  -  \" & IF(SUM(Abendessen!B2:B14)=tage,\"Super\",\"???\")",
+        "value": 5
+      },
+      "Willkommen!C61": {
+        "cachedValue": "2 L - ???",
+        "cell": "Willkommen!C61",
+        "formula": "0.1*ROUND(10*SUM(Einkaufsliste!I3:I4)/1000/personen/tage,0) & \" L - \" & IF(abs(SUM(Einkaufsliste!I3:I4)/1000/personen/tage-1.6)<0.3,\"Super\",\"???\")",
+        "value": 2
+      },
+      "Willkommen!C64": {
+        "cachedValue": "1,7 Drinks - Passt",
+        "cell": "Willkommen!C64",
+        "formula": "0.1*ROUND(10*SUM(Drinks!B3:B15)/tage,0) & \" Drinks - \" & IF(SUM(Drinks!B3:B15)/tage<1,\"Auf Entzug?\",IF(SUM(Drinks!B3:B15)/tage>3,\"Ballermann?\",\"Passt\"))",
+        "value": 1.7
+      }
+    },
+    "kjPerPersonDay": {
+      "cachedValue": 10862.20779,
+      "cell": "Willkommen!C17",
+      "formula": "Einkaufsliste!L1/(personen*tage)",
+      "value": 10862.20779
+    },
+    "kjPerPersonDayExDrinksExcel": {
+      "cachedValue": 8158.731462,
+      "cell": "Willkommen!C20",
+      "formula": "C17-SUM(Einkaufsliste!L3:L27)/(personen*tage)",
+      "totalKjDerived": 514000.0821059999,
+      "value": 8158.731462
+    },
+    "priceBeveragesExWater": {
+      "cachedValue": "254 €",
+      "cell": "Willkommen!C26",
+      "formula": "ROUNDUP(SUM(Einkaufsliste!N5:N27),0)&\" €\"",
+      "value": 254
+    },
+    "priceFruitVegetablesExcelQuirk": {
+      "cachedValue": 54,
+      "cell": "Willkommen!C29",
+      "formula": "ROUNDUP(SUM(Einkaufsliste!M110:M141)&\" €\",0)",
+      "value": 54
+    },
+    "priceNonFoodExcelQuirk": {
+      "cachedValue": "41 €",
+      "cell": "Willkommen!C32",
+      "formula": "ROUNDUP(SUM(Einkaufsliste!M177:M197),0)&\" €\"",
+      "value": 41
+    },
+    "totalKj": {
+      "cachedValue": 684319.0906,
+      "cell": "Einkaufsliste!L1",
+      "formula": "SUM(L3:L193)",
+      "value": 684319.0906
+    },
+    "totalPrice": {
+      "cachedValue": 740.505,
+      "cell": "Einkaufsliste!N1",
+      "formula": "SUM(N3:N233)",
+      "value": 740.505
+    },
+    "totalPriceRoundedText": {
+      "cachedValue": "741 €",
+      "cell": "Willkommen!C23",
+      "formula": "ROUNDUP(Einkaufsliste!N1,0)&\" €\"",
+      "value": 741
+    },
+    "totalWeightKgExcel": {
+      "cachedValue": "295 kg",
+      "cell": "Willkommen!C35",
+      "formula": "ROUNDUP(1.1*SUM(Einkaufsliste!I3:I176)/1000,0)&\" kg\"",
+      "unroundedKgDerived": 294.19984,
+      "value": 295
+    },
+    "weightBeveragesKgExcel": {
+      "cachedValue": "218 kg",
+      "cell": "Willkommen!C38",
+      "formula": "ROUNDUP(1.05*SUM(Einkaufsliste!I3:I27)/1000,0)&\" kg\"",
+      "unroundedKgDerived": 217.8435,
+      "value": 218
+    },
+    "weightWaterKgExcel": {
+      "cachedValue": "134 kg",
+      "cell": "Willkommen!C41",
+      "formula": "ROUNDUP(1.05*SUM(Einkaufsliste!I3:I4)/1000,0)&\" kg\"",
+      "unroundedKgDerived": 133.1505,
+      "value": 134
+    }
+  },
+  "inputCells": {
+    "antialkoholiker": "Willkommen!B5",
+    "beverages": {
+      "aepfel": "Getränke!B55",
+      "apfelsaft": "Getränke!B29",
+      "bananen": "Getränke!B56",
+      "bier": "Getränke!B17",
+      "bier-alkoholfrei": "Getränke!B18",
+      "chips-flips-tacos-etc": "Getränke!B48",
+      "cola": "Getränke!B34",
+      "cola-light": "Getränke!B35",
+      "cookies": "Getränke!B50",
+      "erdnuesse": "Getränke!B52",
+      "fruchtsaft": "Getränke!B30",
+      "ginger-beer-ale": "Getränke!B38",
+      "karotten": "Getränke!B54",
+      "nuesse-cashews-pistazien": "Getränke!B49",
+      "orangensaft": "Getränke!B28",
+      "prosecco": "Getränke!B33",
+      "radler": "Getränke!B19",
+      "schokolade-tafel": "Getränke!B51",
+      "sprite": "Getränke!B36",
+      "sprudelwasser": "Getränke!B6",
+      "stilles-wasser": "Getränke!B5",
+      "tomatensaft": "Getränke!B31",
+      "tonic": "Getränke!B37",
+      "wein": "Getränke!B32"
+    },
+    "breakfast": {
+      "frueh1": "Frühstück!B3",
+      "frueh2": "Frühstück!B4",
+      "frueh3": "Frühstück!B5",
+      "frueh4": "Frühstück!B6",
+      "frueh5": "Frühstück!B7",
+      "frueh6": "Frühstück!B8"
+    },
+    "dinners": {
+      "abend1": "Abendessen!B2",
+      "abend10": "Abendessen!B11",
+      "abend11": "Abendessen!B12",
+      "abend12": "Abendessen!B13",
+      "abend2": "Abendessen!B3",
+      "abend3": "Abendessen!B4",
+      "abend4": "Abendessen!B5",
+      "abend5": "Abendessen!B6",
+      "abend6": "Abendessen!B7",
+      "abend7": "Abendessen!B8",
+      "abend8": "Abendessen!B9",
+      "abend9": "Abendessen!B10",
+      "restaurantbesuch": "Abendessen!B14"
+    },
+    "drinkRounds": {
+      "aperol-spritz": "Drinks!B5",
+      "bloody-mary-als-shot-mexikaner": "Drinks!B8",
+      "cuba-libre": "Drinks!B4",
+      "gin-tonic": "Drinks!B3",
+      "moscow-mule": "Drinks!B6",
+      "screwdriver": "Drinks!B7"
+    },
+    "personen": "Willkommen!B3",
+    "snacks": {
+      "snack1": "Snacks!B2",
+      "snack10": "Snacks!B11",
+      "snack2": "Snacks!B3",
+      "snack3": "Snacks!B4",
+      "snack4": "Snacks!B5",
+      "snack5": "Snacks!B6",
+      "snack6": "Snacks!B7",
+      "snack7": "Snacks!B8",
+      "snack8": "Snacks!B9",
+      "snack9": "Snacks!B10"
+    },
+    "tage": "Willkommen!B4"
+  },
+  "inputs": {
+    "antialkoholiker": 2,
+    "beverages": {
+      "aepfel": 2000,
+      "apfelsaft": 1,
+      "bananen": 2000,
+      "bier": 0.66,
+      "bier-alkoholfrei": 0.11,
+      "chips-flips-tacos-etc": 4,
+      "cola": 0,
+      "cola-light": 0,
+      "cookies": 4,
+      "erdnuesse": 2,
+      "fruchtsaft": 0,
+      "ginger-beer-ale": 0,
+      "karotten": 1000,
+      "nuesse-cashews-pistazien": 3,
+      "orangensaft": 2,
+      "prosecco": 1.4,
+      "radler": 0.33,
+      "schokolade-tafel": 5,
+      "sprite": 0,
+      "sprudelwasser": 0.5,
+      "stilles-wasser": 1.5,
+      "tomatensaft": 0,
+      "tonic": 0,
+      "wein": 1.4
+    },
+    "breakfast": {
+      "frueh1": 12,
+      "frueh2": 4,
+      "frueh3": 3,
+      "frueh4": 3,
+      "frueh5": 3,
+      "frueh6": 1
+    },
+    "dinners": {
+      "abend1": 1,
+      "abend10": 0,
+      "abend11": 0,
+      "abend12": 0,
+      "abend2": 0,
+      "abend3": 1,
+      "abend4": 1,
+      "abend5": 0,
+      "abend6": 0,
+      "abend7": 1,
+      "abend8": 0,
+      "abend9": 0,
+      "restaurantbesuch": 1
+    },
+    "drinkRounds": {
+      "aperol-spritz": 4,
+      "bloody-mary-als-shot-mexikaner": 0,
+      "cuba-libre": 4,
+      "gin-tonic": 4,
+      "moscow-mule": 0,
+      "screwdriver": 0
+    },
+    "personen": 9,
+    "snacks": {
+      "snack1": 0,
+      "snack10": 0,
+      "snack2": 1,
+      "snack3": 1,
+      "snack4": 1,
+      "snack5": 1,
+      "snack6": 0,
+      "snack7": 0,
+      "snack8": 1,
+      "snack9": 1
+    },
+    "tage": 7
+  },
+  "items": [
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 94500,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 94.8,
+        "displayUnit": "L",
+        "kaufenAls": 1.5,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 32,
+        "packLabel": "Flasche 1500ml",
+        "packs": 64,
+        "pricePerPack": 0.5,
+        "totalBasis": 94750,
+        "vorcrew": 0
+      },
+      "id": "stilles-wasser",
+      "name": "Stilles Wasser",
+      "row": 3
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 31500,
+        "drinks": 560
+      },
+      "excel": {
+        "displayAmount": 32.1,
+        "displayUnit": "L",
+        "kaufenAls": 1.5,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 13.2,
+        "packLabel": "Flasche 1500ml",
+        "packs": 22,
+        "pricePerPack": 0.6,
+        "totalBasis": 32060,
+        "vorcrew": 0
+      },
+      "id": "sprudelwasser",
+      "name": "Sprudelwasser",
+      "row": 4
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 32340,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 32.4,
+        "displayUnit": "L",
+        "kaufenAls": 0.33,
+        "kjPerBasis": 176.9832,
+        "lineKj": 57236.36688,
+        "linePrice": 68.6,
+        "packLabel": "Flasche 330ml",
+        "packs": 98,
+        "pricePerPack": 0.7,
+        "totalBasis": 32340,
+        "vorcrew": 0
+      },
+      "id": "bier",
+      "name": "Bier",
+      "row": 5
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 5390,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 5.4,
+        "displayUnit": "L",
+        "kaufenAls": 0.33,
+        "kjPerBasis": 107.1104,
+        "lineKj": 5773.25056,
+        "linePrice": 13.6,
+        "packLabel": "Flasche 330ml",
+        "packs": 17,
+        "pricePerPack": 0.8,
+        "totalBasis": 5390,
+        "vorcrew": 0
+      },
+      "id": "bier-alkoholfrei",
+      "name": "Bier Alkoholfrei",
+      "row": 6
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 16170,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 16.2,
+        "displayUnit": "L",
+        "kaufenAls": 0.33,
+        "kjPerBasis": 142.256,
+        "lineKj": 23002.7952,
+        "linePrice": 39.2,
+        "packLabel": "Flasche 330ml",
+        "packs": 49,
+        "pricePerPack": 0.8,
+        "totalBasis": 16170,
+        "vorcrew": 0
+      },
+      "id": "radler",
+      "name": "Radler",
+      "row": 7
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 2000,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 2,
+        "displayUnit": "L",
+        "kaufenAls": 1,
+        "kjPerBasis": 188.28,
+        "lineKj": 3765.6,
+        "linePrice": 3,
+        "packLabel": "Flasche 1000ml",
+        "packs": 2,
+        "pricePerPack": 1.5,
+        "totalBasis": 2000,
+        "vorcrew": 0
+      },
+      "id": "orangensaft",
+      "name": "Orangensaft",
+      "row": 8
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 1000,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "L",
+        "kaufenAls": 1,
+        "kjPerBasis": 207.108,
+        "lineKj": 2071.08,
+        "linePrice": 1.5,
+        "packLabel": "Flasche 1000ml",
+        "packs": 1,
+        "pricePerPack": 1.5,
+        "totalBasis": 1000,
+        "vorcrew": 0
+      },
+      "id": "apfelsaft",
+      "name": "Apfelsaft",
+      "row": 9
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 6.3,
+        "displayUnit": "L",
+        "kaufenAls": 1,
+        "kjPerBasis": 263.1736,
+        "lineKj": 16579.9368,
+        "linePrice": 14,
+        "packLabel": "Flasche 1000ml",
+        "packs": 7,
+        "pricePerPack": 2,
+        "totalBasis": 6300,
+        "vorcrew": 0
+      },
+      "id": "fruchtsaft",
+      "name": "Fruchtsaft",
+      "row": 10
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "ml",
+        "kaufenAls": 1,
+        "kjPerBasis": 61.0864,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Flasche 1000ml",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "tomatensaft",
+      "name": "Tomatensaft",
+      "row": 11
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 1400,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1.5,
+        "displayUnit": "L",
+        "kaufenAls": 0.7,
+        "kjPerBasis": 277.3992,
+        "lineKj": 4160.988,
+        "linePrice": 12,
+        "packLabel": "Flasche 700ml",
+        "packs": 3,
+        "pricePerPack": 4,
+        "totalBasis": 1500,
+        "vorcrew": 0
+      },
+      "id": "wein",
+      "name": "Wein",
+      "row": 12
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 1400,
+        "drinks": 2240
+      },
+      "excel": {
+        "displayAmount": 3.7,
+        "displayUnit": "L",
+        "kaufenAls": 0.7,
+        "kjPerBasis": 330.1176,
+        "lineKj": 12016.28064,
+        "linePrice": 24,
+        "packLabel": "Flasche 700ml",
+        "packs": 6,
+        "pricePerPack": 4,
+        "totalBasis": 3640,
+        "vorcrew": 0
+      },
+      "id": "prosecco",
+      "name": "Prosecco",
+      "row": 13
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 4200
+      },
+      "excel": {
+        "displayAmount": 4.2,
+        "displayUnit": "L",
+        "kaufenAls": 1,
+        "kjPerBasis": 254.3872,
+        "lineKj": 10684.2624,
+        "linePrice": 10,
+        "packLabel": "Flasche 1000ml",
+        "packs": 5,
+        "pricePerPack": 2,
+        "totalBasis": 4200,
+        "vorcrew": 0
+      },
+      "id": "cola",
+      "name": "Cola",
+      "row": 14
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "ml",
+        "kaufenAls": 0.33,
+        "kjPerBasis": 15.0624,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Flasche 330ml",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "cola-light",
+      "name": "Cola light",
+      "row": 15
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "ml",
+        "kaufenAls": 1,
+        "kjPerBasis": 174.0544,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Flasche 1000ml",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "sprite",
+      "name": "Sprite",
+      "row": 16
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 4480
+      },
+      "excel": {
+        "displayAmount": 4.5,
+        "displayUnit": "L",
+        "kaufenAls": 1,
+        "kjPerBasis": 92.048,
+        "lineKj": 4123.7504,
+        "linePrice": 10,
+        "packLabel": "Flasche 1000ml",
+        "packs": 5,
+        "pricePerPack": 2,
+        "totalBasis": 4480,
+        "vorcrew": 0
+      },
+      "id": "tonic",
+      "name": "Tonic",
+      "row": 17
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "ml",
+        "kaufenAls": 1,
+        "kjPerBasis": 133.888,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Flasche 1000ml",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "ginger-beer-ale",
+      "name": "Ginger Beer/Ale",
+      "row": 18
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 1120
+      },
+      "excel": {
+        "displayAmount": 1.2,
+        "displayUnit": "L",
+        "kaufenAls": 0.7,
+        "kjPerBasis": 774.8768,
+        "lineKj": 8678.62016,
+        "linePrice": 20,
+        "packLabel": "Flasche 700ml",
+        "packs": 2,
+        "pricePerPack": 10,
+        "totalBasis": 1120,
+        "vorcrew": 0
+      },
+      "id": "gin",
+      "name": "Gin",
+      "row": 19
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 1400
+      },
+      "excel": {
+        "displayAmount": 1.4,
+        "displayUnit": "L",
+        "kaufenAls": 0.7,
+        "kjPerBasis": 774.8768,
+        "lineKj": 10848.2752,
+        "linePrice": 20,
+        "packLabel": "Flasche 700ml",
+        "packs": 2,
+        "pricePerPack": 10,
+        "totalBasis": 1400,
+        "vorcrew": 0
+      },
+      "id": "rum",
+      "name": "Rum",
+      "row": 20
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "ml",
+        "kaufenAls": 0.7,
+        "kjPerBasis": 774.8768,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Flasche 700ml",
+        "packs": 0,
+        "pricePerPack": 10,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "wodka",
+      "name": "Wodka",
+      "row": 21
+    },
+    {
+      "basis": "ml",
+      "category": "Getränke",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 1120
+      },
+      "excel": {
+        "displayAmount": 1.2,
+        "displayUnit": "L",
+        "kaufenAls": 0.7,
+        "kjPerBasis": 1015.8752,
+        "lineKj": 11377.80224,
+        "linePrice": 18,
+        "packLabel": "Flasche 700ml",
+        "packs": 2,
+        "pricePerPack": 9,
+        "totalBasis": 1120,
+        "vorcrew": 0
+      },
+      "id": "aperol",
+      "name": "Aperol",
+      "row": 22
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 2.9,
+        "displayUnit": "kg",
+        "kaufenAls": 0.5,
+        "kjPerBasis": 1410.4264,
+        "lineKj": 40197.1524,
+        "linePrice": 6,
+        "packLabel": "Pack 500g",
+        "packs": 6,
+        "pricePerPack": 1,
+        "totalBasis": 2850,
+        "vorcrew": 0
+      },
+      "id": "pasta",
+      "name": "Pasta",
+      "row": 29
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 800,
+        "displayUnit": "g",
+        "kaufenAls": 1,
+        "kjPerBasis": 1461.4712,
+        "lineKj": 11691.7696,
+        "linePrice": 2,
+        "packLabel": "Pack 1000g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 800,
+        "vorcrew": 0
+      },
+      "id": "reis",
+      "name": "Reis",
+      "row": 30
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 500,
+        "displayUnit": "g",
+        "kaufenAls": 0.5,
+        "kjPerBasis": 1364.4024,
+        "lineKj": 6822.012,
+        "linePrice": 1,
+        "packLabel": "Pack 500g",
+        "packs": 1,
+        "pricePerPack": 1,
+        "totalBasis": 500,
+        "vorcrew": 0
+      },
+      "id": "couscous",
+      "name": "Couscous",
+      "row": 31
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 562.5,
+        "displayUnit": "g",
+        "kaufenAls": 1,
+        "kjPerBasis": 1410.4264,
+        "lineKj": 7933.6485,
+        "linePrice": 0.8,
+        "packLabel": "Pack 1000g",
+        "packs": 1,
+        "pricePerPack": 0.8,
+        "totalBasis": 562.5,
+        "vorcrew": 0
+      },
+      "id": "mehl",
+      "name": "Mehl",
+      "row": 32
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 22.5,
+        "displayUnit": "g",
+        "kaufenAls": 0.005,
+        "kjPerBasis": 651.4488,
+        "lineKj": 146.57598,
+        "linePrice": 2.5,
+        "packLabel": "Pack 5g",
+        "packs": 5,
+        "pricePerPack": 0.5,
+        "totalBasis": 22.5,
+        "vorcrew": 0
+      },
+      "id": "backpulver",
+      "name": "Backpulver",
+      "row": 33
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 784.9184,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "g",
+        "packs": 0,
+        "pricePerPack": 3,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "vollkornbrot",
+      "name": "Vollkornbrot",
+      "row": 34
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 3.6,
+        "displayUnit": "kg",
+        "kaufenAls": 0.05,
+        "kjPerBasis": 1053.9496,
+        "lineKj": 37942.1856,
+        "linePrice": 28.8,
+        "packLabel": "Pack 50g",
+        "packs": 72,
+        "pricePerPack": 0.4,
+        "totalBasis": 3600,
+        "vorcrew": 0
+      },
+      "id": "broetchen",
+      "name": "Brötchen",
+      "row": 35
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1.7,
+        "displayUnit": "kg",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 1053.9496,
+        "lineKj": 17126.681,
+        "linePrice": 9,
+        "packLabel": "Pack 200g",
+        "packs": 9,
+        "pricePerPack": 1,
+        "totalBasis": 1625,
+        "vorcrew": 0
+      },
+      "id": "baguette",
+      "name": "Baguette",
+      "row": 36
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.25,
+        "kjPerBasis": 1530.5072,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 250g",
+        "packs": 0,
+        "pricePerPack": 1,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "zwieback-knaeckebrot-o-ae",
+      "name": "Zwieback, Knäckebrot o.Ä.",
+      "row": 37
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1.1,
+        "displayUnit": "kg",
+        "kaufenAls": 1,
+        "kjPerBasis": 1424.2336,
+        "lineKj": 15381.72288,
+        "linePrice": 4,
+        "packLabel": "Pack 1000g",
+        "packs": 2,
+        "pricePerPack": 2,
+        "totalBasis": 1080,
+        "vorcrew": 0
+      },
+      "id": "muesli-div-sorten",
+      "name": "Müsli, div. Sorten",
+      "row": 38
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 810,
+        "displayUnit": "g",
+        "kaufenAls": 0.5,
+        "kjPerBasis": 1549.3352,
+        "lineKj": 12549.61512,
+        "linePrice": 3,
+        "packLabel": "Pack 500g",
+        "packs": 2,
+        "pricePerPack": 1.5,
+        "totalBasis": 810,
+        "vorcrew": 0
+      },
+      "id": "haferflocken",
+      "name": "Haferflocken",
+      "row": 39
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 810,
+        "displayUnit": "g",
+        "kaufenAls": 0.5,
+        "kjPerBasis": 1489.504,
+        "lineKj": 12064.9824,
+        "linePrice": 4,
+        "packLabel": "Pack 500g",
+        "packs": 2,
+        "pricePerPack": 2,
+        "totalBasis": 810,
+        "vorcrew": 0
+      },
+      "id": "cornflakes",
+      "name": "Cornflakes",
+      "row": 40
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 562.5,
+        "displayUnit": "g",
+        "kaufenAls": 0.5,
+        "kjPerBasis": 1461.4712,
+        "lineKj": 8220.7755,
+        "linePrice": 2,
+        "packLabel": "Pack 500g",
+        "packs": 2,
+        "pricePerPack": 1,
+        "totalBasis": 562.5,
+        "vorcrew": 0
+      },
+      "id": "milchreis",
+      "name": "Milchreis",
+      "row": 41
+    },
+    {
+      "basis": "Stück",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 18,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 56735.04,
+        "lineKj": 10212.3072,
+        "linePrice": 7.2,
+        "packLabel": "Stück a 60g",
+        "packs": 18,
+        "pricePerPack": 0.4,
+        "totalBasis": 18,
+        "vorcrew": 0
+      },
+      "id": "tortilla-wraps",
+      "name": "Tortilla Wraps",
+      "row": 42
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.5,
+        "kjPerBasis": 1401.64,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 500g",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "rote-linsen",
+      "name": "Rote Linsen",
+      "row": 43
+    },
+    {
+      "basis": "g",
+      "category": "Grundnahrungsmittel",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.5,
+        "kjPerBasis": 1385.3224,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 500g",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "quinoa",
+      "name": "Quinoa",
+      "row": 44
+    },
+    {
+      "basis": "g",
+      "category": "Snacks",
+      "contributions": {
+        "beverages": 800,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 800,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 2244.2976,
+        "lineKj": 17954.3808,
+        "linePrice": 6,
+        "packLabel": "Pack 200g",
+        "packs": 4,
+        "pricePerPack": 1.5,
+        "totalBasis": 800,
+        "vorcrew": 0
+      },
+      "id": "chips-flips-tacos-etc",
+      "name": "Chips, Flips, Tacos etc.",
+      "row": 48
+    },
+    {
+      "basis": "g",
+      "category": "Snacks",
+      "contributions": {
+        "beverages": 600,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 600,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 2244.2976,
+        "lineKj": 13465.7856,
+        "linePrice": 9,
+        "packLabel": "Pack 200g",
+        "packs": 3,
+        "pricePerPack": 3,
+        "totalBasis": 600,
+        "vorcrew": 0
+      },
+      "id": "nuesse-cashews-pistazien",
+      "name": "Nüsse (Cashews, Pistazien)",
+      "row": 49
+    },
+    {
+      "basis": "g",
+      "category": "Snacks",
+      "contributions": {
+        "beverages": 800,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 800,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 2087.816,
+        "lineKj": 16702.528,
+        "linePrice": 8,
+        "packLabel": "Pack 200g",
+        "packs": 4,
+        "pricePerPack": 2,
+        "totalBasis": 800,
+        "vorcrew": 0
+      },
+      "id": "cookies",
+      "name": "Cookies",
+      "row": 50
+    },
+    {
+      "basis": "g",
+      "category": "Snacks",
+      "contributions": {
+        "beverages": 500,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 500,
+        "displayUnit": "g",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 2247.2264,
+        "lineKj": 11236.132,
+        "linePrice": 5,
+        "packLabel": "Pack 100g",
+        "packs": 5,
+        "pricePerPack": 1,
+        "totalBasis": 500,
+        "vorcrew": 0
+      },
+      "id": "schokolade-tafel",
+      "name": "Schokolade (Tafel)",
+      "row": 51
+    },
+    {
+      "basis": "g",
+      "category": "Snacks",
+      "contributions": {
+        "beverages": 400,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 600,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 2426.3016,
+        "lineKj": 14557.8096,
+        "linePrice": 4.5,
+        "packLabel": "Pack 200g",
+        "packs": 3,
+        "pricePerPack": 1.5,
+        "totalBasis": 600,
+        "vorcrew": 0
+      },
+      "id": "erdnuesse",
+      "name": "Erdnüsse",
+      "row": 52
+    },
+    {
+      "basis": "g",
+      "category": "Snacks",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 1211.268,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "g",
+        "packs": 0,
+        "pricePerPack": null,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "obstmischung-getrocknet",
+      "name": "Obstmischung getrocknet",
+      "row": 53
+    },
+    {
+      "basis": "g",
+      "category": "Snacks",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 1248.0872,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "g",
+        "packs": 0,
+        "pricePerPack": null,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "sultaninen",
+      "name": "Sultaninen",
+      "row": 54
+    },
+    {
+      "basis": "g",
+      "category": "Snacks",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 2740.52,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "g",
+        "packs": 0,
+        "pricePerPack": null,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "walnuss",
+      "name": "Walnuß",
+      "row": 55
+    },
+    {
+      "basis": "g",
+      "category": "Snacks",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 1570.6736,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "g",
+        "packs": 0,
+        "pricePerPack": null,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "muesli-riegel",
+      "name": "Müsli-Riegel",
+      "row": 56
+    },
+    {
+      "basis": "g",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 972,
+        "displayUnit": "g",
+        "kaufenAls": 0.5,
+        "kjPerBasis": 41.84,
+        "lineKj": 406.6848,
+        "linePrice": 12,
+        "packLabel": "Pack 500g",
+        "packs": 2,
+        "pricePerPack": 6,
+        "totalBasis": 972,
+        "vorcrew": 0
+      },
+      "id": "kaffee",
+      "name": "Kaffee",
+      "row": 59
+    },
+    {
+      "basis": "g",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 450,
+        "displayUnit": "g",
+        "kaufenAls": 0.45,
+        "kjPerBasis": 1213.36,
+        "lineKj": 5460.12,
+        "linePrice": 2,
+        "packLabel": "Pack 450g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 450,
+        "vorcrew": 0
+      },
+      "id": "marmelade",
+      "name": "Marmelade",
+      "row": 60
+    },
+    {
+      "basis": "g",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 450,
+        "displayUnit": "g",
+        "kaufenAls": 0.45,
+        "kjPerBasis": 2259.36,
+        "lineKj": 10167.12,
+        "linePrice": 4,
+        "packLabel": "Pack 450g",
+        "packs": 1,
+        "pricePerPack": 4,
+        "totalBasis": 450,
+        "vorcrew": 0
+      },
+      "id": "nutella",
+      "name": "Nutella",
+      "row": 61
+    },
+    {
+      "basis": "g",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 20,
+        "displayUnit": "g",
+        "kaufenAls": 0.4,
+        "kjPerBasis": 1284.0696,
+        "lineKj": 256.81392,
+        "linePrice": 5,
+        "packLabel": "Pack 400g",
+        "packs": 1,
+        "pricePerPack": 5,
+        "totalBasis": 20,
+        "vorcrew": 0
+      },
+      "id": "honig",
+      "name": "Honig",
+      "row": 62
+    },
+    {
+      "basis": "Dosen",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 9.25,
+        "displayUnit": "Dosen",
+        "kaufenAls": 1,
+        "kjPerBasis": 24434.56,
+        "lineKj": 2260.1968,
+        "linePrice": 10,
+        "packLabel": "Dosen a 400g",
+        "packs": 10,
+        "pricePerPack": 1,
+        "totalBasis": 9.25,
+        "vorcrew": 0
+      },
+      "id": "tomaten-konserve",
+      "name": "Tomaten Konserve",
+      "row": 63
+    },
+    {
+      "basis": "Dosen",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 2,
+        "displayUnit": "Dosen",
+        "kaufenAls": 1,
+        "kjPerBasis": 79286.8,
+        "lineKj": 1585.736,
+        "linePrice": 2,
+        "packLabel": "Dosen a 250g",
+        "packs": 2,
+        "pricePerPack": 1,
+        "totalBasis": 2,
+        "vorcrew": 0
+      },
+      "id": "mais-konserve",
+      "name": "Mais Konserve",
+      "row": 64
+    },
+    {
+      "basis": "Dosen",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 2,
+        "displayUnit": "Dosen",
+        "kaufenAls": 1,
+        "kjPerBasis": 65584.2,
+        "lineKj": 1311.684,
+        "linePrice": 2,
+        "packLabel": "Dosen a 250g",
+        "packs": 2,
+        "pricePerPack": 1,
+        "totalBasis": 2,
+        "vorcrew": 0
+      },
+      "id": "kidney-bohnen-konserve",
+      "name": "Kidney-Bohnen Konserve",
+      "row": 65
+    },
+    {
+      "basis": "Dosen",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Dosen",
+        "kaufenAls": 1,
+        "kjPerBasis": 218153.76,
+        "lineKj": 2181.5376,
+        "linePrice": 1.5,
+        "packLabel": "Dosen a 150g",
+        "packs": 1,
+        "pricePerPack": 1.5,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "thunfisch-konserve-in-oel",
+      "name": "Thunfisch Konserve in Öl",
+      "row": 66
+    },
+    {
+      "basis": "g",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 300,
+        "displayUnit": "g",
+        "kaufenAls": 0.3,
+        "kjPerBasis": 600.404,
+        "lineKj": 1801.212,
+        "linePrice": 2,
+        "packLabel": "Pack 300g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 300,
+        "vorcrew": 0
+      },
+      "id": "oliven",
+      "name": "Oliven",
+      "row": 67
+    },
+    {
+      "basis": "g",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.3,
+        "kjPerBasis": 1380.72,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 300g",
+        "packs": 0,
+        "pricePerPack": 3,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "antipasti-gefuellte-pepperoni",
+      "name": "Antipasti (gefüllte Pepperoni)",
+      "row": 68
+    },
+    {
+      "basis": "g",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 1485.32,
+        "lineKj": 0,
+        "linePrice": 3,
+        "packLabel": "Pack 200g",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "pesto",
+      "name": "Pesto",
+      "row": 69
+    },
+    {
+      "basis": "g",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1.2,
+        "displayUnit": "kg",
+        "kaufenAls": 0.7,
+        "kjPerBasis": 358.1504,
+        "lineKj": 4029.192,
+        "linePrice": 2.6,
+        "packLabel": "Pack 700g",
+        "packs": 2,
+        "pricePerPack": 1.3,
+        "totalBasis": 1125,
+        "vorcrew": 0
+      },
+      "id": "apfelmus",
+      "name": "Apfelmus",
+      "row": 70
+    },
+    {
+      "basis": "g",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 50,
+        "displayUnit": "g",
+        "kaufenAls": 0.25,
+        "kjPerBasis": 309.1976,
+        "lineKj": 154.5988,
+        "linePrice": 1,
+        "packLabel": "Pack 250g",
+        "packs": 1,
+        "pricePerPack": 1,
+        "totalBasis": 50,
+        "vorcrew": 0
+      },
+      "id": "tomatenmark",
+      "name": "Tomatenmark",
+      "row": 71
+    },
+    {
+      "basis": "g",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 300,
+        "displayUnit": "g",
+        "kaufenAls": 0.3,
+        "kjPerBasis": 878.64,
+        "lineKj": 2635.92,
+        "linePrice": 2,
+        "packLabel": "Pack 300g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 300,
+        "vorcrew": 0
+      },
+      "id": "tomaten-getrocknet",
+      "name": "Tomaten getrocknet",
+      "row": 72
+    },
+    {
+      "basis": "Dosen",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 2,
+        "displayUnit": "Dosen",
+        "kaufenAls": 1,
+        "kjPerBasis": 379907.2,
+        "lineKj": 7598.144,
+        "linePrice": 2,
+        "packLabel": "Dosen a 400g",
+        "packs": 2,
+        "pricePerPack": 1,
+        "totalBasis": 2,
+        "vorcrew": 0
+      },
+      "id": "kokosmilch",
+      "name": "Kokosmilch",
+      "row": 73
+    },
+    {
+      "basis": "Dosen",
+      "category": "Konserven",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 5,
+        "displayUnit": "Dosen",
+        "kaufenAls": 1,
+        "kjPerBasis": 115060,
+        "lineKj": 5753,
+        "linePrice": 5,
+        "packLabel": "Dosen a 250g",
+        "packs": 5,
+        "pricePerPack": 1,
+        "totalBasis": 5,
+        "vorcrew": 0
+      },
+      "id": "kichererbsen-konserve",
+      "name": "Kichererbsen Konserve",
+      "row": 74
+    },
+    {
+      "basis": "ml",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 9.1,
+        "displayUnit": "L",
+        "kaufenAls": null,
+        "kjPerBasis": 251.04,
+        "lineKj": 22706.568,
+        "linePrice": 9.1,
+        "packLabel": "L",
+        "packs": 9.1,
+        "pricePerPack": 1,
+        "totalBasis": 9045,
+        "vorcrew": 0
+      },
+      "id": "h-milch",
+      "name": "H-Milch",
+      "row": 79
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 810,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 1528.4152,
+        "lineKj": 12380.16312,
+        "linePrice": 12.5,
+        "packLabel": "Pack 200g",
+        "packs": 5,
+        "pricePerPack": 2.5,
+        "totalBasis": 810,
+        "vorcrew": 0
+      },
+      "id": "kaeseaufschnitt",
+      "name": "Käseaufschnitt",
+      "row": 80
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 180,
+        "displayUnit": "g",
+        "kaufenAls": 0.4,
+        "kjPerBasis": 1528.4152,
+        "lineKj": 2751.14736,
+        "linePrice": 5,
+        "packLabel": "Pack 400g",
+        "packs": 1,
+        "pricePerPack": 5,
+        "totalBasis": 180,
+        "vorcrew": 0
+      },
+      "id": "kaese-am-stueck",
+      "name": "Käse am Stück",
+      "row": 81
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 450,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 1528.4152,
+        "lineKj": 6877.8684,
+        "linePrice": 15,
+        "packLabel": "Pack 200g",
+        "packs": 3,
+        "pricePerPack": 5,
+        "totalBasis": 450,
+        "vorcrew": 0
+      },
+      "id": "kaese-gerieben",
+      "name": "Käse gerieben",
+      "row": 82
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1.4,
+        "displayUnit": "kg",
+        "kaufenAls": 0.25,
+        "kjPerBasis": 990.7712,
+        "lineKj": 13375.4112,
+        "linePrice": 12,
+        "packLabel": "Pack 250g",
+        "packs": 6,
+        "pricePerPack": 2,
+        "totalBasis": 1350,
+        "vorcrew": 0
+      },
+      "id": "feta",
+      "name": "Feta",
+      "row": 83
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 360,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 1178.2144,
+        "lineKj": 4241.57184,
+        "linePrice": 4,
+        "packLabel": "Pack 200g",
+        "packs": 2,
+        "pricePerPack": 2,
+        "totalBasis": 360,
+        "vorcrew": 0
+      },
+      "id": "frischkaese",
+      "name": "Frischkäse",
+      "row": 84
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 360,
+        "displayUnit": "g",
+        "kaufenAls": 0.25,
+        "kjPerBasis": 3104.1096,
+        "lineKj": 11174.79456,
+        "linePrice": 6,
+        "packLabel": "Pack 250g",
+        "packs": 2,
+        "pricePerPack": 3,
+        "totalBasis": 360,
+        "vorcrew": 0
+      },
+      "id": "butter",
+      "name": "Butter",
+      "row": 85
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.25,
+        "kjPerBasis": 418.4,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 250g",
+        "packs": 0,
+        "pricePerPack": 1,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "quark",
+      "name": "Quark",
+      "row": 86
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 4.3,
+        "displayUnit": "kg",
+        "kaufenAls": 1,
+        "kjPerBasis": 275.3072,
+        "lineKj": 11838.2096,
+        "linePrice": 10,
+        "packLabel": "Pack 1000g",
+        "packs": 5,
+        "pricePerPack": 2,
+        "totalBasis": 4300,
+        "vorcrew": 0
+      },
+      "id": "joghurt",
+      "name": "Joghurt",
+      "row": 87
+    },
+    {
+      "basis": "Stück",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 38.25,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 20920,
+        "lineKj": 8001.9,
+        "linePrice": 11.7,
+        "packLabel": "Stück a 50g",
+        "packs": 39,
+        "pricePerPack": 0.3,
+        "totalBasis": 38.25,
+        "vorcrew": 0
+      },
+      "id": "eier",
+      "name": "Eier",
+      "row": 88
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 400,
+        "displayUnit": "g",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 1066.92,
+        "lineKj": 4267.68,
+        "linePrice": 4,
+        "packLabel": "Pack 100g",
+        "packs": 4,
+        "pricePerPack": 1,
+        "totalBasis": 400,
+        "vorcrew": 0
+      },
+      "id": "mozzarella",
+      "name": "Mozzarella",
+      "row": 89
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 1843.8888,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 200g",
+        "packs": 0,
+        "pricePerPack": 4,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "parmesan",
+      "name": "Parmesan",
+      "row": 90
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 1635.5256,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 200g",
+        "packs": 0,
+        "pricePerPack": 1,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "creme-fraiche",
+      "name": "Creme Fraiche",
+      "row": 91
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.4,
+        "kjPerBasis": 990.7712,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 400g",
+        "packs": 0,
+        "pricePerPack": 3,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "halloumi",
+      "name": "Halloumi",
+      "row": 92
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 900,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 422.584,
+        "lineKj": 3803.256,
+        "linePrice": 1.8,
+        "packLabel": "g",
+        "packs": 900,
+        "pricePerPack": 2,
+        "totalBasis": 900,
+        "vorcrew": 0
+      },
+      "id": "tzatziki",
+      "name": "Tzatziki",
+      "row": 93
+    },
+    {
+      "basis": "g",
+      "category": "Molkereiprodukte",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 400,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 855.628,
+        "lineKj": 3422.512,
+        "linePrice": 2,
+        "packLabel": "Pack 200g",
+        "packs": 2,
+        "pricePerPack": 1,
+        "totalBasis": 400,
+        "vorcrew": 0
+      },
+      "id": "saure-sahne",
+      "name": "Saure Sahne",
+      "row": 94
+    },
+    {
+      "basis": "g",
+      "category": "Fleisch- und Wurstwaren",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 180,
+        "displayUnit": "g",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 1778.6184,
+        "lineKj": 3201.51312,
+        "linePrice": 0,
+        "packLabel": "Pack 100g",
+        "packs": 2,
+        "pricePerPack": null,
+        "totalBasis": 180,
+        "vorcrew": 0
+      },
+      "id": "salami",
+      "name": "Salami",
+      "row": 98
+    },
+    {
+      "basis": "g",
+      "category": "Fleisch- und Wurstwaren",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 540,
+        "displayUnit": "g",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 1213.36,
+        "lineKj": 6552.144,
+        "linePrice": 9,
+        "packLabel": "Pack 100g",
+        "packs": 6,
+        "pricePerPack": 1.5,
+        "totalBasis": 540,
+        "vorcrew": 0
+      },
+      "id": "schinken-luftgetrocknet",
+      "name": "Schinken, luftgetrocknet",
+      "row": 99
+    },
+    {
+      "basis": "g",
+      "category": "Fleisch- und Wurstwaren",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 270,
+        "displayUnit": "g",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 2920.8504,
+        "lineKj": 7886.29608,
+        "linePrice": 4.5,
+        "packLabel": "Pack 100g",
+        "packs": 3,
+        "pricePerPack": 1.5,
+        "totalBasis": 270,
+        "vorcrew": 0
+      },
+      "id": "bacon",
+      "name": "Bacon",
+      "row": 100
+    },
+    {
+      "basis": "g",
+      "category": "Fleisch- und Wurstwaren",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 1002.068,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "g",
+        "packs": 0,
+        "pricePerPack": 8,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "hackfleisch",
+      "name": "Hackfleisch",
+      "row": 101
+    },
+    {
+      "basis": "g",
+      "category": "Fleisch- und Wurstwaren",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 897.8864,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 100g",
+        "packs": 0,
+        "pricePerPack": 10,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "haehnchen",
+      "name": "Hähnchen",
+      "row": 102
+    },
+    {
+      "basis": "g",
+      "category": "Fleisch- und Wurstwaren",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 755.6304,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 100g",
+        "packs": 0,
+        "pricePerPack": 12,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "rindfleisch",
+      "name": "Rindfleisch",
+      "row": 103
+    },
+    {
+      "basis": "g",
+      "category": "Fleisch- und Wurstwaren",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 360,
+        "displayUnit": "g",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 1213.36,
+        "lineKj": 4368.096,
+        "linePrice": 6,
+        "packLabel": "Pack 100g",
+        "packs": 4,
+        "pricePerPack": 1.5,
+        "totalBasis": 360,
+        "vorcrew": 0
+      },
+      "id": "parmaschinken",
+      "name": "Parmaschinken",
+      "row": 104
+    },
+    {
+      "basis": "g",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 294.1352,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "g",
+        "packs": 0,
+        "pricePerPack": 1.5,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "kartoffeln",
+      "name": "Kartoffeln",
+      "row": 111
+    },
+    {
+      "basis": "g",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 3.7,
+        "displayUnit": "kg",
+        "kaufenAls": null,
+        "kjPerBasis": 73.22,
+        "lineKj": 2654.225,
+        "linePrice": 7.4,
+        "packLabel": "kg",
+        "packs": 3.7,
+        "pricePerPack": 2,
+        "totalBasis": 3625,
+        "vorcrew": 0
+      },
+      "id": "tomaten",
+      "name": "Tomaten",
+      "row": 112
+    },
+    {
+      "basis": "Stück",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0.56
+      },
+      "excel": {
+        "displayAmount": 6.56,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 20417.92,
+        "lineKj": 1339.415552,
+        "linePrice": 9.1,
+        "packLabel": "Stück a 400g",
+        "packs": 7,
+        "pricePerPack": 1.3,
+        "totalBasis": 6.56,
+        "vorcrew": 0
+      },
+      "id": "gurken",
+      "name": "Gurken",
+      "row": 113
+    },
+    {
+      "basis": "Stück",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 16568.64,
+        "lineKj": 165.6864,
+        "linePrice": 4,
+        "packLabel": "Stück a 300g",
+        "packs": 1,
+        "pricePerPack": 4,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "salat",
+      "name": "Salat",
+      "row": 114
+    },
+    {
+      "basis": "g",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1.3,
+        "displayUnit": "kg",
+        "kaufenAls": null,
+        "kjPerBasis": 153.9712,
+        "lineKj": 2001.6256,
+        "linePrice": 3.9,
+        "packLabel": "kg",
+        "packs": 1.3,
+        "pricePerPack": 3,
+        "totalBasis": 1300,
+        "vorcrew": 0
+      },
+      "id": "paprika",
+      "name": "Paprika",
+      "row": 115
+    },
+    {
+      "basis": "g",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 1000,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1.7,
+        "displayUnit": "kg",
+        "kaufenAls": null,
+        "kjPerBasis": 107.9472,
+        "lineKj": 1835.1024,
+        "linePrice": 5.1,
+        "packLabel": "kg",
+        "packs": 1.7,
+        "pricePerPack": 3,
+        "totalBasis": 1700,
+        "vorcrew": 0
+      },
+      "id": "karotten",
+      "name": "Karotten",
+      "row": 116
+    },
+    {
+      "basis": "g",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1.3,
+        "displayUnit": "kg",
+        "kaufenAls": null,
+        "kjPerBasis": 117.152,
+        "lineKj": 1409.33856,
+        "linePrice": 2.6,
+        "packLabel": "kg",
+        "packs": 1.3,
+        "pricePerPack": 2,
+        "totalBasis": 1203,
+        "vorcrew": 0
+      },
+      "id": "zwiebeln",
+      "name": "Zwiebeln",
+      "row": 117
+    },
+    {
+      "basis": "g",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 100,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 593.7096,
+        "lineKj": 593.7096,
+        "linePrice": 0.2,
+        "packLabel": "g",
+        "packs": 100,
+        "pricePerPack": 2,
+        "totalBasis": 100,
+        "vorcrew": 0
+      },
+      "id": "knoblauch",
+      "name": "Knoblauch",
+      "row": 118
+    },
+    {
+      "basis": "g",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 200,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 73.22,
+        "lineKj": 146.44,
+        "linePrice": 0.2,
+        "packLabel": "g",
+        "packs": 200,
+        "pricePerPack": 1,
+        "totalBasis": 200,
+        "vorcrew": 0
+      },
+      "id": "aubergine",
+      "name": "Aubergine",
+      "row": 119
+    },
+    {
+      "basis": "g",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 800,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 79.9144,
+        "lineKj": 639.3152,
+        "linePrice": 0.8,
+        "packLabel": "g",
+        "packs": 800,
+        "pricePerPack": 1,
+        "totalBasis": 800,
+        "vorcrew": 0
+      },
+      "id": "zucchini",
+      "name": "Zucchini",
+      "row": 120
+    },
+    {
+      "basis": "g",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 55.2288,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "g",
+        "packs": 0,
+        "pricePerPack": 1.5,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "rucola",
+      "name": "Rucola",
+      "row": 121
+    },
+    {
+      "basis": "Stück",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 2,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 42676.8,
+        "lineKj": 853.536,
+        "linePrice": 3,
+        "packLabel": "Stück a 300g",
+        "packs": 2,
+        "pricePerPack": 1.5,
+        "totalBasis": 2,
+        "vorcrew": 0
+      },
+      "id": "brokkoli",
+      "name": "Brokkoli",
+      "row": 122
+    },
+    {
+      "basis": "g",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 230.12,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "g",
+        "packs": 0,
+        "pricePerPack": 5,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "sojasprossen",
+      "name": "Sojasprossen",
+      "row": 123
+    },
+    {
+      "basis": "g",
+      "category": "Gemüse",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 30,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 217.1496,
+        "lineKj": 65.14488,
+        "linePrice": 0,
+        "packLabel": "g",
+        "packs": 30,
+        "pricePerPack": null,
+        "totalBasis": 30,
+        "vorcrew": 0
+      },
+      "id": "ingwer",
+      "name": "Ingwer",
+      "row": 124
+    },
+    {
+      "basis": "g",
+      "category": "Obst",
+      "contributions": {
+        "beverages": 2000,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 3.4,
+        "displayUnit": "kg",
+        "kaufenAls": null,
+        "kjPerBasis": 217.1496,
+        "lineKj": 7274.5116,
+        "linePrice": 10.2,
+        "packLabel": "kg",
+        "packs": 3.4,
+        "pricePerPack": 3,
+        "totalBasis": 3350,
+        "vorcrew": 0
+      },
+      "id": "aepfel",
+      "name": "Äpfel",
+      "row": 128
+    },
+    {
+      "basis": "g",
+      "category": "Obst",
+      "contributions": {
+        "beverages": 2000,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 2.9,
+        "displayUnit": "kg",
+        "kaufenAls": null,
+        "kjPerBasis": 398.3168,
+        "lineKj": 11192.70208,
+        "linePrice": 4.35,
+        "packLabel": "kg",
+        "packs": 2.9,
+        "pricePerPack": 1.5,
+        "totalBasis": 2810,
+        "vorcrew": 0
+      },
+      "id": "bananen",
+      "name": "Bananen",
+      "row": 129
+    },
+    {
+      "basis": "g",
+      "category": "Obst",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 810,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 297.4824,
+        "lineKj": 2409.60744,
+        "linePrice": 2.025,
+        "packLabel": "g",
+        "packs": 810,
+        "pricePerPack": 2.5,
+        "totalBasis": 810,
+        "vorcrew": 0
+      },
+      "id": "weintrauben",
+      "name": "Weintrauben",
+      "row": 130
+    },
+    {
+      "basis": "g",
+      "category": "Obst",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 560
+      },
+      "excel": {
+        "displayAmount": 2,
+        "displayUnit": "kg",
+        "kaufenAls": null,
+        "kjPerBasis": 197.0664,
+        "lineKj": 3763.96824,
+        "linePrice": 6,
+        "packLabel": "kg",
+        "packs": 2,
+        "pricePerPack": 3,
+        "totalBasis": 1910,
+        "vorcrew": 0
+      },
+      "id": "orangen",
+      "name": "Orangen",
+      "row": 131
+    },
+    {
+      "basis": "Stück",
+      "category": "Obst",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 19706.64,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Stück a 100g",
+        "packs": 0,
+        "pricePerPack": 0.5,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "zitronen",
+      "name": "Zitronen",
+      "row": 132
+    },
+    {
+      "basis": "Stück",
+      "category": "Obst",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 14
+      },
+      "excel": {
+        "displayAmount": 14,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 9853.32,
+        "lineKj": 1379.4648,
+        "linePrice": 5.6,
+        "packLabel": "Stück a 50g",
+        "packs": 14,
+        "pricePerPack": 0.4,
+        "totalBasis": 14,
+        "vorcrew": 0
+      },
+      "id": "limetten",
+      "name": "Limetten",
+      "row": 133
+    },
+    {
+      "basis": "Stück",
+      "category": "Obst",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1.54,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 480741.6,
+        "lineKj": 7403.42064,
+        "linePrice": 12,
+        "packLabel": "Stück a 3000g",
+        "packs": 2,
+        "pricePerPack": 6,
+        "totalBasis": 1.54,
+        "vorcrew": 0
+      },
+      "id": "wassermelone",
+      "name": "Wassermelone",
+      "row": 134
+    },
+    {
+      "basis": "Stück",
+      "category": "Obst",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 2.25,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 347062.8,
+        "lineKj": 7808.913,
+        "linePrice": 6,
+        "packLabel": "Stück a 1500g",
+        "packs": 3,
+        "pricePerPack": 2,
+        "totalBasis": 2.25,
+        "vorcrew": 0
+      },
+      "id": "galia-oder-honigmelone",
+      "name": "Galia- oder Honigmelone",
+      "row": 135
+    },
+    {
+      "basis": "Stück",
+      "category": "Obst",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 4.8,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 182004,
+        "lineKj": 8736.192,
+        "linePrice": 5,
+        "packLabel": "Stück a 200g",
+        "packs": 5,
+        "pricePerPack": 1,
+        "totalBasis": 4.8,
+        "vorcrew": 0
+      },
+      "id": "avocado",
+      "name": "Avocado",
+      "row": 136
+    },
+    {
+      "basis": "g",
+      "category": "Obst",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 810,
+        "displayUnit": "g",
+        "kaufenAls": null,
+        "kjPerBasis": 246.4376,
+        "lineKj": 1996.14456,
+        "linePrice": 2.43,
+        "packLabel": "g",
+        "packs": 810,
+        "pricePerPack": 3,
+        "totalBasis": 810,
+        "vorcrew": 0
+      },
+      "id": "ananas",
+      "name": "Ananas",
+      "row": 137
+    },
+    {
+      "basis": "Stück",
+      "category": "Obst",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 126147.6,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Stück a 500g",
+        "packs": 0,
+        "pricePerPack": 1.5,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "mango",
+      "name": "Mango",
+      "row": 138
+    },
+    {
+      "basis": "ml",
+      "category": "Öl und Saucen",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 208.5,
+        "displayUnit": "ml",
+        "kaufenAls": 1,
+        "kjPerBasis": 3696.564,
+        "lineKj": 7707.33594,
+        "linePrice": 3,
+        "packLabel": "Flasche 1000ml",
+        "packs": 1,
+        "pricePerPack": 3,
+        "totalBasis": 208.5,
+        "vorcrew": 0
+      },
+      "id": "sonnenblumenoel",
+      "name": "Sonnenblumenöl",
+      "row": 143
+    },
+    {
+      "basis": "ml",
+      "category": "Öl und Saucen",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 245,
+        "displayUnit": "ml",
+        "kaufenAls": 0.7,
+        "kjPerBasis": 3692.38,
+        "lineKj": 9046.331,
+        "linePrice": 4,
+        "packLabel": "Flasche 700ml",
+        "packs": 1,
+        "pricePerPack": 4,
+        "totalBasis": 245,
+        "vorcrew": 0
+      },
+      "id": "olivenoel",
+      "name": "Olivenöl",
+      "row": 144
+    },
+    {
+      "basis": "g",
+      "category": "Öl und Saucen",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 80,
+        "displayUnit": "g",
+        "kaufenAls": 0.5,
+        "kjPerBasis": 276.144,
+        "lineKj": 220.9152,
+        "linePrice": 2,
+        "packLabel": "Pack 500g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 80,
+        "vorcrew": 0
+      },
+      "id": "balsamico-essig",
+      "name": "Balsamico-Essig",
+      "row": 145
+    },
+    {
+      "basis": "g",
+      "category": "Öl und Saucen",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.4,
+        "kjPerBasis": 460.24,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 400g",
+        "packs": 0,
+        "pricePerPack": 1,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "tomatenketchup",
+      "name": "Tomatenketchup",
+      "row": 146
+    },
+    {
+      "basis": "ml",
+      "category": "Öl und Saucen",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 50,
+        "displayUnit": "ml",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 294.1352,
+        "lineKj": 147.0676,
+        "linePrice": 3,
+        "packLabel": "Flasche 200ml",
+        "packs": 1,
+        "pricePerPack": 3,
+        "totalBasis": 50,
+        "vorcrew": 0
+      },
+      "id": "sojasauce",
+      "name": "Sojasauce",
+      "row": 147
+    },
+    {
+      "basis": "g",
+      "category": "Öl und Saucen",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 361.4976,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 200g",
+        "packs": 0,
+        "pricePerPack": 1,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "senf",
+      "name": "Senf",
+      "row": 148
+    },
+    {
+      "basis": "g",
+      "category": "Öl und Saucen",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 53.5,
+        "displayUnit": "g",
+        "kaufenAls": 0.5,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 1,
+        "packLabel": "Pack 500g",
+        "packs": 1,
+        "pricePerPack": 1,
+        "totalBasis": 53.5,
+        "vorcrew": 0
+      },
+      "id": "salz",
+      "name": "Salz",
+      "row": 149
+    },
+    {
+      "basis": "g",
+      "category": "Öl und Saucen",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 95,
+        "displayUnit": "g",
+        "kaufenAls": 1,
+        "kjPerBasis": 1698.704,
+        "lineKj": 1613.7688,
+        "linePrice": 2,
+        "packLabel": "Pack 1000g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 95,
+        "vorcrew": 0
+      },
+      "id": "zucker",
+      "name": "Zucker",
+      "row": 150
+    },
+    {
+      "basis": "ml",
+      "category": "Öl und Saucen",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 200,
+        "displayUnit": "ml",
+        "kaufenAls": 0.2,
+        "kjPerBasis": 1635.5256,
+        "lineKj": 3271.0512,
+        "linePrice": 2,
+        "packLabel": "Flasche 200ml",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 200,
+        "vorcrew": 0
+      },
+      "id": "salsa-sauce",
+      "name": "Salsa-Sauce",
+      "row": 151
+    },
+    {
+      "basis": "ml",
+      "category": "Öl und Saucen",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "ml",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 460.24,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Flasche 100ml",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "worcestersauce",
+      "name": "Worcestersauce",
+      "row": 152
+    },
+    {
+      "basis": "ml",
+      "category": "Öl und Saucen",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "ml",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 460.24,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Flasche 100ml",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "tabasco-sauce",
+      "name": "Tabasco-Sauce",
+      "row": 153
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 30,
+        "displayUnit": "g",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 939.7264,
+        "lineKj": 281.91792,
+        "linePrice": 2,
+        "packLabel": "Pack 100g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 30,
+        "vorcrew": 0
+      },
+      "id": "gemuesebruehe",
+      "name": "Gemüsebrühe",
+      "row": 158
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 21,
+        "displayUnit": "g",
+        "kaufenAls": 0.05,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Pack 50g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 21,
+        "vorcrew": 0
+      },
+      "id": "pfeffer",
+      "name": "Pfeffer",
+      "row": 159
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 10,
+        "displayUnit": "g",
+        "kaufenAls": 0.05,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Pack 50g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 10,
+        "vorcrew": 0
+      },
+      "id": "chilipulver",
+      "name": "Chilipulver",
+      "row": 160
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 5,
+        "displayUnit": "g",
+        "kaufenAls": 0.05,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Pack 50g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 5,
+        "vorcrew": 0
+      },
+      "id": "paprikapulver",
+      "name": "Paprikapulver",
+      "row": 161
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.05,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 50g",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "kuemmel",
+      "name": "Kümmel",
+      "row": 162
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 20,
+        "displayUnit": "g",
+        "kaufenAls": 0.05,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Pack 50g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 20,
+        "vorcrew": 0
+      },
+      "id": "currypulver",
+      "name": "Currypulver",
+      "row": 163
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 3,
+        "displayUnit": "g",
+        "kaufenAls": 0.05,
+        "kjPerBasis": 4.184,
+        "lineKj": 0.12552,
+        "linePrice": 2,
+        "packLabel": "Pack 50g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 3,
+        "vorcrew": 0
+      },
+      "id": "oregano",
+      "name": "Oregano",
+      "row": 164
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 4,
+        "displayUnit": "g",
+        "kaufenAls": 0.05,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Pack 50g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 4,
+        "vorcrew": 0
+      },
+      "id": "thymian",
+      "name": "Thymian",
+      "row": 165
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.05,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 50g",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "rosmarin",
+      "name": "Rosmarin",
+      "row": 166
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 0,
+        "displayUnit": "g",
+        "kaufenAls": 0.05,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 0,
+        "packLabel": "Pack 50g",
+        "packs": 0,
+        "pricePerPack": 2,
+        "totalBasis": 0,
+        "vorcrew": 0
+      },
+      "id": "schnittlauch",
+      "name": "Schnittlauch",
+      "row": 167
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 23,
+        "displayUnit": "g",
+        "kaufenAls": 0.05,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Pack 50g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 23,
+        "vorcrew": 0
+      },
+      "id": "basilikum",
+      "name": "Basilikum",
+      "row": 168
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 50,
+        "displayUnit": "g",
+        "kaufenAls": 0.1,
+        "kjPerBasis": 2410.4024,
+        "lineKj": 1205.2012,
+        "linePrice": 2,
+        "packLabel": "Pack 100g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 50,
+        "vorcrew": 0
+      },
+      "id": "pinienkerne",
+      "name": "Pinienkerne",
+      "row": 169
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 18,
+        "displayUnit": "g",
+        "kaufenAls": 1,
+        "kjPerBasis": 1004.16,
+        "lineKj": 180.7488,
+        "linePrice": 2,
+        "packLabel": "Pack 1000g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 18,
+        "vorcrew": 0
+      },
+      "id": "zimt",
+      "name": "Zimt",
+      "row": 170
+    },
+    {
+      "basis": "g",
+      "category": "Gewürze",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 16.25,
+        "displayUnit": "g",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Pack 1000g",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 16.25,
+        "vorcrew": 0
+      },
+      "id": "kraeuter-der-provence",
+      "name": "Kräuter der Provence",
+      "row": 171
+    },
+    {
+      "basis": "Pkg",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Pkg",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Pack",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "kaffeefilter",
+      "name": "Kaffeefilter",
+      "row": 178
+    },
+    {
+      "basis": "Rollen",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Rollen",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 3,
+        "packLabel": "Rollen",
+        "packs": 1,
+        "pricePerPack": 3,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "kuechenpapier",
+      "name": "Küchenpapier",
+      "row": 179
+    },
+    {
+      "basis": "Rollen",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Rollen",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 4,
+        "packLabel": "Rollen",
+        "packs": 1,
+        "pricePerPack": 4,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "toilettenpapier",
+      "name": "Toilettenpapier",
+      "row": 180
+    },
+    {
+      "basis": "Rollen",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Rollen",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 3,
+        "packLabel": "Rollen",
+        "packs": 1,
+        "pricePerPack": 3,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "alufolie",
+      "name": "Alufolie",
+      "row": 181
+    },
+    {
+      "basis": "Rollen",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Rollen",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Rollen",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "frischhaltefolie",
+      "name": "Frischhaltefolie",
+      "row": 182
+    },
+    {
+      "basis": "Rollen",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Rollen",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Rollen",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "backpapier",
+      "name": "Backpapier",
+      "row": 183
+    },
+    {
+      "basis": "Rollen",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Rollen",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Rollen",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "muellsaecke-klein",
+      "name": "Müllsäcke klein",
+      "row": 184
+    },
+    {
+      "basis": "Rollen",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Rollen",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 3,
+        "packLabel": "Rollen",
+        "packs": 1,
+        "pricePerPack": 3,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "muellsaecke-gross",
+      "name": "Müllsäcke groß",
+      "row": 185
+    },
+    {
+      "basis": "Spender",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Spender",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Spender",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "fluessigseife",
+      "name": "Flüssigseife",
+      "row": 186
+    },
+    {
+      "basis": "Flasche",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Flasche",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Flasche",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "spuelmittel",
+      "name": "Spülmittel",
+      "row": 187
+    },
+    {
+      "basis": "Stück",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Stück",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "geschirrschwamm",
+      "name": "Geschirrschwamm",
+      "row": 188
+    },
+    {
+      "basis": "Stück",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 2,
+        "packLabel": "Stück",
+        "packs": 1,
+        "pricePerPack": 2,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "topfschrubber",
+      "name": "Topfschrubber",
+      "row": 189
+    },
+    {
+      "basis": "Stück",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 4,
+        "packLabel": "Stück",
+        "packs": 1,
+        "pricePerPack": 4,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "geschirrtuecker",
+      "name": "Geschirrtücker",
+      "row": 190
+    },
+    {
+      "basis": "Stück",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 4,
+        "packLabel": "Stück",
+        "packs": 1,
+        "pricePerPack": 4,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "tupperdosen",
+      "name": "Tupperdosen",
+      "row": 191
+    },
+    {
+      "basis": "Stück",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Stück",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 3,
+        "packLabel": "Stück",
+        "packs": 1,
+        "pricePerPack": 3,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "feuerzeug-lang",
+      "name": "Feuerzeug, lang",
+      "row": 192
+    },
+    {
+      "basis": "Pkg",
+      "category": "Non-Food",
+      "contributions": {
+        "beverages": 0,
+        "drinks": 0
+      },
+      "excel": {
+        "displayAmount": 1,
+        "displayUnit": "Pkg",
+        "kaufenAls": 1,
+        "kjPerBasis": 0,
+        "lineKj": 0,
+        "linePrice": 1,
+        "packLabel": "Pack",
+        "packs": 1,
+        "pricePerPack": 1,
+        "totalBasis": 1,
+        "vorcrew": 0
+      },
+      "id": "streichhoelzer",
+      "name": "Streichhölzer",
+      "row": 193
+    }
+  ],
+  "notes": [
+    "Shared formulas: most repeated Einkaufsliste formulas are stored as shared formulas (master + followers). Masters: C3:C176 display amount, D3:D176 display unit, F3:F176 packs, L3:L197 line energy (K*I/100), I4:I176 total basis SUM(O:AR), N3:N68 and N70:N176 line price. The reader resolves followers by translating relative references; the masters are recorded under sharedFormulaMasters.",
+    "Einkaufsliste I3 (Stilles Wasser) is SUM(O3:AZ3) and therefore also sums the Expedition columns AS:AU, while I4:I176 use SUM(O:AR). The saved Expedition counts are all 0, so this has no numeric effect on the fixture; the clean calc has no Expedition at all (D7).",
+    "Einkaufsliste N69 (Pesto) has no formula: the price shared groups N3:N68 and N70:N176 leave row 69 out, and the cell holds a stale hardcoded 3.0 although packs (F69) are 0. Excel's total price therefore includes 3 EUR for an item that is not bought. Clean line price is 0 (item hidden).",
+    "Non-Food rows 178-193 (Einkaufsliste): column I holds a hardcoded 1 per item (no SUM(O:AM) formula as in header row 177, whose range also ends at AM instead of AR); C/F/N are shared followers driven by that 1. No recipe or beverage feeds these items, so the clean calc (plan section 8: totals are recipe + beverage contributions, total-0 items hidden) reports 0/hidden for all 16 Non-Food items. Excel total price includes their 41 EUR; clean total price does not.",
+    "Joghurt: the Snack 5 ingredient row (Snacks!F101) has no G value (the =D101 copy is missing), so the Einkaufsliste VLOOKUP on snack5_zutaten (F:G) finds no amount and contributes 0 for Joghurt. The clean calc uses the recipe card amount (22.22222222 g/person), giving +200 g Joghurt and +550.6144 kJ vs Excel.",
+    "Loose goods (packSize null, H empty): Excel packs F = display amount C and pack label G = display unit D; line price uses the display amount (kg/L ceiled to 0.1 above 999 g/ml, otherwise g/ml / 1000) times column M. The clean calc sets packs = null for these items (pairs with the display amount) and prices the displayed buy amount the same way, so line prices match Excel.",
+    "Willkommen C35 total weight: ROUNDUP(1.1*SUM(Einkaufsliste!I3:I176)/1000,0) - a 1.1 factor on a range that also counts every Stück/Dosen as 1 (gram). Overlapping sub-weights: C38 uses 1.05*SUM(I3:I27), C41 uses 1.05*SUM(I3:I4). The clean calc sums g/ml at /1000 and Stück/Dosen via gramsPerBasis, without factors.",
+    "Willkommen C29 (Obst und Gemüse cost): ROUNDUP(SUM(M110:M141)&\" €\",0) sums the unit-price column M (not line prices N) and wraps a text concatenation in ROUNDUP. Not replicated by the clean calc (no such subtotal); recorded here as provenance only.",
+    "Willkommen C32 (Non-Food cost): ROUNDUP(SUM(M177:M197)&\" €\",0) also sums unit prices; it coincides with the Non-Food line-price sum only because every Non-Food pack count is hardcoded to 1.",
+    "Willkommen C20 ex-drinks: C17 - SUM(Einkaufsliste!L3:L27) subtracts the whole Getränke category energy (basic beer/water/juices included), not just cocktail rounds. The clean calc subtracts only drink-round contributions (Getränke basics still count), so its ex-drinks value is higher than Excel's 8159.",
+    "Willkommen C26 (Getränke außer Wasser): SUM(N5:N27) - starts at row 5, excluding the water rows 3-4. Recorded as provenance only.",
+    "Energy convention (Lebensmittel I = C*D*4.184, e.g. I2): column K of Einkaufsliste is kjPerBasis, line energy L = K*I/100. The clean calc replicates exactly this arithmetic from the seed foods.",
+    "Drinks aggregation (Drinks rows 127-159) is a hand-built matrix with many *0 placeholder cells; the clean calc instead aggregates from the drink cards (amountPerDrinker x drinkers x rounds). For the saved fixture rounds (Gin Tonic/Cuba Libre/Aperol Spritz) the matrix and the cards agree on every ingredient.",
+    "Willkommen C61 water check uses SUM(I3:I4) (both water line totals, including the 560 ml Sprudelwasser from Aperol Spritz rounds); the clean calc sums the totals of the basicPerPersonDay items (Stilles/Sprudelwasser) identified via the seed, which gives the same amounts here."
+  ],
+  "source": {
+    "file": "temp/Einkaufsliste Essenplanung.xlsx",
+    "sha256": "70553ab4c3da866f453062a4147b3d15fdd6fadd67e66283c1285a5688c82c4b",
+    "sheets": [
+      "Willkommen",
+      "Einkaufsliste",
+      "Getränke",
+      "Drinks",
+      "Frühstück",
+      "Snacks",
+      "Abendessen",
+      "Expedition",
+      "Lebensmittel"
+    ]
+  },
+  "version": 1
+}
