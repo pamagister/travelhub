@@ -1,0 +1,164 @@
+{
+  "correctionsApplied": [
+    {
+      "from": "Bier Alkoholfrei",
+      "occurrences": 1,
+      "to": "Bier alkoholfrei",
+      "type": "foodNameAlias"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Alufolie",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Backpapier",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Feuerzeug, lang",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Flüssigseife",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Frischhaltefolie",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Geschirrschwamm",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Geschirrtücker",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Kaffeefilter",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "recipe:abend4"
+      ],
+      "name": "Kreuzkümmel",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Küchenpapier",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "recipe:abend11"
+      ],
+      "name": "Muskat",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Müllsäcke groß",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Müllsäcke klein",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Spülmittel",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Streichhölzer",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Toilettenpapier",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Topfschrubber",
+      "type": "nutritionLess"
+    },
+    {
+      "contexts": [
+        "shopping"
+      ],
+      "name": "Tupperdosen",
+      "type": "nutritionLess"
+    },
+    {
+      "identical": true,
+      "name": "Pflaumenmus",
+      "rows": [
+        619,
+        620
+      ],
+      "type": "duplicateFoodRowRemoved"
+    }
+  ],
+  "counts": {
+    "beverageLines": 24,
+    "drinkCards": 6,
+    "drinkIngredientRows": 25,
+    "foodRowsInSheet": 985,
+    "foods": 984,
+    "recipeCards": 34,
+    "recipeIngredientRows": 271,
+    "recipesIncludingPseudoItem": 35,
+    "referencedNamesDistinct": 152,
+    "referencedNamesMapped": 134,
+    "referencedNamesNutritionLess": 18,
+    "referencedNamesUnmapped": 0,
+    "shoppingItems": 150
+  },
+  "importDate": "2026-12-11",
+  "schemaVersion": 1,
+  "sourceFile": "Einkaufsliste Essenplanung.xlsx",
+  "sourceSha256": "70553ab4c3da866f453062a4147b3d15fdd6fadd67e66283c1285a5688c82c4b"
+}
