@@ -496,16 +496,16 @@ versioned in the repo and extended with schema validation.
 
 **Objective:** Enter trip params, selections and beverage values; see checks.
 
-- [-] P4-W01: Trip settings (name, personen, tage, antialkoholiker) bound
+- [x] P4-W01: Trip settings (name, personen, tage, antialkoholiker) bound
   to `params/`; member list and display-name editing.
-- [ ] P4-W02: Recipe catalogs with count steppers — breakfast (Basic,
+- [x] P4-W02: Recipe catalogs with count steppers — breakfast (Basic,
   mains, add-ons grouped), snacks, dinners incl. Restaurantbesuch;
   read-only recipe detail (description, instructions, ingredients/person).
-- [ ] P4-W03: Beverages screen for the 24 `Getränke` lines, inputs shaped
+- [x] P4-W03: Beverages screen for the 24 `Getränke` lines, inputs shaped
   by seed kind (per-person-day litres / absolute litres / absolute units).
-- [ ] P4-W04: Drinks screen: rounds per drink (1 = full crew round, D7).
+- [x] P4-W04: Drinks screen: rounds per drink (1 = full crew round, D7).
   No expedition UI (discarded, D7).
-- [ ] P4-W05: Checks panel (warnings per §9, never blocking).
+- [x] P4-W05: Checks panel (warnings per §9, never blocking).
 
 **Acceptance criteria**
 
@@ -519,7 +519,7 @@ through the synced data path, not just in-memory state.
 
 **Objective:** The generated, checkable list — the primary output (D5).
 
-- [ ] P5-W01: Generated list from `calc/` + `shoppingState/`: 11 categories,
+- [-] P5-W01: Generated list from `calc/` + `shoppingState/`: 11 categories,
   pack labels/counts, only items > 0, checkoff with member attribution,
   open/completed filter.
 - [ ] P5-W02: Manual extra items CRUD (name, amount, unit, category),
@@ -654,12 +654,10 @@ scope or semantics; if they would, they reopen this section.
   per-group read OK); Firebase MCP checked — authenticated, active
   project `travelhub-webapp` set, web app listed ACTIVE (rules-read via
   MCP currently `Invalid URL` until `firebase.json` exists) — 2026-12-11.
-- **Active:** Phase 3 complete (Firebase init, repositories, group
-  lifecycle, validated+deployed rules, issue #3); Phase 4 next in a fresh
-  session.
-- **Next:** P4 planning UI (trip settings already exist from P3; add
-  recipe/beverage/drinks screens + checks panel) → P5 shopping list →
-  P6 robustness/release. Calc golden deviations (all justified in
+- **Active:** Phase 4 complete (planning UI + checks panel, issue #4);
+  Phase 5 next in a fresh session.
+- **Next:** P5 shopping list (P5-W01–W05) → P6 robustness/release. Calc
+  golden deviations (all justified in
   `src/calc/fixtures/excel-expected.json` + `golden.test.ts`): Non-Food×16
   hardcoded totals hidden, Joghurt +200 g (Excel `Snacks!G101` missing
   `=D101`), stale Pesto price ignored, loose-goods pricing via display
@@ -676,9 +674,10 @@ scope or semantics; if they would, they reopen this section.
   D11 full 984-food seed · D12 DE UI/README, EN plan/code/docstrings.
 - **Blockers:** none. Validated rules live (§6); GitHub Pages deploy is
   P6-W04 (app not yet publicly reachable — no custom website per user).
-- **Last verified:** 2026-12-11 — Phase 3: `npm test` 117/117, typecheck +
-  build green; rules validated (MCP) + deployed (job 1796987700883);
-  19/19 REST probes passed; two-client SDK realtime test passed;
-  test groups deleted after probes. Earlier: Phase 2 golden calc
-  (44 tests), Phase 1 deterministic seed import.
+- **Last verified:** 2026-12-11 — Phase 4: `npm test` 128/128, typecheck +
+  build green; planning UI writes only single leaves via repositories
+  (fake-repo tests, no network); checks wired to `calculateTrip` with
+  effective beverage defaults (never written on mount). Earlier:
+  Phase 3 rules deployed + 19/19 REST probes + two-client SDK test;
+  Phase 2 golden calc; Phase 1 deterministic seed import.
 - **Context status:** clean
