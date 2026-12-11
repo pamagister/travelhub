@@ -1,0 +1,665 @@
+import { describe, expect, it } from 'vitest';
+import type { Food, Recipe, ShoppingItem } from '../data/catalog';
+import { calculateTrip } from './calculate';
+import type { CatalogForCalc, PlanInput } from './types';
+
+/* Synthetic mini-catalog factories (deterministic small numbers). */
+
+function makeFood(partial: Partial<Food> & { id: string }): Food {
+  return {
+    name: partial.id,
+    basis: 'g',
+    gramsPerBasis: 1,
+    kcalPer100: 0,
+    fatPer100: 0,
+    carbsPer100: 0,
+    proteinPer100: 0,
+    fibrePer100: 0,
+    kjPerBasis: 0,
+    fatPerBasis: null,
+    carbsPerBasis: null,
+    proteinPerBasis: null,
+    ...partial,
+  };
+}
+
+function makeItem(
+  partial: Partial<ShoppingItem> & { id: string },
+): ShoppingItem {
+  return {
+    name: partial.id,
+    category: 'Category A',
+    basis: 'g',
+    packSize: 100,
+    packLabel: 'Pack 100g',
+    pricePerPack: 1,
+    foodId: null,
+    beverage: null,
+    ...partial,
+  };
+}
+
+function makeRecipe(partial: Partial<Recipe> & { id: string }): Recipe {
+  return {
+    kind: 'snack',
+    title: partial.id,
+    description: null,
+    instructions: null,
+    basePersons: null,
+    countOnly: false,
+    ingredients: [],
+    ...partial,
+  };
+}
+
+function makeInput(partial: Partial<PlanInput> = {}): PlanInput {
+  return {
+    personen: 10,
+    tage: 5,
+    antialkoholiker: 0,
+    breakfast: {},
+    snacks: {},
+    dinners: {},
+    drinkRounds: {},
+    beverages: {},
+    ...partial,
+  };
+}
+
+const rice = makeFood({ id: 'rice', kjPerBasis: 1400 });
+const ginFood = makeFood({ id: 'gin', basis: 'ml', kjPerBasis: 900 });
+const eggFood = makeFood({
+  id: 'egg',
+  basis: 'Stück',
+  gramsPerBasis: 50,
+  kjPerBasis: 20920,
+});
+
+function riceCatalog(extra: Partial<CatalogForCalc> = {}): CatalogForCalc {
+  return {
+    foods: [rice],
+    recipes: [
+      makeRecipe({
+        id: 'main1',
+        kind: 'breakfast-main',
+        ingredients: [
+          { foodName: 'Rice', foodId: 'rice', amountPerPerson: 50, unit: 'g', basis: 'g' },
+        ],
+      }),
+    ],
+    shopping: [
+      makeItem({
+        id: 'rice-item',
+        foodId: 'rice',
+        packSize: 500,
+        packLabel: 'Pack 500g',
+        pricePerPack: 2,
+      }),
+    ],
+    ...extra,
+  };
+}
+
+describe('aggregation', () => {
+  it('sums recipe contributions as amountPerPerson * personen * count', () => {
+    const result = calculateTrip(
+      makeInput({ breakfast: { main1: 2 } }),
+      riceCatalog(),
+    );
+    expect(result.lines).toHaveLength(1);
+    const line = result.lines[0]!;
+    expect(line.totalBasis).toBeCloseTo(1000); // 50 * 10 * 2
+    expect(line.packs).toBe(2);
+    expect(line.linePrice).toBeCloseTo(4); // 2 packs * 2 EUR
+    expect(line.lineKj).toBeCloseTo(14000); // 1400 * 1000 / 100
+    expect(result.totals.kjPerPersonDay).toBeCloseTo(14000 / 50);
+  });
+
+  it('sums several recipes feeding the same shopping item', () => {
+    const catalog = riceCatalog({
+      recipes: [
+        makeRecipe({
+          id: 'main1',
+          kind: 'breakfast-main',
+          ingredients: [
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 50, unit: 'g', basis: 'g' },
+          ],
+        }),
+        makeRecipe({
+          id: 'snack1',
+          kind: 'snack',
+          ingredients: [
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 30, unit: 'g', basis: 'g' },
+          ],
+        }),
+      ],
+    });
+    const result = calculateTrip(
+      makeInput({ breakfast: { main1: 1 }, snacks: { snack1: 1 } }),
+      catalog,
+    );
+    expect(result.lines[0]?.totalBasis).toBeCloseTo(800); // (50 + 30) * 10
+  });
+
+  it('uses drinkers (personen - antialkoholiker) for drinks', () => {
+    const catalog: CatalogForCalc = {
+      foods: [ginFood],
+      recipes: [
+        makeRecipe({
+          id: 'gin-tonic',
+          kind: 'drink',
+          ingredients: [
+            { foodName: 'Gin', foodId: 'gin', amountPerDrinker: 40, unit: 'ml', basis: 'ml' },
+          ],
+        }),
+      ],
+      shopping: [
+        makeItem({ id: 'gin-item', basis: 'ml', packSize: 700, foodId: 'gin', pricePerPack: 10 }),
+      ],
+    };
+    const result = calculateTrip(
+      makeInput({ antialkoholiker: 3, drinkRounds: { 'gin-tonic': 2 } }),
+      catalog,
+    );
+    // 40 ml * 7 drinkers * 2 rounds (not * 10 personen)
+    expect(result.lines[0]?.totalBasis).toBeCloseTo(560);
+    expect(result.checks.drinkers).toBe(7);
+  });
+
+  it('uses drinkers for alcoholic basic supply, personen for non-alcoholic', () => {
+    const catalog: CatalogForCalc = {
+      foods: [],
+      recipes: [],
+      shopping: [
+        makeItem({
+          id: 'water',
+          basis: 'ml',
+          packSize: 1500,
+          beverage: { kind: 'basicPerPersonDay', defaultValue: 1.5, unitLabel: null, gramsPerUnit: null },
+        }),
+        makeItem({
+          id: 'beer',
+          basis: 'ml',
+          packSize: 330,
+          beverage: { kind: 'basicPerDrinkerDay', defaultValue: 0.5, unitLabel: null, gramsPerUnit: null },
+        }),
+      ],
+    };
+    const result = calculateTrip(
+      makeInput({ antialkoholiker: 3, beverages: { water: 1.5, beer: 0.5 } }),
+      catalog,
+    );
+    const byId = new Map(result.lines.map((line) => [line.itemId, line]));
+    expect(byId.get('water')?.totalBasis).toBeCloseTo(75000); // 1.5 * 10 * 5 * 1000
+    expect(byId.get('beer')?.totalBasis).toBeCloseTo(17500); // 0.5 * 7 * 5 * 1000
+  });
+
+  it('handles absolute litres and absolute units (incl. direct grams)', () => {
+    const catalog: CatalogForCalc = {
+      foods: [],
+      recipes: [],
+      shopping: [
+        makeItem({
+          id: 'juice',
+          basis: 'ml',
+          beverage: { kind: 'absoluteLitres', defaultValue: 2, unitLabel: 'Liter', gramsPerUnit: null },
+        }),
+        makeItem({
+          id: 'chips',
+          basis: 'g',
+          beverage: { kind: 'absoluteUnits', defaultValue: 4, unitLabel: 'Tüten', gramsPerUnit: 200 },
+        }),
+        makeItem({
+          id: 'carrots',
+          basis: 'g',
+          packSize: null,
+          beverage: { kind: 'absoluteUnits', defaultValue: 1000, unitLabel: 'g', gramsPerUnit: 1 },
+        }),
+      ],
+    };
+    const result = calculateTrip(
+      makeInput({
+        personen: 0,
+        tage: 0,
+        beverages: { juice: 2, chips: 4, carrots: 1000 },
+      }),
+      catalog,
+    );
+    const byId = new Map(result.lines.map((line) => [line.itemId, line]));
+    expect(byId.get('juice')?.totalBasis).toBeCloseTo(2000);
+    expect(byId.get('chips')?.totalBasis).toBeCloseTo(800); // 4 * 200 g
+    expect(byId.get('carrots')?.totalBasis).toBeCloseTo(1000); // direct grams
+    // per-day values are guarded against division by zero
+    expect(result.totals.kjPerPersonDay).toBe(0);
+    expect(result.checks.waterPerPersonDayLitres).toBeNull();
+  });
+
+  it('treats a missing beverage entry as 0 (no invented defaults)', () => {
+    const catalog: CatalogForCalc = {
+      foods: [],
+      recipes: [],
+      shopping: [
+        makeItem({
+          id: 'water',
+          basis: 'ml',
+          beverage: { kind: 'basicPerPersonDay', defaultValue: 1.5, unitLabel: null, gramsPerUnit: null },
+        }),
+      ],
+    };
+    const result = calculateTrip(makeInput({ beverages: {} }), catalog);
+    expect(result.lines).toHaveLength(0);
+  });
+
+  it('skips ingredients whose basis differs from the shopping item basis', () => {
+    const catalog = riceCatalog({
+      recipes: [
+        makeRecipe({
+          id: 'main1',
+          kind: 'breakfast-main',
+          ingredients: [
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 50, unit: 'ml', basis: 'ml' },
+          ],
+        }),
+      ],
+    });
+    const result = calculateTrip(makeInput({ breakfast: { main1: 1 } }), catalog);
+    expect(result.lines).toHaveLength(0);
+  });
+
+  it('ignores unknown ids and sanitizes NaN/negative counts without throwing', () => {
+    const result = calculateTrip(
+      makeInput({
+        breakfast: { main1: Number.NaN, unknown: 5 },
+        snacks: { nope: -2 },
+        beverages: { 'rice-item': -1 },
+      }),
+      riceCatalog(),
+    );
+    expect(result.lines).toHaveLength(0);
+  });
+});
+
+describe('packs, Vorcrew and exclusion', () => {
+  it('rounds packs up (ceil)', () => {
+    const catalog = riceCatalog({
+      recipes: [
+        makeRecipe({
+          id: 'main1',
+          kind: 'breakfast-main',
+          ingredients: [
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 100.1, unit: 'g', basis: 'g' },
+          ],
+        }),
+      ],
+    });
+    const result = calculateTrip(makeInput({ breakfast: { main1: 1 } }), catalog);
+    expect(result.lines[0]?.totalBasis).toBeCloseTo(1001);
+    expect(result.lines[0]?.packs).toBe(3); // ceil(1001 / 500)
+  });
+
+  it('subtracts Vorcrew (basis units) BEFORE pack rounding (D9)', () => {
+    const catalog = riceCatalog({
+      recipes: [
+        makeRecipe({
+          id: 'main1',
+          kind: 'breakfast-main',
+          ingredients: [
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 100.1, unit: 'g', basis: 'g' },
+          ],
+        }),
+      ],
+    });
+    // Total 1001 g, Vorcrew brings 2 g -> 999 g -> ceil(999/500) = 2 packs.
+    // (Excel subtracts in packs after rounding; the clean D9 semantics
+    // subtract the brought amount first.)
+    const result = calculateTrip(
+      makeInput({ breakfast: { main1: 1 } }),
+      catalog,
+      { 'rice-item': { vorcrewQty: 2 } },
+    );
+    expect(result.lines[0]?.packs).toBe(2);
+    expect(result.lines[0]?.vorcrewQty).toBe(2);
+    // display amount still reflects the total need
+    expect(result.lines[0]?.displayAmount).toBeCloseTo(1.1);
+  });
+
+  it('shows packs = 0 (price 0) when Vorcrew covers the whole total', () => {
+    const result = calculateTrip(
+      makeInput({ breakfast: { main1: 2 } }),
+      riceCatalog(),
+      { 'rice-item': { vorcrewQty: 5000 } },
+    );
+    expect(result.lines).toHaveLength(1);
+    expect(result.lines[0]?.packs).toBe(0);
+    expect(result.lines[0]?.linePrice).toBe(0);
+  });
+
+  it('hides excluded items and removes them from totals', () => {
+    const result = calculateTrip(
+      makeInput({ breakfast: { main1: 2 } }),
+      riceCatalog(),
+      { 'rice-item': { excluded: true } },
+    );
+    expect(result.lines).toHaveLength(0);
+    expect(result.totals.totalPrice).toBe(0);
+    expect(result.totals.totalKj).toBe(0);
+    expect(result.totals.totalWeightKg).toBe(0);
+    expect(result.totals.missingPriceItems).toEqual([]);
+  });
+});
+
+describe('display amounts and loose goods', () => {
+  it('ceils kg/L display to 0.1 above 999 g/ml, raw at or below', () => {
+    const catalog = riceCatalog({
+      recipes: [
+        makeRecipe({
+          id: 'main1',
+          kind: 'breakfast-main',
+          ingredients: [
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 36.25, unit: 'g', basis: 'g' },
+          ],
+        }),
+      ],
+    });
+    // 36.25 * 10 * 2 = 725 g -> raw; use count to exceed 999 in second case below
+    const small = calculateTrip(makeInput({ breakfast: { main1: 2 } }), catalog);
+    expect(small.lines[0]?.displayAmount).toBeCloseTo(725);
+    expect(small.lines[0]?.displayUnit).toBe('g');
+
+    const big = calculateTrip(makeInput({ breakfast: { main1: 10 } }), catalog);
+    // 3625 g -> 3.7 kg (ceiled to 0.1)
+    expect(big.lines[0]?.displayAmount).toBeCloseTo(3.7);
+    expect(big.lines[0]?.displayUnit).toBe('kg');
+  });
+
+  it('keeps Stück amounts raw even above 999', () => {
+    const catalog: CatalogForCalc = {
+      foods: [eggFood],
+      recipes: [
+        makeRecipe({
+          id: 'snack1',
+          kind: 'snack',
+          ingredients: [
+            { foodName: 'Egg', foodId: 'egg', amountPerPerson: 150, unit: 'Stück', basis: 'Stück' },
+          ],
+        }),
+      ],
+      shopping: [
+        makeItem({ id: 'eggs', basis: 'Stück', packSize: 1, foodId: 'egg', pricePerPack: 0.3 }),
+      ],
+    };
+    const result = calculateTrip(makeInput({ snacks: { snack1: 1 } }), catalog);
+    const line = result.lines[0]!;
+    expect(line.totalBasis).toBeCloseTo(1500);
+    expect(line.displayAmount).toBeCloseTo(1500);
+    expect(line.displayUnit).toBe('Stück');
+    expect(line.weightKg).toBeCloseTo(75); // 1500 * 50 g / 1000
+  });
+
+  it('packSize = null gives packs = null and prices the displayed amount', () => {
+    const catalog = riceCatalog({
+      shopping: [
+        makeItem({
+          id: 'rice-item',
+          foodId: 'rice',
+          packSize: null,
+          packLabel: 'kg',
+          pricePerPack: 2,
+        }),
+      ],
+      recipes: [
+        makeRecipe({
+          id: 'main1',
+          kind: 'breakfast-main',
+          ingredients: [
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 90, unit: 'g', basis: 'g' },
+          ],
+        }),
+      ],
+    });
+    const result = calculateTrip(makeInput({ breakfast: { main1: 1 } }), catalog);
+    const line = result.lines[0]!;
+    expect(line.packs).toBeNull();
+    expect(line.packLabel).toBeNull();
+    // 900 g at/below 999 -> 0.9 kg * 2 EUR/kg
+    expect(line.linePrice).toBeCloseTo(1.8);
+  });
+});
+
+describe('energy, price and weight totals', () => {
+  it('ex-drinks energy removes drink rounds but keeps beverage basics', () => {
+    const catalog: CatalogForCalc = {
+      foods: [ginFood],
+      recipes: [
+        makeRecipe({
+          id: 'gin-tonic',
+          kind: 'drink',
+          ingredients: [
+            { foodName: 'Gin', foodId: 'gin', amountPerDrinker: 40, unit: 'ml', basis: 'ml' },
+          ],
+        }),
+      ],
+      shopping: [
+        makeItem({
+          id: 'gin-item',
+          basis: 'ml',
+          packSize: 700,
+          foodId: 'gin',
+          pricePerPack: 10,
+          beverage: { kind: 'absoluteLitres', defaultValue: 1, unitLabel: 'Liter', gramsPerUnit: null },
+        }),
+      ],
+    };
+    const result = calculateTrip(
+      makeInput({ antialkoholiker: 3, drinkRounds: { 'gin-tonic': 2 }, beverages: { 'gin-item': 1 } }),
+      catalog,
+    );
+    // drink part: 40 * 7 * 2 = 560 ml; basic part: 1 L = 1000 ml
+    expect(result.lines[0]?.totalBasis).toBeCloseTo(1560);
+    expect(result.lines[0]?.lineKj).toBeCloseTo((900 * 1560) / 100);
+    expect(result.lines[0]?.lineKjExDrinks).toBeCloseTo((900 * 1000) / 100);
+    expect(result.totals.totalKjExDrinks).toBeCloseTo(9000);
+  });
+
+  it('lists items without price and tolerates unknown weight', () => {
+    const catalog: CatalogForCalc = {
+      // note: no 'ghost' food in foods[] -> weight and energy unknown
+      foods: [],
+      recipes: [
+        makeRecipe({
+          id: 'snack1',
+          kind: 'snack',
+          ingredients: [
+            { foodName: 'Ghost', foodId: 'ghost', amountPerPerson: 2, unit: 'Stück', basis: 'Stück' },
+          ],
+        }),
+      ],
+      shopping: [
+        makeItem({ id: 'ghost-item', basis: 'Stück', packSize: 1, foodId: 'ghost', pricePerPack: null }),
+      ],
+    };
+    const result = calculateTrip(makeInput({ snacks: { snack1: 1 } }), catalog);
+    expect(result.lines[0]?.linePrice).toBeNull();
+    expect(result.lines[0]?.weightKg).toBeNull();
+    expect(result.totals.missingPriceItems).toEqual(['ghost-item']);
+    expect(result.totals.missingWeightItems).toEqual(['ghost-item']);
+    expect(result.totals.totalWeightKg).toBe(0);
+  });
+
+  it('preserves catalog category order in lines', () => {
+    const catalog: CatalogForCalc = {
+      foods: [],
+      recipes: [],
+      shopping: [
+        makeItem({ id: 'second-cat', category: 'Z', basis: 'ml', beverage: { kind: 'absoluteLitres', defaultValue: 1, unitLabel: 'Liter', gramsPerUnit: null } }),
+        makeItem({ id: 'first-cat', category: 'A', basis: 'ml', beverage: { kind: 'absoluteLitres', defaultValue: 1, unitLabel: 'Liter', gramsPerUnit: null } }),
+      ],
+    };
+    const result = calculateTrip(
+      makeInput({ beverages: { 'second-cat': 1, 'first-cat': 1 } }),
+      catalog,
+    );
+    expect(result.lines.map((line) => line.itemId)).toEqual([
+      'second-cat',
+      'first-cat',
+    ]);
+  });
+});
+
+describe('zero trips produce no lines', () => {
+  it('zero counts with a normal trip size produce no lines', () => {
+    const result = calculateTrip(makeInput(), riceCatalog());
+    expect(result.lines).toEqual([]);
+    expect(result.totals.totalKj).toBe(0);
+    expect(result.totals.totalPrice).toBe(0);
+  });
+
+  it('personen = 0 / tage = 0 produce no recipe lines and no NaN totals', () => {
+    const result = calculateTrip(
+      makeInput({ personen: 0, tage: 0, breakfast: { main1: 5 } }),
+      riceCatalog(),
+    );
+    expect(result.lines).toEqual([]);
+    expect(result.totals.kjPerPersonDay).toBe(0);
+    expect(result.totals.kjPerPersonDayExDrinks).toBe(0);
+  });
+});
+
+/* Checks (§9): one stub recipe per kind, no ingredients needed. */
+
+function checkCatalog(): CatalogForCalc {
+  return {
+    foods: [],
+    recipes: [
+      makeRecipe({ id: 'basic', kind: 'breakfast-basic' }),
+      makeRecipe({ id: 'main', kind: 'breakfast-main' }),
+      makeRecipe({ id: 'addon', kind: 'breakfast-addon' }),
+      makeRecipe({ id: 'snackx', kind: 'snack' }),
+      makeRecipe({ id: 'dinnerx', kind: 'dinner' }),
+      makeRecipe({ id: 'restaurant', kind: 'dinner', countOnly: true }),
+      makeRecipe({ id: 'drinkx', kind: 'drink' }),
+    ],
+    shopping: [
+      makeItem({
+        id: 'water',
+        basis: 'ml',
+        packSize: null,
+        pricePerPack: null,
+        beverage: { kind: 'basicPerPersonDay', defaultValue: 1.6, unitLabel: null, gramsPerUnit: null },
+      }),
+    ],
+  };
+}
+
+function checkInput(partial: Partial<PlanInput> = {}): PlanInput {
+  return makeInput({
+    breakfast: { main: 5, addon: 5 },
+    snacks: { snackx: 5 },
+    dinners: { dinnerx: 5 },
+    drinkRounds: { drinkx: 10 },
+    beverages: { water: 1.6 },
+    ...partial,
+  });
+}
+
+describe('checks', () => {
+  it('reports no warnings for a matching fixture-sized plan', () => {
+    const result = calculateTrip(checkInput(), checkCatalog());
+    expect(result.warnings).toEqual([]);
+    expect(result.checks.waterPerPersonDayLitres).toBeCloseTo(1.6);
+    expect(result.checks.drinksRoundsPerDay).toBeCloseTo(2);
+  });
+
+  it('breakfast main excludes the Basic card', () => {
+    const ok = calculateTrip(
+      checkInput({ breakfast: { basic: 99, main: 5, addon: 5 } }),
+      checkCatalog(),
+    );
+    expect(ok.warnings.map((w) => w.code)).not.toContain('breakfast-main-mismatch');
+
+    const bad = calculateTrip(
+      checkInput({ breakfast: { basic: 99, main: 4, addon: 5 } }),
+      checkCatalog(),
+    );
+    expect(bad.warnings).toContainEqual({
+      code: 'breakfast-main-mismatch',
+      expected: 5,
+      actual: 4,
+    });
+  });
+
+  it('add-on tolerance is +/-1 day (no warning at 4 or 6 for tage 5)', () => {
+    for (const addon of [4, 6]) {
+      const result = calculateTrip(
+        checkInput({ breakfast: { main: 5, addon } }),
+        checkCatalog(),
+      );
+      expect(result.warnings.map((w) => w.code)).not.toContain(
+        'breakfast-addon-mismatch',
+      );
+    }
+    const bad = calculateTrip(
+      checkInput({ breakfast: { main: 5, addon: 3 } }),
+      checkCatalog(),
+    );
+    expect(bad.warnings).toContainEqual({
+      code: 'breakfast-addon-mismatch',
+      expected: 5,
+      actual: 3,
+    });
+  });
+
+  it('snacks and dinners (incl. Restaurantbesuch) compare against tage', () => {
+    const result = calculateTrip(
+      checkInput({
+        snacks: { snackx: 4 },
+        dinners: { dinnerx: 4, restaurant: 1 },
+      }),
+      checkCatalog(),
+    );
+    expect(result.warnings).toContainEqual({
+      code: 'snack-mismatch',
+      expected: 5,
+      actual: 4,
+    });
+    // 4 dinners + 1 restaurant visit = 5 -> no dinner warning
+    expect(result.warnings.map((w) => w.code)).not.toContain('dinner-mismatch');
+    expect(result.checks.dinners).toBe(5);
+  });
+
+  it('water tolerance is +/-0.3 L/person/day inclusive', () => {
+    for (const water of [1.3, 1.6, 1.9]) {
+      const result = calculateTrip(
+        checkInput({ beverages: { water } }),
+        checkCatalog(),
+      );
+      expect(result.warnings.map((w) => w.code)).not.toContain('water-mismatch');
+    }
+    for (const water of [1.29, 1.91, 2.0]) {
+      const result = calculateTrip(
+        checkInput({ beverages: { water } }),
+        checkCatalog(),
+      );
+      const warning = result.warnings.find((w) => w.code === 'water-mismatch');
+      expect(warning?.expected).toBe(1.6);
+      expect(warning?.actual).toBeCloseTo(water);
+    }
+  });
+
+  it('drinks rounds/day: 1 and 3 are fine, outside warns', () => {
+    const at = (rounds: number) =>
+      calculateTrip(checkInput({ drinkRounds: { drinkx: rounds } }), checkCatalog());
+    expect(at(5).warnings.map((w) => w.code)).not.toContain('drinks-too-few');
+    expect(at(15).warnings.map((w) => w.code)).not.toContain('drinks-too-many');
+    expect(at(4).warnings).toContainEqual({
+      code: 'drinks-too-few',
+      expected: 1,
+      actual: 0.8,
+    });
+    expect(at(16).warnings).toContainEqual({
+      code: 'drinks-too-many',
+      expected: 3,
+      actual: 3.2,
+    });
+  });
+});
