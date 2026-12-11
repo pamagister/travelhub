@@ -1,8 +1,9 @@
 # TravelHub – Project Foundation & Implementation Plan
 
-Status: Implementation started 2026-12-11 via workflow-autopilot (GitHub
-issues #1–#6, one per phase; plan is the handoff between per-phase
-sessions). Decisions D1–D12 (§3) are settled; no work
+Status: v1 implementation complete and released 2026-12-11 via
+workflow-autopilot (GitHub issues #1–#6, one per phase; plan is the
+handoff record). Live PWA: https://pamagister.github.io/travelhub
+Decisions D1–D12 (§3) are settled; no work
 package is currently blocked by an open decision. Live Firebase rules are
 versioned, schema-validated, deployed and probe-verified (§6, P3-W03 done
 2026-12-11). Handoff state: §13.
@@ -557,7 +558,7 @@ through the synced data path, not just in-memory state.
   defaults; verify the deployed app against the test group.
 - [x] P6-W05: README: setup, own-Firebase-project steps, rules deployment,
   bearer-link limitation (§6), seed regeneration instructions.
-- [-] P6-W06: Final verification pass: test suite, 2-device real-time check,
+- [x] P6-W06: Final verification pass: test suite, 2-device real-time check,
   rules deployed check, fixture golden check on the deployed build.
 
 **Acceptance criteria:** §11 fully met on the deployed GitHub Pages build.
@@ -654,10 +655,11 @@ scope or semantics; if they would, they reopen this section.
   per-group read OK); Firebase MCP checked — authenticated, active
   project `travelhub-webapp` set, web app listed ACTIVE (rules-read via
   MCP currently `Invalid URL` until `firebase.json` exists) — 2026-12-11.
-- **Active:** Phase 6 code complete (offline status, export/import, PWA
-  icons, Pages workflow, README; issue #6); orchestrator finishing
-  P6-W06 (enable Pages, deploy, verify live build).
-- **Next:** P6-W06 live verification → close #6 → final report.
+- **Active:** none — v1 released (P6-W06 done 2026-12-11).
+- **Next:** post-v1 per §9 non-goals if desired (real IndexedDB offline
+  persistence, calendar plan, recipe editor, PDF/Excel export). Live:
+  https://pamagister.github.io/travelhub (Pages was already enabled with
+  build_type=workflow; deploy run 48775761800 success).
   Known limitation (P6-W01): installed modular Firebase SDK (12.x) has
   no IndexedDB persistence API, so last-synced group state is readable
   offline only within the session (writes queue via SDK; shell+seed are
@@ -678,13 +680,14 @@ scope or semantics; if they would, they reopen this section.
   rules · D7 drinks in / Expedition discarded · D8 stats in ·
   D9 Vorcrew + exclude · D10 online-first + switcher/delete ·
   D11 full 984-food seed · D12 DE UI/README, EN plan/code/docstrings.
-- **Blockers:** none. Validated rules live (§6); Pages deploy workflow
-  committed, enablement + live check is P6-W06 (orchestrator).
-- **Last verified:** 2026-12-11 — Phase 6: `npm test` 170/170, typecheck +
-  build green; preview curls: manifest (de, standalone, /travelhub/
-  scope, 192/512+maskable PNG icons), SW precache 9 entries; export/
-  import round-trip test green. Earlier: Phase 5 shopping (145 tests),
-  Phase 4 planning UI (128 tests);
+- **Blockers:** none.
+- **Last verified:** 2026-12-11 — P6-W06: CI run 48775761512 success,
+  Pages deploy run 48775761800 success; live `GET /travelhub/` 200
+  (lang=de, registerSW, /travelhub/assets), manifest correct (standalone,
+  PNG 192/512+maskable), sw.js 200, live bundle contains Firebase config
+  (europe-west1) + group routing; throwaway-group REST write/read/delete
+  against live RTDB 200/null (cleaned up). `npm test` 170/170 locally.
+  Earlier: Phase 3 two-client realtime + 19/19 rule probes.
   Phase 3 rules deployed + 19/19 REST probes + two-client SDK test;
   Phase 2 golden calc; Phase 1 deterministic seed import.
-- **Context status:** clean
+- **Context status:** v1 released; handoff complete.
