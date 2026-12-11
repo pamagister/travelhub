@@ -318,6 +318,7 @@ describe('fixture-like state (P2 golden inputs, real catalog)', () => {
       dinners: Record<string, number>;
       drinkRounds: Record<string, number>;
       beverages: Record<string, number>;
+      nonFood?: Record<string, number>;
     };
     const fake = fakeRepos({
       selections: {
@@ -326,6 +327,7 @@ describe('fixture-like state (P2 golden inputs, real catalog)', () => {
         dinners: inputs.dinners,
         drinkRounds: inputs.drinkRounds,
         beverages: inputs.beverages,
+        nonFood: inputs.nonFood ?? {},
       },
     });
     renderShopping({
@@ -350,8 +352,9 @@ describe('fixture-like state (P2 golden inputs, real catalog)', () => {
     expect(screen.getByText('5× Pack 1000g')).toBeInTheDocument();
     expect(screen.getByText('4,5 kg')).toBeInTheDocument();
 
-    // Stats from the same calc result (golden totals, clean deviations).
-    expect(screen.getByText(/696,5[01] €/)).toBeInTheDocument();
+    // Stats from the same calc result (golden totals, clean deviations;
+    // +41 € Non-Food defaults now included via the UI's effective values, #11).
+    expect(screen.getByText(/737,5[01] €/)).toBeInTheDocument();
     expect(screen.getByText(/290,62 kg/)).toBeInTheDocument();
     expect(screen.getByText(/10\.871 kJ/)).toBeInTheDocument();
     expect(screen.getByText(/9\.987 kJ/)).toBeInTheDocument();

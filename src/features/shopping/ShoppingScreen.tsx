@@ -38,6 +38,7 @@ import {
   effectiveBeverageValues,
   type PlanningCatalog,
 } from '../planning/PlanningScreen';
+import { effectiveNonFoodValues } from '../planning/NonFoodSection';
 import ManualItemForm, { parseDecimalInput } from './ManualItemForm';
 import StatsPanel from './StatsPanel';
 import { buildShareText, type ShareGroup } from './shareText';
@@ -200,6 +201,15 @@ export default function ShoppingScreen({
     [catalog.shoppingItems, selections.beverages],
   );
 
+  const effectiveNonFood = useMemo(
+    () =>
+      effectiveNonFoodValues(
+        catalog.shoppingItems,
+        selections.nonFood ?? {},
+      ),
+    [catalog.shoppingItems, selections.nonFood],
+  );
+
   const planInput = useMemo(
     () => ({
       personen: params.personen,
@@ -210,8 +220,9 @@ export default function ShoppingScreen({
       dinners: selections.dinners,
       drinkRounds: selections.drinkRounds,
       beverages: effectiveBeverages,
+      nonFood: effectiveNonFood,
     }),
-    [params, selections, effectiveBeverages],
+    [params, selections, effectiveBeverages, effectiveNonFood],
   );
 
   const catalogForCalc = useMemo(

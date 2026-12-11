@@ -6,10 +6,17 @@
  * when unset, the seed `defaultValue` — defaults are only displayed,
  * never written to RTDB on load; a leaf is written solely on a user
  * edit (single-leaf write via the plan repository).
+ *
+ * Every line uses the +/- `ValueStepper` (#11), shaped like the recipe
+ * steppers: basic-supply lines step in 0.1 L, `absoluteLitres` in
+ * 0.5 L. Display units differ from stored units where the maintainer
+ * asked for them: Wein/Prosecco are entered in bottles (0.7 L each,
+ * stored value stays litres for calc compatibility) and
+ * Karotten/Äpfel/Bananen in kg (stored value stays grams).
  */
 
 import type { BeverageDefinition, BeverageKind, ShoppingItem } from '../../data/catalog';
-import { formatNumber } from './format';
+import ValueStepper from './ValueStepper';
 
 export interface BeveragesSectionProps {
   /** Shopping items carrying a beverage definition, in seed order. */
@@ -19,98 +26,96 @@ export interface BeveragesSectionProps {
   onValueChange(itemId: string, value: number): void | Promise<void>;
 }
 
+interface DisplayConfig {
+  unitLabel: string;
+  step: number;
+  toDisplay(stored: number): number;
+  toStored(display: number): number;
+}
+
+const identity = (value: number): number => value;
+
+/** Wein/Prosecco: entered per 0.7 L bottle, stored as litres (#11). */
+const BOTTLE_ITEM_IDS: ReadonlySet<string> = new Set(['wein', 'prosecco']);
+const BOTTLE_LITRES = 0.7;
+/** Karotten/Äpfel/Bananen: entered in kg, stored as grams (#11). */
+const KG_ITEM_IDS: ReadonlySet<string> = new Set([
+  'karotten',
+  'aepfel',
+  'bananen',
+]);
+
+function displayConfig(item: ShoppingItem, beverage: BeverageDefinition): DisplayConfig {
+  if (BOTTLE_ITEM_IDS.has(item.id)) {
+    return {
+      unitLabel: 'Flaschen à 0,7 L',
+      step: 1,
+      toDisplay: (litres) => litres / BOTTLE_LITRES,
+      toStored: (bottles) => Number((bottles * BOTTLE_LITRES).toFixed(3)),
+    };
+  }
+  if (KG_ITEM_IDS.has(item.id)) {
+    return {
+      unitLabel: 'kg',
+      step: 0.5,
+      toDisplay: (grams) => grams / 1000,
+      toStored: (kg) => Number((kg * 1000).toFixed(3)),
+    };
+  }
+  switch (beverage.kind) {
+    case 'basicPerPersonDay':
+      return { unitLabel: 'L/Person/Tag', step: 0.1, toDisplay: identity, toStored: identity };
+    case 'basicPerDrinkerDay':
+      return { unitLabel: 'L/Trinker/Tag', step: 0.1, toDisplay: identity, toStored: identity };
+    case 'absoluteLitres':
+      return { unitLabel: 'L gesamt', step: 0.5, toDisplay: identity, toStored: identity };
+    case 'absoluteUnits':
+      return {
+        unitLabel: beverage.unitLabel ?? 'Einheiten',
+        step: 1,
+        toDisplay: identity,
+        toStored: identity,
+      };
+  }
+}
+
 interface KindSection {
   kind: BeverageKind;
   heading: string;
-  unitLabel(beverage: BeverageDefinition): string;
-  step: number;
 }
 
 const KIND_SECTIONS: readonly KindSection[] = [
-  {
-    kind: 'basicPerPersonDay',
-    heading: 'Grundversorgung pro Person und Tag',
-    unitLabel: () => 'L/Person/Tag',
-    step: 0.1,
-  },
-  {
-    kind: 'basicPerDrinkerDay',
-    heading: 'Grundversorgung pro Trinker und Tag',
-    unitLabel: () => 'L/Trinker/Tag',
-    step: 0.1,
-  },
-  {
-    kind: 'absoluteLitres',
-    heading: 'Getränke gesamt',
-    unitLabel: () => 'L gesamt',
-    step: 0.5,
-  },
-  {
-    kind: 'absoluteUnits',
-    heading: 'Snacks und Kleinkram gesamt',
-    unitLabel: (beverage) => beverage.unitLabel ?? 'Einheiten',
-    step: 1,
-  },
+  { kind: 'basicPerPersonDay', heading: 'Grundversorgung pro Person und Tag' },
+  { kind: 'basicPerDrinkerDay', heading: 'Grundversorgung pro Trinker und Tag' },
+  { kind: 'absoluteLitres', heading: 'Getränke gesamt' },
+  { kind: 'absoluteUnits', heading: 'Snacks und Kleinkram gesamt' },
 ];
 
 function BeverageRow({
   item,
   value,
-  step,
-  unitLabel,
   onValueChange,
 }: {
   item: ShoppingItem;
+  /** Stored value (litres/grams/units, per seed kind). */
   value: number;
-  step: number;
-  unitLabel: string;
   onValueChange(itemId: string, value: number): void | Promise<void>;
 }) {
   const beverage = item.beverage;
   if (!beverage) {
     return null;
   }
-  const inputId = `beverage-${item.id}`;
-  const label = `${item.name} (${unitLabel})`;
-
-  const handleChange = (raw: string): void => {
-    // Ignore empty/invalid intermediate input while typing; valid
-    // non-negative values are written as the single beverage leaf.
-    if (raw.trim() === '') {
-      return;
-    }
-    const parsed = Number(raw);
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      return;
-    }
-    void onValueChange(item.id, parsed);
-  };
-
-  const handleBlur = (raw: string): void => {
-    // On leaving the field, an empty/invalid entry settles at 0.
-    if (raw.trim() === '') {
-      void onValueChange(item.id, 0);
-      return;
-    }
-    const parsed = Number(raw);
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      void onValueChange(item.id, 0);
-    }
-  };
+  const config = displayConfig(item, beverage);
+  const label = `${item.name} (${config.unitLabel})`;
 
   return (
     <div className="beverage-row">
-      <label htmlFor={inputId}>{label}</label>
-      <input
-        id={inputId}
-        aria-label={label}
-        type="number"
-        inputMode="decimal"
-        min={0}
-        step={step}
-        value={value}
-        onChange={(event) => handleChange(event.currentTarget.value)}
-        onBlur={(event) => handleBlur(event.currentTarget.value)}
+      <span>{label}</span>
+      <ValueStepper
+        label={label}
+        value={config.toDisplay(value)}
+        step={config.step}
+        onChange={(display) => onValueChange(item.id, config.toStored(display))}
       />
     </div>
   );
@@ -142,8 +147,6 @@ export default function BeveragesSection({
                   key={item.id}
                   item={item}
                   value={effective}
-                  step={section.step}
-                  unitLabel={section.unitLabel(beverage)}
                   onValueChange={onValueChange}
                 />
               );
@@ -153,9 +156,9 @@ export default function BeveragesSection({
       })}
       <p className="hint">
         Angezeigt werden die gespeicherten Werte oder, falls noch nichts
-        eingetragen ist, die Standardwerte aus dem Planungsblatt (
-        {`${formatNumber(items.length, 0)} Zeilen`}). Änderungen werden
-        beim Eingeben gespeichert.
+        eingetragen ist, die Standardwerte aus dem Planungsblatt. Wein und
+        Prosecco werden in Flaschen à 0,7 L gezählt, Karotten, Äpfel und
+        Bananen in kg. Änderungen werden beim Tippen gespeichert.
       </p>
     </section>
   );

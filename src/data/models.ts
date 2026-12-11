@@ -81,6 +81,8 @@ export interface PlanSelections {
   dinners: Record<string, number>;
   drinkRounds: Record<string, number>;
   beverages: Record<string, number>;
+  /** Non-Food counts per catalog item id (DRAFT bucket, #11). */
+  nonFood: Record<string, number>;
 }
 
 export const EMPTY_SELECTIONS: PlanSelections = {
@@ -89,6 +91,7 @@ export const EMPTY_SELECTIONS: PlanSelections = {
   dinners: {},
   drinkRounds: {},
   beverages: {},
+  nonFood: {},
 };
 
 /**
@@ -113,6 +116,7 @@ export function buildPlan(params: TripParams, selections: PlanSelections): Plan 
     dinners: selections.dinners,
     drinkRounds: selections.drinkRounds,
     beverages: selections.beverages,
+    nonFood: selections.nonFood,
   };
 }
 

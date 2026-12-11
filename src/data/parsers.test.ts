@@ -90,7 +90,7 @@ describe('parseNumberMap / parseSelections / parsePlan', () => {
     expect(parseSelections('junk')).toEqual(EMPTY_SELECTIONS);
   });
 
-  it('parses all five buckets, ignoring unknown buckets', () => {
+  it('parses all six buckets, ignoring unknown buckets', () => {
     expect(
       parseSelections({
         breakfast: { frueh1: 4 },
@@ -103,6 +103,7 @@ describe('parseNumberMap / parseSelections / parsePlan', () => {
       dinners: {},
       drinkRounds: {},
       beverages: { wasser: 1.6 },
+      nonFood: {},
     });
   });
 
@@ -121,6 +122,7 @@ describe('parseNumberMap / parseSelections / parsePlan', () => {
       dinners: {},
       drinkRounds: {},
       beverages: {},
+      nonFood: {},
     });
   });
 });

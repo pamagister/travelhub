@@ -15,7 +15,8 @@ export type SelectionBucket =
   | 'snacks'
   | 'dinners'
   | 'drinkRounds'
-  | 'beverages';
+  | 'beverages'
+  | 'nonFood';
 
 export const SELECTION_BUCKETS: readonly SelectionBucket[] = [
   'breakfast',
@@ -23,6 +24,7 @@ export const SELECTION_BUCKETS: readonly SelectionBucket[] = [
   'dinners',
   'drinkRounds',
   'beverages',
+  'nonFood',
 ] as const;
 
 function assertGroupId(groupId: string): string {

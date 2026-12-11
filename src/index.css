@@ -242,6 +242,12 @@ body {
   flex-shrink: 0;
 }
 
+/* Beverage/non-food rows now host a ValueStepper (#11): keep its
+   input compact instead of the bare-row 8rem width above. */
+.beverage-row .count-stepper input {
+  width: 3.5rem;
+}
+
 .checks-ok {
   font-weight: 700;
   color: #15803d;

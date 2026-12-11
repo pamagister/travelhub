@@ -663,3 +663,39 @@ describe('checks', () => {
     });
   });
 });
+
+describe('non-food counts (#11)', () => {
+  const catalog: CatalogForCalc = {
+    foods: [],
+    recipes: [],
+    shopping: [
+      makeItem({
+        id: 'papier',
+        name: 'Küchenpapier',
+        category: 'Non-Food',
+        basis: 'Rollen',
+        packSize: 1,
+        packLabel: 'Rolle',
+        pricePerPack: 3,
+      }),
+    ],
+  };
+
+  it('aggregates counts into packs and price; missing bucket means hidden', () => {
+    expect(calculateTrip(makeInput(), catalog).lines).toEqual([]);
+
+    const result = calculateTrip(
+      makeInput({ nonFood: { papier: 2 } }),
+      catalog,
+    );
+    expect(result.lines).toHaveLength(1);
+    expect(result.lines[0]).toMatchObject({
+      itemId: 'papier',
+      category: 'Non-Food',
+      totalBasis: 2,
+      packs: 2,
+      linePrice: 6,
+    });
+    expect(result.totals.totalPrice).toBe(6);
+  });
+});

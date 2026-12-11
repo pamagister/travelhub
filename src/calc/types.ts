@@ -33,6 +33,13 @@ export interface PlanInput {
   dinners: Record<string, number>;
   drinkRounds: Record<string, number>;
   beverages: Record<string, number>;
+  /**
+   * Non-Food counts per catalog item id (DRAFT bucket, #11): one count
+   * unit is one basis unit of the item (Rolle/Pkg/Stück …). Optional
+   * for backwards-compatible direct calc calls; missing means 0 (the
+   * UI seeds the Excel default of 1 per item, like beverages).
+   */
+  nonFood?: Record<string, number>;
 }
 
 /**

@@ -131,7 +131,7 @@ export function parseNumberMap(value: unknown): Record<string, number> {
   return result;
 }
 
-/** Parse the `selections/` node into its five buckets (§8). */
+/** Parse the `selections/` node into its six buckets (§8, + nonFood DRAFT). */
 export function parseSelections(value: unknown): PlanSelections {
   const source = isRecord(value) ? value : {};
   return {
@@ -140,6 +140,7 @@ export function parseSelections(value: unknown): PlanSelections {
     dinners: parseNumberMap(source.dinners),
     drinkRounds: parseNumberMap(source.drinkRounds),
     beverages: parseNumberMap(source.beverages),
+    nonFood: parseNumberMap(source.nonFood),
   };
 }
 

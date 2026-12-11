@@ -24,6 +24,7 @@ import {
 import type { SelectionBucket } from '../../data/paths';
 import type { GroupRepositories } from '../../data/repositories';
 import BeveragesSection from './BeveragesSection';
+import NonFoodSection, { effectiveNonFoodValues } from './NonFoodSection';
 import ChecksPanel from './ChecksPanel';
 import { sanitizeCount } from './format';
 import RecipeRow from './RecipeRow';
@@ -87,6 +88,14 @@ function PlanningScreen({
     () => catalog.shoppingItems.filter((item) => item.beverage !== null),
     [catalog.shoppingItems],
   );
+  const nonFoodItems = useMemo(
+    () => catalog.shoppingItems.filter((item) => item.category === 'Non-Food'),
+    [catalog.shoppingItems],
+  );
+  const effectiveNonFood = useMemo(
+    () => effectiveNonFoodValues(nonFoodItems, selections.nonFood ?? {}),
+    [nonFoodItems, selections.nonFood],
+  );
   const effectiveBeverages = useMemo(
     () => effectiveBeverageValues(beverageItems, selections.beverages),
     [beverageItems, selections.beverages],
@@ -103,6 +112,7 @@ function PlanningScreen({
         dinners: selections.dinners,
         drinkRounds: selections.drinkRounds,
         beverages: effectiveBeverages,
+        nonFood: effectiveNonFood,
       },
       {
         foods: catalog.foods,
@@ -112,7 +122,7 @@ function PlanningScreen({
       {},
     );
     return result.warnings;
-  }, [params, selections, effectiveBeverages, catalog]);
+  }, [params, selections, effectiveBeverages, effectiveNonFood, catalog]);
 
   const setSelection = useCallback(
     (bucket: SelectionBucket, itemId: string, value: number): void => {
@@ -134,6 +144,11 @@ function PlanningScreen({
         });
     },
     [planRepository, onWriteError],
+  );
+
+  const handleNonFoodCount = useCallback(
+    (itemId: string, value: number) => setSelection('nonFood', itemId, value),
+    [setSelection],
   );
 
   // Stable per-bucket handlers so memoized RecipeRows stay cheap.
@@ -203,6 +218,12 @@ function PlanningScreen({
         items={beverageItems}
         values={selections.beverages}
         onValueChange={setBeverageValue}
+      />
+
+      <NonFoodSection
+        items={nonFoodItems}
+        values={selections.nonFood ?? {}}
+        onValueChange={handleNonFoodCount}
       />
 
       <section className="panel" aria-labelledby="drinks-heading">

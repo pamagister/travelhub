@@ -247,6 +247,7 @@ export function sanitizeGroupSubtree(
     'dinners',
     'drinkRounds',
     'beverages',
+    'nonFood',
   ] as const) {
     const entries = filterSafeKeys(selections[bucket]);
     if (Object.keys(entries).length > 0) {

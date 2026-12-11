@@ -234,6 +234,18 @@ export function calculateTrip(
     addContribution(item.id, amount, false);
   }
 
+  // --- Non-Food contributions (DRAFT bucket, #11) ---------------------------
+  // Excel hardcodes a basis total of 1 per Non-Food item; here the user
+  // picks a count per item (UI default 1) and one count unit is one
+  // basis unit (packSize is 1 for all 16 seed items).
+  const nonFoodValues = input.nonFood ?? {};
+  for (const item of catalog.shopping) {
+    if (item.category !== 'Non-Food') {
+      continue;
+    }
+    addContribution(item.id, nonNegative(nonFoodValues[item.id]), false);
+  }
+
   // --- Water check value ----------------------------------------------------
   // Basic-supply water lines are the basicPerPersonDay items in the seed
   // (Stilles/Sprudelwasser); use their planned line totals, as Excel's

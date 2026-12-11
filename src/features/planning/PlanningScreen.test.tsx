@@ -10,7 +10,7 @@ const PARAMS: TripParams = { personen: 9, tage: 7, antialkoholiker: 2 };
 const catalog = CatalogRepository.loadBundled();
 
 function clone(s: PlanSelections): PlanSelections {
-  return { breakfast: { ...s.breakfast }, snacks: { ...s.snacks }, dinners: { ...s.dinners }, drinkRounds: { ...s.drinkRounds }, beverages: { ...s.beverages } };
+  return { breakfast: { ...s.breakfast }, snacks: { ...s.snacks }, dinners: { ...s.dinners }, drinkRounds: { ...s.drinkRounds }, beverages: { ...s.beverages }, nonFood: { ...(s.nonFood ?? {}) } };
 }
 
 function fakePlan(initial: PlanSelections = EMPTY_SELECTIONS) {
@@ -53,7 +53,7 @@ afterEach(() => cleanup());
 
 describe('steppers', () => {
   it('writes single leaves for breakfast main/basic/add-on, snack and dinner', () => {
-    const plan = renderPlanning({ breakfast: { frueh2: 4, frueh4: 3 }, snacks: { snack2: 1 }, dinners: { abend1: 1 }, drinkRounds: {}, beverages: {} });
+    const plan = renderPlanning({ breakfast: { frueh2: 4, frueh4: 3 }, snacks: { snack2: 1 }, dinners: { abend1: 1 }, drinkRounds: {}, beverages: {}, nonFood: {} });
     const main = screen.getByLabelText('Frühstück 1: Brötchen mit Marmelade und Aufschnitt Anzahl');
     expect(main).toHaveValue(4);
     fireEvent.change(main, { target: { value: '12' } });
@@ -129,27 +129,52 @@ describe('beverages', () => {
     expect(screen.getByRole('heading', { name: 'Grundversorgung pro Person und Tag' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Grundversorgung pro Trinker und Tag' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Getränke gesamt' })).toBeInTheDocument();
-    const water = screen.getByLabelText(/Stilles Wasser \(L\/Person\/Tag\)/);
+    const water = screen.getByRole('spinbutton', { name: 'Stilles Wasser (L/Person/Tag)' });
     expect(water).toHaveValue(1.5);
     expect(water).toHaveAttribute('step', '0.1');
-    expect(screen.getByLabelText(/Bier \(L\/Trinker\/Tag\)/)).toHaveValue(0.66);
-    const juice = screen.getByLabelText(/Orangensaft \(L gesamt\)/);
+    expect(screen.getByRole('spinbutton', { name: 'Bier (L/Trinker/Tag)' })).toHaveValue(0.66);
+    const juice = screen.getByRole('spinbutton', { name: 'Orangensaft (L gesamt)' });
     expect(juice).toHaveValue(2);
     expect(juice).toHaveAttribute('step', '0.5');
-    const chips = screen.getByLabelText(/Chips, Flips, Tacos etc\. \(Tüten\)/);
+    const chips = screen.getByRole('spinbutton', { name: 'Chips, Flips, Tacos etc. (Tüten)' });
     expect(chips).toHaveValue(4);
     expect(chips).toHaveAttribute('step', '1');
-    expect(screen.getByLabelText(/Karotten \(g\)/)).toHaveValue(1000);
+    const karotten = screen.getByRole('spinbutton', { name: 'Karotten (kg)' });
+    expect(karotten).toHaveValue(1);
+    expect(karotten).toHaveAttribute('step', '0.5');
+    const wein = screen.getByRole('spinbutton', { name: 'Wein (Flaschen à 0,7 L)' });
+    expect(wein).toHaveValue(2);
+    expect(wein).toHaveAttribute('step', '1');
     expect(plan.setBeverageValue).not.toHaveBeenCalled();
     expect(plan.setSelection).not.toHaveBeenCalled();
   });
 
   it('writes the beverage leaf on edit', () => {
     const plan = renderPlanning();
-    const water = screen.getByLabelText(/Stilles Wasser \(L\/Person\/Tag\)/);
+    const water = screen.getByRole('spinbutton', { name: 'Stilles Wasser (L/Person/Tag)' });
     fireEvent.change(water, { target: { value: '2' } });
     expect(plan.setBeverageValue).toHaveBeenCalledWith('stilles-wasser', 2);
     expect(water).toHaveValue(2);
+  });
+
+  it('steps beverages by 0.1 L, bottles and kg with stored-unit conversion (#11)', () => {
+    const plan = renderPlanning();
+    fireEvent.click(screen.getByRole('button', { name: 'Stilles Wasser (L/Person/Tag) erhöhen' }));
+    expect(plan.setBeverageValue).toHaveBeenCalledWith('stilles-wasser', 1.6);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Wein (Flaschen à 0,7 L) erhöhen' }));
+    expect(plan.setBeverageValue).toHaveBeenCalledWith('wein', 2.1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Karotten (kg) erhöhen' }));
+    expect(plan.setBeverageValue).toHaveBeenCalledWith('karotten', 1500);
+  });
+
+  it('shows the Non-Food list with Excel default 1 and writes counts (#11)', () => {
+    const plan = renderPlanning();
+    expect(screen.getByRole('heading', { name: 'Non-Food' })).toBeInTheDocument();
+    expect(screen.getByRole('spinbutton', { name: 'Küchenpapier (Rollen)' })).toHaveValue(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Küchenpapier (Rollen) erhöhen' }));
+    expect(plan.setSelection).toHaveBeenCalledWith('nonFood', 'kuechenpapier', 2);
   });
 });
 
@@ -160,6 +185,7 @@ describe('checks panel', () => {
     dinners: { abend1: 1, abend3: 1, abend4: 1, abend7: 1, restaurantbesuch: 1 },
     drinkRounds: { 'gin-tonic': 4, 'cuba-libre': 4, 'aperol-spritz': 4 },
     beverages: {},
+    nonFood: {},
   };
 
   it('shows German snack/dinner/water warnings for the fixture-like state', () => {
