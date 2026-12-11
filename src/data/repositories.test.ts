@@ -1,0 +1,454 @@
+/**
+ * Repository adapters against an in-memory fake `GroupDatabase` (no
+ * network). The fake implements the same port as the RTDB adapter with
+ * RTDB-like semantics: path-addressed trees, `null` = missing, listeners
+ * fire immediately and on writes affecting their subtree. The tests pin
+ * the §8 write contract: create-group is one atomic update, every other
+ * setter writes only its own leaf/record and never clobbers siblings,
+ * and member upserts preserve `joinedAt`.
+ */
+
+import { describe, expect, it } from 'vitest';
+
+import type { Plan, Unsubscribe } from './models';
+import {
+  createGroupWith,
+  repositoriesForGroup,
+} from './rtdb';
+import type { GroupDatabase } from './repositories';
+
+const GROUP_ID = 'A'.repeat(43);
+const OTHER_GROUP_ID = 'B'.repeat(43);
+
+function clone<T>(value: T): T {
+  return value === undefined ? value : JSON.parse(JSON.stringify(value));
+}
+
+interface RecordedWrite {
+  op: 'set' | 'update' | 'remove';
+  path: string;
+  value?: unknown;
+  updates?: Record<string, unknown>;
+}
+
+class FakeGroupDatabase implements GroupDatabase {
+  private tree: Record<string, unknown> = {};
+  private readonly listeners = new Map<
+    number,
+    { path: string; callback: (value: unknown) => void }
+  >();
+  private nextListenerId = 1;
+  readonly writes: RecordedWrite[] = [];
+
+  private segments(path: string): string[] {
+    return path.split('/').filter((part) => part.length > 0);
+  }
+
+  snapshotAt(path: string): unknown {
+    return this.readAt(path);
+  }
+
+  private readAt(path: string): unknown {
+    let node: unknown = this.tree;
+    for (const segment of this.segments(path)) {
+      if (
+        typeof node !== 'object' ||
+        node === null ||
+        !(segment in (node as Record<string, unknown>))
+      ) {
+        return null;
+      }
+      node = (node as Record<string, unknown>)[segment];
+    }
+    return clone(node) ?? null;
+  }
+
+  private writeAt(path: string, value: unknown): void {
+    const segments = this.segments(path);
+    if (segments.length === 0) {
+      throw new Error('Cannot write at the root in the fake');
+    }
+    if (value === null) {
+      this.deleteAt(segments);
+      return;
+    }
+    let node: Record<string, unknown> = this.tree;
+    for (const segment of segments.slice(0, -1)) {
+      const child = node[segment];
+      if (typeof child !== 'object' || child === null || Array.isArray(child)) {
+        node[segment] = {};
+      }
+      node = node[segment] as Record<string, unknown>;
+    }
+    node[segments[segments.length - 1]!] = clone(value);
+  }
+
+  private deleteAt(segments: string[]): void {
+    const parents: Array<[Record<string, unknown>, string]> = [];
+    let node: Record<string, unknown> = this.tree;
+    for (const segment of segments.slice(0, -1)) {
+      const child = node[segment];
+      if (typeof child !== 'object' || child === null) {
+        return;
+      }
+      parents.push([node, segment]);
+      node = child as Record<string, unknown>;
+    }
+    delete node[segments[segments.length - 1]!];
+    // Prune empty ancestors like RTDB does.
+    for (let i = parents.length - 1; i >= 0; i -= 1) {
+      const [parent, segment] = parents[i]!;
+      const child = parent[segment] as Record<string, unknown>;
+      if (Object.keys(child).length === 0) {
+        delete parent[segment];
+      } else {
+        break;
+      }
+    }
+  }
+
+  private notify(changedPaths: string[]): void {
+    for (const { path, callback } of this.listeners.values()) {
+      const affected = changedPaths.some(
+        (changed) =>
+          changed === path ||
+          changed.startsWith(`${path}/`) ||
+          path.startsWith(`${changed}/`),
+      );
+      if (affected) {
+        callback(this.readAt(path));
+      }
+    }
+  }
+
+  async set(path: string, value: unknown): Promise<void> {
+    this.writes.push({ op: 'set', path, value: clone(value) });
+    this.writeAt(path, value);
+    this.notify([path]);
+  }
+
+  async update(
+    path: string,
+    updates: Record<string, unknown>,
+  ): Promise<void> {
+    const applied = clone(updates);
+    this.writes.push({ op: 'update', path, updates: applied });
+    const changed: string[] = [];
+    for (const [key, value] of Object.entries(applied)) {
+      if (value === undefined) {
+        continue;
+      }
+      const leafPath = `${path}/${key}`;
+      this.writeAt(leafPath, value);
+      changed.push(leafPath);
+    }
+    this.notify(changed);
+  }
+
+  async remove(path: string): Promise<void> {
+    this.writes.push({ op: 'remove', path });
+    this.deleteAt(this.segments(path));
+    this.notify([path]);
+  }
+
+  async once(path: string): Promise<unknown> {
+    return this.readAt(path);
+  }
+
+  onValue(
+    path: string,
+    callback: (value: unknown) => void,
+  ): Unsubscribe {
+    const id = this.nextListenerId;
+    this.nextListenerId += 1;
+    this.listeners.set(id, { path, callback });
+    callback(this.readAt(path));
+    return () => {
+      this.listeners.delete(id);
+    };
+  }
+}
+
+async function seededDb(): Promise<{
+  db: FakeGroupDatabase;
+  repos: ReturnType<typeof repositoriesForGroup>;
+}> {
+  const db = new FakeGroupDatabase();
+  await createGroupWith(
+    db,
+    { name: 'Testgruppe', personen: 9, tage: 7, antialkoholiker: 2 },
+    { groupId: GROUP_ID, now: 1000 },
+  );
+  db.writes.length = 0;
+  return { db, repos: repositoriesForGroup(db, GROUP_ID) };
+}
+
+describe('createGroupWith', () => {
+  it('writes info+params in ONE atomic update at the group root', async () => {
+    const db = new FakeGroupDatabase();
+    const groupId = await createGroupWith(
+      db,
+      { name: '  Ostsee-Törn  ', personen: 9, tage: 7, antialkoholiker: 2 },
+      { groupId: GROUP_ID, now: 1234 },
+    );
+
+    expect(groupId).toBe(GROUP_ID);
+    expect(db.writes).toHaveLength(1);
+    expect(db.writes[0]).toEqual({
+      op: 'update',
+      path: `groups/${GROUP_ID}`,
+      updates: {
+        'info/name': 'Ostsee-Törn',
+        'info/schemaVersion': 1,
+        'info/createdAt': 1234,
+        'info/updatedAt': 1234,
+        'params/personen': 9,
+        'params/tage': 7,
+        'params/antialkoholiker': 2,
+      },
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info`)).toEqual({
+      name: 'Ostsee-Törn',
+      schemaVersion: 1,
+      createdAt: 1234,
+      updatedAt: 1234,
+    });
+  });
+
+  it('generates a valid ID by default and rejects an empty name', async () => {
+    const db = new FakeGroupDatabase();
+    const groupId = await createGroupWith(db, {
+      name: 'X',
+      personen: 1,
+      tage: 1,
+      antialkoholiker: 0,
+    });
+    expect(groupId).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    await expect(
+      createGroupWith(db, { name: '  ', personen: 1, tage: 1, antialkoholiker: 0 }),
+    ).rejects.toThrowError(/Group name must not be empty/);
+  });
+});
+
+describe('group repository leaf writes', () => {
+  it('setPersonen writes only its leaf and clobbers no siblings', async () => {
+    const { db, repos } = await seededDb();
+    await repos.group.setPersonen(5);
+
+    expect(db.writes).toEqual([
+      { op: 'set', path: `groups/${GROUP_ID}/params/personen`, value: 5 },
+    ]);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/params`)).toEqual({
+      personen: 5,
+      tage: 7,
+      antialkoholiker: 2,
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info/name`)).toBe('Testgruppe');
+  });
+
+  it('setName updates only name+updatedAt leaves', async () => {
+    const { db, repos } = await seededDb();
+    await repos.group.setName('Neuer Name');
+
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info/name`)).toBe('Neuer Name');
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info/schemaVersion`)).toBe(1);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info/createdAt`)).toBe(1000);
+    const updatedAt = db.snapshotAt(`groups/${GROUP_ID}/info/updatedAt`);
+    expect(typeof updatedAt).toBe('number');
+    expect(updatedAt as number).toBeGreaterThan(1000);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/params`)).toEqual({
+      personen: 9,
+      tage: 7,
+      antialkoholiker: 2,
+    });
+  });
+
+  it('deleteGroup removes only this group subtree', async () => {
+    const { db, repos } = await seededDb();
+    await db.update(`groups/${OTHER_GROUP_ID}`, {
+      'info/name': 'Andere',
+      'info/schemaVersion': 1,
+      'info/createdAt': 1,
+      'info/updatedAt': 1,
+      'params/personen': 2,
+      'params/tage': 3,
+      'params/antialkoholiker': 0,
+    });
+    await repos.group.deleteGroup();
+    expect(db.snapshotAt(`groups/${GROUP_ID}`)).toBeNull();
+    expect(db.snapshotAt(`groups/${OTHER_GROUP_ID}/info/name`)).toBe('Andere');
+    expect(db.writes.at(-1)).toEqual({
+      op: 'remove',
+      path: `groups/${GROUP_ID}`,
+    });
+  });
+});
+
+describe('plan repository', () => {
+  it('selection and beverage writes are single leaves', async () => {
+    const { db, repos } = await seededDb();
+    await repos.plan.setBreakfastCount('frueh1', 7);
+    await repos.plan.setBeverageValue('wasser-still', 1.6);
+    await repos.plan.setDrinkRounds('gin-tonic', 4);
+
+    expect(db.writes).toEqual([
+      {
+        op: 'set',
+        path: `groups/${GROUP_ID}/selections/breakfast/frueh1`,
+        value: 7,
+      },
+      {
+        op: 'set',
+        path: `groups/${GROUP_ID}/selections/beverages/wasser-still`,
+        value: 1.6,
+      },
+      {
+        op: 'set',
+        path: `groups/${GROUP_ID}/selections/drinkRounds/gin-tonic`,
+        value: 4,
+      },
+    ]);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/params`)).toEqual({
+      personen: 9,
+      tage: 7,
+      antialkoholiker: 2,
+    });
+  });
+
+  it('subscribePlan emits parsed plans and reacts to leaf writes', async () => {
+    const { repos } = await seededDb();
+    const plans: Plan[] = [];
+    const unsubscribe = repos.plan.subscribePlan((plan) => plans.push(plan));
+    expect(plans).toHaveLength(1);
+    expect(plans[0]).toMatchObject({
+      personen: 9,
+      tage: 7,
+      antialkoholiker: 2,
+      breakfast: {},
+    });
+
+    await repos.plan.setSnackCount('snack1', 1);
+    expect(plans.at(-1)?.snacks).toEqual({ snack1: 1 });
+    await repos.group.setTage(10);
+    expect(plans.at(-1)?.tage).toBe(10);
+    unsubscribe();
+  });
+});
+
+describe('members repository', () => {
+  it('creates the member once, then preserves joinedAt on renames', async () => {
+    const { db, repos } = await seededDb();
+    await repos.members.upsertMember('member-1', 'Paul');
+    const afterCreate = db.snapshotAt(
+      `groups/${GROUP_ID}/members/member-1`,
+    ) as { displayName: string; joinedAt: number };
+    expect(afterCreate.displayName).toBe('Paul');
+    expect(afterCreate.joinedAt).toBeGreaterThan(0);
+
+    const writeCount = db.writes.length;
+    // Unchanged name: no write at all.
+    await repos.members.upsertMember('member-1', 'Paul');
+    await repos.members.upsertMember('member-1');
+    expect(db.writes.length).toBe(writeCount);
+
+    await repos.members.upsertMember('member-1', 'Paula');
+    expect(db.writes.at(-1)).toEqual({
+      op: 'set',
+      path: `groups/${GROUP_ID}/members/member-1/displayName`,
+      value: 'Paula',
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/member-1`)).toEqual({
+      displayName: 'Paula',
+      joinedAt: afterCreate.joinedAt,
+    });
+  });
+
+  it('supports nameless members and clearing the name', async () => {
+    const { db, repos } = await seededDb();
+    await repos.members.upsertMember('member-2');
+    const created = db.snapshotAt(
+      `groups/${GROUP_ID}/members/member-2`,
+    ) as Record<string, unknown>;
+    expect(created).not.toHaveProperty('displayName');
+    expect(typeof created.joinedAt).toBe('number');
+
+    await repos.members.setDisplayName('member-2', 'Max');
+    await repos.members.setDisplayName('member-2', null);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/member-2`)).toEqual({
+      joinedAt: created.joinedAt,
+    });
+  });
+});
+
+describe('manual items, shopping state and overrides', () => {
+  it('manual item upsert/delete touches only its own record', async () => {
+    const { db, repos } = await seededDb();
+    await repos.manualItems.upsertManualItem({
+      id: 'extra-1',
+      name: 'Extra Käse',
+      amount: 200,
+      unit: 'g',
+      category: 'Molkereiprodukte',
+      createdBy: 'member-1',
+      createdAt: 42,
+    });
+    await repos.manualItems.upsertManualItem({
+      id: 'extra-2',
+      name: 'Olivenöl',
+      amount: 1,
+      unit: 'Flasche',
+      category: 'Öl und Saucen',
+      note: 'für Pasta',
+      createdBy: 'member-1',
+      createdAt: 43,
+    });
+    expect(
+      db.snapshotAt(`groups/${GROUP_ID}/manualItems/extra-1`),
+    ).toEqual({
+      name: 'Extra Käse',
+      amount: 200,
+      unit: 'g',
+      category: 'Molkereiprodukte',
+      createdBy: 'member-1',
+      createdAt: 42,
+    });
+
+    await repos.manualItems.deleteManualItem('extra-1');
+    expect(db.snapshotAt(`groups/${GROUP_ID}/manualItems/extra-1`)).toBeNull();
+    expect(
+      db.snapshotAt(`groups/${GROUP_ID}/manualItems/extra-2/name`),
+    ).toBe('Olivenöl');
+  });
+
+  it('shopping state checkoff writes one record, null removes it', async () => {
+    const { db, repos } = await seededDb();
+    await repos.shoppingState.setCompleted('item-a', true, {
+      memberId: 'member-1',
+      displayName: 'Paul',
+      at: 999,
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/shoppingState/item-a`)).toEqual({
+      completed: true,
+      completedBy: 'member-1',
+      completedByName: 'Paul',
+      completedAt: 999,
+    });
+    await repos.shoppingState.setShoppingState('item-a', null);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/shoppingState/item-a`)).toBeNull();
+  });
+
+  it('override leaves do not clobber each other', async () => {
+    const { db, repos } = await seededDb();
+    await repos.shoppingOverrides.setExcluded('item-a', true);
+    await repos.shoppingOverrides.setVorcrewQty('item-a', 500);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/shoppingOverrides/item-a`)).toEqual({
+      excluded: true,
+      vorcrewQty: 500,
+    });
+    expect(db.writes.at(-1)).toEqual({
+      op: 'set',
+      path: `groups/${GROUP_ID}/shoppingOverrides/item-a/vorcrewQty`,
+      value: 500,
+    });
+  });
+});

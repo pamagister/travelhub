@@ -1,0 +1,129 @@
+/**
+ * Realtime Database path builders for the synced group tree (§8).
+ *
+ * Every repository write targets exactly one of these leaf/record paths
+ * (per-record writes, never whole-namespace overwrites). Builders throw
+ * on structurally invalid group IDs or path segments so a programming
+ * error fails locally instead of writing to a wrong location.
+ */
+
+import { isValidGroupId } from './groupId';
+
+/** Selection buckets under `groups/{groupId}/selections/` (§8). */
+export type SelectionBucket =
+  | 'breakfast'
+  | 'snacks'
+  | 'dinners'
+  | 'drinkRounds'
+  | 'beverages';
+
+export const SELECTION_BUCKETS: readonly SelectionBucket[] = [
+  'breakfast',
+  'snacks',
+  'dinners',
+  'drinkRounds',
+  'beverages',
+] as const;
+
+function assertGroupId(groupId: string): string {
+  if (!isValidGroupId(groupId)) {
+    throw new TypeError(`Invalid group ID: ${JSON.stringify(groupId)}`);
+  }
+  return groupId;
+}
+
+/**
+ * Assert a value is usable as a single RTDB path segment (no `/`, `.`,
+ * `$`, `#`, `[`, `]` and non-empty). Recipe/item/member IDs in this app
+ * are seed IDs or UUIDs, which satisfy this by construction.
+ */
+export function assertPathSegment(segment: string, label: string): string {
+  if (
+    !segment ||
+    /[/.$#[\]]/.test(segment) ||
+    segment.trim() !== segment
+  ) {
+    throw new TypeError(`Invalid ${label}: ${JSON.stringify(segment)}`);
+  }
+  return segment;
+}
+
+export function groupPath(groupId: string): string {
+  return `groups/${assertGroupId(groupId)}`;
+}
+
+export function groupInfoPath(groupId: string): string {
+  return `${groupPath(groupId)}/info`;
+}
+
+export function groupNamePath(groupId: string): string {
+  return `${groupInfoPath(groupId)}/name`;
+}
+
+export function groupParamsPath(groupId: string): string {
+  return `${groupPath(groupId)}/params`;
+}
+
+export function tripParamPath(
+  groupId: string,
+  field: 'personen' | 'tage' | 'antialkoholiker',
+): string {
+  return `${groupParamsPath(groupId)}/${field}`;
+}
+
+export function membersPath(groupId: string): string {
+  return `${groupPath(groupId)}/members`;
+}
+
+export function memberPath(groupId: string, memberId: string): string {
+  return `${membersPath(groupId)}/${assertPathSegment(memberId, 'member ID')}`;
+}
+
+export function selectionsPath(groupId: string): string {
+  return `${groupPath(groupId)}/selections`;
+}
+
+export function selectionBucketPath(
+  groupId: string,
+  bucket: SelectionBucket,
+): string {
+  return `${selectionsPath(groupId)}/${bucket}`;
+}
+
+export function selectionPath(
+  groupId: string,
+  bucket: SelectionBucket,
+  itemId: string,
+): string {
+  return `${selectionBucketPath(groupId, bucket)}/${assertPathSegment(itemId, 'selection ID')}`;
+}
+
+export function manualItemsPath(groupId: string): string {
+  return `${groupPath(groupId)}/manualItems`;
+}
+
+export function manualItemPath(groupId: string, itemId: string): string {
+  return `${manualItemsPath(groupId)}/${assertPathSegment(itemId, 'manual item ID')}`;
+}
+
+export function shoppingStatePath(groupId: string): string {
+  return `${groupPath(groupId)}/shoppingState`;
+}
+
+export function shoppingStateItemPath(
+  groupId: string,
+  itemKey: string,
+): string {
+  return `${shoppingStatePath(groupId)}/${assertPathSegment(itemKey, 'shopping item key')}`;
+}
+
+export function shoppingOverridesPath(groupId: string): string {
+  return `${groupPath(groupId)}/shoppingOverrides`;
+}
+
+export function shoppingOverrideItemPath(
+  groupId: string,
+  itemKey: string,
+): string {
+  return `${shoppingOverridesPath(groupId)}/${assertPathSegment(itemKey, 'shopping item key')}`;
+}

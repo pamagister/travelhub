@@ -1,0 +1,99 @@
+/**
+ * Firebase app initialization (Phase 3, P3-W01; docs/foundation_plan.md §4).
+ *
+ * Configuration is read from `VITE_FIREBASE_*` environment variables, with
+ * the maintainer's public web-app config (`.env.example`, originally from
+ * `temp/firebase-config.md`) as documented fallback defaults so the public
+ * GitHub Pages instance works without a local `.env`. These identifiers
+ * are public config, not secrets; self-hosters override them via `.env`.
+ *
+ * Important: Firebase Analytics must never be enabled here — there is
+ * no measurement-id handling and no analytics initialization anywhere
+ * in the app (see §4 / D12). Initialization is lazy (on first getter
+ * call) so
+ * importing this module — e.g. in tests rendering the home screen — does
+ * not open any network connection.
+ */
+
+import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
+import { getDatabase, type Database } from 'firebase/database';
+
+/** Public web config of the maintainer instance (fallback defaults). */
+export const FALLBACK_FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyD0L6dxgIIUzVxcJZESKgjA1iZHuC8jjwg',
+  authDomain: 'travelhub-webapp.firebaseapp.com',
+  projectId: 'travelhub-webapp',
+  storageBucket: 'travelhub-webapp.firebasestorage.app',
+  messagingSenderId: '903201062492',
+  appId: '1:903201062492:web:16e9bc6376954a680cb099',
+} as const;
+
+export interface FirebaseWebConfig {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  storageBucket: string;
+  messagingSenderId: string;
+  appId: string;
+}
+
+type EnvLike = Record<string, string | undefined>;
+
+function pick(env: EnvLike, key: string, fallback: string): string {
+  const value = env[key]?.trim();
+  return value ? value : fallback;
+}
+
+/**
+ * Resolve the effective Firebase web config from environment values,
+ * falling back to the public defaults per field. Pure and testable:
+ * takes the env record explicitly instead of reading globals.
+ */
+export function resolveFirebaseConfig(env: EnvLike): FirebaseWebConfig {
+  return {
+    apiKey: pick(env, 'VITE_FIREBASE_API_KEY', FALLBACK_FIREBASE_CONFIG.apiKey),
+    authDomain: pick(
+      env,
+      'VITE_FIREBASE_AUTH_DOMAIN',
+      FALLBACK_FIREBASE_CONFIG.authDomain,
+    ),
+    projectId: pick(
+      env,
+      'VITE_FIREBASE_PROJECT_ID',
+      FALLBACK_FIREBASE_CONFIG.projectId,
+    ),
+    storageBucket: pick(
+      env,
+      'VITE_FIREBASE_STORAGE_BUCKET',
+      FALLBACK_FIREBASE_CONFIG.storageBucket,
+    ),
+    messagingSenderId: pick(
+      env,
+      'VITE_FIREBASE_MESSAGING_SENDER_ID',
+      FALLBACK_FIREBASE_CONFIG.messagingSenderId,
+    ),
+    appId: pick(env, 'VITE_FIREBASE_APP_ID', FALLBACK_FIREBASE_CONFIG.appId),
+  };
+}
+
+let cachedApp: FirebaseApp | null = null;
+let cachedDatabase: Database | null = null;
+
+/** Lazily initialize (once) and return the default Firebase app. */
+export function getFirebaseApp(): FirebaseApp {
+  if (cachedApp) {
+    return cachedApp;
+  }
+  // Reuse an already-initialized default app if one exists.
+  cachedApp =
+    getApps()[0] ?? initializeApp(resolveFirebaseConfig(import.meta.env));
+  return cachedApp;
+}
+
+/** Lazily initialize (once) and return the Realtime Database handle. */
+export function getFirebaseDatabase(): Database {
+  if (!cachedDatabase) {
+    cachedDatabase = getDatabase(getFirebaseApp());
+  }
+  return cachedDatabase;
+}

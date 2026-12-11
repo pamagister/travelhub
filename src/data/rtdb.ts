@@ -1,0 +1,699 @@
+/**
+ * Realtime Database adapters for the repository interfaces (P3-W01; §5/§8).
+ *
+ * `RtdbGroupDatabase` is the production `GroupDatabase` port backed by
+ * the Firebase JS SDK (`firebase/database`); the `Rtdb*Repository`
+ * classes are adapters that depend only on the port, so tests can drive
+ * them against an in-memory fake with no network.
+ *
+ * Write discipline (§8): every setter writes exactly its own leaf or
+ * record path. Multi-leaf writes happen only as one `update()` call at a
+ * single record path with leaf-level keys (group creation at the group
+ * root, display-name/joinedAt at a member record, name+updatedAt at
+ * `info/`, overrides at one item record). Setters sanitize values into
+ * the ranges the security rules enforce before writing.
+ */
+
+import {
+  get as rtdbGet,
+  onValue as rtdbOnValue,
+  ref,
+  remove as rtdbRemove,
+  set as rtdbSet,
+  update as rtdbUpdate,
+  type Database,
+} from 'firebase/database';
+
+import { generateGroupId, isValidGroupId } from './groupId';
+import {
+  LIMITS,
+  SCHEMA_VERSION,
+  type CreateGroupInput,
+  type GroupInfo,
+  type ManualItemInput,
+  type Member,
+  type ShoppingOverride,
+  type ShoppingStateEntry,
+  type TripParams,
+  type Unsubscribe,
+} from './models';
+import {
+  parseGroupInfo,
+  parseManualItems,
+  parseMember,
+  parseMembers,
+  parsePlan,
+  parseSelections,
+  parseShoppingOverrides,
+  parseShoppingState,
+  parseTripParams,
+} from './parsers';
+import {
+  groupInfoPath,
+  groupParamsPath,
+  groupPath,
+  manualItemPath,
+  manualItemsPath,
+  memberPath,
+  membersPath,
+  selectionPath,
+  selectionsPath,
+  shoppingOverrideItemPath,
+  shoppingOverridesPath,
+  shoppingStateItemPath,
+  shoppingStatePath,
+  tripParamPath,
+  type SelectionBucket,
+} from './paths';
+import type {
+  GroupDatabase,
+  GroupCreator,
+  GroupRepositories,
+  GroupRepository,
+  ManualItemsRepository,
+  MembersRepository,
+  PlanRepository,
+  ShoppingOverridesRepository,
+  ShoppingStateRepository,
+} from './repositories';
+
+/* ------------------------------------------------------------------ */
+/* Sanitizers (write-side, mirror the rules ranges)                    */
+/* ------------------------------------------------------------------ */
+
+function requireFinite(value: number, label: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new TypeError(`${label} must be a finite number`);
+  }
+  return value;
+}
+
+function sanitizeIntInRange(
+  value: number,
+  range: { min: number; max: number },
+  label: string,
+): number {
+  const rounded = Math.round(requireFinite(value, label));
+  return Math.min(range.max, Math.max(range.min, rounded));
+}
+
+function sanitizeNonNegative(value: number, label: string): number {
+  return Math.max(0, requireFinite(value, label));
+}
+
+function sanitizeCount(value: number, label: string): number {
+  const count = sanitizeNonNegative(value, label);
+  return Math.min(count, LIMITS.selectionCount.max);
+}
+
+function sanitizeGroupName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    throw new RangeError('Group name must not be empty');
+  }
+  if (trimmed.length > LIMITS.groupNameMaxLength) {
+    throw new RangeError(
+      `Group name must be at most ${LIMITS.groupNameMaxLength} characters`,
+    );
+  }
+  return trimmed;
+}
+
+/** Trim + cap a display name; empty result means "no name" (`null`). */
+function sanitizeDisplayName(name: string): string | null {
+  const trimmed = name.trim().slice(0, LIMITS.displayNameMaxLength);
+  return trimmed ? trimmed : null;
+}
+
+function sanitizeParams(input: {
+  personen: number;
+  tage: number;
+  antialkoholiker: number;
+}): TripParams {
+  return {
+    personen: sanitizeIntInRange(input.personen, LIMITS.personen, 'personen'),
+    tage: sanitizeIntInRange(input.tage, LIMITS.tage, 'tage'),
+    antialkoholiker: sanitizeIntInRange(
+      input.antialkoholiker,
+      LIMITS.antialkoholiker,
+      'antialkoholiker',
+    ),
+  };
+}
+
+/** Combine two subscriptions, emitting only once both have fired. */
+function combineLatest<A, B, R>(
+  subscribeA: (callback: (value: A) => void) => Unsubscribe,
+  subscribeB: (callback: (value: B) => void) => Unsubscribe,
+  combine: (a: A, b: B) => R,
+  callback: (value: R) => void,
+): Unsubscribe {
+  let latestA: A | undefined;
+  let latestB: B | undefined;
+  let hasA = false;
+  let hasB = false;
+  const emit = (): void => {
+    if (hasA && hasB) {
+      callback(combine(latestA as A, latestB as B));
+    }
+  };
+  const unsubscribeA = subscribeA((value) => {
+    latestA = value;
+    hasA = true;
+    emit();
+  });
+  const unsubscribeB = subscribeB((value) => {
+    latestB = value;
+    hasB = true;
+    emit();
+  });
+  return () => {
+    unsubscribeA();
+    unsubscribeB();
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Production GroupDatabase backed by the Firebase SDK                 */
+/* ------------------------------------------------------------------ */
+
+/** `GroupDatabase` implementation over a Firebase Realtime Database. */
+export class RtdbGroupDatabase implements GroupDatabase {
+  constructor(private readonly database: Database) {}
+
+  async set(path: string, value: unknown): Promise<void> {
+    await rtdbSet(ref(this.database, path), value);
+  }
+
+  async update(
+    path: string,
+    updates: Record<string, unknown>,
+  ): Promise<void> {
+    const defined: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(updates)) {
+      if (value !== undefined) {
+        defined[key] = value;
+      }
+    }
+    if (Object.keys(defined).length === 0) {
+      return;
+    }
+    await rtdbUpdate(ref(this.database, path), defined);
+  }
+
+  async remove(path: string): Promise<void> {
+    await rtdbRemove(ref(this.database, path));
+  }
+
+  async once(path: string): Promise<unknown> {
+    const snapshot = await rtdbGet(ref(this.database, path));
+    return snapshot.val() as unknown;
+  }
+
+  onValue(path: string, callback: (value: unknown) => void): Unsubscribe {
+    return rtdbOnValue(ref(this.database, path), (snapshot) => {
+      callback(snapshot.val() as unknown);
+    });
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Group creation (the one atomic root write, P3-W02)                  */
+/* ------------------------------------------------------------------ */
+
+export interface CreateGroupOptions {
+  /** Explicit ID (tests / restorations); must be well-formed. */
+  groupId?: string;
+  /** Clock override for deterministic tests. */
+  now?: number;
+  /** ID generator override for deterministic tests. */
+  generateId?: () => string;
+}
+
+/**
+ * Create a group with ONE atomic `update()` at `groups/{groupId}`
+ * carrying the initial `info/` and `params/` leaves:
+ *
+ * ```
+ * groups/{groupId}            <- update() here, exactly once
+ *   info/name, info/schemaVersion, info/createdAt, info/updatedAt
+ *   params/personen, params/tage, params/antialkoholiker
+ * ```
+ *
+ * Atomicity matters for the P3-W03 rules: the prospective group node
+ * (and `info/` node) already carries every required child when the
+ * `.validate` rules run, so the write passes `hasChildren` checks.
+ */
+export async function createGroupWith(
+  db: GroupDatabase,
+  input: CreateGroupInput,
+  options: CreateGroupOptions = {},
+): Promise<string> {
+  const name = sanitizeGroupName(input.name);
+  const params = sanitizeParams(input);
+  const groupId = options.groupId ?? options.generateId?.() ?? generateGroupId();
+  if (!isValidGroupId(groupId)) {
+    throw new TypeError(`Invalid group ID: ${JSON.stringify(groupId)}`);
+  }
+  const now = options.now ?? Date.now();
+  await db.update(groupPath(groupId), {
+    'info/name': name,
+    'info/schemaVersion': SCHEMA_VERSION,
+    'info/createdAt': now,
+    'info/updatedAt': now,
+    'params/personen': params.personen,
+    'params/tage': params.tage,
+    'params/antialkoholiker': params.antialkoholiker,
+  });
+  return groupId;
+}
+
+/** `GroupCreator` backed by a `GroupDatabase` port. */
+export function createGroupCreator(db: GroupDatabase): GroupCreator {
+  return {
+    createGroup: (input) => createGroupWith(db, input),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Per-group repository adapters                                       */
+/* ------------------------------------------------------------------ */
+
+export class RtdbGroupRepository implements GroupRepository {
+  readonly groupId: string;
+
+  constructor(
+    private readonly db: GroupDatabase,
+    groupId: string,
+  ) {
+    // groupPath() validates the ID format.
+    groupPath(groupId);
+    this.groupId = groupId;
+  }
+
+  subscribeInfo(callback: (info: GroupInfo | null) => void): Unsubscribe {
+    return this.db.onValue(groupInfoPath(this.groupId), (value) => {
+      callback(parseGroupInfo(value));
+    });
+  }
+
+  subscribeParams(callback: (params: TripParams) => void): Unsubscribe {
+    return this.db.onValue(groupParamsPath(this.groupId), (value) => {
+      callback(parseTripParams(value));
+    });
+  }
+
+  subscribeGroup(
+    callback: (group: import('./models').Group) => void,
+  ): Unsubscribe {
+    return combineLatest<GroupInfo | null, TripParams, import('./models').Group>(
+      (cb) => this.subscribeInfo(cb),
+      (cb) => this.subscribeParams(cb),
+      (info, params) => ({ groupId: this.groupId, info, params }),
+      callback,
+    );
+  }
+
+  async setName(name: string): Promise<void> {
+    const clean = sanitizeGroupName(name);
+    await this.db.update(groupInfoPath(this.groupId), {
+      name: clean,
+      updatedAt: Date.now(),
+    });
+  }
+
+  async setPersonen(personen: number): Promise<void> {
+    await this.db.set(
+      tripParamPath(this.groupId, 'personen'),
+      sanitizeIntInRange(personen, LIMITS.personen, 'personen'),
+    );
+  }
+
+  async setTage(tage: number): Promise<void> {
+    await this.db.set(
+      tripParamPath(this.groupId, 'tage'),
+      sanitizeIntInRange(tage, LIMITS.tage, 'tage'),
+    );
+  }
+
+  async setAntialkoholiker(antialkoholiker: number): Promise<void> {
+    await this.db.set(
+      tripParamPath(this.groupId, 'antialkoholiker'),
+      sanitizeIntInRange(
+        antialkoholiker,
+        LIMITS.antialkoholiker,
+        'antialkoholiker',
+      ),
+    );
+  }
+
+  async setParams(patch: Partial<TripParams>): Promise<void> {
+    const updates: Record<string, unknown> = {};
+    if (patch.personen !== undefined) {
+      updates.personen = sanitizeIntInRange(
+        patch.personen,
+        LIMITS.personen,
+        'personen',
+      );
+    }
+    if (patch.tage !== undefined) {
+      updates.tage = sanitizeIntInRange(patch.tage, LIMITS.tage, 'tage');
+    }
+    if (patch.antialkoholiker !== undefined) {
+      updates.antialkoholiker = sanitizeIntInRange(
+        patch.antialkoholiker,
+        LIMITS.antialkoholiker,
+        'antialkoholiker',
+      );
+    }
+    if (Object.keys(updates).length > 0) {
+      await this.db.update(groupParamsPath(this.groupId), updates);
+    }
+  }
+
+  async deleteGroup(): Promise<void> {
+    await this.db.remove(groupPath(this.groupId));
+  }
+}
+
+export class RtdbPlanRepository implements PlanRepository {
+  readonly groupId: string;
+
+  constructor(
+    private readonly db: GroupDatabase,
+    groupId: string,
+  ) {
+    groupPath(groupId);
+    this.groupId = groupId;
+  }
+
+  subscribeSelections(
+    callback: (selections: import('./models').PlanSelections) => void,
+  ): Unsubscribe {
+    return this.db.onValue(selectionsPath(this.groupId), (value) => {
+      callback(parseSelections(value));
+    });
+  }
+
+  subscribePlan(callback: (plan: import('./models').Plan) => void): Unsubscribe {
+    return combineLatest(
+      (cb) =>
+        this.db.onValue(groupParamsPath(this.groupId), (value) => cb(value)),
+      (cb) =>
+        this.db.onValue(selectionsPath(this.groupId), (value) => cb(value)),
+      (paramsValue, selectionsValue) => parsePlan(paramsValue, selectionsValue),
+      callback,
+    );
+  }
+
+  async setSelection(
+    bucket: SelectionBucket,
+    itemId: string,
+    value: number,
+  ): Promise<void> {
+    const sanitized =
+      bucket === 'beverages'
+        ? Math.min(
+            sanitizeNonNegative(value, 'beverage value'),
+            LIMITS.beverageValue.max,
+          )
+        : sanitizeCount(value, `${bucket} count`);
+    await this.db.set(selectionPath(this.groupId, bucket, itemId), sanitized);
+  }
+
+  async setBreakfastCount(recipeId: string, count: number): Promise<void> {
+    await this.setSelection('breakfast', recipeId, count);
+  }
+
+  async setSnackCount(recipeId: string, count: number): Promise<void> {
+    await this.setSelection('snacks', recipeId, count);
+  }
+
+  async setDinnerCount(recipeId: string, count: number): Promise<void> {
+    await this.setSelection('dinners', recipeId, count);
+  }
+
+  async setDrinkRounds(recipeId: string, rounds: number): Promise<void> {
+    await this.setSelection('drinkRounds', recipeId, rounds);
+  }
+
+  async setBeverageValue(itemId: string, value: number): Promise<void> {
+    await this.setSelection('beverages', itemId, value);
+  }
+}
+
+export class RtdbMembersRepository implements MembersRepository {
+  readonly groupId: string;
+
+  constructor(
+    private readonly db: GroupDatabase,
+    groupId: string,
+  ) {
+    groupPath(groupId);
+    this.groupId = groupId;
+  }
+
+  subscribeMembers(
+    callback: (members: Record<string, Member>) => void,
+  ): Unsubscribe {
+    return this.db.onValue(membersPath(this.groupId), (value) => {
+      callback(parseMembers(value));
+    });
+  }
+
+  async upsertMember(
+    memberId: string,
+    displayName?: string | null,
+  ): Promise<void> {
+    const path = memberPath(this.groupId, memberId);
+    const existing = parseMember(await this.db.once(path));
+    const cleanName =
+      displayName === undefined
+        ? undefined
+        : displayName === null
+          ? null
+          : sanitizeDisplayName(displayName);
+
+    if (!existing) {
+      const updates: Record<string, unknown> = { joinedAt: Date.now() };
+      if (typeof cleanName === 'string') {
+        updates.displayName = cleanName;
+      }
+      await this.db.update(path, updates);
+      return;
+    }
+    if (cleanName === undefined) {
+      return;
+    }
+    if (cleanName === null) {
+      if (existing.displayName !== undefined) {
+        await this.db.set(`${path}/displayName`, null);
+      }
+      return;
+    }
+    if (existing.displayName !== cleanName) {
+      await this.db.set(`${path}/displayName`, cleanName);
+    }
+    // joinedAt is never rewritten after creation.
+  }
+
+  async setDisplayName(memberId: string, displayName: string | null): Promise<void> {
+    await this.upsertMember(memberId, displayName);
+  }
+}
+
+export class RtdbManualItemsRepository implements ManualItemsRepository {
+  readonly groupId: string;
+
+  constructor(
+    private readonly db: GroupDatabase,
+    groupId: string,
+  ) {
+    groupPath(groupId);
+    this.groupId = groupId;
+  }
+
+  subscribeManualItems(
+    callback: (items: Record<string, import('./models').ManualItem>) => void,
+  ): Unsubscribe {
+    return this.db.onValue(manualItemsPath(this.groupId), (value) => {
+      callback(parseManualItems(value));
+    });
+  }
+
+  async upsertManualItem(item: ManualItemInput): Promise<void> {
+    const path = manualItemPath(this.groupId, item.id);
+    const name = item.name.trim().slice(0, LIMITS.manualItemNameMaxLength);
+    if (!name) {
+      throw new RangeError('Manual item name must not be empty');
+    }
+    const record: Record<string, unknown> = {
+      name,
+      amount: sanitizeNonNegative(item.amount, 'manual item amount'),
+      unit: item.unit.trim().slice(0, LIMITS.manualItemUnitMaxLength),
+      category: item.category
+        .trim()
+        .slice(0, LIMITS.manualItemCategoryMaxLength),
+      createdBy: item.createdBy.slice(
+        0,
+        LIMITS.shoppingCompletedByMaxLength,
+      ),
+      createdAt: sanitizeNonNegative(item.createdAt, 'manual item createdAt'),
+    };
+    if (item.packSize !== undefined) {
+      const packSize = requireFinite(item.packSize, 'manual item packSize');
+      if (!(packSize > 0)) {
+        throw new RangeError('Manual item packSize must be > 0');
+      }
+      record.packSize = packSize;
+    }
+    if (item.note !== undefined) {
+      record.note = item.note.slice(0, LIMITS.manualItemNoteMaxLength);
+    }
+    await this.db.set(path, record);
+  }
+
+  async deleteManualItem(itemId: string): Promise<void> {
+    await this.db.remove(manualItemPath(this.groupId, itemId));
+  }
+}
+
+export class RtdbShoppingStateRepository implements ShoppingStateRepository {
+  readonly groupId: string;
+
+  constructor(
+    private readonly db: GroupDatabase,
+    groupId: string,
+  ) {
+    groupPath(groupId);
+    this.groupId = groupId;
+  }
+
+  subscribeShoppingState(
+    callback: (state: import('./models').ShoppingState) => void,
+  ): Unsubscribe {
+    return this.db.onValue(shoppingStatePath(this.groupId), (value) => {
+      callback(parseShoppingState(value));
+    });
+  }
+
+  async setShoppingState(
+    itemKey: string,
+    entry: ShoppingStateEntry | null,
+  ): Promise<void> {
+    const path = shoppingStateItemPath(this.groupId, itemKey);
+    if (entry === null) {
+      await this.db.remove(path);
+      return;
+    }
+    const record: Record<string, unknown> = {
+      completed: entry.completed === true,
+    };
+    if (entry.completedBy !== undefined) {
+      record.completedBy = entry.completedBy.slice(
+        0,
+        LIMITS.shoppingCompletedByMaxLength,
+      );
+    }
+    if (entry.completedByName !== undefined) {
+      record.completedByName = entry.completedByName.slice(
+        0,
+        LIMITS.shoppingCompletedByNameMaxLength,
+      );
+    }
+    if (entry.completedAt !== undefined) {
+      record.completedAt = sanitizeNonNegative(
+        entry.completedAt,
+        'shopping completedAt',
+      );
+    }
+    await this.db.set(path, record);
+  }
+
+  async setCompleted(
+    itemKey: string,
+    completed: boolean,
+    attribution?: { memberId?: string; displayName?: string; at?: number },
+  ): Promise<void> {
+    await this.setShoppingState(itemKey, {
+      completed,
+      completedBy: attribution?.memberId,
+      completedByName: attribution?.displayName,
+      completedAt: attribution?.at ?? Date.now(),
+    });
+  }
+}
+
+export class RtdbShoppingOverridesRepository
+  implements ShoppingOverridesRepository
+{
+  readonly groupId: string;
+
+  constructor(
+    private readonly db: GroupDatabase,
+    groupId: string,
+  ) {
+    groupPath(groupId);
+    this.groupId = groupId;
+  }
+
+  subscribeShoppingOverrides(
+    callback: (overrides: Record<string, ShoppingOverride>) => void,
+  ): Unsubscribe {
+    return this.db.onValue(shoppingOverridesPath(this.groupId), (value) => {
+      callback(parseShoppingOverrides(value));
+    });
+  }
+
+  async setVorcrewQty(itemKey: string, vorcrewQty: number): Promise<void> {
+    await this.db.set(
+      `${shoppingOverrideItemPath(this.groupId, itemKey)}/vorcrewQty`,
+      sanitizeNonNegative(vorcrewQty, 'vorcrewQty'),
+    );
+  }
+
+  async setExcluded(itemKey: string, excluded: boolean): Promise<void> {
+    await this.db.set(
+      `${shoppingOverrideItemPath(this.groupId, itemKey)}/excluded`,
+      excluded === true,
+    );
+  }
+
+  async setOverride(
+    itemKey: string,
+    patch: Partial<ShoppingOverride>,
+  ): Promise<void> {
+    const updates: Record<string, unknown> = {};
+    if (patch.vorcrewQty !== undefined) {
+      updates.vorcrewQty = sanitizeNonNegative(
+        patch.vorcrewQty,
+        'vorcrewQty',
+      );
+    }
+    if (patch.excluded !== undefined) {
+      updates.excluded = patch.excluded === true;
+    }
+    if (Object.keys(updates).length > 0) {
+      await this.db.update(
+        shoppingOverrideItemPath(this.groupId, itemKey),
+        updates,
+      );
+    }
+  }
+}
+
+/** Build all per-group repositories over one database port. */
+export function repositoriesForGroup(
+  db: GroupDatabase,
+  groupId: string,
+): GroupRepositories {
+  return {
+    group: new RtdbGroupRepository(db, groupId),
+    plan: new RtdbPlanRepository(db, groupId),
+    members: new RtdbMembersRepository(db, groupId),
+    manualItems: new RtdbManualItemsRepository(db, groupId),
+    shoppingState: new RtdbShoppingStateRepository(db, groupId),
+    shoppingOverrides: new RtdbShoppingOverridesRepository(db, groupId),
+  };
+}
+
