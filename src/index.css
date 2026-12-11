@@ -13,10 +13,10 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 0.75rem;
   padding: 1.5rem;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .app-shell h1 {
@@ -28,4 +28,121 @@ body {
 .app-shell p {
   margin: 0;
   color: #374151;
+}
+
+/* Phase 3 group lifecycle screens (home + group). Deliberately plain
+   and mobile-first; the planning/shopping UI follows in Phases 4-5. */
+.panel {
+  width: min(100%, 28rem);
+  border: 1px solid #d1d5db;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-sizing: border-box;
+}
+
+.panel h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.panel label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.panel input {
+  padding: 0.5rem;
+  border: 1px solid #9ca3af;
+  border-radius: 0.375rem;
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.panel button,
+.group-shell button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #0f766e;
+  border-radius: 0.375rem;
+  background: #0f766e;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.panel button:disabled,
+.group-shell button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.error {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.group-list,
+.member-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.group-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.group-list-id {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.75rem;
+  color: #6b7280;
+  word-break: break-all;
+}
+
+.group-list-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.group-shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  max-width: 36rem;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.group-shell h1 {
+  margin: 0;
+  color: #0f766e;
+  font-size: 2rem;
+}
+
+.group-shell .panel {
+  width: 100%;
+}
+
+.panel.danger {
+  border-color: #fca5a5;
+}
+
+.panel.danger button {
+  background: #ffffff;
+  color: #b91c1c;
+  border-color: #b91c1c;
 }

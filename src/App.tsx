@@ -1,12 +1,113 @@
 /**
- * Minimal placeholder shell (Phase 1 only).
- * Planning/shopping UI follows in Phases 4-5; keep this free of feature code.
+ * App shell with hash-fragment routing (Phase 3, P3-W02; §6/D6).
+ *
+ * Routes: `#/` home (create/join/local registry) and `#/g/<groupId>`
+ * (group screen). This component is the composition root: it creates
+ * the Firebase database adapter lazily (only when a group action is
+ * actually used) and injects the repositories into the screens, so UI
+ * components never import `firebase/database` directly.
  */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import {
+  createGroupWith,
+  repositoriesForGroup,
+  RtdbGroupDatabase,
+} from './data/rtdb';
+import type { GroupDatabase } from './data/repositories';
+import type { CreateGroupInput, Unsubscribe } from './data/models';
+import GroupScreen from './features/group/GroupScreen';
+import HomeScreen from './features/group/HomeScreen';
+import {
+  HOME_HASH,
+  buildGroupHash,
+  parseHash,
+  type Route,
+} from './features/group/routing';
+import { subscribeConnected } from './sync/connection';
+import { getFirebaseDatabase } from './services/firebase';
+
+function currentRoute(): Route {
+  return parseHash(
+    typeof window !== 'undefined' ? window.location.hash : '',
+  );
+}
+
 export default function App() {
+  const [route, setRoute] = useState<Route>(() => currentRoute());
+  const databaseRef = useRef<GroupDatabase | null>(null);
+
+  useEffect(() => {
+    const onHashChange = () => setRoute(currentRoute());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const getDatabase = useCallback((): GroupDatabase => {
+    if (!databaseRef.current) {
+      databaseRef.current = new RtdbGroupDatabase(getFirebaseDatabase());
+    }
+    return databaseRef.current;
+  }, []);
+
+  const navigateToGroup = useCallback((groupId: string) => {
+    window.location.hash = buildGroupHash(groupId);
+  }, []);
+
+  const navigateHome = useCallback(() => {
+    window.location.hash = HOME_HASH;
+  }, []);
+
+  const handleCreateGroup = useCallback(
+    async (input: CreateGroupInput): Promise<string> =>
+      createGroupWith(getDatabase(), input),
+    [getDatabase],
+  );
+
+  const handleSubscribeConnected = useCallback(
+    (callback: (connected: boolean) => void): Unsubscribe =>
+      subscribeConnected(callback),
+    [],
+  );
+
+  const groupRepositories = useMemo(() => {
+    if (route.kind !== 'group') {
+      return null;
+    }
+    // Home rendering never reaches this; the Firebase app initializes
+    // here, on first entry into a valid group route.
+    try {
+      return repositoriesForGroup(getDatabase(), route.groupId);
+    } catch {
+      return null;
+    }
+  }, [route, getDatabase]);
+
+  if (route.kind === 'group' && groupRepositories) {
+    return (
+      <GroupScreen
+        key={route.groupId}
+        groupId={route.groupId}
+        repositories={groupRepositories}
+        subscribeToConnected={handleSubscribeConnected}
+        onNavigateHome={navigateHome}
+      />
+    );
+  }
+
   return (
-    <main className="app-shell">
-      <h1>TravelHub</h1>
-      <p>Die Planungsfunktionen für eure Reise folgen in Kürze.</p>
-    </main>
+    <>
+      {route.kind === 'group' && (
+        <p className="error" role="alert">
+          Die Verbindung zur Gruppe konnte nicht aufgebaut werden.
+        </p>
+      )}
+      <HomeScreen
+        createGroup={handleCreateGroup}
+        onOpenGroup={navigateToGroup}
+        invalidLink={route.kind === 'invalid'}
+      />
+    </>
   );
 }

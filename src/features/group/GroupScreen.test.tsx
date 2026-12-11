@@ -1,0 +1,182 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import GroupScreen from './GroupScreen';
+import type { GroupRepositories } from '../../data/repositories';
+import type { Group, Unsubscribe } from '../../data/models';
+
+const GROUP_ID = 'E'.repeat(43);
+const MEMBER_ID = 'member-1';
+
+interface StubRepos {
+  group: {
+    subscribeGroup: GroupRepositories['group']['subscribeGroup'];
+    setName: ReturnType<typeof vi.fn>;
+    setPersonen: ReturnType<typeof vi.fn>;
+    setTage: ReturnType<typeof vi.fn>;
+    setAntialkoholiker: ReturnType<typeof vi.fn>;
+    deleteGroup: ReturnType<typeof vi.fn>;
+  };
+  members: {
+    subscribeMembers: GroupRepositories['members']['subscribeMembers'];
+    upsertMember: ReturnType<typeof vi.fn>;
+    setDisplayName: ReturnType<typeof vi.fn>;
+  };
+  repos: GroupRepositories;
+}
+
+function stubRepos(options: {
+  withOwnMember?: boolean;
+} = {}): StubRepos {
+  const group = {
+    groupId: GROUP_ID,
+    subscribeGroup: (callback: (group: Group) => void): Unsubscribe => {
+      callback({
+        groupId: GROUP_ID,
+        info: {
+          name: 'Ostsee-Törn',
+          schemaVersion: 1,
+          createdAt: 1,
+          updatedAt: 1,
+        },
+        params: { personen: 9, tage: 7, antialkoholiker: 2 },
+      });
+      return () => {};
+    },
+    setName: vi.fn(async () => {}),
+    setPersonen: vi.fn(async () => {}),
+    setTage: vi.fn(async () => {}),
+    setAntialkoholiker: vi.fn(async () => {}),
+    deleteGroup: vi.fn(async () => {}),
+  };
+  const members = {
+    groupId: GROUP_ID,
+    subscribeMembers: (
+      callback: (m: Record<string, { displayName?: string; joinedAt: number }>) => void,
+    ): Unsubscribe => {
+      callback(
+        options.withOwnMember
+          ? { [MEMBER_ID]: { displayName: 'Paul', joinedAt: 123 } }
+          : {},
+      );
+      return () => {};
+    },
+    upsertMember: vi.fn(async () => {}),
+    setDisplayName: vi.fn(async () => {}),
+  };
+  const noopSubscribe = () => () => {};
+  const repos = {
+    group,
+    members,
+    plan: { groupId: GROUP_ID, subscribePlan: noopSubscribe, subscribeSelections: noopSubscribe },
+    manualItems: { groupId: GROUP_ID, subscribeManualItems: noopSubscribe },
+    shoppingState: { groupId: GROUP_ID, subscribeShoppingState: noopSubscribe },
+    shoppingOverrides: { groupId: GROUP_ID, subscribeShoppingOverrides: noopSubscribe },
+  } as unknown as GroupRepositories;
+  return { group, members, repos };
+}
+
+function subscribeConnected(callback: (connected: boolean) => void): Unsubscribe {
+  callback(true);
+  return () => {};
+}
+
+beforeEach(() => {
+  localStorage.clear();
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('GroupScreen', () => {
+  it('shows group name, params, members and connection status; edits per field', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Paul');
+    const { group, members, repos } = stubRepos({ withOwnMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Ostsee-Törn' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Verbunden')).toBeInTheDocument();
+    expect(screen.getByText(/Paul \(du\)/)).toBeInTheDocument();
+    expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID, 'Paul');
+
+    const personenInput = screen.getByLabelText('Personen');
+    fireEvent.change(personenInput, { target: { value: '12' } });
+    fireEvent.blur(personenInput);
+    await waitFor(() => expect(group.setPersonen).toHaveBeenCalledWith(12));
+
+    const nameInput = screen.getByLabelText('Gruppenname');
+    fireEvent.change(nameInput, { target: { value: 'Neuer Name' } });
+    fireEvent.blur(nameInput);
+    await waitFor(() =>
+      expect(group.setName).toHaveBeenCalledWith('Neuer Name'),
+    );
+  });
+
+  it('prompts for a display name on first join and allows skipping', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    const { members, repos } = stubRepos();
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Dein Anzeigename (optional)' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ohne Namen weiter' }),
+    );
+    await waitFor(() =>
+      expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID),
+    );
+    expect(
+      screen.queryByRole('heading', { name: 'Dein Anzeigename (optional)' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('deletes the group only after the German confirmation', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Paul');
+    const { group, repos } = stubRepos({ withOwnMember: true });
+    const onNavigateHome = vi.fn();
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={onNavigateHome}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Gruppe löschen' }));
+    expect(group.deleteGroup).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(/Gruppe wirklich löschen\?/),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ja, löschen' }));
+    await waitFor(() => expect(group.deleteGroup).toHaveBeenCalled());
+    await waitFor(() => expect(onNavigateHome).toHaveBeenCalled());
+  });
+});
