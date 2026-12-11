@@ -519,18 +519,18 @@ through the synced data path, not just in-memory state.
 
 **Objective:** The generated, checkable list — the primary output (D5).
 
-- [-] P5-W01: Generated list from `calc/` + `shoppingState/`: 11 categories,
+- [x] P5-W01: Generated list from `calc/` + `shoppingState/`: 11 categories,
   pack labels/counts, only items > 0, checkoff with member attribution,
   open/completed filter.
-- [ ] P5-W02: Manual extra items CRUD (name, amount, unit, category),
+- [x] P5-W02: Manual extra items CRUD (name, amount, unit, category),
   stored under `manualItems/`, merged into the same grouped view.
-- [ ] P5-W03: Generated-item overrides (D9): per-item Vorcrew quantity
+- [x] P5-W03: Generated-item overrides (D9): per-item Vorcrew quantity
   (subtracted before pack rounding) and per-group exclude flag,
   stored under `shoppingOverrides/`.
-- [ ] P5-W04: Share-as-text: grouped only-to-buy text (checked items
+- [x] P5-W04: Share-as-text: grouped only-to-buy text (checked items
   excluded, no prices/energy by default per D12), copy-to-clipboard +
   `navigator.share` where available.
-- [ ] P5-W05: Stats panel (D8): total price, weight, kJ/person/day vs.
+- [x] P5-W05: Stats panel (D8): total price, weight, kJ/person/day vs.
   8,400 target.
 
 **Acceptance criteria**
@@ -545,7 +545,7 @@ through the synced data path, not just in-memory state.
 
 **Objective:** Offline behavior, export/import, public deployment, docs.
 
-- [ ] P6-W01: Sync status indicator and offline behavior per D10:
+- [-] P6-W01: Sync status indicator and offline behavior per D10:
   online-first + SDK caching of last state; checkoff queued offline,
   full offline planning not required in v1.
 - [ ] P6-W02: Group JSON export/import with round-trip test (export →
@@ -654,9 +654,11 @@ scope or semantics; if they would, they reopen this section.
   per-group read OK); Firebase MCP checked — authenticated, active
   project `travelhub-webapp` set, web app listed ACTIVE (rules-read via
   MCP currently `Invalid URL` until `firebase.json` exists) — 2026-12-11.
-- **Active:** Phase 4 complete (planning UI + checks panel, issue #4);
-  Phase 5 next in a fresh session.
-- **Next:** P5 shopping list (P5-W01–W05) → P6 robustness/release. Calc
+- **Active:** Phase 5 complete (shopping list, checkoff, overrides,
+  share text, stats; issue #5); Phase 6 (release) next in a fresh session.
+- **Next:** P6-W01 offline/status → P6-W02 JSON export/import →
+  P6-W03 PWA verification → P6-W04 GitHub Pages deploy → P6-W05 README
+  (setup/self-hosting) → P6-W06 final verification. Calc
   golden deviations (all justified in
   `src/calc/fixtures/excel-expected.json` + `golden.test.ts`): Non-Food×16
   hardcoded totals hidden, Joghurt +200 g (Excel `Snacks!G101` missing
@@ -674,10 +676,10 @@ scope or semantics; if they would, they reopen this section.
   D11 full 984-food seed · D12 DE UI/README, EN plan/code/docstrings.
 - **Blockers:** none. Validated rules live (§6); GitHub Pages deploy is
   P6-W04 (app not yet publicly reachable — no custom website per user).
-- **Last verified:** 2026-12-11 — Phase 4: `npm test` 128/128, typecheck +
-  build green; planning UI writes only single leaves via repositories
-  (fake-repo tests, no network); checks wired to `calculateTrip` with
-  effective beverage defaults (never written on mount). Earlier:
+- **Last verified:** 2026-12-11 — Phase 5: `npm test` 145/145, typecheck +
+  build green (known >500 kB chunk warning from bundled seed); fixture
+  packing incl. `64× Flasche 1500ml`, stats €696,50 / 290,62 kg /
+  10.871 kJ asserted. Earlier: Phase 4 planning UI (128 tests);
   Phase 3 rules deployed + 19/19 REST probes + two-client SDK test;
   Phase 2 golden calc; Phase 1 deterministic seed import.
 - **Context status:** clean
