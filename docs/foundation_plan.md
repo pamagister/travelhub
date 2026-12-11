@@ -3,10 +3,9 @@
 Status: Implementation started 2026-12-11 via workflow-autopilot (GitHub
 issues #1–#6, one per phase; plan is the handoff between per-phase
 sessions). Decisions D1–D12 (§3) are settled; no work
-package is currently blocked by an open decision. Live Firebase rules were
-tightened 2026-12-11 and verified (root/group listing denied, per-group
-access allowed, §6); remaining rule work is versioning them in the repo
-and adding schema validation (P3-W03). Handoff state: §13.
+package is currently blocked by an open decision. Live Firebase rules are
+versioned, schema-validated, deployed and probe-verified (§6, P3-W03 done
+2026-12-11). Handoff state: §13.
 
 ## 1. Objective and Desired Outcome
 
@@ -155,11 +154,22 @@ with interim bearer-link rules (root denied, access only under
 `GET /` → 401, `GET /groups` → 401 (no listing/enumeration),
 `GET /groups/<nonexistent-id>` → 200 `null` (per-group read allowed).
 Note: `temp/firebase-config.md` still shows the old open rules — it is
-stale; this section is authoritative. Remaining work (P3-W03): commit
-the interim rules as `database.rules.json`, add the schema `.validate`
-rules below, test them, and deploy so repo and live rules match.
-Until validation exists, a link holder can write arbitrary JSON under
-their group — do not store anything beyond test data before P3-W03.
+stale; this section is authoritative.
+
+**P3-W03 completed 2026-12-11:** `database.rules.json` (repo) adds the
+schema `.validate` rules below on top of the interim bearer access,
+was syntax-validated and deployed via MCP `firebase_deploy` (database
+only, job 1796987700883 success). Live verification: 19/19 unauthenticated
+REST probes passed (root/listing 401; valid atomic group create, leaf
+writes for members/selections/manualItems/shoppingState/shoppingOverrides
+200; rejects for out-of-range personen, schemaVersion≠1, unknown fields,
+primitive containers, negative counts, short group IDs 401; delete →
+`null`). Two-client SDK test passed (client A observed client B's leaf
+write in real time; concurrent different-leaf writes did not clobber).
+MCP `firebase_get_security_rules` still returns `Invalid URL` even with
+`firebase.json` present — REST probes remain the live==repo check until
+that tool works. Real trip data is now permitted (still: treat links as
+credentials, §6 limitation below).
 
 Settled frame (link model): no accounts; a group is addressed by a
 cryptographically random ID (≥128 bits, target 256 bits, base64url) carried
@@ -178,9 +188,9 @@ requirement). The replacement rules must:
   schema instead of storing arbitrary JSON.
 - Be committed as `database.rules.json`, deployable via Firebase CLI or
   the Firebase MCP deploy tool (§4), and tested (emulator, throwaway test
-  group, or REST probes as on 2026-12-11) before production use. After
-  `firebase.json` exists (P3-W01), also verify with the MCP security-rules
-  tool that live rules match the committed file.
+  group, or REST probes as on 2026-12-11) before production use.
+  (2026-12-11: deployed + probe-verified; MCP rules-read tool still
+  returns `Invalid URL`, REST probes are the live==repo evidence.)
 
 Known limitation to document in the README: with bearer links, a leaked
 link equals full control of that group (including deletion). There is no
@@ -453,22 +463,22 @@ versioned data — before any UI depends on it.
 **Objective:** Group lifecycle over Firebase; interim live rules (§6)
 versioned in the repo and extended with schema validation.
 
-- [-] P3-W01: Initialize the Firebase project directory via MCP
+- [x] P3-W01: Initialize the Firebase project directory via MCP
   (`firebase_init`, database only → `firebase.json`, `.firebaserc`,
   `database.rules.json` seeded with the verified interim rules, §6);
   app init from env config; repository interfaces (`Group`, `Plan`,
   `ShoppingState`, `ShoppingOverrides`, `ManualItems`) + RTDB adapters;
   per-record writes only (§8). No `getAnalytics()`.
-- [ ] P3-W02: Group create/join via fragment routing (`/#/g/<groupId>`,
+- [x] P3-W02: Group create/join via fragment routing (`/#/g/<groupId>`,
   256-bit random ID), member identity (per-device ID + optional display
   name in `localStorage` and `members/`), group name/params editing.
-- [ ] P3-W03: Extend the committed `database.rules.json` (interim rules
+- [x] P3-W03: Extend the committed `database.rules.json` (interim rules
   from §6/D6, bearer-link, no Anonymous Auth) with the schema `.validate`
   rules from §6; test (emulator or throwaway group + REST probes);
   deploy via MCP `firebase_deploy` (database only); verify live == repo
   file via MCP `firebase_get_security_rules` (works once `firebase.json`
   exists, P3-W01) or REST probes.
-- [ ] P3-W04: Local group registry/switcher and delete-group flow (D10).
+- [x] P3-W04: Local group registry/switcher and delete-group flow (D10).
 
 **Acceptance criteria**
 
@@ -486,7 +496,7 @@ versioned in the repo and extended with schema validation.
 
 **Objective:** Enter trip params, selections and beverage values; see checks.
 
-- [ ] P4-W01: Trip settings (name, personen, tage, antialkoholiker) bound
+- [-] P4-W01: Trip settings (name, personen, tage, antialkoholiker) bound
   to `params/`; member list and display-name editing.
 - [ ] P4-W02: Recipe catalogs with count steppers — breakfast (Basic,
   mains, add-ons grouped), snacks, dinners incl. Restaurantbesuch;
@@ -579,24 +589,22 @@ through the synced data path, not just in-memory state.
 ### Dependencies
 
 - Seed (P1) → calc (P2) → planning UI (P4) and shopping list (P5).
-- Interim live rules (§6) allow test groups now; validated rules
-  (P3-W03, bearer-link per D6) → any real trip data. P3-W01/W02
-  interfaces can be built before that deployment, production use cannot.
-- Firebase MCP (authenticated, active project set, §4) → P3-W01 init and
-  P3-W03 deploy; needs `firebase.json` in the repo first (MCP rules-read
-  fails with `Invalid URL` until then — use REST probes as fallback).
+- Validated rules (P3-W03, bearer-link per D6) deployed + probe-verified
+  2026-12-11 (§6) → real trip data permitted.
+- Firebase MCP (authenticated, active project set, §4) → P3-W01 init done,
+  P3-W03 deploy done. MCP rules-read still fails with `Invalid URL`
+  (even with `firebase.json`) — REST probes are the fallback/live check.
 - Within the settled decisions: D9 → P2-W02 (Vorcrew) and P5-W03;
   D8 → P2-W03/P5-W05 (stats); D10 → P3-W04 and P6-W01; D7 → P4-W04
   (drinks screen; no expedition work anywhere).
 
 ### Risks
 
-- **Interim rules not yet versioned/validated:** since 2026-12-11 the
-  live rules deny root/group listing and allow per-group access (§6), but
-  they exist only in the console — repo/live drift is possible, and link
-  holders can write arbitrary JSON under their group until P3-W03 adds
-  `.validate` rules. Mitigation: test groups only until P3-W03; then
-  repo file is the source of truth and live == repo is verified.
+- **Rules drift:** mitigated — validated rules are committed
+  (`database.rules.json`), deployed and probe-verified (§6). Residual
+  risk: console edits would drift again; repo file is source of truth,
+  re-probe after any console change. Link holders can still write any
+  *schema-valid* data under their group (accepted bearer-link model, D6).
 - **Excel quirks:** per-person columns differ per sheet (batch totals for
   9 or 4 people vs. direct per-person), stats cells with text-in-ROUNDUP
   and overlapping weight ranges. Mitigation: golden tests with documented
@@ -646,12 +654,12 @@ scope or semantics; if they would, they reopen this section.
   per-group read OK); Firebase MCP checked — authenticated, active
   project `travelhub-webapp` set, web app listed ACTIVE (rules-read via
   MCP currently `Invalid URL` until `firebase.json` exists) — 2026-12-11.
-- **Active:** Phase 2 complete (pure `calc/` + golden tests, issue #2);
-  Phase 3 next (orchestrator runs MCP `firebase_init` first, then a fresh
-  session implements repositories/lifecycle).
-- **Next:** P3-W01 `firebase_init` (MCP) → P3-W02 repositories/group
-  lifecycle → P3-W03 validated rules deployed before any real trip data →
-  P3-W04 local switcher/delete. Calc golden deviations (all justified in
+- **Active:** Phase 3 complete (Firebase init, repositories, group
+  lifecycle, validated+deployed rules, issue #3); Phase 4 next in a fresh
+  session.
+- **Next:** P4 planning UI (trip settings already exist from P3; add
+  recipe/beverage/drinks screens + checks panel) → P5 shopping list →
+  P6 robustness/release. Calc golden deviations (all justified in
   `src/calc/fixtures/excel-expected.json` + `golden.test.ts`): Non-Food×16
   hardcoded totals hidden, Joghurt +200 g (Excel `Snacks!G101` missing
   `=D101`), stale Pesto price ignored, loose-goods pricing via display
@@ -666,13 +674,11 @@ scope or semantics; if they would, they reopen this section.
   rules · D7 drinks in / Expedition discarded · D8 stats in ·
   D9 Vorcrew + exclude · D10 online-first + switcher/delete ·
   D11 full 984-food seed · D12 DE UI/README, EN plan/code/docstrings.
-- **Blockers:** operational only — interim rules are live but not yet
-  versioned/validated in the repo (P3-W03); test data only until then.
-  No decision blockers remain.
-- **Last verified:** 2026-12-11 — Phase 2: `npm test` 44/44 (26 calc unit,
-  12 golden vs Excel fixture, 5 catalog, 1 App), typecheck clean, build
-  green; fixture extraction rerun byte-identical; `calc/` grep-clean of
-  React/Firebase/DOM. Phase 1 seed import deterministic (984/34+1/150/24,
-  0 unmapped). Firebase MCP environment and live RTDB rules probed
-  earlier same day (§6).
+- **Blockers:** none. Validated rules live (§6); GitHub Pages deploy is
+  P6-W04 (app not yet publicly reachable — no custom website per user).
+- **Last verified:** 2026-12-11 — Phase 3: `npm test` 117/117, typecheck +
+  build green; rules validated (MCP) + deployed (job 1796987700883);
+  19/19 REST probes passed; two-client SDK realtime test passed;
+  test groups deleted after probes. Earlier: Phase 2 golden calc
+  (44 tests), Phase 1 deterministic seed import.
 - **Context status:** clean
