@@ -1,0 +1,12 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "groups": {
+      "$groupId": {
+        ".read": true,
+        ".write": true
+      }
+    }
+  }
+}
