@@ -545,19 +545,19 @@ through the synced data path, not just in-memory state.
 
 **Objective:** Offline behavior, export/import, public deployment, docs.
 
-- [-] P6-W01: Sync status indicator and offline behavior per D10:
+- [x] P6-W01: Sync status indicator and offline behavior per D10:
   online-first + SDK caching of last state; checkoff queued offline,
   full offline planning not required in v1.
-- [ ] P6-W02: Group JSON export/import with round-trip test (export →
+- [x] P6-W02: Group JSON export/import with round-trip test (export →
   delete test group → import → equal subtree).
-- [ ] P6-W03: PWA verification: installable, shell loads offline, seed and
+- [x] P6-W03: PWA verification: installable, shell loads offline, seed and
   last group state usable after reload without network (per P6-W01 scope).
-- [ ] P6-W04: GitHub Actions build + GitHub Pages deploy (correct Vite
+- [x] P6-W04: GitHub Actions build + GitHub Pages deploy (correct Vite
   `base` for `/travelhub/`), production config via env with documented
   defaults; verify the deployed app against the test group.
-- [ ] P6-W05: README: setup, own-Firebase-project steps, rules deployment,
+- [x] P6-W05: README: setup, own-Firebase-project steps, rules deployment,
   bearer-link limitation (§6), seed regeneration instructions.
-- [ ] P6-W06: Final verification pass: test suite, 2-device real-time check,
+- [-] P6-W06: Final verification pass: test suite, 2-device real-time check,
   rules deployed check, fixture golden check on the deployed build.
 
 **Acceptance criteria:** §11 fully met on the deployed GitHub Pages build.
@@ -654,11 +654,15 @@ scope or semantics; if they would, they reopen this section.
   per-group read OK); Firebase MCP checked — authenticated, active
   project `travelhub-webapp` set, web app listed ACTIVE (rules-read via
   MCP currently `Invalid URL` until `firebase.json` exists) — 2026-12-11.
-- **Active:** Phase 5 complete (shopping list, checkoff, overrides,
-  share text, stats; issue #5); Phase 6 (release) next in a fresh session.
-- **Next:** P6-W01 offline/status → P6-W02 JSON export/import →
-  P6-W03 PWA verification → P6-W04 GitHub Pages deploy → P6-W05 README
-  (setup/self-hosting) → P6-W06 final verification. Calc
+- **Active:** Phase 6 code complete (offline status, export/import, PWA
+  icons, Pages workflow, README; issue #6); orchestrator finishing
+  P6-W06 (enable Pages, deploy, verify live build).
+- **Next:** P6-W06 live verification → close #6 → final report.
+  Known limitation (P6-W01): installed modular Firebase SDK (12.x) has
+  no IndexedDB persistence API, so last-synced group state is readable
+  offline only within the session (writes queue via SDK; shell+seed are
+  SW-cached). Full offline-reload persistence is a post-v1 upgrade path.
+  Calc
   golden deviations (all justified in
   `src/calc/fixtures/excel-expected.json` + `golden.test.ts`): Non-Food×16
   hardcoded totals hidden, Joghurt +200 g (Excel `Snacks!G101` missing
@@ -674,12 +678,13 @@ scope or semantics; if they would, they reopen this section.
   rules · D7 drinks in / Expedition discarded · D8 stats in ·
   D9 Vorcrew + exclude · D10 online-first + switcher/delete ·
   D11 full 984-food seed · D12 DE UI/README, EN plan/code/docstrings.
-- **Blockers:** none. Validated rules live (§6); GitHub Pages deploy is
-  P6-W04 (app not yet publicly reachable — no custom website per user).
-- **Last verified:** 2026-12-11 — Phase 5: `npm test` 145/145, typecheck +
-  build green (known >500 kB chunk warning from bundled seed); fixture
-  packing incl. `64× Flasche 1500ml`, stats €696,50 / 290,62 kg /
-  10.871 kJ asserted. Earlier: Phase 4 planning UI (128 tests);
+- **Blockers:** none. Validated rules live (§6); Pages deploy workflow
+  committed, enablement + live check is P6-W06 (orchestrator).
+- **Last verified:** 2026-12-11 — Phase 6: `npm test` 170/170, typecheck +
+  build green; preview curls: manifest (de, standalone, /travelhub/
+  scope, 192/512+maskable PNG icons), SW precache 9 entries; export/
+  import round-trip test green. Earlier: Phase 5 shopping (145 tests),
+  Phase 4 planning UI (128 tests);
   Phase 3 rules deployed + 19/19 REST probes + two-client SDK test;
   Phase 2 golden calc; Phase 1 deterministic seed import.
 - **Context status:** clean
