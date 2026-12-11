@@ -1,0 +1,146 @@
+/**
+ * Pure share-text builder tests (P5-W04): exact German line formats,
+ * only-to-buy filtering (completed, zero, fully vorcrew-covered),
+ * grouping/header, and the manual shopping-state key scheme.
+ */
+
+import { describe, expect, it } from 'vitest';
+
+import type { ShoppingLine } from '../../calc/types';
+import type { ManualItem } from '../../data/models';
+import {
+  buildShareText,
+  generatedShareLine,
+  manualShareLine,
+} from './shareText';
+import { manualShoppingStateKey } from './shoppingKeys';
+
+function line(partial: Partial<ShoppingLine>): ShoppingLine {
+  return {
+    itemId: 'item-1',
+    name: 'Bergkäse',
+    category: 'Molkereiprodukte',
+    basis: 'g',
+    totalBasis: 400,
+    displayAmount: 400,
+    displayUnit: 'g',
+    packs: 2,
+    packSize: 200,
+    packLabel: 'Pack 200g',
+    pricePerPack: 2,
+    linePrice: 4,
+    kjPerBasis: 1000,
+    lineKj: 4000,
+    lineKjExDrinks: 4000,
+    weightKg: 0.4,
+    vorcrewQty: 0,
+    ...partial,
+  };
+}
+
+function manual(partial: Partial<ManualItem>): ManualItem {
+  return {
+    id: 'm-1',
+    name: 'Oliven',
+    amount: 2,
+    unit: 'Stück',
+    category: 'Molkereiprodukte',
+    createdBy: 'member-1',
+    createdAt: 1,
+    ...partial,
+  };
+}
+
+describe('generatedShareLine / manualShareLine', () => {
+  it('formats packed, loose and manual lines without prices or kJ', () => {
+    expect(generatedShareLine(line({}))).toBe('- 2× Pack 200g (400 g)');
+    expect(
+      generatedShareLine(
+        line({
+          itemId: 'milch',
+          name: 'Frische Milch',
+          basis: 'ml',
+          totalBasis: 1000,
+          displayAmount: 1,
+          displayUnit: 'L',
+          packs: null,
+          packSize: null,
+          packLabel: null,
+        }),
+      ),
+    ).toBe('- Frische Milch: 1 L');
+    expect(manualShareLine(manual({}))).toBe('- Oliven: 2 Stück');
+  });
+});
+
+describe('buildShareText', () => {
+  it('groups only-to-buy lines under a group-name header', () => {
+    const text = buildShareText(
+      'Ostsee-Törn',
+      [
+        {
+          category: 'Molkereiprodukte',
+          generated: [
+            line({}),
+            line({ itemId: 'done', name: 'Fertig', packLabel: 'Pack 100g' }),
+            // Fully covered by Vorcrew: 0 packs, nothing to buy.
+            line({ itemId: 'vorcrew', name: 'Gedeckt', packs: 0 }),
+          ],
+          manual: [manual({}), manual({ id: 'm-2', name: 'Nullmenge', amount: 0 })],
+        },
+        {
+          category: 'Getränke',
+          generated: [
+            line({
+              itemId: 'wasser',
+              name: 'Wasser',
+              category: 'Getränke',
+              packs: 64,
+              packLabel: 'Flasche 1500ml',
+              displayAmount: 94.8,
+              displayUnit: 'L',
+              basis: 'ml',
+            }),
+          ],
+          manual: [],
+        },
+      ],
+      (key) => key === 'done',
+    );
+
+    expect(text).toBe(
+      [
+        'Einkaufsliste Ostsee-Törn',
+        '',
+        'Molkereiprodukte',
+        '- 2× Pack 200g (400 g)',
+        '- Oliven: 2 Stück',
+        '',
+        'Getränke',
+        '- 64× Flasche 1500ml (94,8 L)',
+      ].join('\n'),
+    );
+    expect(text).not.toContain('€');
+    expect(text).not.toContain('kJ');
+  });
+
+  it('returns null when nothing is left to buy', () => {
+    expect(
+      buildShareText(
+        'Gruppe',
+        [{ category: 'Molkereiprodukte', generated: [line({})], manual: [] }],
+        () => true,
+      ),
+    ).toBeNull();
+    expect(buildShareText('', [], () => false)).toBeNull();
+  });
+});
+
+describe('manualShoppingStateKey', () => {
+  it('prefixes manual ids so they cannot collide with catalog ids', () => {
+    expect(manualShoppingStateKey('abc-123')).toBe('manual-abc-123');
+    expect(manualShoppingStateKey('manual-abc')).toBe('manual-abc');
+    // Single RTDB-path-safe segment.
+    expect(manualShoppingStateKey('abc-123')).not.toMatch(/[/.$#[\]]/);
+  });
+});

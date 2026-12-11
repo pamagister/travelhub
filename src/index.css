@@ -259,6 +259,132 @@ body {
   color: #6b7280;
 }
 
+/* Phase 5 shopping list (P5-W01–P5-W05): grouped lines, filter,
+   share, stats, overrides and the manual-items form. */
+.shopping {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.shopping .panel {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.shopping-filter {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.shopping-filter button[aria-pressed="true"] {
+  background: #134e4a;
+  border-color: #134e4a;
+}
+
+.shopping-share {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.shopping-share textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  border: 1px solid #9ca3af;
+  border-radius: 0.375rem;
+  font: inherit;
+}
+
+.shopping-category h3 {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.shopping-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.shopping-line {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 0.5rem;
+}
+
+.shopping-check {
+  font-weight: 600;
+}
+
+.shopping-packs {
+  font-weight: 600;
+  margin-left: 0.5rem;
+}
+
+.shopping-amount {
+  margin-left: 0.25rem;
+}
+
+.line-options {
+  margin-top: 0.25rem;
+}
+
+.line-options summary {
+  cursor: pointer;
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.line-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.line-options input[type="number"] {
+  width: 8rem;
+}
+
+.manual-line-actions {
+  margin-left: 0.5rem;
+}
+
+.manual-item-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.manual-item-form label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.manual-item-form input,
+.manual-item-form select {
+  padding: 0.5rem;
+  border: 1px solid #9ca3af;
+  border-radius: 0.375rem;
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.manual-item-form-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.stats-panel p {
+  margin: 0.25rem 0;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

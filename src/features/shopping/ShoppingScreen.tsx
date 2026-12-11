@@ -1,0 +1,711 @@
+/**
+ * Generated shopping list (Phase 5, P5-W01–P5-W05; §8/§9, D5/D9/D12).
+ *
+ * Subscribes to plan selections, shopping state, overrides and manual
+ * items via the injected repositories, feeds params + selections +
+ * effective beverages (stored ?? seed default, like the planning
+ * screen, never written back) + D9 overrides into `calculateTrip`,
+ * and renders the visible lines grouped by the catalog categories
+ * with manual items merged into the same grouped/filtered view.
+ *
+ * Checkoff writes go through `shoppingState` with per-device member
+ * attribution (identity props come from `GroupScreen`, which owns the
+ * localStorage-backed identity): checking stores
+ * `{completed, completedBy, completedByName, completedAt}`, unchecking
+ * removes the record (`null`) so no stale attribution remains.
+ * Excluded items are hidden by `calc/`; they stay reachable behind an
+ * explicit "Ausgeschlossene anzeigen" disclosure so the exclude flag
+ * can be turned off again. UI and share text are German (D12); this
+ * module imports no `firebase/*` — repositories + calc only.
+ */
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import { calculateTrip } from '../../calc/calculate';
+import type { ShoppingLine, TripTotals } from '../../calc/types';
+import {
+  EMPTY_SELECTIONS,
+  type ManualItem,
+  type ManualItemInput,
+  type PlanSelections,
+  type ShoppingOverrides,
+  type ShoppingState,
+  type TripParams,
+} from '../../data/models';
+import type { GroupRepositories } from '../../data/repositories';
+import { formatNumber } from '../planning/format';
+import {
+  effectiveBeverageValues,
+  type PlanningCatalog,
+} from '../planning/PlanningScreen';
+import ManualItemForm, { parseDecimalInput } from './ManualItemForm';
+import StatsPanel from './StatsPanel';
+import { buildShareText, type ShareGroup } from './shareText';
+import { manualShoppingStateKey } from './shoppingKeys';
+
+export interface ShoppingScreenProps {
+  repositories: Pick<
+    GroupRepositories,
+    'plan' | 'shoppingState' | 'shoppingOverrides' | 'manualItems'
+  >;
+  catalog: PlanningCatalog;
+  params: TripParams;
+  groupName: string;
+  /** Per-device member ID from `GroupScreen` (see module doc). */
+  memberId: string;
+  /** Per-device display name from `GroupScreen`, if any. */
+  displayName?: string | null;
+  /** Called when a single-leaf/record write fails (German error in parent). */
+  onWriteError?: () => void;
+}
+
+type ListFilter = 'alle' | 'offen' | 'erledigt';
+
+const FILTERS: readonly { id: ListFilter; label: string }[] = [
+  { id: 'alle', label: 'Alle' },
+  { id: 'offen', label: 'Offen' },
+  { id: 'erledigt', label: 'Erledigt' },
+];
+
+/** Fallback attribution name when the device has no display name. */
+const FALLBACK_MEMBER_NAME = 'Teammitglied';
+
+interface CategoryGroup {
+  category: string;
+  generated: ShoppingLine[];
+  manual: ManualItem[];
+}
+
+/** Parse a Vorcrew input (German decimals allowed); empty/invalid → 0. */
+function parseVorcrewInput(raw: string): number {
+  const parsed = parseDecimalInput(raw);
+  return parsed !== null && parsed > 0 ? parsed : 0;
+}
+
+/**
+ * Vorcrew number input with a local draft so typing (and the
+ * subscription round-trip it triggers) does not lose focus or reset
+ * the field; remote changes are adopted while the field is unfocused.
+ */
+function VorcrewInput({
+  itemId,
+  name,
+  basis,
+  value,
+  onSave,
+}: {
+  itemId: string;
+  name: string;
+  basis: string;
+  value: number;
+  onSave: (itemId: string, vorcrewQty: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+  const shown = draft ?? (value > 0 ? String(value) : '');
+
+  return (
+    <input
+      type="number"
+      inputMode="decimal"
+      min={0}
+      step="any"
+      aria-label={`${name} Vorcrew (${basis})`}
+      value={shown}
+      onFocus={() => setFocused(true)}
+      onBlur={() => {
+        setFocused(false);
+        setDraft(null);
+      }}
+      onChange={(event) => {
+        setDraft(event.target.value);
+        if (!focused) {
+          setFocused(true);
+        }
+        onSave(itemId, parseVorcrewInput(event.target.value));
+      }}
+    />
+  );
+}
+
+export default function ShoppingScreen({
+  repositories,
+  catalog,
+  params,
+  groupName,
+  memberId,
+  displayName,
+  onWriteError,
+}: ShoppingScreenProps) {
+  const [selections, setSelections] = useState<PlanSelections>(EMPTY_SELECTIONS);
+  const [shoppingState, setShoppingState] = useState<ShoppingState>({});
+  const [overrides, setOverrides] = useState<ShoppingOverrides>({});
+  const [manualItems, setManualItems] = useState<
+    Record<string, ManualItem>
+  >({});
+  const [filter, setFilter] = useState<ListFilter>('alle');
+  const [showExcluded, setShowExcluded] = useState(false);
+  const [editingManualId, setEditingManualId] = useState<string | null>(null);
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(
+    null,
+  );
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [shareMessage, setShareMessage] = useState<string | null>(null);
+  const [showShareTextFallback, setShowShareTextFallback] = useState(false);
+
+  const planRepository = repositories.plan;
+  const shoppingStateRepository = repositories.shoppingState;
+  const overridesRepository = repositories.shoppingOverrides;
+  const manualItemsRepository = repositories.manualItems;
+
+  useEffect(
+    () => planRepository.subscribeSelections(setSelections),
+    [planRepository],
+  );
+  useEffect(
+    () => shoppingStateRepository.subscribeShoppingState(setShoppingState),
+    [shoppingStateRepository],
+  );
+  useEffect(
+    () => overridesRepository.subscribeShoppingOverrides(setOverrides),
+    [overridesRepository],
+  );
+  useEffect(
+    () => manualItemsRepository.subscribeManualItems(setManualItems),
+    [manualItemsRepository],
+  );
+
+  const runWrite = useCallback(
+    async (write: () => Promise<void>): Promise<boolean> => {
+      try {
+        await write();
+        return true;
+      } catch {
+        if (onWriteError) {
+          onWriteError();
+        } else {
+          setLocalError(
+            'Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut.',
+          );
+        }
+        return false;
+      }
+    },
+    [onWriteError],
+  );
+
+  const effectiveBeverages = useMemo(
+    () =>
+      effectiveBeverageValues(catalog.shoppingItems, selections.beverages),
+    [catalog.shoppingItems, selections.beverages],
+  );
+
+  const planInput = useMemo(
+    () => ({
+      personen: params.personen,
+      tage: params.tage,
+      antialkoholiker: params.antialkoholiker,
+      breakfast: selections.breakfast,
+      snacks: selections.snacks,
+      dinners: selections.dinners,
+      drinkRounds: selections.drinkRounds,
+      beverages: effectiveBeverages,
+    }),
+    [params, selections, effectiveBeverages],
+  );
+
+  const catalogForCalc = useMemo(
+    () => ({
+      foods: catalog.foods,
+      recipes: catalog.recipes,
+      shopping: catalog.shoppingItems,
+    }),
+    [catalog],
+  );
+
+  const result = useMemo(
+    () => calculateTrip(planInput, catalogForCalc, overrides),
+    [planInput, catalogForCalc, overrides],
+  );
+
+  // Excluded lines are hidden by calc; recompute without the flag so
+  // they can be shown (and un-excluded) behind the disclosure above.
+  const excludedLines = useMemo<readonly ShoppingLine[]>(() => {
+    const excludedIds = new Set(
+      Object.entries(overrides)
+        .filter(([, override]) => override.excluded === true)
+        .map(([itemId]) => itemId),
+    );
+    if (excludedIds.size === 0) {
+      return [];
+    }
+    const withoutExcluded: ShoppingOverrides = {};
+    for (const [itemId, override] of Object.entries(overrides)) {
+      withoutExcluded[itemId] = { vorcrewQty: override.vorcrewQty };
+    }
+    return calculateTrip(planInput, catalogForCalc, withoutExcluded).lines.filter(
+      (line) => excludedIds.has(line.itemId),
+    );
+  }, [overrides, planInput, catalogForCalc]);
+
+  const totals: TripTotals = result.totals;
+
+  const catalogCategories = useMemo(() => {
+    const seen: string[] = [];
+    for (const item of catalog.shoppingItems) {
+      if (!seen.includes(item.category)) {
+        seen.push(item.category);
+      }
+    }
+    return seen;
+  }, [catalog.shoppingItems]);
+
+  const manualItemOptions = useMemo(() => {
+    const options = [...catalogCategories];
+    if (!options.includes('Sonstiges')) {
+      options.push('Sonstiges');
+    }
+    return options;
+  }, [catalogCategories]);
+
+  const sortedManualItems = useMemo(
+    () =>
+      Object.values(manualItems).sort(
+        (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id),
+      ),
+    [manualItems],
+  );
+
+  const groups = useMemo<CategoryGroup[]>(() => {
+    const byCategory = new Map<string, CategoryGroup>();
+    const ensure = (category: string): CategoryGroup => {
+      let group = byCategory.get(category);
+      if (!group) {
+        group = { category, generated: [], manual: [] };
+        byCategory.set(category, group);
+      }
+      return group;
+    };
+    for (const category of catalogCategories) {
+      ensure(category);
+    }
+    for (const line of result.lines) {
+      ensure(line.category).generated.push(line);
+    }
+    for (const item of sortedManualItems) {
+      ensure(item.category || 'Sonstiges').manual.push(item);
+    }
+    return [...byCategory.values()];
+  }, [catalogCategories, result.lines, sortedManualItems]);
+
+  const isCompletedKey = useCallback(
+    (itemKey: string) => shoppingState[itemKey]?.completed === true,
+    [shoppingState],
+  );
+
+  const matchesFilter = useCallback(
+    (itemKey: string): boolean => {
+      if (filter === 'alle') {
+        return true;
+      }
+      const completed = isCompletedKey(itemKey);
+      return filter === 'erledigt' ? completed : !completed;
+    },
+    [filter, isCompletedKey],
+  );
+
+  const shareGroups: readonly ShareGroup[] = useMemo(
+    () =>
+      groups.map((group) => ({
+        category: group.category,
+        generated: group.generated,
+        manual: group.manual,
+      })),
+    [groups],
+  );
+
+  const shareText = useMemo(
+    () => buildShareText(groupName, shareGroups, isCompletedKey),
+    [groupName, shareGroups, isCompletedKey],
+  );
+
+  const visibleLineCount = useMemo(() => {
+    let count = 0;
+    for (const group of groups) {
+      count += group.generated.filter((line) =>
+        matchesFilter(line.itemId),
+      ).length;
+      count += group.manual.filter((item) =>
+        matchesFilter(manualShoppingStateKey(item.id)),
+      ).length;
+    }
+    return count;
+  }, [groups, matchesFilter]);
+
+  const handleToggleCompleted = useCallback(
+    (itemKey: string, completed: boolean): void => {
+      void runWrite(async () => {
+        if (typeof shoppingStateRepository.setShoppingState === 'function') {
+          await shoppingStateRepository.setShoppingState(
+            itemKey,
+            completed
+              ? {
+                  completed: true,
+                  completedBy: memberId,
+                  completedByName:
+                    displayName?.trim() || FALLBACK_MEMBER_NAME,
+                  completedAt: Date.now(),
+                }
+              : null,
+          );
+          return;
+        }
+        await shoppingStateRepository.setCompleted(
+          itemKey,
+          completed,
+          completed
+            ? {
+                memberId,
+                displayName: displayName?.trim() || FALLBACK_MEMBER_NAME,
+                at: Date.now(),
+              }
+            : undefined,
+        );
+      });
+    },
+    [runWrite, shoppingStateRepository, memberId, displayName],
+  );
+
+  const handleVorcrewSave = useCallback(
+    (itemId: string, vorcrewQty: number): void => {
+      void runWrite(() =>
+        overridesRepository.setVorcrewQty(itemId, vorcrewQty),
+      );
+    },
+    [runWrite, overridesRepository],
+  );
+
+  const handleExcludedToggle = useCallback(
+    (itemId: string, excluded: boolean): void => {
+      void runWrite(() => overridesRepository.setExcluded(itemId, excluded));
+    },
+    [runWrite, overridesRepository],
+  );
+
+  const handleManualSubmit = useCallback(
+    async (item: ManualItemInput): Promise<void> => {
+      const saved = await runWrite(() =>
+        manualItemsRepository.upsertManualItem(item),
+      );
+      if (saved) {
+        setEditingManualId(null);
+      }
+    },
+    [runWrite, manualItemsRepository],
+  );
+
+  const handleManualDelete = useCallback(
+    (itemId: string): void => {
+      void runWrite(async () => {
+        await manualItemsRepository.deleteManualItem(itemId);
+      }).then((deleted) => {
+        if (deleted) {
+          setConfirmingDeleteId(null);
+          setEditingManualId((current) =>
+            current === itemId ? null : current,
+          );
+        }
+      });
+    },
+    [runWrite, manualItemsRepository],
+  );
+
+  const handleShare = async (): Promise<void> => {
+    setShareMessage(null);
+    setShowShareTextFallback(false);
+    if (!shareText) {
+      setShareMessage(
+        'Die Liste ist leer – es gibt nichts zu teilen.',
+      );
+      return;
+    }
+    const nav = typeof navigator !== 'undefined' ? navigator : undefined;
+    if (nav && typeof nav.share === 'function') {
+      try {
+        await nav.share({
+          title: groupName.trim()
+            ? `Einkaufsliste ${groupName.trim()}`
+            : 'Einkaufsliste',
+          text: shareText,
+        });
+        setShareMessage('Liste geteilt.');
+        return;
+      } catch {
+        // Fall through to the clipboard fallback below.
+      }
+    }
+    try {
+      if (!nav?.clipboard?.writeText) {
+        throw new Error('clipboard unavailable');
+      }
+      await nav.clipboard.writeText(shareText);
+      setShareMessage('Liste in die Zwischenablage kopiert.');
+    } catch {
+      setShareMessage(
+        'Das Kopieren hat nicht geklappt. Bitte kopiere die Liste unten manuell.',
+      );
+      setShowShareTextFallback(true);
+    }
+  };
+
+  const editingItem =
+    editingManualId !== null
+      ? (sortedManualItems.find((item) => item.id === editingManualId) ??
+        null)
+      : null;
+
+  const renderCompletedBy = (itemKey: string) => {
+    const entry = shoppingState[itemKey];
+    if (!entry?.completed) {
+      return null;
+    }
+    const name = entry.completedByName?.trim() || FALLBACK_MEMBER_NAME;
+    return <span className="hint">{`Erledigt von ${name}`}</span>;
+  };
+
+  const renderGeneratedLine = (line: ShoppingLine) => {
+    const completed = isCompletedKey(line.itemId);
+    const override = overrides[line.itemId];
+    return (
+      <li key={line.itemId} className="shopping-line">
+        <label className="shopping-check">
+          <input
+            type="checkbox"
+            aria-label={`${line.name} erledigt`}
+            checked={completed}
+            onChange={(event) =>
+              handleToggleCompleted(line.itemId, event.target.checked)
+            }
+          />
+          <span className="shopping-name">{line.name}</span>
+        </label>{' '}
+        <span className="shopping-amount">
+          {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
+        </span>
+        {line.packs !== null && (
+          <span className="shopping-packs">
+            {`${formatNumber(line.packs, 0)}× ${line.packLabel ?? line.name}`}
+          </span>
+        )}
+        {renderCompletedBy(line.itemId)}
+        <details className="line-options">
+          <summary>Optionen</summary>
+          <label>
+            {`Vorcrew (${line.basis})`}
+            <VorcrewInput
+              itemId={line.itemId}
+              name={line.name}
+              basis={line.basis}
+              value={override?.vorcrewQty ?? line.vorcrewQty ?? 0}
+              onSave={handleVorcrewSave}
+            />
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              aria-label={`${line.name} nicht kaufen`}
+              checked={override?.excluded === true}
+              onChange={(event) =>
+                handleExcludedToggle(line.itemId, event.target.checked)
+              }
+            />
+            Nicht kaufen
+          </label>
+        </details>
+      </li>
+    );
+  };
+
+  const renderManualLine = (item: ManualItem) => {
+    const itemKey = manualShoppingStateKey(item.id);
+    const completed = isCompletedKey(itemKey);
+    return (
+      <li key={item.id} className="shopping-line manual-line">
+        <label className="shopping-check">
+          <input
+            type="checkbox"
+            aria-label={`${item.name} erledigt`}
+            checked={completed}
+            onChange={(event) =>
+              handleToggleCompleted(itemKey, event.target.checked)
+            }
+          />
+          <span className="shopping-name">{item.name}</span>
+        </label>{' '}
+        <span className="shopping-amount">
+          {`${formatNumber(item.amount)} ${item.unit}`}
+        </span>
+        {item.packSize !== undefined && (
+          <span className="shopping-packs hint">
+            {`Packgröße: ${formatNumber(item.packSize)} ${item.unit}`}
+          </span>
+        )}
+        {item.note && <span className="hint">{item.note}</span>}
+        {renderCompletedBy(itemKey)}
+        <span className="manual-line-actions">
+          <button
+            type="button"
+            onClick={() => setEditingManualId(item.id)}
+          >
+            Bearbeiten
+          </button>{' '}
+          <button
+            type="button"
+            onClick={() => setConfirmingDeleteId(item.id)}
+          >
+            Löschen
+          </button>
+        </span>
+        {confirmingDeleteId === item.id && (
+          <div role="alertdialog" aria-label={`${item.name} löschen`}>
+            <p>{`„${item.name}“ wirklich löschen?`}</p>
+            <button
+              type="button"
+              onClick={() => handleManualDelete(item.id)}
+            >
+              Ja, löschen
+            </button>{' '}
+            <button
+              type="button"
+              onClick={() => setConfirmingDeleteId(null)}
+            >
+              Abbrechen
+            </button>
+          </div>
+        )}
+      </li>
+    );
+  };
+
+  return (
+    <div className="shopping">
+      <section className="panel" aria-labelledby="shopping-heading">
+        <h2 id="shopping-heading">Einkaufsliste</h2>
+        {localError && (
+          <p className="error" role="alert">
+            {localError}
+          </p>
+        )}
+
+        <StatsPanel
+          totals={totals}
+          personen={params.personen}
+          tage={params.tage}
+        />
+
+        <div
+          className="shopping-filter"
+          role="group"
+          aria-label="Filter"
+        >
+          {FILTERS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={filter === option.id}
+              onClick={() => setFilter(option.id)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="shopping-share">
+          <button type="button" onClick={() => void handleShare()}>
+            Liste teilen
+          </button>
+          {shareText === null && (
+            <p className="hint">
+              Die Liste ist leer – es gibt nichts zu teilen.
+            </p>
+          )}
+          {shareMessage && (
+            <p aria-live="polite">{shareMessage}</p>
+          )}
+          {showShareTextFallback && shareText !== null && (
+            <textarea
+              aria-label="Liste als Text"
+              readOnly
+              rows={8}
+              value={shareText}
+            />
+          )}
+        </div>
+
+        {visibleLineCount === 0 ? (
+          <p>Keine Einträge für diesen Filter.</p>
+        ) : (
+          groups.map((group, groupIndex) => {
+            const generated = group.generated.filter((line) =>
+              matchesFilter(line.itemId),
+            );
+            const manual = group.manual.filter((item) =>
+              matchesFilter(manualShoppingStateKey(item.id)),
+            );
+            if (generated.length === 0 && manual.length === 0) {
+              return null;
+            }
+            return (
+              <section
+                key={group.category}
+                className="shopping-category"
+                aria-labelledby={`shopping-category-${groupIndex}`}
+              >
+                <h3 id={`shopping-category-${groupIndex}`}>
+                  {group.category}
+                </h3>
+                <ul className="shopping-list">
+                  {generated.map(renderGeneratedLine)}
+                  {manual.map(renderManualLine)}
+                </ul>
+              </section>
+            );
+          })
+        )}
+
+        {excludedLines.length > 0 && (
+          <div className="excluded-items">
+            <button
+              type="button"
+              aria-pressed={showExcluded}
+              onClick={() => setShowExcluded((current) => !current)}
+            >
+              {showExcluded
+                ? 'Ausgeschlossene ausblenden'
+                : `Ausgeschlossene anzeigen (${excludedLines.length})`}
+            </button>
+            {showExcluded && (
+              <section aria-labelledby="excluded-heading">
+                <h3 id="excluded-heading">Ausgeschlossen</h3>
+                <ul className="shopping-list">
+                  {excludedLines.map(renderGeneratedLine)}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="panel" aria-labelledby="manual-items-heading">
+        <h2 id="manual-items-heading">Eigene Wünsche</h2>
+        <ManualItemForm
+          categories={manualItemOptions}
+          memberId={memberId}
+          editingItem={editingItem}
+          onSubmit={(item) => void handleManualSubmit(item)}
+          onCancelEdit={() => setEditingManualId(null)}
+        />
+      </section>
+    </div>
+  );
+}

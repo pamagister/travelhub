@@ -40,6 +40,7 @@ import {
 import PlanningScreen, {
   type PlanningCatalog,
 } from '../planning/PlanningScreen';
+import ShoppingScreen from '../shopping/ShoppingScreen';
 import { buildGroupLink } from './routing';
 
 export interface GroupScreenProps {
@@ -375,6 +376,18 @@ export default function GroupScreen({
         repositories={repositories}
         catalog={catalog}
         params={group?.params ?? DEFAULT_TRIP_PARAMS}
+        onWriteError={handlePlanningWriteError}
+      />
+
+      <ShoppingScreen
+        repositories={repositories}
+        catalog={catalog}
+        params={group?.params ?? DEFAULT_TRIP_PARAMS}
+        groupName={infoName}
+        memberId={memberId}
+        displayName={
+          storedDisplayName ?? ownMember?.displayName ?? null
+        }
         onWriteError={handlePlanningWriteError}
       />
 
