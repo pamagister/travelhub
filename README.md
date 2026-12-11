@@ -65,6 +65,94 @@ werden vor der Gebinde-Berechnung abgezogen.
 Die Benutzeroberfläche und diese Dokumentation sind deutsch; Code und
 Planungsdokumente sind englisch.
 
+## Entwicklung
+
+Voraussetzung: Node.js 22 und npm. Nach dem Auschecken:
+
+```bash
+npm ci            # Abhängigkeiten installieren
+cp .env.example .env   # Firebase-Werte bei Bedarf anpassen (vorbelegt)
+npm run dev       # Entwicklungsserver
+npm test          # Tests ausführen
+npm run build     # Produktionsbau nach dist/
+```
+
+Ohne `.env` oder mit leeren Werten in `.env` verwendet die App die
+öffentlichen Standardwerte aus `.env.example` (die GitHub-Pages-Instanz
+des Maintainers). Für ein eigenes Firebase-Projekt siehe den Abschnitt
+„Eigenes Firebase-Projekt“ weiter unten.
+
+## Katalog neu erzeugen
+
+Der Lebensmittel- und Rezeptkatalog unter `src/data/seed/` wird aus der
+Excel-Datei des ursprünglichen Planungstools erzeugt. Die Quelldatei
+liegt lokal unter `temp/*.xlsx` (nicht im Repository). Erzeugen mit:
+
+```bash
+python3 scripts/import_excel.py temp/<datei>.xlsx src/data/seed
+```
+
+Hilfsskript für die Excel-Testfixtures:
+`python3 scripts/extract_excel_fixture.py` (Details in den Skripten
+unter `scripts/`). Die erzeugten JSON-Dateien und der Importbericht
+(`src/data/seed/import-report.json`) werden mit eingecheckt.
+
+## Eigenes Firebase-Projekt
+
+TravelHub synchronisiert über eine Firebase Realtime Database. Für eine
+eigene Instanz:
+
+1. In der [Firebase-Konsole](https://console.firebase.google.com) ein
+   Projekt anlegen und darin eine **Realtime Database** erstellen
+   (Standort `europe-west1`).
+2. Eine **Web-App** im Projekt registrieren und die Config-Werte
+   (API-Schlüssel, Auth-Domain, Projekt-ID, Storage-Bucket,
+   Messaging-Sender-ID, App-ID) übernehmen.
+3. Die Werte in `.env` als `VITE_FIREBASE_*` eintragen (siehe
+   `.env.example` als Vorlage).
+4. Die Sicherheitsregeln deployen: Die Datei `database.rules.json` aus
+   diesem Repository enthält die Regeln (Wurzel gesperrt, Zugriff nur
+   unter `groups/{Gruppen-ID}`, Schema-Prüfungen). Entweder per
+   Firebase CLI (`npx firebase-tools login`, dann
+   `npx firebase-tools deploy --only database`) oder den Inhalt der
+   Datei in der Firebase-Konsole unter Datenbank → Regeln einfügen und
+   veröffentlichen.
+
+**Wichtig:** Bitte niemals offene Regeln (`".read": true, ".write": true`)
+verwenden — sonst kann jeder die gesamte Datenbank lesen und schreiben.
+TravelHub benötigt keine Benutzerkonten auf Firebase-Seite und aktiviert
+kein Firebase Analytics.
+
+## Veröffentlichen (GitHub Pages)
+
+Die öffentliche Instanz läuft unter
+`https://pamagister.github.io/travelhub` (keine eigene Domain, kein
+zusätzliches Webhosting). Veröffentlicht wird automatisch per
+GitHub Actions (`.github/workflows/deploy-pages.yml`):
+
+1. Im Repository unter **Settings → Pages** als Quelle
+   „GitHub Actions“ auswählen (einmalig).
+2. Das Deploy läuft bei jedem Push auf `main` (oder manuell über
+   „Run workflow“): Tests, Build, Upload nach GitHub Pages.
+3. Optional: Repository-Variablen `VITE_FIREBASE_*` unter
+   **Settings → Secrets and variables → Actions → Variables** setzen,
+   um die oben genannten Standardwerte zu überschreiben (leer heißt:
+   die Standardwerte aus `.env.example` werden verwendet).
+
+## Export, Import und Installation
+
+- **Export/Import:** Auf dem Gruppenbildschirm kannst du die Gruppe als
+  JSON-Datei exportieren (Button „Gruppe exportieren (JSON)“). Auf der
+  Startseite importiert dieselbe Art Datei eine Kopie als neue Gruppe
+  mit neuer ID — nützlich als Sicherung oder zum Übertragen.
+- **Offline:** TravelHub ist online-first synchronisiert: Änderungen
+  gehen in Echtzeit an alle Gruppenmitglieder; ohne Netzverbindung
+  werden sie gespeichert und beim nächsten Verbinden synchronisiert
+  (die App-Schale selbst funktioniert nach dem ersten Laden offline).
+- **Installation:** Im Browser lässt sich TravelHub als App installieren
+  (PWA) — je nach Browser über das Installationssymbol in der
+  Adressleiste oder den Menüpunkt „App installieren“.
+
 ## Sicherheitshinweis
 
 Der Einladungslink ist wie ein Passwort zu behandeln: Wer ihn besitzt,
