@@ -7,6 +7,12 @@
  * GitHub Pages instance works without a local `.env`. These identifiers
  * are public config, not secrets; self-hosters override them via `.env`.
  *
+ * The Realtime Database URL is part of that config and must point at the
+ * actual instance (`…-default-rtdb.europe-west1.firebasedatabase.app`).
+ * Without it the SDK derives the US default host, which answers 404
+ * "Database lives in a different region" and leaves writes unsettled —
+ * the root cause of the "Gruppe erstellen friert ein" bug (#7).
+ *
  * Important: Firebase Analytics must never be enabled here — there is
  * no measurement-id handling and no analytics initialization anywhere
  * in the app (see §4 / D12). Initialization is lazy (on first getter
@@ -23,6 +29,8 @@ import { getDatabase, type Database } from 'firebase/database';
 export const FALLBACK_FIREBASE_CONFIG = {
   apiKey: 'AIzaSyD0L6dxgIIUzVxcJZESKgjA1iZHuC8jjwg',
   authDomain: 'travelhub-webapp.firebaseapp.com',
+  databaseURL:
+    'https://travelhub-webapp-default-rtdb.europe-west1.firebasedatabase.app',
   projectId: 'travelhub-webapp',
   storageBucket: 'travelhub-webapp.firebasestorage.app',
   messagingSenderId: '903201062492',
@@ -32,6 +40,7 @@ export const FALLBACK_FIREBASE_CONFIG = {
 export interface FirebaseWebConfig {
   apiKey: string;
   authDomain: string;
+  databaseURL: string;
   projectId: string;
   storageBucket: string;
   messagingSenderId: string;
@@ -57,6 +66,11 @@ export function resolveFirebaseConfig(env: EnvLike): FirebaseWebConfig {
       env,
       'VITE_FIREBASE_AUTH_DOMAIN',
       FALLBACK_FIREBASE_CONFIG.authDomain,
+    ),
+    databaseURL: pick(
+      env,
+      'VITE_FIREBASE_DATABASE_URL',
+      FALLBACK_FIREBASE_CONFIG.databaseURL,
     ),
     projectId: pick(
       env,
@@ -151,7 +165,11 @@ export function getFirebaseApp(): FirebaseApp {
 /** Lazily initialize (once) and return the Realtime Database handle. */
 export function getFirebaseDatabase(): Database {
   if (!cachedDatabase) {
-    cachedDatabase = getDatabase(getFirebaseApp());
+    // Pass the configured URL explicitly: for a reused default app (or a
+    // config without `databaseURL`) the SDK would otherwise derive the
+    // wrong-region host and writes would never settle (#7).
+    const databaseURL = resolveFirebaseConfig(import.meta.env).databaseURL;
+    cachedDatabase = getDatabase(getFirebaseApp(), databaseURL);
     // Exactly once, before any other database use (P6-W01/D10). With
     // the installed modular SDK this is a documented no-op (see
     // `initializeOfflinePersistence`); it must never break startup.

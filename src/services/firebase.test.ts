@@ -28,6 +28,27 @@ describe('resolveFirebaseConfig', () => {
     expect(config.appId).toBe(FALLBACK_FIREBASE_CONFIG.appId);
   });
 
+  it('pins the regional databaseURL so the SDK cannot derive the wrong-region host (#7)', () => {
+    expect(FALLBACK_FIREBASE_CONFIG.databaseURL).toBe(
+      'https://travelhub-webapp-default-rtdb.europe-west1.firebasedatabase.app',
+    );
+    expect(resolveFirebaseConfig({}).databaseURL).toBe(
+      FALLBACK_FIREBASE_CONFIG.databaseURL,
+    );
+    expect(
+      resolveFirebaseConfig({
+        VITE_FIREBASE_DATABASE_URL:
+          'https://custom-projekt-default-rtdb.europe-west1.firebasedatabase.app',
+      }).databaseURL,
+    ).toBe(
+      'https://custom-projekt-default-rtdb.europe-west1.firebasedatabase.app',
+    );
+    // Blank env (e.g. an unset CI variable) must not blank the fallback.
+    expect(
+      resolveFirebaseConfig({ VITE_FIREBASE_DATABASE_URL: '  ' }).databaseURL,
+    ).toBe(FALLBACK_FIREBASE_CONFIG.databaseURL);
+  });
+
   it('offline persistence guard never throws and runs at most once', () => {
     // jsdom has no indexedDB; the modular SDK (firebase 12) exports no
     // persistence API, so the guard is a silent no-op returning false —
