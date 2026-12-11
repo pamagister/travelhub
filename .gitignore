@@ -225,3 +225,10 @@ __marimo__/
 
 # Local source material (Excel catalog source, scratch config notes)
 /temp/
+
+# Node / Vite / PWA
+node_modules/
+dev-dist/
+*.local
+.env.local
+.env.*.local
