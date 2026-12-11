@@ -222,3 +222,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 /temp/Einkaufsliste Essenplanung.xlsx
+
+# Local source material (Excel catalog source, scratch config notes)
+/temp/
