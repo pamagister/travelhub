@@ -51,6 +51,7 @@ import PlanningScreen, {
   type PlanningCatalog,
 } from '../planning/PlanningScreen';
 import ShoppingScreen from '../shopping/ShoppingScreen';
+import RecipeInstructionsScreen from '../planning/RecipeInstructionsScreen';
 import { buildGroupLink } from './routing';
 
 export interface GroupScreenProps {
@@ -76,6 +77,21 @@ const PARAM_RANGES = {
 } as const;
 
 type ParamField = keyof typeof PARAM_RANGES;
+
+/**
+ * Group sections of the structured menu (#9): home is the
+ * Gesamtüberblick; inside a group the menu switches between the
+ * selection/planning screens, the shopping list, the recipe
+ * instructions page and settings/members/export/delete.
+ */
+type GroupSection = 'auswahl' | 'einkaufsliste' | 'anleitungen' | 'einstellungen';
+
+const GROUP_SECTIONS: readonly { id: GroupSection; label: string }[] = [
+  { id: 'auswahl', label: 'Auswahl der Menüs und Positionen' },
+  { id: 'einkaufsliste', label: 'Einkaufsliste' },
+  { id: 'anleitungen', label: 'Rezept-Anleitungen' },
+  { id: 'einstellungen', label: 'Einstellungen und Mitglieder' },
+];
 
 /**
  * Download `text` as a file via a temporary anchor element (P6-W02
@@ -141,6 +157,7 @@ export default function GroupScreen({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
+  const [section, setSection] = useState<GroupSection>('auswahl');
 
   const [storedDisplayName, setStoredDisplayNameState] = useState<
     string | null
@@ -344,7 +361,7 @@ export default function GroupScreen({
   return (
     <main className="group-shell">
       <button type="button" onClick={onNavigateHome}>
-        ← Zurück zur Übersicht
+        ← Gesamtüberblick (alle Reisen und Gruppen)
       </button>
       <h1>{infoName || 'Gruppe'}</h1>
       <p aria-live="polite">
@@ -388,7 +405,49 @@ export default function GroupScreen({
         </section>
       )}
 
-      <section className="panel" aria-labelledby="group-settings-heading">
+      
+
+      <nav className="group-nav" aria-label="Gruppenmenü">
+        {GROUP_SECTIONS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-current={section === item.id ? 'page' : undefined}
+            onClick={() => setSection(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
+      {section === 'auswahl' && (
+        <PlanningScreen
+          repositories={repositories}
+          catalog={catalog}
+          params={group?.params ?? DEFAULT_TRIP_PARAMS}
+          onWriteError={handlePlanningWriteError}
+        />
+      )}
+
+      {section === 'einkaufsliste' && (
+        <ShoppingScreen
+          repositories={repositories}
+          catalog={catalog}
+          params={group?.params ?? DEFAULT_TRIP_PARAMS}
+          groupName={infoName}
+          memberId={memberId}
+          displayName={storedDisplayName ?? ownMember?.displayName ?? null}
+          onWriteError={handlePlanningWriteError}
+        />
+      )}
+
+      {section === 'anleitungen' && (
+        <RecipeInstructionsScreen repositories={repositories} catalog={catalog} />
+      )}
+
+      {section === 'einstellungen' && (
+        <>
+          <section className="panel" aria-labelledby="group-settings-heading">
         <h2 id="group-settings-heading">Gruppe und Reise</h2>
         <label htmlFor="group-name">Gruppenname</label>
         <input
@@ -433,27 +492,7 @@ export default function GroupScreen({
           onBlur={(event) => handleParamBlur('antialkoholiker', event)}
         />
       </section>
-
-      <PlanningScreen
-        repositories={repositories}
-        catalog={catalog}
-        params={group?.params ?? DEFAULT_TRIP_PARAMS}
-        onWriteError={handlePlanningWriteError}
-      />
-
-      <ShoppingScreen
-        repositories={repositories}
-        catalog={catalog}
-        params={group?.params ?? DEFAULT_TRIP_PARAMS}
-        groupName={infoName}
-        memberId={memberId}
-        displayName={
-          storedDisplayName ?? ownMember?.displayName ?? null
-        }
-        onWriteError={handlePlanningWriteError}
-      />
-
-      <section className="panel" aria-labelledby="invite-heading">
+          <section className="panel" aria-labelledby="invite-heading">
         <h2 id="invite-heading">Einladungslink</h2>
         <label htmlFor="invite-link">Link zu dieser Gruppe</label>
         <input
@@ -468,8 +507,7 @@ export default function GroupScreen({
         </button>
         {copyMessage && <p aria-live="polite">{copyMessage}</p>}
       </section>
-
-      <section className="panel" aria-labelledby="members-heading">
+          <section className="panel" aria-labelledby="members-heading">
         <h2 id="members-heading">Mitglieder</h2>
         {memberEntries.length === 0 ? (
           <p>Noch keine Mitglieder.</p>
@@ -512,8 +550,7 @@ export default function GroupScreen({
           </form>
         )}
       </section>
-
-      <section className="panel" aria-labelledby="export-heading">
+          <section className="panel" aria-labelledby="export-heading">
         <h2 id="export-heading">Sicherung</h2>
         <p>
           Lade alle Daten dieser Gruppe als JSON-Datei herunter — zum
@@ -525,8 +562,7 @@ export default function GroupScreen({
         </button>
         {exportMessage && <p aria-live="polite">{exportMessage}</p>}
       </section>
-
-      <section className="panel danger" aria-labelledby="delete-heading">
+          <section className="panel danger" aria-labelledby="delete-heading">
         <h2 id="delete-heading">Gruppe löschen</h2>
         <p>
           Das Löschen entfernt diese Gruppe unwiderruflich für alle, die
@@ -548,6 +584,16 @@ export default function GroupScreen({
           </button>
         )}
       </section>
+        </>
+      )}
+
+      
+
+      
+
+      
+
+      
     </main>
   );
 }

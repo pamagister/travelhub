@@ -1,0 +1,80 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { CatalogRepository } from '../../data/catalog';
+import {
+  EMPTY_SELECTIONS,
+  type PlanSelections,
+} from '../../data/models';
+import type { PlanRepository } from '../../data/repositories';
+import RecipeInstructionsScreen from './RecipeInstructionsScreen';
+
+const catalog = CatalogRepository.loadBundled();
+
+function fakePlan(initial: PlanSelections) {
+  const listeners = new Set<(s: PlanSelections) => void>();
+  const repository: PlanRepository = {
+    groupId: 'P'.repeat(43),
+    subscribeSelections: (cb) => {
+      listeners.add(cb);
+      cb(initial);
+      return () => {
+        listeners.delete(cb);
+      };
+    },
+    subscribePlan: () => () => {},
+    setSelection: vi.fn(async () => {}),
+    setBreakfastCount: vi.fn(async () => {}),
+    setSnackCount: vi.fn(async () => {}),
+    setDinnerCount: vi.fn(async () => {}),
+    setDrinkRounds: vi.fn(async () => {}),
+    setBeverageValue: vi.fn(async () => {}),
+  };
+  return repository;
+}
+
+afterEach(() => cleanup());
+
+describe('RecipeInstructionsScreen (#9)', () => {
+  it('shows only preselected recipes with ingredients and instructions', () => {
+    render(
+      <RecipeInstructionsScreen
+        repositories={{
+          plan: fakePlan({
+            ...EMPTY_SELECTIONS,
+            breakfast: { frueh1: 2 },
+            dinners: { restaurantbesuch: 1 },
+            drinkRounds: { 'gin-tonic': 3 },
+          }),
+        }}
+        catalog={catalog}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Rezept-Anleitungen' }),
+    ).toBeInTheDocument();
+    // Selected: basic breakfast, restaurant pseudo-item, gin tonic.
+    expect(screen.getByText(/Frühstück Basic/)).toBeInTheDocument();
+    expect(screen.getByText(/2× geplant/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Restaurantbesuch/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Gin Tonic|Gin Ton/)).toBeInTheDocument();
+    expect(screen.getByText(/Zutaten pro Person/)).toBeInTheDocument();
+    expect(screen.getByText(/Zutaten pro Trinker/)).toBeInTheDocument();
+    // Not selected: other catalog recipes must not appear.
+    expect(screen.queryByText(/Frühstück 2/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Cuba Libre/)).not.toBeInTheDocument();
+  });
+
+  it('shows the empty hint when nothing is selected', () => {
+    render(
+      <RecipeInstructionsScreen
+        repositories={{ plan: fakePlan(EMPTY_SELECTIONS) }}
+        catalog={catalog}
+      />,
+    );
+    expect(
+      screen.getByText('Noch keine Gerichte ausgewählt.'),
+    ).toBeInTheDocument();
+  });
+});

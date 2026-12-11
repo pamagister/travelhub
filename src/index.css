@@ -137,6 +137,19 @@ body {
   width: 100%;
 }
 
+/* Structured group menu (#9): section switcher below the header. */
+.group-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.group-nav button[aria-current="page"] {
+  background: #134e4a;
+  border-color: #134e4a;
+  font-weight: 700;
+}
+
 .panel.danger {
   border-color: #fca5a5;
 }

@@ -126,8 +126,13 @@ describe('GroupScreen', () => {
     expect(
       screen.getByText('Online – Änderungen werden synchronisiert'),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Paul \(du\)/)).toBeInTheDocument();
     expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID, 'Paul');
+
+    // Settings/members live behind the group menu (#9).
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Einstellungen und Mitglieder' }),
+    );
+    expect(screen.getByText(/Paul \(du\)/)).toBeInTheDocument();
 
     const personenInput = screen.getByLabelText('Personen');
     fireEvent.change(personenInput, { target: { value: '12' } });
@@ -182,6 +187,9 @@ describe('GroupScreen', () => {
       />,
     );
 
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Einstellungen und Mitglieder' }),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Gruppe löschen' }));
     expect(group.deleteGroup).not.toHaveBeenCalled();
     expect(
@@ -222,6 +230,64 @@ describe('GroupScreen', () => {
     ).toBeInTheDocument();
   });
 
+  it('switches sections via the group menu, showing one at a time (#9)', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Paul');
+    const { repos } = stubRepos({ withOwnMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    // Default: Auswahl (planning).
+    expect(
+      screen.getByRole('button', {
+        name: 'Auswahl der Menüs und Positionen',
+      }),
+    ).toHaveAttribute('aria-current', 'page');
+    expect(
+      screen.getByRole('heading', { name: 'Frühstück' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Einkaufsliste' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einkaufsliste' }));
+    expect(
+      screen.getByRole('heading', { name: 'Einkaufsliste' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Frühstück' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Rezept-Anleitungen' }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Rezept-Anleitungen' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Einkaufsliste' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Einstellungen und Mitglieder' }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Gruppe und Reise' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Mitglieder' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Rezept-Anleitungen' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('downloads the group JSON on export (P6-W02)', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem('travelhub:displayName', 'Paul');
@@ -246,6 +312,9 @@ describe('GroupScreen', () => {
         />,
       );
 
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Einstellungen und Mitglieder' }),
+      );
       fireEvent.click(
         screen.getByRole('button', { name: 'Gruppe exportieren (JSON)' }),
       );
@@ -277,6 +346,9 @@ describe('GroupScreen', () => {
       />,
     );
 
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Einstellungen und Mitglieder' }),
+    );
     fireEvent.click(
       screen.getByRole('button', { name: 'Gruppe exportieren (JSON)' }),
     );

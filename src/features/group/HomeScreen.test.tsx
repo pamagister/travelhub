@@ -30,7 +30,7 @@ describe('HomeScreen', () => {
       screen.getByRole('heading', { name: 'TravelHub' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Die Planungsfunktionen für eure Reise folgen in Kürze.'),
+      screen.getByText(/Gesamtüberblick: alle Reisen und Gruppen/),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Gruppenname')).toBeInTheDocument();
     expect(screen.getByLabelText('Link oder Gruppen-ID')).toBeInTheDocument();
@@ -182,17 +182,27 @@ describe('HomeScreen', () => {
     expect(onOpenGroup).not.toHaveBeenCalled();
   });
 
-  it('lists local groups and removes them from this device', () => {
+  it('lists local groups in the Gesamtüberblick and removes them only after confirmation (#9)', () => {
     registerLocalGroup(OTHER_ID, { name: 'Alte Gruppe' });
     render(
       <HomeScreen createGroup={vi.fn()} onOpenGroup={vi.fn()} />,
     );
+    expect(
+      screen.getByRole('heading', {
+        name: 'Gesamtüberblick – Meine Reisen und Gruppen',
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Alte Gruppe')).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole('button', {
         name: 'Gruppe Alte Gruppe von diesem Gerät entfernen',
       }),
     );
+    // Confirmation first: the entry is still listed.
+    expect(screen.getByText(/wirklich von diesem Gerät entfernen/)).toBeInTheDocument();
+    expect(screen.getByText('Alte Gruppe')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ja, entfernen' }));
     expect(screen.queryByText('Alte Gruppe')).not.toBeInTheDocument();
   });
 });

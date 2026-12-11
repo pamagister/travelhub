@@ -86,6 +86,10 @@ export default function HomeScreen({
   const [joinError, setJoinError] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [importBusy, setImportBusy] = useState(false);
+  // Deleting only after an explicit confirmation (#9).
+  const [confirmingRemoveId, setConfirmingRemoveId] = useState<string | null>(
+    null,
+  );
 
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -177,6 +181,7 @@ export default function HomeScreen({
   };
 
   const handleRemoveLocal = (groupId: string) => {
+    setConfirmingRemoveId(null);
     setLocalGroups(unregisterLocalGroup(groupId));
   };
 
@@ -184,7 +189,11 @@ export default function HomeScreen({
     <main className="app-shell">
       <header>
         <h1>TravelHub</h1>
-        <p>Die Planungsfunktionen für eure Reise folgen in Kürze.</p>
+        <p>
+          Gesamtüberblick: alle Reisen und Gruppen auf diesem Gerät.
+          Tippe auf eine Gruppe, um zu ihrer Auswahl, Einkaufsliste,
+          den Rezept-Anleitungen und den Einstellungen zu gelangen.
+        </p>
       </header>
 
       {invalidLink && (
@@ -290,7 +299,9 @@ export default function HomeScreen({
       )}
 
       <section className="panel" aria-labelledby="local-groups-heading">
-        <h2 id="local-groups-heading">Meine Gruppen auf diesem Gerät</h2>
+        <h2 id="local-groups-heading">
+          Gesamtüberblick – Meine Reisen und Gruppen
+        </h2>
         {localGroups.length === 0 ? (
           <p>Noch keine Gruppen auf diesem Gerät.</p>
         ) : (
@@ -313,12 +324,36 @@ export default function HomeScreen({
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleRemoveLocal(entry.groupId)}
+                    onClick={() => setConfirmingRemoveId(entry.groupId)}
                     aria-label={`Gruppe ${entry.name || 'ohne Namen'} von diesem Gerät entfernen`}
                   >
                     Entfernen
                   </button>
                 </span>
+                {confirmingRemoveId === entry.groupId && (
+                  <div
+                    role="alertdialog"
+                    aria-label={`${entry.name || 'Gruppe'} von diesem Gerät entfernen`}
+                  >
+                    <p>
+                      {`„${entry.name || 'Gruppe ohne Namen'}“ wirklich von
+                      diesem Gerät entfernen? Die Gruppe wird online
+                      dadurch nicht gelöscht.`}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveLocal(entry.groupId)}
+                    >
+                      Ja, entfernen
+                    </button>{' '}
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingRemoveId(null)}
+                    >
+                      Abbrechen
+                    </button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

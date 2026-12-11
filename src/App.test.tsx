@@ -7,7 +7,7 @@ describe('App placeholder shell', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: 'TravelHub' })).toBeInTheDocument();
     expect(
-      screen.getByText('Die Planungsfunktionen für eure Reise folgen in Kürze.'),
+      screen.getByText(/Gesamtüberblick: alle Reisen und Gruppen/),
     ).toBeInTheDocument();
   });
 });
