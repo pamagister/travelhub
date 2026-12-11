@@ -680,7 +680,11 @@ scope or semantics; if they would, they reopen this section.
   rules · D7 drinks in / Expedition discarded · D8 stats in ·
   D9 Vorcrew + exclude · D10 online-first + switcher/delete ·
   D11 full 984-food seed · D12 DE UI/README, EN plan/code/docstrings.
-- **Blockers:** none.
+- **Blockers:** none for v1. Follow-ups: #7 (freeze on group creation —
+  fixed via pinned europe-west1 `databaseURL`, missing previously) and
+  #8 (App Check code-ready/inert without `VITE_RECAPTCHA_SITE_KEY`;
+  operator console steps for reCAPTCHA key, App Check enforcement and
+  API-key referrer restriction remain manual, see README).
 - **Last verified:** 2026-12-11 — P6-W06: CI run 48775761512 success,
   Pages deploy run 48775761800 success; live `GET /travelhub/` 200
   (lang=de, registerSW, /travelhub/assets), manifest correct (standalone,
