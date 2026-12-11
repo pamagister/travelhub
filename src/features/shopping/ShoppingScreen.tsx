@@ -151,6 +151,9 @@ export default function ShoppingScreen({
     null,
   );
   const [localError, setLocalError] = useState<string | null>(null);
+  const [expandedItemIds, setExpandedItemIds] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
   const [shareMessage, setShareMessage] = useState<string | null>(null);
   const [showShareTextFallback, setShowShareTextFallback] = useState(false);
 
@@ -484,55 +487,80 @@ export default function ShoppingScreen({
     return <span className="hint">{`Erledigt von ${name}`}</span>;
   };
 
+  const toggleOptions = (itemId: string): void => {
+    setExpandedItemIds((current) => {
+      const next = new Set(current);
+      if (next.has(itemId)) {
+        next.delete(itemId);
+      } else {
+        next.add(itemId);
+      }
+      return next;
+    });
+  };
+
   const renderGeneratedLine = (line: ShoppingLine) => {
     const completed = isCompletedKey(line.itemId);
     const override = overrides[line.itemId];
+    const expanded = expandedItemIds.has(line.itemId);
     return (
       <li key={line.itemId} className="shopping-line">
-        <label className="shopping-check">
-          <input
-            type="checkbox"
-            aria-label={`${line.name} erledigt`}
-            checked={completed}
-            onChange={(event) =>
-              handleToggleCompleted(line.itemId, event.target.checked)
-            }
-          />
-          <span className="shopping-name">{line.name}</span>
-        </label>{' '}
-        <span className="shopping-amount">
-          {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
-        </span>
-        {line.packs !== null && (
-          <span className="shopping-packs">
-            {`${formatNumber(line.packs, 0)}× ${line.packLabel ?? line.name}`}
-          </span>
-        )}
-        {renderCompletedBy(line.itemId)}
-        <details className="line-options">
-          <summary>Optionen</summary>
-          <label>
-            {`Vorcrew (${line.basis})`}
-            <VorcrewInput
-              itemId={line.itemId}
-              name={line.name}
-              basis={line.basis}
-              value={override?.vorcrewQty ?? line.vorcrewQty ?? 0}
-              onSave={handleVorcrewSave}
-            />
-          </label>
-          <label>
+        <div className="shopping-line-head">
+          <label className="shopping-check">
             <input
               type="checkbox"
-              aria-label={`${line.name} nicht kaufen`}
-              checked={override?.excluded === true}
+              aria-label={`${line.name} erledigt`}
+              checked={completed}
               onChange={(event) =>
-                handleExcludedToggle(line.itemId, event.target.checked)
+                handleToggleCompleted(line.itemId, event.target.checked)
               }
             />
-            Nicht kaufen
+            <span className="shopping-name">{line.name}</span>
           </label>
-        </details>
+          <span className="shopping-amount">
+            {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
+          </span>
+          {line.packs !== null && (
+            <span className="shopping-packs">
+              {`${formatNumber(line.packs, 0)}× ${line.packLabel ?? line.name}`}
+            </span>
+          )}
+          <button
+            type="button"
+            className="line-options-toggle"
+            aria-expanded={expanded}
+            aria-label={`Optionen für ${line.name} ${expanded ? 'ausblenden' : 'anzeigen'}`}
+            onClick={() => toggleOptions(line.itemId)}
+          >
+            <span aria-hidden="true">{expanded ? '▼' : '▶'}</span>
+          </button>
+        </div>
+        {renderCompletedBy(line.itemId)}
+        {expanded && (
+          <div className="line-options-body">
+            <label className="line-vorcrew">
+              {`Vorcrew (${line.basis})`}
+              <VorcrewInput
+                itemId={line.itemId}
+                name={line.name}
+                basis={line.basis}
+                value={override?.vorcrewQty ?? line.vorcrewQty ?? 0}
+                onSave={handleVorcrewSave}
+              />
+            </label>
+            <label className="line-exclude">
+              <input
+                type="checkbox"
+                aria-label={`${line.name} nicht kaufen`}
+                checked={override?.excluded === true}
+                onChange={(event) =>
+                  handleExcludedToggle(line.itemId, event.target.checked)
+                }
+              />
+              Nicht kaufen
+            </label>
+          </div>
+        )}
       </li>
     );
   };
@@ -542,6 +570,7 @@ export default function ShoppingScreen({
     const completed = isCompletedKey(itemKey);
     return (
       <li key={item.id} className="shopping-line manual-line">
+        <div className="shopping-line-head">
         <label className="shopping-check">
           <input
             type="checkbox"
@@ -552,7 +581,7 @@ export default function ShoppingScreen({
             }
           />
           <span className="shopping-name">{item.name}</span>
-        </label>{' '}
+        </label>
         <span className="shopping-amount">
           {`${formatNumber(item.amount)} ${item.unit}`}
         </span>
@@ -577,6 +606,7 @@ export default function ShoppingScreen({
             Löschen
           </button>
         </span>
+        </div>
         {confirmingDeleteId === item.id && (
           <div role="alertdialog" aria-label={`${item.name} löschen`}>
             <p>{`„${item.name}“ wirklich löschen?`}</p>

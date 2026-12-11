@@ -322,38 +322,62 @@ body {
   padding-top: 0.5rem;
 }
 
+/* Checkbox on the left on the same line as name/amount/packs (#10).
+   The generic `.panel input { width: 100% }` must not stretch
+   checkboxes — that detached them to their own row. */
+.shopping-line-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
 .shopping-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.panel input[type="checkbox"],
+.shopping-check input[type="checkbox"],
+.line-exclude input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  margin: 0;
 }
 
 .shopping-packs {
   font-weight: 600;
-  margin-left: 0.5rem;
 }
 
-.shopping-amount {
-  margin-left: 0.25rem;
+.line-options-toggle {
+  margin-left: auto;
+  padding: 0.15rem 0.5rem;
+  line-height: 1;
 }
 
-.line-options {
-  margin-top: 0.25rem;
+/* Expanded options stay on one compact row (#10): Vorcrew input and
+   the "Nicht kaufen" checkbox side by side. */
+.line-options-body {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.35rem;
 }
 
-.line-options summary {
-  cursor: pointer;
-  color: #0f766e;
+.line-options-body label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-weight: 600;
 }
 
-.line-options label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-}
-
-.line-options input[type="number"] {
-  width: 8rem;
+.line-vorcrew input[type="number"] {
+  width: 7rem;
 }
 
 .manual-line-actions {

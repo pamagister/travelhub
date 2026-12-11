@@ -429,9 +429,24 @@ describe('checkoff with attribution and filters (P5-W01)', () => {
 });
 
 describe('overrides (P5-W03, D9)', () => {
+  it('options start collapsed behind a symbol toggle on the same line (#10)', () => {
+    renderShopping();
+    const toggle = screen.getByRole('button', { name: 'Optionen für Bergkäse anzeigen' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveTextContent('▶');
+    expect(screen.queryByLabelText('Bergkäse Vorcrew (g)')).not.toBeInTheDocument();
+    expect(screen.queryByText('Optionen')).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    expect(screen.getByRole('button', { name: 'Optionen für Bergkäse ausblenden' }))
+      .toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText('Bergkäse Vorcrew (g)')).toBeInTheDocument();
+  });
+
   it('Vorcrew reduces the pack count and clearing writes 0', async () => {
     const fake = renderShopping();
     expect(screen.getByText('2× Pack 200g')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Optionen für Bergkäse anzeigen' }));
 
     fireEvent.change(screen.getByLabelText('Bergkäse Vorcrew (g)'), {
       target: { value: '201' },
@@ -449,6 +464,7 @@ describe('overrides (P5-W03, D9)', () => {
 
   it('Nicht kaufen hides the line and can be turned off again', async () => {
     const fake = renderShopping();
+    fireEvent.click(screen.getByRole('button', { name: 'Optionen für Bergkäse anzeigen' }));
     fireEvent.click(screen.getByLabelText('Bergkäse nicht kaufen'));
     expect(fake.setExcluded).toHaveBeenCalledWith('kaese-synth', true);
     await waitFor(() =>
