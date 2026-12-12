@@ -100,6 +100,13 @@ export function selectionPath(
   return `${selectionBucketPath(groupId, bucket)}/${assertPathSegment(itemId, 'selection ID')}`;
 }
 
+export function bringItemsPath(groupId: string): string {
+  return `${groupPath(groupId)}/bringItems`;
+}
+export function bringItemPath(groupId: string, itemId: string): string {
+  return `${bringItemsPath(groupId)}/${assertPathSegment(itemId, 'bring item ID')}`;
+}
+
 export function manualItemsPath(groupId: string): string {
   return `${groupPath(groupId)}/manualItems`;
 }
