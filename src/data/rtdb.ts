@@ -325,6 +325,8 @@ export interface ImportGroupOptions {
   generateId?: () => string;
   /** Authenticated Firebase UID of the importing group administrator. */
   ownerUid?: string;
+  /** Stable browser-local member ID. */
+  ownerMemberId?: string;
 }
 
 /**
