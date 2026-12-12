@@ -388,9 +388,9 @@ describe('admin management', () => {
     await expect(repos.members.setAdmin('member-1', false)).rejects.toThrow(/last group administrator/);
     await repos.members.setAdmin('member-2', true);
     expect(db.snapshotAt(`groups/${GROUP_ID}/admins`)).toEqual({
-      member-1: true,
+      'member-1': true,
       _count: 2,
-      member-2: true,
+      'member-2': true,
     });
     await repos.members.setAdmin('member-2', false);
     expect(db.snapshotAt(`groups/${GROUP_ID}/admins`)).toEqual({
