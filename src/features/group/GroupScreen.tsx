@@ -470,7 +470,7 @@ export default function GroupScreen({
               maxLength={50}
               value={promptDraft}
               onChange={(event) => setPromptDraft(event.target.value)}
-              placeholder="z. B. Paul"
+              placeholder="Dein Name in der Gruppe"
             />
             <button type="submit">Speichern</button>{' '}
             <button type="button" onClick={() => void handlePromptSkip()}>

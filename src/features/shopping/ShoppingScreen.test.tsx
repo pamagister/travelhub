@@ -275,7 +275,7 @@ function renderShopping(options: {
       params={options.params ?? PARAMS}
       groupName={options.groupName ?? 'Testgruppe'}
       memberId={options.memberId ?? 'member-1'}
-      displayName={options.displayName === undefined ? 'Paul' : options.displayName}
+      displayName={options.displayName === undefined ? 'Martina' : options.displayName}
     />,
   );
   return fake;
@@ -371,19 +371,19 @@ describe('checkoff with attribution and filters (P5-W01)', () => {
       expect.objectContaining({
         completed: true,
         completedBy: 'member-1',
-        completedByName: 'Paul',
+        completedByName: 'Martina',
         completedAt: expect.any(Number),
       }),
     );
     await waitFor(() =>
-      expect(screen.getByText('Erledigt von Paul')).toBeInTheDocument(),
+      expect(screen.getByText('Erledigt von Martina')).toBeInTheDocument(),
     );
     expect(screen.getByLabelText('Bergkäse erledigt')).toBeChecked();
 
     fireEvent.click(screen.getByLabelText('Bergkäse erledigt'));
     expect(fake.setShoppingState).toHaveBeenCalledWith('kaese-synth', null);
     await waitFor(() =>
-      expect(screen.queryByText('Erledigt von Paul')).not.toBeInTheDocument(),
+      expect(screen.queryByText('Erledigt von Martina')).not.toBeInTheDocument(),
     );
   });
 
@@ -526,7 +526,7 @@ describe('manual extra items (P5-W02)', () => {
     fireEvent.click(screen.getByLabelText('Extra Käse erledigt'));
     expect(fake.setShoppingState).toHaveBeenCalledWith(
       manualShoppingStateKey(created.id),
-      expect.objectContaining({ completed: true, completedByName: 'Paul' }),
+      expect.objectContaining({ completed: true, completedByName: 'Martina' }),
     );
     expect(manualShoppingStateKey(created.id)).not.toBe(created.id);
     expect(manualShoppingStateKey(created.id)).toMatch(/^manual-/);

@@ -136,12 +136,12 @@ describe('parseMembers', () => {
   it('keeps valid members, defaults malformed fields', () => {
     expect(
       parseMembers({
-        m1: { displayName: 'Paul', joinedAt: 123 },
+        m1: { displayName: 'Martina', joinedAt: 123 },
         m2: { joinedAt: 'soon' },
         m3: { displayName: 7, joinedAt: 5 },
       }),
     ).toEqual({
-      m1: { displayName: 'Paul', joinedAt: 123 },
+      m1: { displayName: 'Martina', joinedAt: 123 },
       m2: { joinedAt: 0 },
       m3: { joinedAt: 5 },
     });
@@ -200,7 +200,7 @@ describe('manual items / shopping state / overrides parsers', () => {
   it('parses shopping state strictly (completed only when truly true)', () => {
     expect(
       parseShoppingState({
-        a: { completed: true, completedBy: 'm1', completedByName: 'Paul', completedAt: 9 },
+        a: { completed: true, completedBy: 'm1', completedByName: 'Martina', completedAt: 9 },
         b: { completed: 'yes' },
         c: 'junk',
       }),
@@ -208,7 +208,7 @@ describe('manual items / shopping state / overrides parsers', () => {
       a: {
         completed: true,
         completedBy: 'm1',
-        completedByName: 'Paul',
+        completedByName: 'Martina',
         completedAt: 9,
       },
       b: { completed: false },

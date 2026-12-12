@@ -36,9 +36,9 @@ describe('member identity (jsdom localStorage)', () => {
 
   it('round-trips the display name and clears it when empty', () => {
     expect(getStoredDisplayName()).toBeNull();
-    expect(setStoredDisplayName('  Paul  ')).toBe('Paul');
-    expect(getStoredDisplayName()).toBe('Paul');
-    expect(localStorage.getItem(DISPLAY_NAME_KEY)).toBe('Paul');
+    expect(setStoredDisplayName('  Martina  ')).toBe('Martina');
+    expect(getStoredDisplayName()).toBe('Martina');
+    expect(localStorage.getItem(DISPLAY_NAME_KEY)).toBe('Martina');
     expect(setStoredDisplayName('')).toBeNull();
     expect(getStoredDisplayName()).toBeNull();
     expect(setStoredDisplayName(null)).toBeNull();

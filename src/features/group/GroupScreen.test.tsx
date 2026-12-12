@@ -80,7 +80,7 @@ function stubRepos(options: {
       callback(
         options.withOwnMember
           ? {
-              [MEMBER_ID]: { displayName: 'Paul', joinedAt: 123 },
+              [MEMBER_ID]: { displayName: 'Martina', joinedAt: 123 },
               ...(options.withOtherMember ? { 'member-2': { displayName: 'Ron', joinedAt: 456 } } : {}),
             }
           : {},
@@ -126,7 +126,7 @@ afterEach(() => {
 describe('GroupScreen', () => {
   it('shows group name, params, members and connection status; edits per field', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
-    localStorage.setItem('travelhub:displayName', 'Paul');
+    localStorage.setItem('travelhub:displayName', 'Martina');
     const { group, members, repos } = stubRepos({ withOwnMember: true });
     render(
       <GroupScreen
@@ -143,13 +143,13 @@ describe('GroupScreen', () => {
     expect(
       screen.getByText('Online – Änderungen werden synchronisiert'),
     ).toBeInTheDocument();
-    expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID, 'Paul');
+    expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID, 'Martina');
 
     // Settings/members live behind the group menu (#9).
     fireEvent.click(
       screen.getByRole('button', { name: 'Einstellungen' }),
     );
-    expect(screen.getByText(/Paul \(du\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Martina \(du\)/)).toBeInTheDocument();
 
     const personenInput = screen.getByLabelText('Personen');
     fireEvent.change(personenInput, { target: { value: '12' } });
@@ -215,7 +215,7 @@ describe('GroupScreen', () => {
 
   it('deletes the group only after the German confirmation', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
-    localStorage.setItem('travelhub:displayName', 'Paul');
+    localStorage.setItem('travelhub:displayName', 'Martina');
     const { group, repos } = stubRepos({ withOwnMember: true });
     const onNavigateHome = vi.fn();
     render(
@@ -243,7 +243,7 @@ describe('GroupScreen', () => {
 
   it('requires two confirmations and the exact member name before deletion', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
-    localStorage.setItem('travelhub:displayName', 'Paul');
+    localStorage.setItem('travelhub:displayName', 'Martina');
     const { members, repos } = stubRepos({ withOwnMember: true, withOtherMember: true, asAdmin: true });
     render(
       <GroupScreen
@@ -270,7 +270,7 @@ describe('GroupScreen', () => {
 
   it('shows the German offline text on a browser offline event (P6-W01)', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
-    localStorage.setItem('travelhub:displayName', 'Paul');
+    localStorage.setItem('travelhub:displayName', 'Martina');
     const { repos } = stubRepos({ withOwnMember: true });
     render(
       <GroupScreen
@@ -299,7 +299,7 @@ describe('GroupScreen', () => {
 
   it('switches sections via the group menu, showing one at a time (#9)', () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
-    localStorage.setItem('travelhub:displayName', 'Paul');
+    localStorage.setItem('travelhub:displayName', 'Martina');
     const { repos } = stubRepos({ withOwnMember: true });
     render(
       <GroupScreen
@@ -357,7 +357,7 @@ describe('GroupScreen', () => {
 
   it('downloads the group JSON on export (P6-W02)', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
-    localStorage.setItem('travelhub:displayName', 'Paul');
+    localStorage.setItem('travelhub:displayName', 'Martina');
     const createObjectURL = vi.fn(() => 'blob:mock-url');
     const revokeObjectURL = vi.fn();
     vi.stubGlobal('URL', {
@@ -401,7 +401,7 @@ describe('GroupScreen', () => {
 
   it('shows a German error (no crash) when export fails', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
-    localStorage.setItem('travelhub:displayName', 'Paul');
+    localStorage.setItem('travelhub:displayName', 'Martina');
     const { group, repos } = stubRepos({ withOwnMember: true });
     group.exportGroup.mockRejectedValue(new Error('group missing'));
     render(

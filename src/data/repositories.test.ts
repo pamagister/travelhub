@@ -338,27 +338,27 @@ describe('plan repository', () => {
 describe('members repository', () => {
   it('creates the member once, then preserves joinedAt on renames', async () => {
     const { db, repos } = await seededDb();
-    await repos.members.upsertMember('member-1', 'Paul');
+    await repos.members.upsertMember('member-1', 'Martina');
     const afterCreate = db.snapshotAt(
       `groups/${GROUP_ID}/members/member-1`,
     ) as { displayName: string; joinedAt: number };
-    expect(afterCreate.displayName).toBe('Paul');
+    expect(afterCreate.displayName).toBe('Martina');
     expect(afterCreate.joinedAt).toBeGreaterThan(0);
 
     const writeCount = db.writes.length;
     // Unchanged name: no write at all.
-    await repos.members.upsertMember('member-1', 'Paul');
+    await repos.members.upsertMember('member-1', 'Martina');
     await repos.members.upsertMember('member-1');
     expect(db.writes.length).toBe(writeCount);
 
-    await repos.members.upsertMember('member-1', 'Paula');
+    await repos.members.upsertMember('member-1', 'Martinaa');
     expect(db.writes.at(-1)).toEqual({
       op: 'set',
       path: `groups/${GROUP_ID}/members/member-1/displayName`,
-      value: 'Paula',
+      value: 'Martinaa',
     });
     expect(db.snapshotAt(`groups/${GROUP_ID}/members/member-1`)).toEqual({
-      displayName: 'Paula',
+      displayName: 'Martinaa',
       joinedAt: afterCreate.joinedAt,
     });
   });
@@ -453,7 +453,7 @@ describe('admin management', () => {
 describe('stable member identity mapping', () => {
   it('registers a UID once and rejects reassignment through self-registration', async () => {
     const { db, repos } = await seededDb();
-    await repos.members.upsertMember('member-1', 'Paul');
+    await repos.members.upsertMember('member-1', 'Martina');
     await repos.members.registerIdentity('firebase-uid-1', 'member-1');
     await expect(repos.members.registerIdentity('firebase-uid-1', 'member-2')).rejects.toThrow(/already assigned/);
     expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers/firebase-uid-1`)).toBe('member-1');
@@ -461,7 +461,7 @@ describe('stable member identity mapping', () => {
 
   it('notifies a recovered device when an admin assigns its UID to an existing member', async () => {
     const { db, repos } = await seededDb();
-    await repos.members.upsertMember('member-1', 'Paul');
+    await repos.members.upsertMember('member-1', 'Martina');
     const observed: Array<string | null> = [];
     const unsubscribe = repos.members.subscribeIdentity('firebase-uid-2', (id) => observed.push(id));
     await repos.members.assignIdentity('firebase-uid-2', 'member-1');
@@ -516,13 +516,13 @@ describe('manual items, shopping state and overrides', () => {
     const { db, repos } = await seededDb();
     await repos.shoppingState.setCompleted('item-a', true, {
       memberId: 'member-1',
-      displayName: 'Paul',
+      displayName: 'Martina',
       at: 999,
     });
     expect(db.snapshotAt(`groups/${GROUP_ID}/shoppingState/item-a`)).toEqual({
       completed: true,
       completedBy: 'member-1',
-      completedByName: 'Paul',
+      completedByName: 'Martina',
       completedAt: 999,
     });
     await repos.shoppingState.setShoppingState('item-a', null);

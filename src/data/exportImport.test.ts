@@ -120,7 +120,7 @@ function validGroup(): Record<string, unknown> {
     },
     params: { personen: 9, tage: 7, antialkoholiker: 2 },
     members: {
-      'member-1': { displayName: 'Paul', joinedAt: 42 },
+      'member-1': { displayName: 'Martina', joinedAt: 42 },
       'member-2': { joinedAt: 43 },
     },
     selections: {
@@ -141,7 +141,7 @@ function validGroup(): Record<string, unknown> {
       'item-a': {
         completed: true,
         completedBy: 'member-1',
-        completedByName: 'Paul',
+        completedByName: 'Martina',
         completedAt: 999,
       },
     },
@@ -220,7 +220,7 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
       },
       params: { personen: 9999, tage: 7, antialkoholiker: -3, extra: 1 },
       members: {
-        'member-1': { displayName: 'Paul', joinedAt: 42, role: 'admin' },
+        'member-1': { displayName: 'Martina', joinedAt: 42, role: 'admin' },
         'bad.key': { joinedAt: 1 },
         'bad$key': { joinedAt: 1 },
         'bad#key': { joinedAt: 1 },
@@ -272,7 +272,7 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
     });
     expect(sanitized).not.toHaveProperty('preferences');
     expect(sanitized.members).toEqual({
-      'member-1': { displayName: 'Paul', joinedAt: 42 },
+      'member-1': { displayName: 'Martina', joinedAt: 42 },
     });
     expect(sanitized.selections).toEqual({ breakfast: { good: 2 } });
     expect(sanitized.manualItems).toEqual({
@@ -332,7 +332,7 @@ describe('export/import round-trip with fake DB', () => {
     );
     // Seed the remaining namespaces through single leaf writes.
     await db.update(`groups/${GROUP_ID}`, {
-      'members/member-1/displayName': 'Paul',
+      'members/member-1/displayName': 'Martina',
       'members/member-1/joinedAt': 42,
       'selections/breakfast/basic-kaffee': 4,
       'selections/beverages/wasser': 1.6,
@@ -344,7 +344,7 @@ describe('export/import round-trip with fake DB', () => {
       'manualItems/extra-1/createdAt': 55,
       'shoppingState/item-a/completed': true,
       'shoppingState/item-a/completedBy': 'member-1',
-      'shoppingState/item-a/completedByName': 'Paul',
+      'shoppingState/item-a/completedByName': 'Martina',
       'shoppingState/item-a/completedAt': 999,
       'shoppingOverrides/item-a/vorcrewQty': 500,
       'shoppingOverrides/item-a/excluded': false,
