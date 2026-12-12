@@ -32,6 +32,7 @@ import {
   type GroupInfo,
   type ManualItemInput,
   type Member,
+  type BringItem,
   type ShoppingOverride,
   type ShoppingStateEntry,
   type TripParams,
@@ -63,6 +64,8 @@ import {
   groupPath,
   manualItemPath,
   manualItemsPath,
+  bringItemPath,
+  bringItemsPath,
   memberPath,
   membersPath,
   selectionPath,
@@ -80,6 +83,7 @@ import type {
   GroupImporter,
   GroupRepositories,
   GroupRepository,
+  BringItemsRepository,
   ManualItemsRepository,
   MembersRepository,
   PlanRepository,
@@ -638,6 +642,55 @@ export class RtdbMembersRepository implements MembersRepository {
   }
 }
 
+export class RtdbBringItemsRepository implements BringItemsRepository {
+  readonly groupId: string;
+  constructor(private readonly db: GroupDatabase, groupId: string) { groupPath(groupId); this.groupId = groupId; }
+  subscribeBringItems(callback: (items: Record<string, BringItem>) => void): Unsubscribe {
+    return this.db.onValue(bringItemsPath(this.groupId), (value) => {
+      const result: Record<string, BringItem> = {};
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        for (const [id, raw] of Object.entries(value as Record<string, unknown>)) {
+          if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+          const row = raw as Record<string, unknown>;
+          const assignments: BringItem['assignments'] = {};
+          if (row.assignments && typeof row.assignments === 'object' && !Array.isArray(row.assignments)) {
+            for (const [key, rawEntry] of Object.entries(row.assignments as Record<string, unknown>)) {
+              if (!rawEntry || typeof rawEntry !== 'object') continue;
+              const entry = rawEntry as Record<string, unknown>;
+              if (typeof entry.quantity === 'number' && entry.quantity > 0) assignments[key] = { memberId: key, quantity: entry.quantity };
+            }
+          }
+          if (typeof row.name === 'string') result[id] = {
+            id, name: row.name.slice(0, 100),
+            requiredQuantity: typeof row.requiredQuantity === 'number' ? Math.max(1, row.requiredQuantity) : 1,
+            unit: typeof row.unit === 'string' ? row.unit.slice(0, 30) : 'Stück',
+            active: row.active !== false, createdBy: typeof row.createdBy === 'string' ? row.createdBy : '',
+            createdAt: typeof row.createdAt === 'number' ? row.createdAt : 0, assignments,
+          };
+        }
+      }
+      callback(result);
+    });
+  }
+  async createBringItem(item: Omit<BringItem, 'assignments'>): Promise<void> {
+    const name = item.name.trim().slice(0, 100);
+    if (!name) throw new RangeError('Bring item name must not be empty');
+    await this.db.set(bringItemPath(this.groupId, item.id), {
+      name, requiredQuantity: Math.max(1, Math.min(10000, Math.round(item.requiredQuantity))),
+      unit: item.unit.trim().slice(0, 30) || 'Stück', active: true,
+      createdBy: item.createdBy, createdAt: item.createdAt,
+    });
+  }
+  async setBringItemActive(itemId: string, active: boolean): Promise<void> {
+    await this.db.set(bringItemPath(this.groupId, itemId) + '/active', active);
+  }
+  async setBringAssignment(itemId: string, memberId: string, quantity: number | null): Promise<void> {
+    const path = bringItemPath(this.groupId, itemId) + '/assignments/' + memberId;
+    if (quantity === null || quantity <= 0) { await this.db.remove(path); return; }
+    await this.db.set(path, { memberId, quantity: Math.min(10000, Math.round(quantity)) });
+  }
+}
+
 export class RtdbManualItemsRepository implements ManualItemsRepository {
   readonly groupId: string;
 
@@ -830,6 +883,7 @@ export function repositoriesForGroup(
     manualItems: new RtdbManualItemsRepository(db, groupId),
     shoppingState: new RtdbShoppingStateRepository(db, groupId),
     shoppingOverrides: new RtdbShoppingOverridesRepository(db, groupId),
+    bringItems: new RtdbBringItemsRepository(db, groupId),
   };
 }
 
