@@ -124,6 +124,7 @@ export function buildPlan(params: TripParams, selections: PlanSelections): Plan 
 export interface Member {
   displayName?: string;
   joinedAt: number;
+  isAlias?: boolean;
 }
 
 /** `groups/{groupId}/manualItems/{itemId}` (§8), with the key as `id`. */
