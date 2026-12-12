@@ -380,6 +380,26 @@ describe('members repository', () => {
   });
 });
 
+describe('admin management', () => {
+  it('updates the admin count atomically and prevents removing the last admin', async () => {
+    const { db, repos } = await seededDb();
+    await db.set(`groups/${GROUP_ID}/admins/member-1`, true);
+    await db.set(`groups/${GROUP_ID}/admins/_count`, 1);
+    await expect(repos.members.setAdmin('member-1', false)).rejects.toThrow(/last group administrator/);
+    await repos.members.setAdmin('member-2', true);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/admins`)).toEqual({
+      member-1: true,
+      _count: 2,
+      member-2: true,
+    });
+    await repos.members.setAdmin('member-2', false);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/admins`)).toEqual({
+      member-1: true,
+      _count: 1,
+    });
+  });
+});
+
 describe('stable member identity mapping', () => {
   it('registers a UID once and rejects reassignment through self-registration', async () => {
     const { db, repos } = await seededDb();

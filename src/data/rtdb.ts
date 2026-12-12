@@ -285,6 +285,7 @@ export async function createGroupWith(
       [`members/${options.ownerMemberId ?? options.ownerUid}/joinedAt`]: now,
       [`uidMembers/${options.ownerUid}`]: options.ownerMemberId ?? options.ownerUid,
       [`admins/${options.ownerMemberId ?? options.ownerUid}`]: true,
+      'admins/_count': 1,
     } : {}),
   });
   return groupId;
@@ -652,7 +653,23 @@ export class RtdbMembersRepository implements MembersRepository {
   }
 
   async setAdmin(memberId: string, enabled: boolean): Promise<void> {
-    await this.db.set(`groups/${this.groupId}/admins/${memberId}`, enabled ? true : null);
+    const adminsPath = `groups/${this.groupId}/admins`;
+    const rawAdmins = await this.db.once(adminsPath);
+    const admins: Record<string, unknown> = {};
+    if (rawAdmins && typeof rawAdmins === 'object' && !Array.isArray(rawAdmins)) {
+      Object.assign(admins, rawAdmins);
+    }
+    const currentCount = Object.entries(admins).filter(([id, value]) => id !== '_count' && value === true).length;
+    const wasAdmin = admins[memberId] === true;
+    if (enabled === wasAdmin) return;
+    if (!enabled && currentCount <= 1) {
+      throw new Error('The last group administrator cannot be removed');
+    }
+    const nextCount = currentCount + (enabled ? 1 : -1);
+    await this.db.update(adminsPath, {
+      [memberId]: enabled ? true : null,
+      _count: nextCount,
+    });
   }
 
   subscribeAdmins(callback: (admins: Record<string, boolean>) => void): Unsubscribe {

@@ -181,8 +181,12 @@
         },
         "admins": {
           ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
+          "_count": {
+            ".write": "auth != null && root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true",
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000"
+          },
           "$uid": {
-            ".write": "auth != null && root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true && (newData.val() === true || (!newData.exists() && root.child('groups').child($groupId).child('admins').numChildren() > 1))",
+            ".write": "auth != null && root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true && (newData.val() === true || (!newData.exists() && root.child('groups').child($groupId).child('admins').child('_count').val() > 1))",
             ".validate": "newData.val() === true"
           }
         },
