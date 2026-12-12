@@ -611,6 +611,16 @@ export class RtdbMembersRepository implements MembersRepository {
     return typeof value === 'string' && value.length > 0 ? value : null;
   }
 
+  async createAlias(memberId: string, displayName: string): Promise<void> {
+    const clean = sanitizeDisplayName(displayName);
+    if (!clean) throw new RangeError('Alias name must not be empty');
+    await this.db.update(memberPath(this.groupId, memberId), {
+      displayName: clean,
+      joinedAt: Date.now(),
+      isAlias: true,
+    });
+  }
+
   async setAdmin(memberId: string, enabled: boolean): Promise<void> {
     await this.db.set(`groups/${this.groupId}/admins/${memberId}`, enabled ? true : null);
   }
