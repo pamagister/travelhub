@@ -277,7 +277,6 @@ export async function createGroupWith(
     'params/tage': params.tage,
     'params/antialkoholiker': params.antialkoholiker,
     ...(options.ownerUid ? {
-      [`members/${options.ownerUid}/displayName`]: 'Gruppenadmin',
       [`members/${options.ownerUid}/joinedAt`]: now,
       [`admins/${options.ownerUid}`]: true,
     } : {}),
@@ -352,7 +351,6 @@ export async function importGroupWith(
   const leaves = flattenLeaves(sanitized);
   if (options.ownerUid) {
     const nowJoined = now;
-    leaves[`members/${options.ownerUid}/displayName`] = 'Gruppenadmin';
     leaves[`members/${options.ownerUid}/joinedAt`] = nowJoined;
     leaves[`admins/${options.ownerUid}`] = true;
   }
