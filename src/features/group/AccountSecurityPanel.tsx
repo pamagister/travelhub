@@ -50,7 +50,7 @@ export default function AccountSecurityPanel() {
         <p>Dein Zugang ist abgesichert. Du kannst dich mit deiner E-Mail-Adresse und deinem Passwort auch auf einem anderen Gerät anmelden.</p>
       )}
       {message && <p role="status" aria-live="polite">{message}</p>}
-      {user?.uid && <div><small>Geräte-ID für eine Wiederherstellung durch einen Gruppenadmin:</small><p><code>{user.uid}</code></p><button type="button" onClick={() => { void navigator.clipboard.writeText(user.uid).then(() => setCopyMessage('UID kopiert.')).catch(() => setCopyMessage('Bitte kopiere die UID manuell.')); }}>UID kopieren</button>{copyMessage && <small role="status">{copyMessage}</small>}</div>}
+      {user?.uid && <div><small>Geräte-ID für eine Wiederherstellung durch einen Gruppenadmin:</small><p><code>{user.uid}</code></p><button type="button" onClick={() => { if (!navigator.clipboard?.writeText) { setCopyMessage('Bitte kopiere die UID manuell.'); return; } void navigator.clipboard.writeText(user.uid).then(() => setCopyMessage('UID kopiert.')).catch(() => setCopyMessage('Bitte kopiere die UID manuell.')); }}>UID kopieren</button>{copyMessage && <small role="status">{copyMessage}</small>}</div>}
       <small>Die E-Mail-Adresse wird nicht als Gruppenname angezeigt und nicht an andere Gruppenmitglieder weitergegeben.</small>
     </section>
   );
