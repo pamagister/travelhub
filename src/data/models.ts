@@ -127,6 +127,12 @@ export interface Member {
   isAlias?: boolean;
 }
 
+/** Shared bring-list record with contributions from multiple members. */
+export interface BringItem {
+  id: string; name: string; requiredQuantity: number; unit: string; active: boolean; createdBy: string; createdAt: number;
+  assignments: Record<string, { memberId: string; quantity: number }>;
+}
+
 /** `groups/{groupId}/manualItems/{itemId}` (§8), with the key as `id`. */
 export interface ManualItem {
   id: string;
