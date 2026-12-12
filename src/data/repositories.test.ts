@@ -394,7 +394,7 @@ describe('admin management', () => {
     });
     await repos.members.setAdmin('member-2', false);
     expect(db.snapshotAt(`groups/${GROUP_ID}/admins`)).toEqual({
-      member-1: true,
+      'member-1': true,
       _count: 1,
     });
   });
