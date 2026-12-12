@@ -169,6 +169,7 @@ export default function GroupScreen({
   const [deleting, setDeleting] = useState(false);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const [section, setSection] = useState<GroupSection>('auswahl');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [storedDisplayName, setStoredDisplayNameState] = useState<
     string | null
@@ -414,11 +415,24 @@ export default function GroupScreen({
 
       
 
-      <aside className="group-sidebar">
+      <aside className={`group-sidebar${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
+        <button
+          className="mobile-menu-toggle"
+          type="button"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="group-navigation"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            {mobileMenuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+          <span>Menü</span>
+          <span className="mobile-menu-current">{GROUP_SECTIONS.find((item) => item.id === section)?.label}</span>
+        </button>
         <div className="sidebar-label">MENÜ</div>
-        <nav className="group-nav" aria-label="Gruppenmenü">
+        <nav id="group-navigation" className="group-nav" aria-label="Gruppenmenü">
           {GROUP_SECTIONS.map((item) => (
-            <button key={item.id} type="button" aria-current={section === item.id ? 'page' : undefined} onClick={() => setSection(item.id)}>
+            <button key={item.id} type="button" aria-current={section === item.id ? 'page' : undefined} onClick={() => { setSection(item.id); setMobileMenuOpen(false); }}>
               <NavIcon name={item.icon} /><span>{item.label}</span>
               {section === item.id && <i aria-hidden="true" />}
             </button>
