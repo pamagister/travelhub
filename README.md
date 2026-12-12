@@ -51,7 +51,6 @@ werden vor der Gebinde-Berechnung abgezogen.
 
 - Tagesbezogener Essensplan (statt reiner Zählung)
 - Rezepte und Lebensmittel selbst pflegen/erweitern
-- Tagesbezogener Essensplan (statt reiner Zählung)
 - Geteilte Ausgaben mit Ausgleichsrechnung („wer schuldet wem“)
 - PDF- und Excel-Export
 
@@ -133,9 +132,15 @@ Wiederherstellung vorgesehen. In der Firebase-Konsole müssen unter
 **Authentication → Sign-in method** die Anbieter **Anonymous** und
 **Email/Password** aktiviert werden. Die E-Mail-Adresse wird nicht in
 Gruppendaten gespeichert oder anderen Mitgliedern angezeigt. Firebase
-Analytics wird nicht aktiviert. Die Regeln setzen eine angemeldete
-Firebase-Identität voraus; Gruppenmitglieder dürfen nur ihre eigenen
-Mitgliedsdatensätze anlegen, Gruppenadmins können weitere Admins ernennen.
+Analytics wird nicht aktiviert. Gruppenmitgliedschaften verwenden eine
+stabile, pseudonyme Member-ID; die Firebase-UID wird getrennt davon in
+`uidMembers/` zugeordnet. Dadurch bleibt die Mitgliedschaft bei einer
+verknüpften Anmeldung erhalten. Gruppenadmins können weitere Admins
+ernennen, Gastpersonen ohne eigenen Zugang anlegen und einen neuen
+Firebase-Zugang einer bestehenden Member-ID zuordnen. Für die manuelle
+Wiederherstellung teilt der betroffene Nutzer seine Firebase-UID mit einem
+Admin. Diese UID ist keine E-Mail-Adresse und kein Passwort, sollte aber
+nur direkt an einen vertrauenswürdigen Gruppenadmin weitergegeben werden.
 
 **Wichtig für den Betreiber:** Den Tarif auf **Spark** belassen. Keine
 Identity-Platform-Erweiterung und keine automatische Bereinigung anonymer
