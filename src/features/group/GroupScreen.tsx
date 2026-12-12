@@ -53,10 +53,13 @@ import PlanningScreen, {
 } from '../planning/PlanningScreen';
 import ShoppingScreen from '../shopping/ShoppingScreen';
 import RecipeInstructionsScreen from '../planning/RecipeInstructionsScreen';
+import AccountSecurityPanel from './AccountSecurityPanel';
 import { buildGroupLink } from './routing';
 
 export interface GroupScreenProps {
   groupId: string;
+  /** Authenticated Firebase UID; local fallback is retained for isolated legacy tests. */
+  memberId?: string;
   repositories: GroupRepositories;
   /** Minimal `.info/connected` subscription (sync layer). */
   subscribeToConnected: (
@@ -146,6 +149,7 @@ function parseParamValue(
 
 export default function GroupScreen({
   groupId,
+  memberId: authenticatedMemberId,
   repositories,
   subscribeToConnected,
   onNavigateHome,
@@ -155,7 +159,10 @@ export default function GroupScreen({
     () => catalogProp ?? CatalogRepository.loadBundled(),
     [catalogProp],
   );
-  const memberId = useMemo(() => getOrCreateMemberId(), []);
+  const memberId = useMemo(
+    () => authenticatedMemberId ?? getOrCreateMemberId(),
+    [authenticatedMemberId],
+  );
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Record<string, Member>>({});
   const [connected, setConnected] = useState<boolean | null>(null);
@@ -468,6 +475,7 @@ export default function GroupScreen({
 
       {section === 'einstellungen' && (
         <>
+          <AccountSecurityPanel />
           <section className="panel" aria-labelledby="group-settings-heading">
         <h2 id="group-settings-heading">Gruppe und Reise</h2>
         <label htmlFor="group-name">Gruppenname</label>
