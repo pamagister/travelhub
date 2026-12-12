@@ -60,6 +60,7 @@ export interface GroupScreenProps {
   groupId: string;
   /** Authenticated Firebase UID; local fallback is retained for isolated legacy tests. */
   memberId?: string;
+  authUid?: string;
   repositories: GroupRepositories;
   /** Minimal `.info/connected` subscription (sync layer). */
   subscribeToConnected: (
@@ -150,6 +151,7 @@ function parseParamValue(
 export default function GroupScreen({
   groupId,
   memberId: authenticatedMemberId,
+  authUid,
   repositories,
   subscribeToConnected,
   onNavigateHome,
@@ -159,10 +161,8 @@ export default function GroupScreen({
     () => catalogProp ?? CatalogRepository.loadBundled(),
     [catalogProp],
   );
-  const memberId = useMemo(
-    () => authenticatedMemberId ?? getOrCreateMemberId(),
-    [authenticatedMemberId],
-  );
+  const [memberId, setMemberIdState] = useState(() => authenticatedMemberId ?? getOrCreateMemberId());
+  const [admins, setAdmins] = useState<Record<string, boolean>>({});
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Record<string, Member>>({});
   const [connected, setConnected] = useState<boolean | null>(null);
@@ -196,6 +196,7 @@ export default function GroupScreen({
   const ownMember = members[memberId];
   const showNamePrompt =
     !storedDisplayName && !promptDismissed && !ownMember && !joinedHandledRef.current;
+  const isAdmin = admins[memberId] === true;
 
   // Register locally, then keep info/params, members and connection in sync.
   useEffect(() => {
@@ -215,6 +216,8 @@ export default function GroupScreen({
     return repositories.members.subscribeMembers(setMembers);
   }, [repositories]);
 
+  useEffect(() => repositories.members.subscribeAdmins(setAdmins), [repositories]);
+
   useEffect(() => {
     return subscribeToConnected(setConnected);
   }, [subscribeToConnected]);
@@ -225,23 +228,37 @@ export default function GroupScreen({
     return subscribeBrowserOnline(setBrowserOnline);
   }, []);
 
-  // Initial member upsert: with a stored display name, or once a member
-  // record already exists (joined in an earlier session). Without a
-  // stored name we wait for the inline prompt (save / skip) below.
+  // Resolve the stable group member ID for this Firebase identity. This
+  // also lets an admin reattach a fresh anonymous UID to an existing member.
   useEffect(() => {
-    if (joinedHandledRef.current) {
-      return;
-    }
-    const stored = getStoredDisplayName();
-    if (stored) {
-      joinedHandledRef.current = true;
-      void repositories.members
-        .upsertMember(memberId, stored)
-        .catch(() => setError('Die Änderung konnte nicht gespeichert werden.'));
-    } else if (ownMember) {
-      joinedHandledRef.current = true;
-    }
-  }, [memberId, ownMember, repositories]);
+    let active = true;
+    void (async () => {
+      try {
+        if (authUid) {
+          const knownId = await repositories.members.findMemberId(authUid);
+          if (!active) return;
+          if (knownId) {
+            setMemberIdState(knownId);
+            const { setMemberId } = await import('../../storage/memberIdentity');
+            setMemberId(knownId);
+          } else {
+            await repositories.members.registerIdentity(authUid, memberId);
+          }
+        }
+        if (!active || joinedHandledRef.current) return;
+        const stored = getStoredDisplayName();
+        if (stored) {
+          joinedHandledRef.current = true;
+          await repositories.members.upsertMember(memberId, stored);
+        } else if (ownMember) {
+          joinedHandledRef.current = true;
+        }
+      } catch {
+        if (active) setError('Die Gruppenidentität konnte nicht eingerichtet werden. Bitte prüfe deine Verbindung.');
+      }
+    })();
+    return () => { active = false; };
+  }, [authUid, memberId, ownMember, repositories]);
 
   const runSave = async (save: () => Promise<void>): Promise<void> => {
     setError(null);
