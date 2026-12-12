@@ -5,7 +5,7 @@
     "groups": {
       "$groupId": {
         ".read": "auth != null",
-        ".write": "!data.exists() && auth != null && newData.child('members').child(newData.child('uidMembers').child(auth.uid).val()).exists() && newData.child('admins').child(newData.child('uidMembers').child(auth.uid).val()).val() === true",
+        ".write": "auth != null && ((!data.exists() && newData.child('members').child(newData.child('uidMembers').child(auth.uid).val()).exists() && newData.child('admins').child(newData.child('uidMembers').child(auth.uid).val()).val() === true) || (data.exists() && !newData.exists() && root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true))",
         ".validate": "$groupId.matches(/^[A-Za-z0-9_-]{43}$/) && newData.hasChildren(['info', 'params', 'members', 'uidMembers', 'admins'])",
         "info": {
           ".validate": "newData.hasChildren(['name', 'schemaVersion', 'createdAt', 'updatedAt'])",
