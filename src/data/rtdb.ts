@@ -279,7 +279,7 @@ export async function createGroupWith(
     ...(options.ownerUid ? {
       [`members/${options.ownerUid}/displayName`]: 'Gruppenadmin',
       [`members/${options.ownerUid}/joinedAt`]: now,
-      [`members/${options.ownerUid}/role`]: 'admin',
+      [`admins/${options.ownerUid}`]: true,
     } : {}),
   });
   return groupId;
@@ -354,7 +354,7 @@ export async function importGroupWith(
     const nowJoined = now;
     leaves[`members/${options.ownerUid}/displayName`] = 'Gruppenadmin';
     leaves[`members/${options.ownerUid}/joinedAt`] = nowJoined;
-    leaves[`members/${options.ownerUid}/role`] = 'admin';
+    leaves[`admins/${options.ownerUid}`] = true;
   }
   await db.update(groupPath(groupId), leaves);
   const info = sanitized.info as { name: string };
