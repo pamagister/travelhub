@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { secureCurrentAccount } from '../../services/auth';
 import { getFirebaseAuth } from '../../services/auth';
 
@@ -11,7 +11,7 @@ export default function AccountSecurityPanel() {
   const user = getFirebaseAuth().currentUser;
   const anonymous = user?.isAnonymous ?? true;
 
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);
     setMessage(null);
