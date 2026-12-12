@@ -157,6 +157,15 @@ export interface MembersRepository {
   subscribeAdmins(callback: (admins: Record<string, boolean>) => void): Unsubscribe;
 }
 
+/** Shared bring-list items and contributions. */
+export interface BringItemsRepository {
+  readonly groupId: string;
+  subscribeBringItems(callback: (items: Record<string, import('./models').BringItem>) => void): Unsubscribe;
+  createBringItem(item: Omit<import('./models').BringItem, 'assignments'>): Promise<void>;
+  setBringItemActive(itemId: string, active: boolean): Promise<void>;
+  setBringAssignment(itemId: string, memberId: string, quantity: number | null): Promise<void>;
+}
+
 /** Manual extra items (`manualItems/{itemId}`, §8). */
 export interface ManualItemsRepository {
   readonly groupId: string;
@@ -216,4 +225,5 @@ export interface GroupRepositories {
   manualItems: ManualItemsRepository;
   shoppingState: ShoppingStateRepository;
   shoppingOverrides: ShoppingOverridesRepository;
+  bringItems: BringItemsRepository;
 }
