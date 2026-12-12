@@ -1,7 +1,7 @@
 # travelhub
 
 Gemeinsame Reiseplanung für Crews und Reisegruppen: Essen planen,
-Einkaufsliste automatisch erzeugen und zusammen einkaufen — ohne Konten,
+Einkaufsliste automatisch erzeugen und zusammen einkaufen — pseudonym,
 direkt im Browser und als installierbare Web-App (PWA).
 
 TravelHub führt das bewährte Excel-Planungstool für größere Reisegruppen
@@ -11,8 +11,9 @@ kommt — die Einkaufsliste entsteht daraus von selbst.
 
 ## So funktioniert's
 
-1. **Gruppe erstellen & Link teilen** — keine Registrierung nötig. Wer den
-   Link hat, kann mitmachen und Änderungen in Echtzeit sehen.
+1. **Gruppe erstellen & Link teilen** — keine E-Mail-Adresse und kein
+   Passwort nötig. TravelHub legt im Hintergrund eine anonyme Firebase-
+   Identität an. Wer den Einladungslink hat, kann der Gruppe beitreten.
 2. **Reise einstellen** — Personen, Reisetage und Anzahl
    „Antialkoholiker“ genügen als Planungsgrößen.
 3. **Essen auswählen** — Frühstück, Snacks und Abendessen werden gezählt
@@ -57,7 +58,7 @@ werden vor der Gebinde-Berechnung abgezogen.
 - Frontend: React, TypeScript, Vite (PWA)
 - Synchronisation: Firebase Realtime Database — jede Gruppe ist ein
   eigener, per Zufalls-ID geschützter Bereich unter einem Einladungslink;
-  keine Benutzerkonten, keine öffentlichen Gruppenlisten
+  pseudonyme Firebase-Authentifizierung, optional mit E-Mail/Passwort absicherbar
 - Hosting: GitHub Pages über GitHub Actions; keine bezahlte Infrastruktur nötig
 - Der Lebensmittel- und Rezeptkatalog stammt aus dem Excel-Tool und wird
   als versionierter Datenbestand mit der App ausgeliefert
@@ -124,8 +125,23 @@ eigene Instanz:
 
 **Wichtig:** Bitte niemals offene Regeln (`".read": true, ".write": true`)
 verwenden — sonst kann jeder die gesamte Datenbank lesen und schreiben.
-TravelHub benötigt keine Benutzerkonten auf Firebase-Seite und aktiviert
-kein Firebase Analytics.
+TravelHub verwendet Firebase Authentication: Anonymous ist der Standard,
+E-Mail/Passwort ist ausschließlich als freiwillige Absicherung und zur
+Wiederherstellung vorgesehen. In der Firebase-Konsole müssen unter
+**Authentication → Sign-in method** die Anbieter **Anonymous** und
+**Email/Password** aktiviert werden. Die E-Mail-Adresse wird nicht in
+Gruppendaten gespeichert oder anderen Mitgliedern angezeigt. Firebase
+Analytics wird nicht aktiviert. Die Regeln setzen eine angemeldete
+Firebase-Identität voraus; Gruppenmitglieder dürfen nur ihre eigenen
+Mitgliedsdatensätze anlegen, Gruppenadmins können weitere Admins ernennen.
+
+**Wichtig für den Betreiber:** Den Tarif auf **Spark** belassen. Keine
+Identity-Platform-Erweiterung und keine automatische Bereinigung anonymer
+Konten aktivieren. Die optionale Verknüpfung eines anonymen Kontos mit
+E-Mail/Passwort läuft direkt über das Firebase-Client-SDK und benötigt
+keine Cloud Functions. Nach dem Aktivieren der Anbieter müssen die
+Realtime-Database-Regeln aus `database.rules.json` veröffentlicht werden;
+bis dahin greifen die neuen Schutzregeln der Live-Datenbank noch nicht.
 
 ### Missbrauchsschutz (optional, empfohlen)
 
