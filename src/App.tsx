@@ -29,6 +29,7 @@ import {
 } from './features/group/routing';
 import { subscribeConnected } from './sync/connection';
 import { getFirebaseDatabase } from './services/firebase';
+import { ensureAnonymousUser } from './services/auth';
 
 function currentRoute(): Route {
   return parseHash(
@@ -38,6 +39,8 @@ function currentRoute(): Route {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(() => currentRoute());
+  const [authUid, setAuthUid] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const databaseRef = useRef<GroupDatabase | null>(null);
 
   useEffect(() => {
@@ -53,6 +56,21 @@ export default function App() {
     return databaseRef.current;
   }, []);
 
+  useEffect(() => {
+    if (route.kind !== 'group') {
+      setAuthUid(null);
+      setAuthError(null);
+      return;
+    }
+    let active = true;
+    void ensureAnonymousUser().then((user) => {
+      if (active) setAuthUid(user.uid);
+    }).catch(() => {
+      if (active) setAuthError('Die pseudonyme Anmeldung ist fehlgeschlagen. Bitte prüfe die Firebase-Authentifizierung.');
+    });
+    return () => { active = false; };
+  }, [route]);
+
   const navigateToGroup = useCallback((groupId: string) => {
     window.location.hash = buildGroupHash(groupId);
   }, []);
@@ -62,13 +80,18 @@ export default function App() {
   }, []);
 
   const handleCreateGroup = useCallback(
-    async (input: CreateGroupInput): Promise<string> =>
-      createGroupWith(getDatabase(), input),
+    async (input: CreateGroupInput): Promise<string> => {
+      const user = await ensureAnonymousUser();
+      return createGroupWith(getDatabase(), input, { ownerUid: user.uid });
+    },
     [getDatabase],
   );
 
   const handleImportGroup = useCallback(
-    async (input: unknown) => importGroupWith(getDatabase(), input),
+    async (input: unknown) => {
+      const user = await ensureAnonymousUser();
+      return importGroupWith(getDatabase(), input, { ownerUid: user.uid });
+    },
     [getDatabase],
   );
 
@@ -95,11 +118,16 @@ export default function App() {
     }
   }, [route, getDatabase]);
 
-  if (route.kind === 'group' && groupRepositories) {
+  if (route.kind === 'group' && authError) {
+    return <HomeScreen createGroup={handleCreateGroup} importGroup={handleImportGroup} onOpenGroup={navigateToGroup} invalidLink={false} />;
+  }
+
+  if (route.kind === 'group' && groupRepositories && authUid) {
     return (
       <GroupScreen
         key={route.groupId}
         groupId={route.groupId}
+        memberId={authUid}
         repositories={groupRepositories}
         subscribeToConnected={handleSubscribeConnected}
         onNavigateHome={navigateHome}
@@ -112,7 +140,7 @@ export default function App() {
     <>
       {route.kind === 'group' && (
         <p className="error" role="alert">
-          Die Verbindung zur Gruppe konnte nicht aufgebaut werden.
+          {authError ?? (authUid ? 'Die Verbindung zur Gruppe konnte nicht aufgebaut werden.' : 'TravelHub wird sicher angemeldet …')}
         </p>
       )}
       <HomeScreen
