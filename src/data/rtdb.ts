@@ -240,6 +240,7 @@ export interface CreateGroupOptions {
   generateId?: () => string;
   /** Authenticated Firebase UID of the initial group administrator. */
   ownerUid?: string;
+  ownerMemberId?: string;
 }
 
 /**
@@ -277,8 +278,9 @@ export async function createGroupWith(
     'params/tage': params.tage,
     'params/antialkoholiker': params.antialkoholiker,
     ...(options.ownerUid ? {
-      [`members/${options.ownerUid}/joinedAt`]: now,
-      [`admins/${options.ownerUid}`]: true,
+      [`members/${options.ownerMemberId ?? options.ownerUid}/joinedAt`]: now,
+      [`uidMembers/${options.ownerUid}`]: options.ownerMemberId ?? options.ownerUid,
+      [`admins/${options.ownerMemberId ?? options.ownerUid}`]: true,
     } : {}),
   });
   return groupId;
@@ -350,9 +352,10 @@ export async function importGroupWith(
   }
   const leaves = flattenLeaves(sanitized);
   if (options.ownerUid) {
-    const nowJoined = now;
-    leaves[`members/${options.ownerUid}/joinedAt`] = nowJoined;
-    leaves[`admins/${options.ownerUid}`] = true;
+    const ownerMemberId = options.ownerMemberId ?? options.ownerUid;
+    leaves[`members/${ownerMemberId}/joinedAt`] = now;
+    leaves[`uidMembers/${options.ownerUid}`] = ownerMemberId;
+    leaves[`admins/${ownerMemberId}`] = true;
   }
   await db.update(groupPath(groupId), leaves);
   const info = sanitized.info as { name: string };
@@ -594,6 +597,32 @@ export class RtdbMembersRepository implements MembersRepository {
 
   async setDisplayName(memberId: string, displayName: string | null): Promise<void> {
     await this.upsertMember(memberId, displayName);
+  }
+
+  async registerIdentity(uid: string, memberId: string): Promise<void> {
+    if (!uid || !memberId) throw new TypeError('UID and member ID are required');
+    await this.db.set(`groups/${this.groupId}/uidMembers/${uid}`, memberId);
+  }
+
+  async findMemberId(uid: string): Promise<string | null> {
+    const value = await this.db.once(`groups/${this.groupId}/uidMembers/${uid}`);
+    return typeof value === 'string' && value.length > 0 ? value : null;
+  }
+
+  async setAdmin(memberId: string, enabled: boolean): Promise<void> {
+    await this.db.set(`groups/${this.groupId}/admins/${memberId}`, enabled ? true : null);
+  }
+
+  subscribeAdmins(callback: (admins: Record<string, boolean>) => void): Unsubscribe {
+    return this.db.onValue(`groups/${this.groupId}/admins`, (value) => {
+      const result: Record<string, boolean> = {};
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        for (const [id, enabled] of Object.entries(value as Record<string, unknown>)) {
+          if (enabled === true) result[id] = true;
+        }
+      }
+      callback(result);
+    });
   }
 }
 
