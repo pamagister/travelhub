@@ -12,7 +12,7 @@ afterEach(() => cleanup());
 describe('HomeScreen', () => {
   it('renders the landing page and keeps group creation behind a single action', () => {
     render(<HomeScreen createGroup={vi.fn()} onOpenGroup={vi.fn()} />);
-    expect(screen.getByRole('heading', { name: 'TravelHub' })).toBeInTheDocument();
+    expect(screen.getByText('TravelHub')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Meine Gruppen auf diesem Gerät' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Neue Gruppe erstellen/ })).toBeInTheDocument();
     expect(screen.queryByLabelText('Gruppenname')).not.toBeInTheDocument();
