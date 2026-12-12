@@ -220,7 +220,10 @@ export default function GroupScreen({
     return repositories.members.subscribeMembers(setMembers);
   }, [repositories]);
 
-  useEffect(() => repositories.members.subscribeAdmins(setAdmins), [repositories]);
+  useEffect(() => {
+    if (typeof repositories.members.subscribeAdmins !== 'function') return;
+    return repositories.members.subscribeAdmins(setAdmins);
+  }, [repositories]);
 
   useEffect(() => {
     return subscribeToConnected(setConnected);
