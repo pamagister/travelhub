@@ -3,7 +3,7 @@
 
 Writes ``public/icon-192.png`` (192x192), ``public/icon-512.png``
 (512x512) and ``public/icon-maskable-512.png`` (512x512, glyph inside
-the maskable safe zone). Design: solid teal #0f766e background (the
+the maskable safe zone). Design: solid blue #2060e3 background (the
 app theme color) with a simple white T-shaped glyph drawn pixel-wise
 as rectangles — matching the ``T`` in ``public/icon.svg``, no text
 rendering. The PNG encoder is a minimal stdlib writer (IHDR/IDAT/IEND,
@@ -15,7 +15,7 @@ import struct
 import zlib
 from pathlib import Path
 
-TEAL = (0x0F, 0x76, 0x6E)
+BLUE = (0x20, 0x60, 0xE3)
 WHITE = (0xFF, 0xFF, 0xFF)
 
 
@@ -41,7 +41,7 @@ def render_glyph(size, inset_fraction):
         for x in range(size):
             in_bar = left <= x < right and top <= y < bar_bottom
             in_stem = stem_left <= x < stem_right and top <= y < bottom
-            row.append(WHITE if (in_bar or in_stem) else TEAL)
+            row.append(WHITE if (in_bar or in_stem) else BLUE)
         rows.append(row)
     return rows
 

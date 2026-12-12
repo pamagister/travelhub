@@ -15,7 +15,7 @@ export default defineConfig({
         short_name: 'TravelHub',
         lang: 'de',
         display: 'standalone',
-        theme_color: '#0f766e',
+        theme_color: '#2060e3',
         background_color: '#ffffff',
         start_url: '/travelhub/',
         scope: '/travelhub/',
