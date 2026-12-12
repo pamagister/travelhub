@@ -238,6 +238,8 @@ export interface CreateGroupOptions {
   now?: number;
   /** ID generator override for deterministic tests. */
   generateId?: () => string;
+  /** Authenticated Firebase UID of the initial group administrator. */
+  ownerUid?: string;
 }
 
 /**
@@ -274,6 +276,11 @@ export async function createGroupWith(
     'params/personen': params.personen,
     'params/tage': params.tage,
     'params/antialkoholiker': params.antialkoholiker,
+    ...(options.ownerUid ? {
+      [`members/${options.ownerUid}/displayName`]: 'Gruppenadmin',
+      [`members/${options.ownerUid}/joinedAt`]: now,
+      [`members/${options.ownerUid}/role`]: 'admin',
+    } : {}),
   });
   return groupId;
 }
@@ -315,6 +322,8 @@ export interface ImportGroupOptions {
   now?: number;
   /** ID generator override for deterministic tests. */
   generateId?: () => string;
+  /** Authenticated Firebase UID of the importing group administrator. */
+  ownerUid?: string;
 }
 
 /**
@@ -340,7 +349,14 @@ export async function importGroupWith(
   if (!isValidGroupId(groupId)) {
     throw new TypeError(`Invalid group ID: ${JSON.stringify(groupId)}`);
   }
-  await db.update(groupPath(groupId), flattenLeaves(sanitized));
+  const leaves = flattenLeaves(sanitized);
+  if (options.ownerUid) {
+    const nowJoined = now;
+    leaves[`members/${options.ownerUid}/displayName`] = 'Gruppenadmin';
+    leaves[`members/${options.ownerUid}/joinedAt`] = nowJoined;
+    leaves[`members/${options.ownerUid}/role`] = 'admin';
+  }
+  await db.update(groupPath(groupId), leaves);
   const info = sanitized.info as { name: string };
   return { groupId, name: info.name };
 }
