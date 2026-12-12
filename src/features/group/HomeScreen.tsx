@@ -2,7 +2,7 @@
  * Home screen for creating, joining and reopening TravelHub groups.
  * Firebase access stays behind callbacks injected by App.tsx.
  */
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { parseGroupIdInput } from '../../data/groupId';
 import type { CreateGroupInput } from '../../data/models';
 import type { ImportGroupResult } from '../../data/exportImport';
@@ -35,7 +35,7 @@ function parseBoundedInt(value: string, min: number, max: number): number | null
 }
 
 function Icon({ name }: { name: 'plus' | 'arrow' | 'upload' | 'users' | 'plane' }) {
-  const paths: Record<typeof name, React.ReactNode> = {
+  const paths: Record<typeof name, ReactNode> = {
     plus: <path d="M12 5v14M5 12h14" />,
     arrow: <><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></>,
     upload: <><path d="M12 16V4m-5 5 5-5 5 5" /><path d="M4 20h16" /></>,
