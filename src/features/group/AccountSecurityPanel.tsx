@@ -8,6 +8,7 @@ export default function AccountSecurityPanel() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const user = getFirebaseAuth().currentUser;
   const anonymous = user?.isAnonymous ?? true;
 
@@ -49,6 +50,7 @@ export default function AccountSecurityPanel() {
         <p>Dein Zugang ist abgesichert. Du kannst dich mit deiner E-Mail-Adresse und deinem Passwort auch auf einem anderen Gerät anmelden.</p>
       )}
       {message && <p role="status" aria-live="polite">{message}</p>}
+      {user?.uid && <div><small>Geräte-ID für eine Wiederherstellung durch einen Gruppenadmin:</small><p><code>{user.uid}</code></p><button type="button" onClick={() => { void navigator.clipboard.writeText(user.uid).then(() => setCopyMessage('UID kopiert.')).catch(() => setCopyMessage('Bitte kopiere die UID manuell.')); }}>UID kopieren</button>{copyMessage && <small role="status">{copyMessage}</small>}</div>}
       <small>Die E-Mail-Adresse wird nicht als Gruppenname angezeigt und nicht an andere Gruppenmitglieder weitergegeben.</small>
     </section>
   );
