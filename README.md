@@ -40,6 +40,8 @@ werden vor der Gebinde-Berechnung abgezogen.
   allgemeine Getränke und Knabbereien als Gesamtmengen
 - Automatisch generierte, gebindegerundete Einkaufsliste in 11 Rubriken
 - Gemeinsames Abhaken in Echtzeit mit Namensanzeige, Filter offen/erledigt
+- Pseudonyme Mitglieder mit optional abgesichertem Zugang, Admin-Verwaltung und Gastpersonen ohne eigenes Konto
+- Gemeinsame Mitbringliste mit Teilmengen-Zusagen, Fortschrittsanzeige und Wiederherstellung ausgeblendeter Einträge
 - Plausibilitäts-Checks (z. B. Frühstücke für alle Tage? Genug Wasser?)
   sowie Preis-, Gewichts- und Energie-Schätzung (kJ pro Person und Tag)
 - Teilen per Link und als Text, JSON-Export/-Import der Gruppendaten
@@ -49,7 +51,7 @@ werden vor der Gebinde-Berechnung abgezogen.
 
 - Tagesbezogener Essensplan (statt reiner Zählung)
 - Rezepte und Lebensmittel selbst pflegen/erweitern
-- Gemeinsame Packlisten mit Zuständigkeiten
+- Tagesbezogener Essensplan (statt reiner Zählung)
 - Geteilte Ausgaben mit Ausgleichsrechnung („wer schuldet wem“)
 - PDF- und Excel-Export
 
@@ -139,9 +141,13 @@ Mitgliedsdatensätze anlegen, Gruppenadmins können weitere Admins ernennen.
 Identity-Platform-Erweiterung und keine automatische Bereinigung anonymer
 Konten aktivieren. Die optionale Verknüpfung eines anonymen Kontos mit
 E-Mail/Passwort läuft direkt über das Firebase-Client-SDK und benötigt
-keine Cloud Functions. Nach dem Aktivieren der Anbieter müssen die
+keine Cloud Functions. Nach dem Aktivieren der Anbieter müssen die jeweils aktuellen
 Realtime-Database-Regeln aus `database.rules.json` veröffentlicht werden;
 bis dahin greifen die neuen Schutzregeln der Live-Datenbank noch nicht.
+Die aktuelle Regelversion erwartet `uidMembers/`-Zuordnungen und Admin-Rollen
+unter stabilen Member-IDs. Bereits mit einer älteren TravelHub-Version
+erstellte Testgruppen besitzen diese Struktur nicht und sollten neu erstellt
+werden; eine automatische Migration ist nicht vorgesehen.
 
 ### Missbrauchsschutz (optional, empfohlen)
 
