@@ -1,0 +1,55 @@
+import { useState } from 'react';
+import { secureCurrentAccount } from '../../services/auth';
+import { getFirebaseAuth } from '../../services/auth';
+
+/** Optional conversion of the current anonymous identity to email/password. */
+export default function AccountSecurityPanel() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const user = getFirebaseAuth().currentUser;
+  const anonymous = user?.isAnonymous ?? true;
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setBusy(true);
+    setMessage(null);
+    try {
+      await secureCurrentAccount(email, password);
+      setPassword('');
+      setMessage('Zugang abgesichert. Deine Gruppenidentität bleibt unverändert.');
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      setMessage(code === 'auth/email-already-in-use'
+        ? 'Diese E-Mail-Adresse ist bereits mit einem anderen Konto verknüpft.'
+        : code === 'auth/weak-password'
+          ? 'Bitte verwende ein Passwort mit mindestens 6 Zeichen.'
+          : 'Der Zugang konnte nicht abgesichert werden. Bitte prüfe E-Mail und Passwort.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="panel" aria-labelledby="account-security-heading">
+      <h2 id="account-security-heading">Dein Zugang</h2>
+      {anonymous ? (
+        <>
+          <p>Du nutzt TravelHub derzeit anonym. Optional kannst du deinen Zugang absichern, damit du ihn nach dem Löschen von Browserdaten selbst wiederherstellen kannst.</p>
+          <form onSubmit={(event) => void submit(event)}>
+            <label htmlFor="account-email">E-Mail-Adresse (nur zur Anmeldung)</label>
+            <input id="account-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            <label htmlFor="account-password">Passwort</label>
+            <input id="account-password" type="password" autoComplete="new-password" minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} />
+            <button type="submit" disabled={busy}>{busy ? 'Wird gespeichert …' : 'Zugang absichern'}</button>
+          </form>
+        </>
+      ) : (
+        <p>Dein Zugang ist abgesichert. Du kannst dich mit deiner E-Mail-Adresse und deinem Passwort auch auf einem anderen Gerät anmelden.</p>
+      )}
+      {message && <p role="status" aria-live="polite">{message}</p>}
+      <small>Die E-Mail-Adresse wird nicht als Gruppenname angezeigt und nicht an andere Gruppenmitglieder weitergegeben.</small>
+    </section>
+  );
+}
