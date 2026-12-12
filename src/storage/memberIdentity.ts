@@ -113,6 +113,12 @@ export function getOrCreateMemberId(
   return created;
 }
 
+/** Persist a known stable member ID after account recovery. */
+export function setMemberId(memberId: string): void {
+  if (!memberId.trim()) throw new TypeError('Member ID must not be empty');
+  safeSet(defaultStorage(), MEMBER_ID_KEY, memberId);
+}
+
 /** The stored display name, or `null` when none was given (yet). */
 export function getStoredDisplayName(
   storage: StorageLike = defaultStorage() ?? createMemoryStorage(),
