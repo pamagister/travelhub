@@ -165,6 +165,7 @@ export function parseMember(value: unknown): Member | null {
       LIMITS.displayNameMaxLength,
     );
   }
+  if (value.isAlias === true) member.isAlias = true;
   return member;
 }
 
