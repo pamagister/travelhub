@@ -239,8 +239,18 @@ export default function GroupScreen({
     return subscribeBrowserOnline(setBrowserOnline);
   }, []);
 
-  // Resolve the stable group member ID for this Firebase identity. This
-  // also lets an admin reattach a fresh anonymous UID to an existing member.
+  // Follow admin recovery assignments. A newly assigned UID immediately
+  // adopts the existing stable member ID without requiring a page reload.
+  useEffect(() => {
+    if (!authUid || typeof repositories.members.subscribeIdentity !== 'function') return;
+    return repositories.members.subscribeIdentity(authUid, (knownId) => {
+      if (!knownId || knownId === memberId) return;
+      setMemberIdState(knownId);
+      setMemberId(knownId);
+    });
+  }, [authUid, memberId, repositories]);
+
+  // Resolve the stable group member ID for this Firebase identity.
   useEffect(() => {
     let active = true;
     setIdentityReady(!authUid);
@@ -572,6 +582,7 @@ export default function GroupScreen({
       </section>
           <section className="panel" aria-labelledby="members-heading">
         <h2 id="members-heading">Mitglieder</h2>
+        <p>{isAdmin ? 'Du bist Administrator dieser Gruppe und kannst Mitglieder verwalten sowie verlorene Gerätezugänge wiederherstellen.' : 'Du bist Mitglied dieser Gruppe. Administratorrechte hast du derzeit nicht.'}</p>
         {memberEntries.length === 0 ? (
           <p>Noch keine Mitglieder.</p>
         ) : (
@@ -609,7 +620,7 @@ export default function GroupScreen({
               return;
             }
             void runSave(async () => {
-              await repositories.members.registerIdentity(uid, recoveryMemberId);
+              await repositories.members.assignIdentity(uid, recoveryMemberId);
               setRecoveryUid('');
               setRecoveryMemberId('');
               setError('Zugang wurde dem ausgewählten Gruppenmitglied zugeordnet.');

@@ -150,8 +150,13 @@ export interface MembersRepository {
   ): Promise<void>;
   /** Alias expressing intent at display-name edit call sites. */
   setDisplayName(memberId: string, displayName: string | null): Promise<void>;
+  /** Register a new UID mapping without overwriting an established identity. */
   registerIdentity(uid: string, memberId: string): Promise<void>;
   findMemberId(uid: string): Promise<string | null>;
+  /** Subscribe to mapping changes so an admin recovery is applied immediately. */
+  subscribeIdentity(uid: string, callback: (memberId: string | null) => void): Unsubscribe;
+  /** Admin-only operation: attach a new Firebase UID to an existing member. */
+  assignIdentity(uid: string, memberId: string): Promise<void>;
   createAlias(memberId: string, displayName: string): Promise<void>;
   setAdmin(memberId: string, enabled: boolean): Promise<void>;
   subscribeAdmins(callback: (admins: Record<string, boolean>) => void): Unsubscribe;

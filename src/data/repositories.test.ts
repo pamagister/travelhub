@@ -380,6 +380,28 @@ describe('members repository', () => {
   });
 });
 
+describe('stable member identity mapping', () => {
+  it('registers a UID once and rejects reassignment through self-registration', async () => {
+    const { db, repos } = await seededDb();
+    await repos.members.upsertMember('member-1', 'Paul');
+    await repos.members.registerIdentity('firebase-uid-1', 'member-1');
+    await expect(repos.members.registerIdentity('firebase-uid-1', 'member-2')).rejects.toThrow(/already assigned/);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers/firebase-uid-1`)).toBe('member-1');
+  });
+
+  it('notifies a recovered device when an admin assigns its UID to an existing member', async () => {
+    const { db, repos } = await seededDb();
+    await repos.members.upsertMember('member-1', 'Paul');
+    const observed: Array<string | null> = [];
+    const unsubscribe = repos.members.subscribeIdentity('firebase-uid-2', (id) => observed.push(id));
+    await repos.members.assignIdentity('firebase-uid-2', 'member-1');
+    expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers/firebase-uid-2`)).toBe('member-1');
+    expect(observed).toEqual([null, 'member-1']);
+    await expect(repos.members.assignIdentity('firebase-uid-3', 'missing-member')).rejects.toThrow(/missing member/);
+    unsubscribe();
+  });
+});
+
 describe('manual items, shopping state and overrides', () => {
   it('manual item upsert/delete touches only its own record', async () => {
     const { db, repos } = await seededDb();

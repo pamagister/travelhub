@@ -605,14 +605,40 @@ export class RtdbMembersRepository implements MembersRepository {
     await this.upsertMember(memberId, displayName);
   }
 
+  private identityPath(uid: string): string {
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) throw new TypeError('Invalid Firebase UID');
+    return `groups/${this.groupId}/uidMembers/${uid}`;
+  }
+
   async registerIdentity(uid: string, memberId: string): Promise<void> {
-    if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid) || !memberId) throw new TypeError('Invalid UID or member ID');
-    await this.db.set(`groups/${this.groupId}/uidMembers/${uid}`, memberId);
+    if (!memberId) throw new TypeError('Member ID is required');
+    const path = this.identityPath(uid);
+    const existing = await this.db.once(path);
+    if (typeof existing === 'string' && existing.length > 0) {
+      if (existing !== memberId) throw new Error('Firebase UID is already assigned to another member');
+      return;
+    }
+    await this.db.set(path, memberId);
   }
 
   async findMemberId(uid: string): Promise<string | null> {
-    const value = await this.db.once(`groups/${this.groupId}/uidMembers/${uid}`);
+    const value = await this.db.once(this.identityPath(uid));
     return typeof value === 'string' && value.length > 0 ? value : null;
+  }
+
+  subscribeIdentity(uid: string, callback: (memberId: string | null) => void): Unsubscribe {
+    return this.db.onValue(this.identityPath(uid), (value) => {
+      callback(typeof value === 'string' && value.length > 0 ? value : null);
+    });
+  }
+
+  async assignIdentity(uid: string, memberId: string): Promise<void> {
+    if (!memberId) throw new TypeError('Member ID is required');
+    const existingMember = await this.db.once(memberPath(this.groupId, memberId));
+    if (!existingMember || typeof existingMember !== 'object') {
+      throw new Error('Cannot assign an identity to a missing member');
+    }
+    await this.db.set(this.identityPath(uid), memberId);
   }
 
   async createAlias(memberId: string, displayName: string): Promise<void> {
