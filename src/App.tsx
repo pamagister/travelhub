@@ -118,10 +118,6 @@ export default function App() {
     }
   }, [route, getDatabase]);
 
-  if (route.kind === 'group' && authError) {
-    return <HomeScreen createGroup={handleCreateGroup} importGroup={handleImportGroup} onOpenGroup={navigateToGroup} restoreAccount={async (email, password) => { await restoreAccount(email, password); }} invalidLink={false} />;
-  }
-
   if (route.kind === 'group' && groupRepositories && authUid) {
     return (
       <GroupScreen
