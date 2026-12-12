@@ -5,8 +5,8 @@
     "groups": {
       "$groupId": {
         ".read": "auth != null",
-        ".write": "!data.exists() && auth != null && newData.child('members').child(auth.uid).exists() && newData.child('admins').child(auth.uid).val() === true",
-        ".validate": "$groupId.matches(/^[A-Za-z0-9_-]{43}$/) && newData.hasChildren(['info', 'params', 'members', 'admins'])",
+        ".write": "!data.exists() && auth != null && newData.child('members').child(newData.child('uidMembers').child(auth.uid).val()).exists() && newData.child('admins').child(newData.child('uidMembers').child(auth.uid).val()).val() === true",
+        ".validate": "$groupId.matches(/^[A-Za-z0-9_-]{43}$/) && newData.hasChildren(['info', 'params', 'members', 'uidMembers', 'admins'])",
         "info": {
           ".validate": "newData.hasChildren(['name', 'schemaVersion', 'createdAt', 'updatedAt'])",
           "name": {
@@ -24,7 +24,7 @@
           "$other": {
             ".validate": false
           },
-          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(auth.uid).exists()"
+          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()"
         },
         "params": {
           ".validate": "newData.hasChildren(['personen', 'tage', 'antialkoholiker'])",
@@ -40,12 +40,12 @@
           "$other": {
             ".validate": false
           },
-          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(auth.uid).exists()"
+          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()"
         },
         "members": {
           ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
           "$memberId": {
-            ".validate": "newData.hasChild('joinedAt')",
+            ".validate": "newData.hasChild('joinedAt') && (!newData.hasChild('isAlias') || newData.child('isAlias').val() === true)",
             "displayName": {
               ".validate": "newData.isString() && newData.val().length <= 50"
             },
@@ -55,7 +55,10 @@
             "$other": {
               ".validate": false
             },
-            ".write": "auth != null && ($memberId === auth.uid || auth != null && root.child('groups').child($groupId).child('admins').child(auth.uid).val() === true)"
+            ".write": "auth != null && (root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val() === $memberId || root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true)",
+            "isAlias": {
+              ".validate": "newData.isBoolean() && newData.val() === true"
+            }
           }
         },
         "selections": {
@@ -99,7 +102,7 @@
           "$other": {
             ".validate": false
           },
-          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(auth.uid).exists()"
+          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()"
         },
         "manualItems": {
           ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
@@ -133,7 +136,7 @@
               ".validate": false
             }
           },
-          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(auth.uid).exists()"
+          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()"
         },
         "shoppingState": {
           ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
@@ -155,7 +158,7 @@
               ".validate": false
             }
           },
-          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(auth.uid).exists()"
+          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()"
         },
         "shoppingOverrides": {
           ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
@@ -171,7 +174,7 @@
               ".validate": false
             }
           },
-          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(auth.uid).exists()"
+          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()"
         },
         "$other": {
           ".validate": false
@@ -179,8 +182,15 @@
         "admins": {
           ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
           "$uid": {
-            ".write": "auth != null && root.child('groups').child($groupId).child('admins').child(auth.uid).val() === true && newData.val() === true",
+            ".write": "auth != null && root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true && (newData.val() === true || (!newData.exists() && root.child('groups').child($groupId).child('admins').numChildren() > 1))",
             ".validate": "newData.val() === true"
+          }
+        },
+        "uidMembers": {
+          ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
+          "$uid": {
+            ".write": "auth != null && ($uid === auth.uid || root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true)",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
           }
         }
       }
