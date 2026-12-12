@@ -163,6 +163,7 @@ export default function GroupScreen({
   );
   const [memberId, setMemberIdState] = useState(() => authenticatedMemberId ?? getOrCreateMemberId());
   const [admins, setAdmins] = useState<Record<string, boolean>>({});
+  const [aliasName, setAliasName] = useState('');
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Record<string, Member>>({});
   const [connected, setConnected] = useState<boolean | null>(null);
@@ -564,6 +565,8 @@ export default function GroupScreen({
                 <span>
                   {member.displayName || 'Ohne Namen'}
                   {memberIdKey === memberId ? ' (du)' : ''}
+                  {member.isAlias ? ' · Gast' : ''}
+                  {admins[memberIdKey] ? ' · Admin' : ''}
                 </span>
                 {member.joinedAt > 0 && (
                   <span>
@@ -572,9 +575,29 @@ export default function GroupScreen({
                     {new Date(member.joinedAt).toLocaleDateString('de-DE')}
                   </span>
                 )}
+                {isAdmin && memberIdKey !== memberId && (
+                  <button type="button" onClick={() => void runSave(() => repositories.members.setAdmin(memberIdKey, !admins[memberIdKey]))}>
+                    {admins[memberIdKey] ? 'Admin entfernen' : 'Zum Admin machen'}
+                  </button>
+                )}
               </li>
             ))}
           </ul>
+        )}
+        {isAdmin && (
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            const name = aliasName.trim();
+            if (!name) return;
+            void runSave(async () => {
+              await repositories.members.createAlias(crypto.randomUUID(), name);
+              setAliasName('');
+            });
+          }}>
+            <label htmlFor="alias-name">Person ohne eigenes Konto hinzufügen</label>
+            <input id="alias-name" value={aliasName} maxLength={50} onChange={(event) => setAliasName(event.target.value)} placeholder="z. B. Kind oder Gast" />
+            <button type="submit" disabled={!aliasName.trim()}>Person hinzufügen</button>
+          </form>
         )}
         {!showNamePrompt && (
           <form
