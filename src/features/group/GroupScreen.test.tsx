@@ -130,7 +130,7 @@ describe('GroupScreen', () => {
 
     // Settings/members live behind the group menu (#9).
     fireEvent.click(
-      screen.getByRole('button', { name: 'Einstellungen und Mitglieder' }),
+      screen.getByRole('button', { name: 'Einstellungen' }),
     );
     expect(screen.getByText(/Paul \(du\)/)).toBeInTheDocument();
 
@@ -188,7 +188,7 @@ describe('GroupScreen', () => {
     );
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Einstellungen und Mitglieder' }),
+      screen.getByRole('button', { name: 'Einstellungen' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Gruppe löschen' }));
     expect(group.deleteGroup).not.toHaveBeenCalled();
@@ -246,7 +246,7 @@ describe('GroupScreen', () => {
     // Default: Auswahl (planning).
     expect(
       screen.getByRole('button', {
-        name: 'Auswahl der Menüs und Positionen',
+        name: 'Reiseplanung',
       }),
     ).toHaveAttribute('aria-current', 'page');
     expect(
@@ -275,7 +275,7 @@ describe('GroupScreen', () => {
     ).not.toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Einstellungen und Mitglieder' }),
+      screen.getByRole('button', { name: 'Einstellungen' }),
     );
     expect(
       screen.getByRole('heading', { name: 'Gruppe und Reise' }),
@@ -313,7 +313,7 @@ describe('GroupScreen', () => {
       );
 
       fireEvent.click(
-        screen.getByRole('button', { name: 'Einstellungen und Mitglieder' }),
+        screen.getByRole('button', { name: 'Einstellungen' }),
       );
       fireEvent.click(
         screen.getByRole('button', { name: 'Gruppe exportieren (JSON)' }),
@@ -347,7 +347,7 @@ describe('GroupScreen', () => {
     );
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Einstellungen und Mitglieder' }),
+      screen.getByRole('button', { name: 'Einstellungen' }),
     );
     fireEvent.click(
       screen.getByRole('button', { name: 'Gruppe exportieren (JSON)' }),
