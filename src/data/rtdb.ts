@@ -606,7 +606,7 @@ export class RtdbMembersRepository implements MembersRepository {
   }
 
   async registerIdentity(uid: string, memberId: string): Promise<void> {
-    if (!uid || !memberId) throw new TypeError('UID and member ID are required');
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid) || !memberId) throw new TypeError('Invalid UID or member ID');
     await this.db.set(`groups/${this.groupId}/uidMembers/${uid}`, memberId);
   }
 
