@@ -1,0 +1,7 @@
+#!/bin/sh
+# Mandatory local gate (see AGENTS.md): run the full test suite before
+# every commit and block the commit if any test fails.
+# One-time setup per clone: git config core.hooksPath .githooks
+set -e
+
+npm test

@@ -28,6 +28,15 @@
 - Deleting something (group, manual item, local group entry) only after
   an explicit user confirmation in the UI.
 - Verify with `npm test` and `npm run build` before committing/pushing.
+  Local tests are mandatory: the pre-commit hook (`.githooks/pre-commit`)
+  runs `npm test` and blocks the commit on failure. Enable it once per
+  clone with `git config core.hooksPath .githooks` (hooks are per-clone;
+  the CI workflow remains the server-side gate).
+- CI is a single workflow (`.github/workflows/ci.yml`): the `test` job
+  gates `build`, which gates the GitHub Pages `deploy` job (`needs`
+  chain), and a per-ref `concurrency` group prevents parallel runs for
+  the same ref. Do not split it back into parallel workflows; deploy
+  stays limited to pushes to `main` via the job-level `if`.
 
 
 ## UI and icon conventions
