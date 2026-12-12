@@ -157,6 +157,8 @@ export interface MembersRepository {
   subscribeIdentity(uid: string, callback: (memberId: string | null) => void): Unsubscribe;
   /** Admin-only operation: attach a new Firebase UID to an existing member. */
   assignIdentity(uid: string, memberId: string): Promise<void>;
+  /** Admin-only removal of a member, its UID mappings, roles and bring-list assignments. */
+  deleteMember(memberId: string, currentMemberId: string): Promise<void>;
   createAlias(memberId: string, displayName: string): Promise<void>;
   setAdmin(memberId: string, enabled: boolean): Promise<void>;
   subscribeAdmins(callback: (admins: Record<string, boolean>) => void): Unsubscribe;

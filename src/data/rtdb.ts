@@ -642,6 +642,62 @@ export class RtdbMembersRepository implements MembersRepository {
     await this.db.set(this.identityPath(uid), memberId);
   }
 
+  async deleteMember(memberId: string, currentMemberId: string): Promise<void> {
+    if (!memberId) throw new TypeError('Member ID is required');
+    if (memberId === currentMemberId) {
+      throw new Error('You cannot delete your own group membership');
+    }
+    const existingMember = await this.db.once(memberPath(this.groupId, memberId));
+    if (!existingMember || typeof existingMember !== 'object') {
+      throw new Error('Cannot delete a missing member');
+    }
+
+    const adminsPath = `groups/${this.groupId}/admins`;
+    const rawAdmins = await this.db.once(adminsPath);
+    const admins: Record<string, unknown> =
+      rawAdmins && typeof rawAdmins === 'object' && !Array.isArray(rawAdmins)
+        ? rawAdmins as Record<string, unknown>
+        : {};
+    const adminCount = Object.entries(admins)
+      .filter(([id, value]) => id !== '_count' && value === true).length;
+    const wasAdmin = admins[memberId] === true;
+    if (wasAdmin && adminCount <= 1) {
+      throw new Error('The last group administrator cannot be deleted');
+    }
+    if (wasAdmin && (typeof admins._count !== 'number' || !Number.isFinite(admins._count) || admins._count !== adminCount)) {
+      await this.db.set(`${adminsPath}/_count`, adminCount);
+    }
+
+    const updates: Record<string, unknown> = {
+      [`members/${memberId}`]: null,
+    };
+    if (wasAdmin) {
+      updates[`admins/${memberId}`] = null;
+      updates['admins/_count'] = adminCount - 1;
+    }
+
+    const rawIdentities = await this.db.once(`groups/${this.groupId}/uidMembers`);
+    if (rawIdentities && typeof rawIdentities === 'object' && !Array.isArray(rawIdentities)) {
+      for (const [uid, assignedMemberId] of Object.entries(rawIdentities as Record<string, unknown>)) {
+        if (assignedMemberId === memberId) updates[`uidMembers/${uid}`] = null;
+      }
+    }
+
+    const rawBringItems = await this.db.once(bringItemsPath(this.groupId));
+    if (rawBringItems && typeof rawBringItems === 'object' && !Array.isArray(rawBringItems)) {
+      for (const [itemId, rawItem] of Object.entries(rawBringItems as Record<string, unknown>)) {
+        if (!rawItem || typeof rawItem !== 'object' || Array.isArray(rawItem)) continue;
+        const assignments = (rawItem as Record<string, unknown>).assignments;
+        if (assignments && typeof assignments === 'object' && !Array.isArray(assignments) &&
+            Object.prototype.hasOwnProperty.call(assignments, memberId)) {
+          updates[`bringItems/${itemId}/assignments/${memberId}`] = null;
+        }
+      }
+    }
+
+    // One atomic multi-location update: no dangling UID mappings or bring-list assignments.
+    await this.db.update(groupPath(this.groupId), updates);
+  }
   async createAlias(memberId: string, displayName: string): Promise<void> {
     const clean = sanitizeDisplayName(displayName);
     if (!clean) throw new RangeError('Alias name must not be empty');
