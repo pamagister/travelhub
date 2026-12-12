@@ -1,47 +1,24 @@
 /**
- * Home screen (Phase 3, P3-W02/P3-W04; §9): create a group, join by
- * link/ID, and reopen or remove the groups registered on this device.
- * Meal planning itself follows in Phase 4 — this screen is deliberately
- * limited to the group lifecycle. UI text is German (D12); the screen
- * talks to Firebase only through the injected `createGroup` callback
- * (repository layer wired up in `App.tsx`).
+ * Home screen for creating, joining and reopening TravelHub groups.
+ * Firebase access stays behind callbacks injected by App.tsx.
  */
-
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-
 import { parseGroupIdInput } from '../../data/groupId';
 import type { CreateGroupInput } from '../../data/models';
 import type { ImportGroupResult } from '../../data/exportImport';
-import {
-  listLocalGroups,
-  registerLocalGroup,
-  unregisterLocalGroup,
-  type LocalGroupRecord,
-} from '../../storage/groupRegistry';
+import { listLocalGroups, registerLocalGroup, type LocalGroupRecord } from '../../storage/groupRegistry';
 
 export interface HomeScreenProps {
-  /** Create a group via the repository layer; resolves to the group ID. */
   createGroup(input: CreateGroupInput): Promise<string>;
-  /**
-   * Import a previously exported group as a NEW group (P6-W02, via
-   * the repository layer in `App.tsx`); resolves to the new ID + name.
-   * When omitted, the import section is hidden (older tests/embedders).
-   */
   importGroup?(input: unknown): Promise<ImportGroupResult>;
-  /** Navigate to a group's screen (sets the `#/g/<id>` fragment). */
   onOpenGroup(groupId: string): void;
-  /** Show the German notice for a malformed `#/g/...` link. */
   invalidLink?: boolean;
 }
 
-const IMPORT_FILE_ERROR =
-  'Datei konnte nicht gelesen werden. Bitte eine gültige TravelHub-JSON-Datei wählen.';
+const IMPORT_FILE_ERROR = 'Datei konnte nicht gelesen werden. Bitte eine gültige TravelHub-JSON-Datei wählen.';
 
-/** Read a selected file as text (Blob.text with a FileReader fallback). */
 export async function readFileText(file: File): Promise<string> {
-  if (typeof file.text === 'function') {
-    return file.text();
-  }
+  if (typeof file.text === 'function') return file.text();
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ''));
@@ -50,32 +27,27 @@ export async function readFileText(file: File): Promise<string> {
   });
 }
 
-function parseBoundedInt(
-  value: string,
-  min: number,
-  max: number,
-): number | null {
+function parseBoundedInt(value: string, min: number, max: number): number | null {
   const trimmed = value.trim();
-  // Whole numbers only: reject floats ("1.5"), signs and empty input.
-  if (!/^\d+$/.test(trimmed)) {
-    return null;
-  }
+  if (!/^\d+$/.test(trimmed)) return null;
   const parsed = Number.parseInt(trimmed, 10);
-  if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
-    return null;
-  }
-  return parsed;
+  return Number.isFinite(parsed) && parsed >= min && parsed <= max ? parsed : null;
 }
 
-export default function HomeScreen({
-  createGroup,
-  importGroup,
-  onOpenGroup,
-  invalidLink = false,
-}: HomeScreenProps) {
-  const [localGroups, setLocalGroups] = useState<LocalGroupRecord[]>(() =>
-    listLocalGroups(),
-  );
+function Icon({ name }: { name: 'plus' | 'arrow' | 'upload' | 'users' | 'plane' }) {
+  const paths: Record<typeof name, React.ReactNode> = {
+    plus: <path d="M12 5v14M5 12h14" />,
+    arrow: <><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></>,
+    upload: <><path d="M12 16V4m-5 5 5-5 5 5" /><path d="M4 20h16" /></>,
+    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
+    plane: <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />,
+  };
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
+}
+
+export default function HomeScreen({ createGroup, importGroup, onOpenGroup, invalidLink = false }: HomeScreenProps) {
+  const [localGroups, setLocalGroups] = useState<LocalGroupRecord[]>(() => listLocalGroups());
+  const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState('');
   const [personen, setPersonen] = useState('4');
   const [tage, setTage] = useState('7');
@@ -86,51 +58,30 @@ export default function HomeScreen({
   const [joinError, setJoinError] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [importBusy, setImportBusy] = useState(false);
-  // Deleting only after an explicit confirmation (#9).
-  const [confirmingRemoveId, setConfirmingRemoveId] = useState<string | null>(
-    null,
-  );
 
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setCreateError(null);
     const trimmedName = name.trim();
-    if (!trimmedName) {
-      setCreateError('Bitte gib einen Gruppennamen ein.');
-      return;
-    }
-    if (trimmedName.length > 100) {
-      setCreateError('Der Gruppenname darf höchstens 100 Zeichen lang sein.');
+    if (!trimmedName || trimmedName.length > 100) {
+      setCreateError('Bitte gib einen Gruppennamen mit höchstens 100 Zeichen ein.');
       return;
     }
     const personenValue = parseBoundedInt(personen, 1, 200);
     const tageValue = parseBoundedInt(tage, 1, 365);
     const antialkoholikerValue = parseBoundedInt(antialkoholiker, 0, 200);
-    if (
-      personenValue === null ||
-      tageValue === null ||
-      antialkoholikerValue === null
-    ) {
-      setCreateError(
-        'Bitte prüfe die Zahlen: Personen 1–200, Tage 1–365, Antialkoholiker 0–200.',
-      );
+    if (personenValue === null || tageValue === null || antialkoholikerValue === null) {
+      setCreateError('Bitte prüfe die Zahlen: Personen 1–200, Tage 1–365, Antialkoholiker 0–200.');
       return;
     }
     setBusy(true);
     try {
-      const groupId = await createGroup({
-        name: trimmedName,
-        personen: personenValue,
-        tage: tageValue,
-        antialkoholiker: antialkoholikerValue,
-      });
+      const groupId = await createGroup({ name: trimmedName, personen: personenValue, tage: tageValue, antialkoholiker: antialkoholikerValue });
       registerLocalGroup(groupId, { name: trimmedName });
       setLocalGroups(listLocalGroups());
       onOpenGroup(groupId);
     } catch {
-      setCreateError(
-        'Die Gruppe konnte nicht erstellt werden. Bitte versuche es erneut.',
-      );
+      setCreateError('Die Gruppe konnte nicht erstellt werden. Bitte versuche es erneut.');
     } finally {
       setBusy(false);
     }
@@ -149,26 +100,15 @@ export default function HomeScreen({
     onOpenGroup(groupId);
   };
 
-  // Import an exported group JSON file as a NEW group (P6-W02).
-  // Reading/parsing happens here; validation, sanitization and the
-  // write itself live in the repository layer (`importGroup` prop).
   const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    // Allow re-selecting the same file after a failed attempt.
     event.target.value = '';
-    if (!file || !importGroup) {
-      return;
-    }
+    if (!file || !importGroup) return;
     setImportError(null);
     setImportBusy(true);
     try {
       const text = await readFileText(file);
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(text) as unknown;
-      } catch {
-        throw new Error('invalid JSON');
-      }
+      const parsed: unknown = JSON.parse(text);
       const result = await importGroup(parsed);
       registerLocalGroup(result.groupId, { name: result.name });
       setLocalGroups(listLocalGroups());
@@ -180,185 +120,86 @@ export default function HomeScreen({
     }
   };
 
-  const handleRemoveLocal = (groupId: string) => {
-    setConfirmingRemoveId(null);
-    setLocalGroups(unregisterLocalGroup(groupId));
-  };
-
   return (
-    <main className="app-shell">
-      <header>
-        <h1>TravelHub</h1>
-        <p>
-          Gesamtüberblick: alle Reisen und Gruppen auf diesem Gerät.
-          Tippe auf eine Gruppe, um zu ihrer Auswahl, Einkaufsliste,
-          den Rezept-Anleitungen und den Einstellungen zu gelangen.
-        </p>
+    <main className="home-layout">
+      <header className="home-topbar">
+        <a className="brand-mark" href="#/" aria-label="TravelHub Startseite"><Icon name="plane" /></a>
+        <span className="brand-name">TravelHub</span>
+        <span className="topbar-caption">Gemeinsam unterwegs</span>
       </header>
 
-      {invalidLink && (
-        <p className="error" role="alert">
-          Der Link ist ungültig. Bitte prüfe die Gruppen-ID.
-        </p>
-      )}
-
-      <section className="panel" aria-labelledby="create-group-heading">
-        <h2 id="create-group-heading">Neue Gruppe erstellen</h2>
-        <form onSubmit={handleCreate} noValidate>
-          <label htmlFor="group-name">Gruppenname</label>
-          <input
-            id="group-name"
-            type="text"
-            value={name}
-            maxLength={100}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="z. B. Segeltörn Ostsee"
-          />
-          <label htmlFor="group-personen">Personen</label>
-          <input
-            id="group-personen"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={200}
-            value={personen}
-            onChange={(event) => setPersonen(event.target.value)}
-          />
-          <label htmlFor="group-tage">Tage</label>
-          <input
-            id="group-tage"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={365}
-            value={tage}
-            onChange={(event) => setTage(event.target.value)}
-          />
-          <label htmlFor="group-antialkoholiker">Antialkoholiker</label>
-          <input
-            id="group-antialkoholiker"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={200}
-            value={antialkoholiker}
-            onChange={(event) => setAntialkoholiker(event.target.value)}
-          />
-          {createError && (
-            <p className="error" role="alert">
-              {createError}
-            </p>
-          )}
-          <button type="submit" disabled={busy}>
-            Gruppe erstellen
+      <section className="home-hero">
+        <div className="hero-copy">
+          <span className="eyebrow">REISEN. PLANEN. TEILEN.</span>
+          <h1>Weniger organisieren.<br /><span>Mehr erleben.</span></h1>
+          <p>Plane Reisen gemeinsam, behalte Mahlzeiten und Einkäufe im Blick und bring alle auf denselben Stand.</p>
+          <button className="primary-action" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }}>
+            <Icon name="plus" /> Neue Gruppe erstellen
           </button>
-        </form>
+        </div>
+        <div className="hero-art" aria-hidden="true">
+          <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
+          <div className="art-card"><Icon name="plane" /><span>Dein nächstes<br />Abenteuer wartet.</span><i>✦</i></div>
+          <span className="art-spark spark-one">✳</span><span className="art-spark spark-two">✦</span>
+        </div>
       </section>
 
-      <section className="panel" aria-labelledby="join-heading">
-        <h2 id="join-heading">Gruppe beitreten</h2>
-        <form onSubmit={handleJoin} noValidate>
-          <label htmlFor="join-input">Link oder Gruppen-ID</label>
-          <input
-            id="join-input"
-            type="text"
-            value={joinInput}
-            onChange={(event) => setJoinInput(event.target.value)}
-            placeholder="Einladungslink oder ID einfügen"
-          />
-          {joinError && (
-            <p className="error" role="alert">
-              {joinError}
-            </p>
-          )}
-          <button type="submit">Beitreten</button>
-        </form>
-      </section>
+      {invalidLink && <p className="error home-notice" role="alert">Der Link ist ungültig. Bitte prüfe die Gruppen-ID.</p>}
 
-      {importGroup && (
-        <section className="panel" aria-labelledby="import-heading">
-          <h2 id="import-heading">Gruppe importieren</h2>
-          <p>
-            Stelle eine zuvor exportierte Gruppen-JSON-Datei wieder her.
-            Es wird eine neue Gruppe mit neuer ID angelegt.
-          </p>
-          <label htmlFor="import-file">TravelHub-JSON-Datei</label>
-          <input
-            id="import-file"
-            type="file"
-            accept=".json,application/json"
-            disabled={importBusy}
-            onChange={(event) => void handleImportFile(event)}
-          />
-          {importError && (
-            <p className="error" role="alert">
-              {importError}
-            </p>
-          )}
-        </section>
-      )}
-
-      <section className="panel" aria-labelledby="local-groups-heading">
-        <h2 id="local-groups-heading">
-          Gesamtüberblick – Meine Reisen und Gruppen
-        </h2>
+      <section className="home-groups" aria-labelledby="local-groups-heading">
+        <div className="section-heading">
+          <div><span className="eyebrow">DEIN ÜBERBLICK</span><h2 id="local-groups-heading">Meine Gruppen auf diesem Gerät</h2></div>
+          <span className="group-count">{localGroups.length} {localGroups.length === 1 ? 'Gruppe' : 'Gruppen'}</span>
+        </div>
         {localGroups.length === 0 ? (
-          <p>Noch keine Gruppen auf diesem Gerät.</p>
+          <div className="empty-groups"><span className="empty-icon"><Icon name="users" /></span><strong>Hier ist noch Platz für dein nächstes Abenteuer.</strong><p>Erstelle eine Gruppe oder tritt einer bestehenden Reise bei.</p></div>
         ) : (
-          <ul className="group-list">
+          <div className="group-grid">
             {localGroups.map((entry) => (
-              <li key={entry.groupId}>
-                <span className="group-list-name">
-                  {entry.name || 'Gruppe ohne Namen'}
-                </span>
-                <span className="group-list-id">{entry.groupId}</span>
-                <span className="group-list-actions">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      registerLocalGroup(entry.groupId);
-                      onOpenGroup(entry.groupId);
-                    }}
-                  >
-                    Öffnen
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmingRemoveId(entry.groupId)}
-                    aria-label={`Gruppe ${entry.name || 'ohne Namen'} von diesem Gerät entfernen`}
-                  >
-                    Entfernen
-                  </button>
-                </span>
-                {confirmingRemoveId === entry.groupId && (
-                  <div
-                    role="alertdialog"
-                    aria-label={`${entry.name || 'Gruppe'} von diesem Gerät entfernen`}
-                  >
-                    <p>
-                      {`„${entry.name || 'Gruppe ohne Namen'}“ wirklich von
-                      diesem Gerät entfernen? Die Gruppe wird online
-                      dadurch nicht gelöscht.`}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveLocal(entry.groupId)}
-                    >
-                      Ja, entfernen
-                    </button>{' '}
-                    <button
-                      type="button"
-                      onClick={() => setConfirmingRemoveId(null)}
-                    >
-                      Abbrechen
-                    </button>
-                  </div>
-                )}
-              </li>
+              <button className="group-card" key={entry.groupId} type="button" onClick={() => { registerLocalGroup(entry.groupId); onOpenGroup(entry.groupId); }}>
+                <span className="group-card-icon"><Icon name="plane" /></span>
+                <span className="group-card-name">{entry.name || 'Gruppe ohne Namen'}</span>
+                <span className="group-card-arrow"><Icon name="arrow" /></span>
+              </button>
             ))}
-          </ul>
+          </div>
         )}
       </section>
+
+      <section className="home-secondary" aria-label="Weitere Möglichkeiten">
+        <details className="utility-card">
+          <summary><span className="utility-icon"><Icon name="users" /></span><span><strong>Gruppe beitreten</strong><small>Mit Einladungslink oder Gruppen-ID</small></span><span className="utility-chevron">+</span></summary>
+          <form onSubmit={handleJoin} noValidate>
+            <label htmlFor="join-input">Einladungslink oder Gruppen-ID</label>
+            <div className="inline-form"><input id="join-input" value={joinInput} onChange={(event) => setJoinInput(event.target.value)} placeholder="Link oder ID einfügen" /><button type="submit">Beitreten</button></div>
+            {joinError && <p className="error" role="alert">{joinError}</p>}
+          </form>
+        </details>
+        {importGroup && <details className="utility-card">
+          <summary><span className="utility-icon"><Icon name="upload" /></span><span><strong>Gruppe importieren</strong><small>Eine vorhandene TravelHub-Sicherung laden</small></span><span className="utility-chevron">+</span></summary>
+          <div className="utility-content"><label htmlFor="import-file">TravelHub-JSON-Datei</label><input id="import-file" type="file" accept=".json,application/json" disabled={importBusy} onChange={(event) => void handleImportFile(event)} />{importError && <p className="error" role="alert">{importError}</p>}</div>
+        </details>}
+      </section>
+
+      <footer className="home-footer">TravelHub <span>·</span> Gemeinsam wird’s einfacher.</footer>
+
+      {createOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setCreateOpen(false); }}>
+        <section className="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-group-heading">
+          <button className="modal-close" type="button" aria-label="Schließen" onClick={() => setCreateOpen(false)}>×</button>
+          <span className="eyebrow">LOS GEHT’S</span><h2 id="create-group-heading">Neue Gruppe erstellen</h2>
+          <p>Gib deiner Reise einen Namen und leg die wichtigsten Eckdaten fest.</p>
+          <form onSubmit={handleCreate} noValidate>
+            <label htmlFor="group-name">Gruppenname</label><input autoFocus id="group-name" type="text" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} placeholder="z. B. Segeltörn Ostsee" />
+            <div className="form-grid">
+              <div><label htmlFor="group-personen">Personen</label><input id="group-personen" type="number" inputMode="numeric" min={1} max={200} value={personen} onChange={(event) => setPersonen(event.target.value)} /></div>
+              <div><label htmlFor="group-tage">Tage</label><input id="group-tage" type="number" inputMode="numeric" min={1} max={365} value={tage} onChange={(event) => setTage(event.target.value)} /></div>
+              <div><label htmlFor="group-antialkoholiker">Alkoholfrei</label><input id="group-antialkoholiker" type="number" inputMode="numeric" min={0} max={200} value={antialkoholiker} onChange={(event) => setAntialkoholiker(event.target.value)} /></div>
+            </div>
+            {createError && <p className="error" role="alert">{createError}</p>}
+            <div className="modal-actions"><button className="secondary-action" type="button" onClick={() => setCreateOpen(false)} disabled={busy}>Abbrechen</button><button className="primary-action" type="submit" disabled={busy}>{busy ? 'Wird erstellt …' : 'Gruppe erstellen'} <Icon name="arrow" /></button></div>
+          </form>
+        </section>
+      </div>}
     </main>
   );
 }
