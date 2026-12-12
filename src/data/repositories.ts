@@ -152,6 +152,7 @@ export interface MembersRepository {
   setDisplayName(memberId: string, displayName: string | null): Promise<void>;
   registerIdentity(uid: string, memberId: string): Promise<void>;
   findMemberId(uid: string): Promise<string | null>;
+  createAlias(memberId: string, displayName: string): Promise<void>;
   setAdmin(memberId: string, enabled: boolean): Promise<void>;
   subscribeAdmins(callback: (admins: Record<string, boolean>) => void): Unsubscribe;
 }
