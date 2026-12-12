@@ -167,6 +167,8 @@ export default function GroupScreen({
   const [memberId, setMemberIdState] = useState(() => authenticatedMemberId ?? getOrCreateMemberId());
   const [admins, setAdmins] = useState<Record<string, boolean>>({});
   const [aliasName, setAliasName] = useState('');
+  const [recoveryUid, setRecoveryUid] = useState('');
+  const [recoveryMemberId, setRecoveryMemberId] = useState('');
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Record<string, Member>>({});
   const [connected, setConnected] = useState<boolean | null>(null);
@@ -593,6 +595,30 @@ export default function GroupScreen({
               </li>
             ))}
           </ul>
+        )}
+        {isAdmin && (
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            const uid = recoveryUid.trim();
+            if (!uid || !recoveryMemberId) return;
+            void runSave(async () => {
+              await repositories.members.registerIdentity(uid, recoveryMemberId);
+              setRecoveryUid('');
+              setRecoveryMemberId('');
+              setError('Zugang wurde dem ausgewählten Gruppenmitglied zugeordnet.');
+            });
+          }}>
+            <h3>Verlorenen Zugang wiederherstellen</h3>
+            <p>Der betroffene Nutzer öffnet die Gruppe auf seinem neuen Gerät und teilt seine Firebase-UID mit einem Admin. Die Zuordnung stellt seine bisherige Gruppenmitgliedschaft wieder her.</p>
+            <label htmlFor="recovery-uid">Firebase-UID des neuen Zugangs</label>
+            <input id="recovery-uid" value={recoveryUid} onChange={event => setRecoveryUid(event.target.value)} required />
+            <label htmlFor="recovery-member">Bestehendes Gruppenmitglied</label>
+            <select id="recovery-member" value={recoveryMemberId} onChange={event => setRecoveryMemberId(event.target.value)} required>
+              <option value="">Mitglied auswählen</option>
+              {memberEntries.map(([id, person]) => <option key={id} value={id}>{person.displayName || 'Ohne Namen'}</option>)}
+            </select>
+            <button type="submit" disabled={!recoveryUid.trim() || !recoveryMemberId}>Zugang zuordnen</button>
+          </form>
         )}
         {isAdmin && (
           <form onSubmit={(event) => {
