@@ -171,6 +171,10 @@ export default function GroupScreen({
   const [aliasName, setAliasName] = useState('');
   const [recoveryUid, setRecoveryUid] = useState('');
   const [recoveryMemberId, setRecoveryMemberId] = useState('');
+  const [memberDeleteId, setMemberDeleteId] = useState<string | null>(null);
+  const [memberDeleteStage, setMemberDeleteStage] = useState<1 | 2>(1);
+  const [memberDeleteName, setMemberDeleteName] = useState('');
+  const [memberDeleting, setMemberDeleting] = useState(false);
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Record<string, Member>>({});
   const [connected, setConnected] = useState<boolean | null>(null);
@@ -416,6 +420,20 @@ export default function GroupScreen({
   );
 
   const infoName = group?.info?.name ?? '';
+  const pendingDeleteMember = memberDeleteId ? members[memberDeleteId] : null;
+  const pendingDeleteLabel = pendingDeleteMember?.displayName || 'Ohne Namen';
+
+  const handleDeleteMember = async (): Promise<void> => {
+    if (!memberDeleteId || !pendingDeleteMember || memberDeleteName.trim() !== pendingDeleteLabel) return;
+    setMemberDeleting(true);
+    await runSave(async () => {
+      await repositories.members.deleteMember(memberDeleteId, memberId);
+      setMemberDeleteId(null);
+      setMemberDeleteStage(1);
+      setMemberDeleteName('');
+    });
+    setMemberDeleting(false);
+  };
 
   return (
     <main className="group-shell">
@@ -603,13 +621,46 @@ export default function GroupScreen({
                   </span>
                 )}
                 {isAdmin && memberIdKey !== memberId && (
-                  <button type="button" onClick={() => void runSave(() => repositories.members.setAdmin(memberIdKey, !admins[memberIdKey]))}>
-                    {admins[memberIdKey] ? 'Admin entfernen' : 'Zum Admin machen'}
-                  </button>
+                  <>
+                    <button type="button" onClick={() => void runSave(() => repositories.members.setAdmin(memberIdKey, !admins[memberIdKey]))}>
+                      {admins[memberIdKey] ? 'Admin entfernen' : 'Zum Admin machen'}
+                    </button>
+                    <button type="button" className="danger-action" onClick={() => {
+                      setMemberDeleteId(memberIdKey);
+                      setMemberDeleteStage(1);
+                      setMemberDeleteName('');
+                    }}>
+                      Mitglied löschen
+                    </button>
+                  </>
                 )}
               </li>
             ))}
           </ul>
+        )}
+        {isAdmin && memberDeleteId && pendingDeleteMember && (
+          <div className="danger member-delete-confirmation" role="alertdialog" aria-labelledby="member-delete-heading">
+            {memberDeleteStage === 1 ? (
+              <>
+                <h3 id="member-delete-heading">Mitglied wirklich löschen?</h3>
+                <p><strong>{pendingDeleteLabel}</strong> wird aus dieser Gruppe entfernt. Die Gerätezuordnungen, Adminrechte und Mitbring-Zuweisungen dieses Mitglieds werden gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</p>
+                <button type="button" onClick={() => setMemberDeleteStage(2)}>Weiter zur zweiten Bestätigung</button>{' '}
+                <button type="button" onClick={() => setMemberDeleteId(null)}>Abbrechen</button>
+              </>
+            ) : (
+              <>
+                <h3 id="member-delete-heading">Löschen endgültig bestätigen</h3>
+                <p>Gib zur Bestätigung den Namen <strong>{pendingDeleteLabel}</strong> exakt ein.</p>
+                <label htmlFor="member-delete-name">Name des Mitglieds</label>
+                <input id="member-delete-name" value={memberDeleteName} onChange={(event) => setMemberDeleteName(event.target.value)} autoComplete="off" />
+                <button type="button" disabled={memberDeleting || memberDeleteName.trim() !== pendingDeleteLabel} onClick={() => void handleDeleteMember()}>
+                  {memberDeleting ? 'Wird gelöscht …' : 'Unwiderruflich löschen'}
+                </button>{' '}
+                <button type="button" disabled={memberDeleting} onClick={() => { setMemberDeleteStage(1); setMemberDeleteName(''); }}>Zurück</button>{' '}
+                <button type="button" disabled={memberDeleting} onClick={() => setMemberDeleteId(null)}>Abbrechen</button>
+              </>
+            )}
+          </div>
         )}
         {isAdmin && (
           <form onSubmit={(event) => {
@@ -627,7 +678,7 @@ export default function GroupScreen({
             });
           }}>
             <h3>Verlorenen Zugang wiederherstellen</h3>
-            <p>Der betroffene Nutzer öffnet die Gruppe auf seinem neuen Gerät und teilt seine Firebase-UID mit einem Admin. Die Zuordnung stellt seine bisherige Gruppenmitgliedschaft wieder her.</p>
+            <p>Der Nutzer kann seine Geräte-ID bereits auf der Startseite anzeigen und Dir vor dem Beitritt schicken. Du kannst sie hier vorab einer bestehenden Mitgliedschaft zuordnen. Beim anschließenden Öffnen des Einladungslinks wird diese Mitgliedschaft direkt verwendet.</p>
             <label htmlFor="recovery-uid">Firebase-UID des neuen Zugangs</label>
             <input id="recovery-uid" value={recoveryUid} onChange={event => setRecoveryUid(event.target.value)} required />
             <label htmlFor="recovery-member">Bestehendes Gruppenmitglied</label>
