@@ -661,6 +661,9 @@ export class RtdbMembersRepository implements MembersRepository {
     }
     const currentCount = Object.entries(admins).filter(([id, value]) => id !== '_count' && value === true).length;
     const wasAdmin = admins[memberId] === true;
+    if (typeof admins._count !== 'number' || !Number.isFinite(admins._count)) {
+      await this.db.set(`${adminsPath}/_count`, currentCount);
+    }
     if (enabled === wasAdmin) return;
     if (!enabled && currentCount <= 1) {
       throw new Error('The last group administrator cannot be removed');
