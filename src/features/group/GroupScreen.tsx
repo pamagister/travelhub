@@ -263,10 +263,12 @@ export default function GroupScreen({
         if (authUid) {
           const knownId = await repositories.members.findMemberId(authUid);
           if (!active) return;
-          if (knownId) {
+          if (knownId && knownId !== memberId) {
             setMemberIdState(knownId);
             setMemberId(knownId);
-          } else {
+            return;
+          }
+          if (!knownId) {
             await repositories.members.registerIdentity(authUid, memberId);
           }
         }
@@ -421,7 +423,7 @@ export default function GroupScreen({
 
   const infoName = group?.info?.name ?? '';
   const pendingDeleteMember = memberDeleteId ? members[memberDeleteId] : null;
-  const pendingDeleteLabel = pendingDeleteMember?.displayName || 'Ohne Namen';
+  const pendingDeleteLabel = pendingDeleteMember?.displayName || (memberDeleteId ? `Ohne Namen (${memberDeleteId.slice(0, 8)})` : 'Ohne Namen');
 
   const handleDeleteMember = async (): Promise<void> => {
     if (!memberDeleteId || !pendingDeleteMember || memberDeleteName.trim() !== pendingDeleteLabel) return;
@@ -643,7 +645,7 @@ export default function GroupScreen({
             {memberDeleteStage === 1 ? (
               <>
                 <h3 id="member-delete-heading">Mitglied wirklich löschen?</h3>
-                <p><strong>{pendingDeleteLabel}</strong> wird aus dieser Gruppe entfernt. Die Gerätezuordnungen, Adminrechte und Mitbring-Zuweisungen dieses Mitglieds werden gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</p>
+                <p><strong>{pendingDeleteLabel}</strong> wird aus dieser Gruppe entfernt. Die Gerätezuordnungen, Adminrechte und Mitbring-Zuweisungen dieses Mitglieds werden gelöscht. Bereits abgeschlossene Einkaufsaktionen bleiben als historische Angaben erhalten. Diese Aktion kann nicht rückgängig gemacht werden.</p>
                 <button type="button" onClick={() => setMemberDeleteStage(2)}>Weiter zur zweiten Bestätigung</button>{' '}
                 <button type="button" onClick={() => setMemberDeleteId(null)}>Abbrechen</button>
               </>

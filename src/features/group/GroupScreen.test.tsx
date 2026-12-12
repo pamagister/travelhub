@@ -33,6 +33,9 @@ interface StubRepos {
     upsertMember: ReturnType<typeof vi.fn>;
     setDisplayName: ReturnType<typeof vi.fn>;
     deleteMember: ReturnType<typeof vi.fn>;
+    findMemberId: ReturnType<typeof vi.fn>;
+    registerIdentity: ReturnType<typeof vi.fn>;
+    subscribeIdentity: ReturnType<typeof vi.fn>;
   };
   repos: GroupRepositories;
 }
@@ -87,6 +90,9 @@ function stubRepos(options: {
     upsertMember: vi.fn(async () => {}),
     setDisplayName: vi.fn(async () => {}),
     deleteMember: vi.fn(async () => {}),
+    findMemberId: vi.fn(async () => null),
+    registerIdentity: vi.fn(async () => {}),
+    subscribeIdentity: vi.fn(() => () => {}),
     subscribeAdmins: (callback: (admins: Record<string, boolean>) => void): Unsubscribe => {
       callback(options.asAdmin ? { [MEMBER_ID]: true } : {});
       return () => {};
@@ -156,6 +162,29 @@ describe('GroupScreen', () => {
     await waitFor(() =>
       expect(group.setName).toHaveBeenCalledWith('Neuer Name'),
     );
+  });
+
+  it('uses a pre-assigned stable member before writing the local display name', async () => {
+    localStorage.setItem('travelhub:memberId', 'temporary-device-member');
+    localStorage.setItem('travelhub:displayName', 'Ronny');
+    const { members, repos } = stubRepos({ withOtherMember: true });
+    members.findMemberId.mockResolvedValue('member-2');
+
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        authUid="firebase-uid-preassigned"
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(members.upsertMember).toHaveBeenCalledWith('member-2', 'Ronny');
+    });
+    expect(members.upsertMember).not.toHaveBeenCalledWith('temporary-device-member', 'Ronny');
+    expect(members.registerIdentity).not.toHaveBeenCalled();
   });
 
   it('prompts for a display name on first join and allows skipping', async () => {
