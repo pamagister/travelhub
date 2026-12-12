@@ -16,9 +16,6 @@ function makeFood(partial: Partial<Food> & { id: string }): Food {
     proteinPer100: 0,
     fibrePer100: 0,
     kjPerBasis: 0,
-    fatPerBasis: null,
-    carbsPerBasis: null,
-    proteinPerBasis: null,
     ...partial,
   };
 }

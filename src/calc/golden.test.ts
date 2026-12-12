@@ -251,9 +251,16 @@ describe('golden per-item totals and packs (all 150 items)', () => {
         );
       }
 
+      // Deviation 6: Zimt seed values corrected vs Excel (BLS-based
+      // 233 kcal/100g instead of the Excel row's 240 with implausible
+      // macros); line energy drops by 5.27184 kJ at 18 g total.
+      const expectedLineKj =
+        item.id === 'zimt'
+          ? (excel.lineKj ?? 0) - 5.27184
+          : (excel.lineKj ?? -1);
       expectClose(
         line?.lineKj ?? 0,
-        excel.lineKj ?? -1,
+        expectedLineKj,
         KJ_TOLERANCE,
         `${item.id} kJ`,
       );
@@ -277,12 +284,12 @@ describe('golden headline totals (clean values, deviations enumerated)', () => {
     expectClose(result.totals.totalPrice, 696.505, PRICE_TOLERANCE, 'totalPrice');
   });
 
-  it('energy: Joghurt delta only (+550.6144 kJ)', () => {
+  it('energy: Joghurt delta (+550.6144 kJ) and corrected Zimt (-5.27184 kJ) only', () => {
     expect(headline.totalKj?.cachedValue).toBe(684319.0906);
-    expectClose(result.totals.totalKj, 684869.705, KJ_TOLERANCE, 'totalKj');
+    expectClose(result.totals.totalKj, 684864.433, KJ_TOLERANCE, 'totalKj');
     expectClose(
       result.totals.kjPerPersonDay,
-      10870.948,
+      10870.864,
       KJ_TOLERANCE,
       'kjPerPersonDay',
     );
@@ -297,13 +304,13 @@ describe('golden headline totals (clean values, deviations enumerated)', () => {
     );
     expectClose(
       result.totals.totalKjExDrinks,
-      629164.983,
+      629159.712,
       KJ_TOLERANCE,
       'totalKjExDrinks',
     );
     expectClose(
       result.totals.kjPerPersonDayExDrinks,
-      9986.746,
+      9986.662,
       KJ_TOLERANCE,
       'kjPerPersonDayExDrinks',
     );

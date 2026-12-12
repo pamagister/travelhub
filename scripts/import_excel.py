@@ -313,9 +313,6 @@ class Importer:
                 "proteinPer100": num("G"),
                 "fibrePer100": num("H"),
                 "kjPerBasis": num("I"),
-                "fatPerBasis": num("J"),
-                "carbsPerBasis": num("K"),
-                "proteinPerBasis": num("L"),
             }
             if name in by_name:
                 identical = all(

@@ -34,9 +34,6 @@ export interface Food {
   fibrePer100: number;
   /** Stored kJ per one basis unit (Lebensmittel column I). */
   kjPerBasis: number;
-  fatPerBasis: number | null;
-  carbsPerBasis: number | null;
-  proteinPerBasis: number | null;
 }
 
 /**
