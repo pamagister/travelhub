@@ -600,7 +600,10 @@ export default function GroupScreen({
           <form onSubmit={(event) => {
             event.preventDefault();
             const uid = recoveryUid.trim();
-            if (!uid || !recoveryMemberId) return;
+            if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid) || !recoveryMemberId) {
+              setError('Bitte gib eine gültige Firebase-UID ein und wähle ein Mitglied aus.');
+              return;
+            }
             void runSave(async () => {
               await repositories.members.registerIdentity(uid, recoveryMemberId);
               setRecoveryUid('');
