@@ -30,6 +30,7 @@ import {
 import { subscribeConnected } from './sync/connection';
 import { getFirebaseDatabase } from './services/firebase';
 import { ensureAnonymousUser, restoreAccount } from './services/auth';
+import { getOrCreateMemberId } from './storage/memberIdentity';
 
 function currentRoute(): Route {
   return parseHash(
@@ -82,7 +83,7 @@ export default function App() {
   const handleCreateGroup = useCallback(
     async (input: CreateGroupInput): Promise<string> => {
       const user = await ensureAnonymousUser();
-      return createGroupWith(getDatabase(), input, { ownerUid: user.uid });
+      return createGroupWith(getDatabase(), input, { ownerUid: user.uid, ownerMemberId: getOrCreateMemberId() });
     },
     [getDatabase],
   );
@@ -90,7 +91,7 @@ export default function App() {
   const handleImportGroup = useCallback(
     async (input: unknown) => {
       const user = await ensureAnonymousUser();
-      return importGroupWith(getDatabase(), input, { ownerUid: user.uid });
+      return importGroupWith(getDatabase(), input, { ownerUid: user.uid, ownerMemberId: getOrCreateMemberId() });
     },
     [getDatabase],
   );
@@ -123,7 +124,8 @@ export default function App() {
       <GroupScreen
         key={route.groupId}
         groupId={route.groupId}
-        memberId={authUid}
+        memberId={getOrCreateMemberId()}
+        authUid={authUid}
         repositories={groupRepositories}
         subscribeToConnected={handleSubscribeConnected}
         onNavigateHome={navigateHome}
