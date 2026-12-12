@@ -31,6 +31,7 @@ import type { GroupRepositories } from '../../data/repositories';
 import {
   getOrCreateMemberId,
   getStoredDisplayName,
+  setMemberId,
   setStoredDisplayName,
 } from '../../storage/memberIdentity';
 import {
@@ -166,6 +167,7 @@ export default function GroupScreen({
   );
   const [memberId, setMemberIdState] = useState(() => authenticatedMemberId ?? getOrCreateMemberId());
   const [admins, setAdmins] = useState<Record<string, boolean>>({});
+  const [identityReady, setIdentityReady] = useState(!authUid);
   const [aliasName, setAliasName] = useState('');
   const [recoveryUid, setRecoveryUid] = useState('');
   const [recoveryMemberId, setRecoveryMemberId] = useState('');
@@ -201,7 +203,7 @@ export default function GroupScreen({
   const inviteLink = useMemo(() => buildGroupLink(groupId), [groupId]);
   const ownMember = members[memberId];
   const showNamePrompt =
-    !storedDisplayName && !promptDismissed && !ownMember && !joinedHandledRef.current;
+    identityReady && !storedDisplayName && !promptDismissed && !ownMember && !joinedHandledRef.current;
   const isAdmin = admins[memberId] === true;
 
   // Register locally, then keep info/params, members and connection in sync.
@@ -241,6 +243,7 @@ export default function GroupScreen({
   // also lets an admin reattach a fresh anonymous UID to an existing member.
   useEffect(() => {
     let active = true;
+    setIdentityReady(!authUid);
     void (async () => {
       try {
         if (authUid) {
@@ -248,13 +251,14 @@ export default function GroupScreen({
           if (!active) return;
           if (knownId) {
             setMemberIdState(knownId);
-            const { setMemberId } = await import('../../storage/memberIdentity');
             setMemberId(knownId);
           } else {
             await repositories.members.registerIdentity(authUid, memberId);
           }
         }
-        if (!active || joinedHandledRef.current) return;
+        if (!active) return;
+        setIdentityReady(true);
+        if (joinedHandledRef.current) return;
         const stored = getStoredDisplayName();
         if (stored) {
           joinedHandledRef.current = true;
@@ -263,7 +267,7 @@ export default function GroupScreen({
           joinedHandledRef.current = true;
         }
       } catch {
-        if (active) setError('Die Gruppenidentität konnte nicht eingerichtet werden. Bitte prüfe deine Verbindung.');
+        if (active) { setIdentityReady(true); setError('Die Gruppenidentität konnte nicht eingerichtet werden. Bitte prüfe deine Verbindung.'); }
       }
     })();
     return () => { active = false; };
