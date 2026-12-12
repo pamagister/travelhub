@@ -29,7 +29,7 @@ import {
 } from './features/group/routing';
 import { subscribeConnected } from './sync/connection';
 import { getFirebaseDatabase } from './services/firebase';
-import { ensureAnonymousUser } from './services/auth';
+import { ensureAnonymousUser, restoreAccount } from './services/auth';
 
 function currentRoute(): Route {
   return parseHash(
@@ -119,7 +119,7 @@ export default function App() {
   }, [route, getDatabase]);
 
   if (route.kind === 'group' && authError) {
-    return <HomeScreen createGroup={handleCreateGroup} importGroup={handleImportGroup} onOpenGroup={navigateToGroup} invalidLink={false} />;
+    return <HomeScreen createGroup={handleCreateGroup} importGroup={handleImportGroup} onOpenGroup={navigateToGroup} restoreAccount={async (email, password) => { await restoreAccount(email, password); }} invalidLink={false} />;
   }
 
   if (route.kind === 'group' && groupRepositories && authUid) {
@@ -146,6 +146,7 @@ export default function App() {
       <HomeScreen
         createGroup={handleCreateGroup}
         importGroup={handleImportGroup}
+        restoreAccount={async (email, password) => { await restoreAccount(email, password); }}
         onOpenGroup={navigateToGroup}
         invalidLink={route.kind === 'invalid'}
       />
