@@ -380,6 +380,56 @@ describe('members repository', () => {
   });
 });
 
+describe('member deletion', () => {
+  it('atomically removes the member, all UID mappings, admin role and bring-list assignments', async () => {
+    const { db, repos } = await seededDb();
+    await db.update(`groups/${GROUP_ID}`, {
+      'members/member-1/joinedAt': 1,
+      'members/member-2/joinedAt': 2,
+      'uidMembers/old-device': 'member-2',
+      'uidMembers/new-device': 'member-2',
+      'admins/member-1': true,
+      'admins/member-2': true,
+      'admins/_count': 2,
+      'bringItems/item-1/name': 'Zelt',
+      'bringItems/item-1/requiredQuantity': 1,
+      'bringItems/item-1/unit': 'Stück',
+      'bringItems/item-1/active': true,
+      'bringItems/item-1/createdBy': 'member-1',
+      'bringItems/item-1/createdAt': 1,
+      'bringItems/item-1/assignments/member-2/memberId': 'member-2',
+      'bringItems/item-1/assignments/member-2/quantity': 1,
+      'shoppingState/item-a/completed': true,
+      'shoppingState/item-a/completedBy': 'member-2',
+      'shoppingState/item-a/completedByName': 'Ron',
+      'shoppingState/item-a/completedAt': 10,
+    });
+    await repos.members.deleteMember('member-2', 'member-1');
+
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/member-2`)).toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers`)).toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/admins`)).toEqual({ 'member-1': true, _count: 1 });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/bringItems/item-1/assignments`)).toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/shoppingState/item-a/completedByName`)).toBe('Ron');
+    const lastWrite = db.writes.at(-1);
+    expect(lastWrite?.op).toBe('update');
+    expect(lastWrite?.path).toBe(`groups/${GROUP_ID}`);
+  });
+
+  it('refuses self-deletion and deletion of the last administrator', async () => {
+    const { db, repos } = await seededDb();
+    await db.update(`groups/${GROUP_ID}`, {
+      'members/member-1/joinedAt': 1,
+      'members/member-2/joinedAt': 2,
+      'admins/member-1': true,
+      'admins/_count': 1,
+    });
+    await expect(repos.members.deleteMember('member-1', 'member-1')).rejects.toThrow(/own group membership/);
+    await expect(repos.members.deleteMember('member-1', 'member-2')).rejects.toThrow(/last group administrator/);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/member-1`)).not.toBeNull();
+  });
+});
+
 describe('admin management', () => {
   it('updates the admin count atomically and prevents removing the last admin', async () => {
     const { db, repos } = await seededDb();

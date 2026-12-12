@@ -19,6 +19,20 @@ describe('HomeScreen', () => {
     expect(screen.queryByRole('button', { name: /Entfernen/ })).not.toBeInTheDocument();
   });
 
+  it('shows a copyable device ID in account recovery before joining a group', () => {
+    render(
+      <HomeScreen
+        createGroup={vi.fn()}
+        onOpenGroup={vi.fn()}
+        restoreAccount={vi.fn(async () => 'firebase-uid-123')}
+        deviceId="firebase-uid-123"
+      />,
+    );
+    fireEvent.click(screen.getByText('Abgesicherten Zugang wiederherstellen'));
+    expect(screen.getByText('firebase-uid-123')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Geräte-ID kopieren' })).toBeInTheDocument();
+  });
+
   it('shows the German error notice for an invalid link route', () => {
     render(<HomeScreen createGroup={vi.fn()} onOpenGroup={vi.fn()} invalidLink />);
     expect(screen.getByText('Der Link ist ungültig. Bitte prüfe die Gruppen-ID.')).toBeInTheDocument();

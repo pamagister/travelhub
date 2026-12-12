@@ -32,12 +32,15 @@ interface StubRepos {
     subscribeMembers: GroupRepositories['members']['subscribeMembers'];
     upsertMember: ReturnType<typeof vi.fn>;
     setDisplayName: ReturnType<typeof vi.fn>;
+    deleteMember: ReturnType<typeof vi.fn>;
   };
   repos: GroupRepositories;
 }
 
 function stubRepos(options: {
   withOwnMember?: boolean;
+  withOtherMember?: boolean;
+  asAdmin?: boolean;
 } = {}): StubRepos {
   const group = {
     groupId: GROUP_ID,
@@ -73,13 +76,21 @@ function stubRepos(options: {
     ): Unsubscribe => {
       callback(
         options.withOwnMember
-          ? { [MEMBER_ID]: { displayName: 'Paul', joinedAt: 123 } }
+          ? {
+              [MEMBER_ID]: { displayName: 'Paul', joinedAt: 123 },
+              ...(options.withOtherMember ? { 'member-2': { displayName: 'Ron', joinedAt: 456 } } : {}),
+            }
           : {},
       );
       return () => {};
     },
     upsertMember: vi.fn(async () => {}),
     setDisplayName: vi.fn(async () => {}),
+    deleteMember: vi.fn(async () => {}),
+    subscribeAdmins: (callback: (admins: Record<string, boolean>) => void): Unsubscribe => {
+      callback(options.asAdmin ? { [MEMBER_ID]: true } : {});
+      return () => {};
+    },
   };
   const noopSubscribe = () => () => {};
   const repos = {
@@ -199,6 +210,33 @@ describe('GroupScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ja, löschen' }));
     await waitFor(() => expect(group.deleteGroup).toHaveBeenCalled());
     await waitFor(() => expect(onNavigateHome).toHaveBeenCalled());
+  });
+
+  it('requires two confirmations and the exact member name before deletion', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Paul');
+    const { members, repos } = stubRepos({ withOwnMember: true, withOtherMember: true, asAdmin: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mitglied löschen' }));
+    expect(screen.getByText(/Mitglied wirklich löschen\?/)).toBeInTheDocument();
+    expect(members.deleteMember).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter zur zweiten Bestätigung' }));
+    const nameInput = screen.getByLabelText('Name des Mitglieds');
+    fireEvent.change(nameInput, { target: { value: 'falsch' } });
+    expect(screen.getByRole('button', { name: 'Unwiderruflich löschen' })).toBeDisabled();
+    fireEvent.change(nameInput, { target: { value: 'Ron' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Unwiderruflich löschen' }));
+    await waitFor(() => expect(members.deleteMember).toHaveBeenCalledWith('member-2', MEMBER_ID));
   });
 
   it('shows the German offline text on a browser offline event (P6-W01)', async () => {
