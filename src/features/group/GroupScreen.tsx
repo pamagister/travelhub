@@ -86,12 +86,22 @@ type ParamField = keyof typeof PARAM_RANGES;
  */
 type GroupSection = 'auswahl' | 'einkaufsliste' | 'anleitungen' | 'einstellungen';
 
-const GROUP_SECTIONS: readonly { id: GroupSection; label: string }[] = [
-  { id: 'auswahl', label: 'Auswahl der Menüs und Positionen' },
-  { id: 'einkaufsliste', label: 'Einkaufsliste' },
-  { id: 'anleitungen', label: 'Rezept-Anleitungen' },
-  { id: 'einstellungen', label: 'Einstellungen und Mitglieder' },
+const GROUP_SECTIONS: readonly { id: GroupSection; label: string; icon: string }[] = [
+  { id: 'auswahl', label: 'Reiseplanung', icon: 'calendar' },
+  { id: 'einkaufsliste', label: 'Einkaufsliste', icon: 'shopping' },
+  { id: 'anleitungen', label: 'Rezept-Anleitungen', icon: 'book' },
+  { id: 'einstellungen', label: 'Einstellungen', icon: 'settings' },
 ];
+
+function NavIcon({ name }: { name: string }) {
+  const paths: Record<string, React.ReactNode> = {
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
+    shopping: <><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 8H6" /><circle cx="10" cy="21" r="1" /><circle cx="18" cy="21" r="1" /></>,
+    book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z" /><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8" /></>,
+    settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" /></>,
+  };
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
+}
 
 /**
  * Download `text` as a file via a temporary anchor element (P6-W02
@@ -360,15 +370,11 @@ export default function GroupScreen({
 
   return (
     <main className="group-shell">
-      <button type="button" onClick={onNavigateHome}>
-        ← Gesamtüberblick (alle Reisen und Gruppen)
-      </button>
-      <h1>{infoName || 'Gruppe'}</h1>
-      <p aria-live="polite">
-        {connectionStatusText(
-          combineConnectionSignals(connected, browserOnline),
-        )}
-      </p>
+      <header className="group-header">
+        <button className="back-home" type="button" onClick={onNavigateHome} aria-label="Zur Gruppenübersicht">←</button>
+        <div><span className="group-kicker">TRAVELHUB / GRUPPE</span><h1>{infoName || 'Gruppe'}</h1></div>
+        <span className="connection-pill" aria-live="polite">{connectionStatusText(combineConnectionSignals(connected, browserOnline))}</span>
+      </header>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -407,18 +413,18 @@ export default function GroupScreen({
 
       
 
-      <nav className="group-nav" aria-label="Gruppenmenü">
-        {GROUP_SECTIONS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-current={section === item.id ? 'page' : undefined}
-            onClick={() => setSection(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </nav>
+      <aside className="group-sidebar">
+        <div className="sidebar-label">MENÜ</div>
+        <nav className="group-nav" aria-label="Gruppenmenü">
+          {GROUP_SECTIONS.map((item) => (
+            <button key={item.id} type="button" aria-current={section === item.id ? 'page' : undefined} onClick={() => setSection(item.id)}>
+              <NavIcon name={item.icon} /><span>{item.label}</span>
+              {section === item.id && <i aria-hidden="true" />}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-bottom"><span className="sidebar-dot" /> Gemeinsame Reiseplanung</div>
+      </aside>
 
       {section === 'auswahl' && (
         <PlanningScreen
