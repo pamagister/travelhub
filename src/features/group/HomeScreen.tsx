@@ -13,6 +13,7 @@ export interface HomeScreenProps {
   importGroup?(input: unknown): Promise<ImportGroupResult>;
   onOpenGroup(groupId: string): void;
   invalidLink?: boolean;
+  restoreAccount?(email: string, password: string): Promise<void>;
 }
 
 const IMPORT_FILE_ERROR = 'Datei konnte nicht gelesen werden. Bitte eine gültige TravelHub-JSON-Datei wählen.';
@@ -45,7 +46,7 @@ function Icon({ name }: { name: 'plus' | 'arrow' | 'upload' | 'users' | 'plane' 
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-export default function HomeScreen({ createGroup, importGroup, onOpenGroup, invalidLink = false }: HomeScreenProps) {
+export default function HomeScreen({ createGroup, importGroup, onOpenGroup, invalidLink = false, restoreAccount }: HomeScreenProps) {
   const [localGroups, setLocalGroups] = useState<LocalGroupRecord[]>(() => listLocalGroups());
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState('');
@@ -58,6 +59,10 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
   const [joinError, setJoinError] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [importBusy, setImportBusy] = useState(false);
+  const [restoreEmail, setRestoreEmail] = useState('');
+  const [restorePassword, setRestorePassword] = useState('');
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+  const [restoreBusy, setRestoreBusy] = useState(false);
 
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -98,6 +103,22 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
     registerLocalGroup(groupId);
     setLocalGroups(listLocalGroups());
     onOpenGroup(groupId);
+  };
+
+  const handleRestore = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!restoreAccount) return;
+    setRestoreError(null);
+    setRestoreBusy(true);
+    try {
+      await restoreAccount(restoreEmail, restorePassword);
+      setRestorePassword('');
+      setRestoreError('Zugang wiederhergestellt. Öffne jetzt die gewünschte Gruppe über ihren Einladungslink.');
+    } catch {
+      setRestoreError('Anmeldung fehlgeschlagen. Bitte prüfe E-Mail-Adresse und Passwort.');
+    } finally {
+      setRestoreBusy(false);
+    }
   };
 
   const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -178,6 +199,17 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
         {importGroup && <details className="utility-card">
           <summary><span className="utility-icon"><Icon name="upload" /></span><span><strong>Gruppe importieren</strong><small>Eine vorhandene TravelHub-Sicherung laden</small></span><span className="utility-chevron">+</span></summary>
           <div className="utility-content"><label htmlFor="import-file">TravelHub-JSON-Datei</label><input id="import-file" type="file" accept=".json,application/json" disabled={importBusy} onChange={(event) => void handleImportFile(event)} />{importError && <p className="error" role="alert">{importError}</p>}</div>
+        </details>}
+        {restoreAccount && <details className="utility-card">
+          <summary><span className="utility-icon"><Icon name="users" /></span><span><strong>Abgesicherten Zugang wiederherstellen</strong><small>Nach Gerätewechsel oder gelöschten Browserdaten</small></span><span className="utility-chevron">+</span></summary>
+          <form onSubmit={(event) => void handleRestore(event)}>
+            <label htmlFor="restore-email">E-Mail-Adresse</label>
+            <input id="restore-email" type="email" autoComplete="email" required value={restoreEmail} onChange={(event) => setRestoreEmail(event.target.value)} />
+            <label htmlFor="restore-password">Passwort</label>
+            <input id="restore-password" type="password" autoComplete="current-password" required value={restorePassword} onChange={(event) => setRestorePassword(event.target.value)} />
+            <button type="submit" disabled={restoreBusy}>{restoreBusy ? 'Anmeldung läuft …' : 'Anmelden'}</button>
+            {restoreError && <p role="status" aria-live="polite">{restoreError}</p>}
+          </form>
         </details>}
       </section>
 
