@@ -2,7 +2,7 @@
  * Home screen for creating, joining and reopening TravelHub groups.
  * Firebase access stays behind callbacks injected by App.tsx.
  */
-import { useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { parseGroupIdInput } from '../../data/groupId';
 import type { CreateGroupInput } from '../../data/models';
 import type { ImportGroupResult } from '../../data/exportImport';
@@ -13,7 +13,9 @@ export interface HomeScreenProps {
   importGroup?(input: unknown): Promise<ImportGroupResult>;
   onOpenGroup(groupId: string): void;
   invalidLink?: boolean;
-  restoreAccount?(email: string, password: string): Promise<void>;
+  restoreAccount?(email: string, password: string): Promise<string | void>;
+  /** Current Firebase UID, available even before joining a group. */
+  deviceId?: string | null;
 }
 
 const IMPORT_FILE_ERROR = 'Datei konnte nicht gelesen werden. Bitte eine gültige TravelHub-JSON-Datei wählen.';
@@ -46,8 +48,12 @@ function Icon({ name }: { name: 'plus' | 'arrow' | 'upload' | 'users' | 'plane' 
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-export default function HomeScreen({ createGroup, importGroup, onOpenGroup, invalidLink = false, restoreAccount }: HomeScreenProps) {
+export default function HomeScreen({ createGroup, importGroup, onOpenGroup, invalidLink = false, restoreAccount, deviceId = null }: HomeScreenProps) {
   const [localGroups, setLocalGroups] = useState<LocalGroupRecord[]>(() => listLocalGroups());
+  const [displayedDeviceId, setDisplayedDeviceId] = useState<string | null>(deviceId);
+  const [deviceIdCopyMessage, setDeviceIdCopyMessage] = useState<string | null>(null);
+
+  useEffect(() => setDisplayedDeviceId(deviceId), [deviceId]);
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState('');
   const [personen, setPersonen] = useState('4');
@@ -111,7 +117,8 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
     setRestoreError(null);
     setRestoreBusy(true);
     try {
-      await restoreAccount(restoreEmail, restorePassword);
+      const restoredDeviceId = await restoreAccount(restoreEmail, restorePassword);
+      if (typeof restoredDeviceId === 'string') setDisplayedDeviceId(restoredDeviceId);
       setRestorePassword('');
       setRestoreError('Zugang wiederhergestellt. Öffne jetzt die gewünschte Gruppe über ihren Einladungslink.');
     } catch {
@@ -203,6 +210,25 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
         {restoreAccount && <details className="utility-card">
           <summary><span className="utility-icon"><Icon name="users" /></span><span><strong>Abgesicherten Zugang wiederherstellen</strong><small>Nach Gerätewechsel oder gelöschten Browserdaten</small></span><span className="utility-chevron">+</span></summary>
           <form onSubmit={(event) => void handleRestore(event)}>
+            <div className="utility-content">
+              <strong>Deine Geräte-ID für den Gruppenadmin</strong>
+              <p>Du kannst diese ID bereits vor dem Gruppenbeitritt weitergeben. Der Admin kann sie Deiner bestehenden Mitgliedschaft zuordnen.</p>
+              {displayedDeviceId ? (
+                <>
+                  <code>{displayedDeviceId}</code>
+                  <button type="button" onClick={() => {
+                    if (!navigator.clipboard?.writeText) {
+                      setDeviceIdCopyMessage('Bitte kopiere die Geräte-ID manuell.');
+                      return;
+                    }
+                    void navigator.clipboard.writeText(displayedDeviceId)
+                      .then(() => setDeviceIdCopyMessage('Geräte-ID kopiert.'))
+                      .catch(() => setDeviceIdCopyMessage('Bitte kopiere die Geräte-ID manuell.'));
+                  }}>Geräte-ID kopieren</button>
+                </>
+              ) : <p>Geräte-ID wird vorbereitet …</p>}
+              {deviceIdCopyMessage && <small role="status">{deviceIdCopyMessage}</small>}
+            </div>
             <label htmlFor="restore-email">E-Mail-Adresse</label>
             <input id="restore-email" type="email" autoComplete="email" required value={restoreEmail} onChange={(event) => setRestoreEmail(event.target.value)} />
             <label htmlFor="restore-password">Passwort</label>

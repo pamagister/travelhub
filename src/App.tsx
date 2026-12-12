@@ -58,19 +58,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (route.kind !== 'group') {
-      setAuthUid(null);
-      setAuthError(null);
-      return;
-    }
     let active = true;
     void ensureAnonymousUser().then((user) => {
-      if (active) setAuthUid(user.uid);
+      if (active) {
+        setAuthUid(user.uid);
+        setAuthError(null);
+      }
     }).catch(() => {
       if (active) setAuthError('Die pseudonyme Anmeldung ist fehlgeschlagen. Bitte prüfe die Firebase-Authentifizierung.');
     });
     return () => { active = false; };
-  }, [route]);
+  }, []);
 
   const navigateToGroup = useCallback((groupId: string) => {
     window.location.hash = buildGroupHash(groupId);
@@ -144,7 +142,12 @@ export default function App() {
       <HomeScreen
         createGroup={handleCreateGroup}
         importGroup={handleImportGroup}
-        restoreAccount={async (email, password) => { await restoreAccount(email, password); }}
+        deviceId={authUid}
+        restoreAccount={async (email, password) => {
+          const user = await restoreAccount(email, password);
+          setAuthUid(user.uid);
+          return user.uid;
+        }}
         onOpenGroup={navigateToGroup}
         invalidLink={route.kind === 'invalid'}
       />
