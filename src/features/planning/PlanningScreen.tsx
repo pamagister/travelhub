@@ -224,7 +224,7 @@ function PlanningScreen({
 
       <NonFoodSection
         items={nonFoodItems}
-        values={selections.nonFood ?? {}}
+        values={effectiveNonFood}
         onValueChange={handleNonFoodCount}
       />
 
