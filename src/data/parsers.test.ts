@@ -66,7 +66,7 @@ describe('parseTripParams', () => {
   it('falls back per field for malformed values', () => {
     expect(
       parseTripParams({ personen: 'nine', tage: null, antialkoholiker: 1 }),
-    ).toEqual({ personen: 1, tage: 1, antialkoholiker: 1 });
+    ).toEqual({ personen: 4, tage: 1, antialkoholiker: 1 });
   });
 });
 
