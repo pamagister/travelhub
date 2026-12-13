@@ -36,3 +36,25 @@ export function sanitizeCount(value: number): number {
   }
   return Math.min(99, Math.max(0, Math.trunc(value)));
 }
+
+
+/** Round gram quantities for readable recipe ingredient lists. */
+export function formatIngredientAmount(amount: number, unit: string): string {
+  if (unit.toLowerCase() !== 'g') return formatNumber(amount);
+  if (!(amount > 0)) return '0';
+  if (amount >= 100) return formatNumber(Math.round(amount / 10) * 10, 0);
+  return formatNumber(Math.max(1, Math.round(amount)), 0);
+}
+
+/** Split numbered preparation steps into separate list items. */
+export function instructionSteps(instructions: string): string[] {
+  const matches = [...instructions.matchAll(/(?:^|\\s)(\\d+)\\.\\s+/g)];
+  if (matches.length === 0) return [instructions.trim()].filter(Boolean);
+  return matches.map((match, index) => {
+    const start = (match.index ?? 0) + match[0].length;
+    const end = index + 1 < matches.length
+      ? (matches[index + 1].index ?? instructions.length)
+      : instructions.length;
+    return instructions.slice(start, end).trim();
+  }).filter(Boolean);
+}
