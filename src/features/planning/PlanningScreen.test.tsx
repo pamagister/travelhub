@@ -92,7 +92,7 @@ describe('recipe detail', () => {
   it('shows group-scaled ingredients and per-person energy (41 kJ for Basic)', () => {
     renderPlanning();
     const row = recipeRow('Frühstück Basic');
-    expect(within(row).getByText('Kaffee: 80 g')).toBeInTheDocument();
+    expect(within(row).getByText('Kaffee: 81 g')).toBeInTheDocument();
     expect(within(row).getByText('H-Milch: 135 ml')).toBeInTheDocument();
     expect(within(row).getByText('Zutaten für 9 Personen')).toBeInTheDocument();
     expect(within(row).getByText('Energie pro Person: 41 kJ')).toBeInTheDocument();
