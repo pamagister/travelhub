@@ -1,0 +1,51 @@
+{
+  "aliases": {
+    "oliven, schwarze": { "foodId": "oliven" },
+    "oliven schwarz": { "foodId": "oliven" },
+    "paprikaschote(n), rote": { "foodId": "paprika" },
+    "paprikaschote(n), grüne": { "foodId": "paprika" },
+    "paprikaschote": { "foodId": "paprika" },
+    "schafskaese": { "foodId": "feta" },
+    "schafskäse": { "foodId": "feta" },
+    "salatgurke": { "foodId": "gurken" },
+    "salatgurken": { "foodId": "gurken" }
+  },
+  "synonyms": {
+    "salatgurke": "gurken",
+    "salatgurken": "gurken",
+    "paprikaschote": "paprika",
+    "paprikaschoten": "paprika",
+    "schafskaese": "feta",
+    "zitrone": "zitronen"
+  },
+  "pieceGrams": {
+    "zwiebeln": 150,
+    "tomaten": 120,
+    "karotten": 100,
+    "kartoffeln": 200,
+    "aepfel": 180,
+    "bananen": 120,
+    "birnen": 180,
+    "orangen": 200,
+    "knoblauch": 50
+  },
+  "tlGrams": {
+    "oregano": 1.0,
+    "paprikapulver": 2.3,
+    "chilipulver": 1.8,
+    "zimt": 2.0,
+    "kurkuma": 2.2
+  },
+  "defaultTlGrams": 1.0,
+  "containerGrams": {
+    "oliven": { "glas": 100, "dose": 200, "dosen": 200 }
+  },
+  "basisConsolidations": [
+    {
+      "foodId": "paprika",
+      "basis": "Stück",
+      "gramsPerBasis": 150,
+      "reason": "Chefkoch counts peppers per piece; 1 piece ~150 g. All recipes now use pieces."
+    }
+  ]
+}

@@ -627,11 +627,11 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 33.33333333,
-        "basis": "g",
+        "amountPerPerson": 0.22222222,
+        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
-        "unit": "g"
+        "unit": "Stück"
       },
       {
         "amountPerPerson": 33.33333333,
@@ -1025,11 +1025,11 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 40,
-        "basis": "g",
+        "amountPerPerson": 0.26666667,
+        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
-        "unit": "g"
+        "unit": "Stück"
       },
       {
         "amountPerPerson": 37.5,
@@ -1219,11 +1219,11 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 44.44444444,
-        "basis": "g",
+        "amountPerPerson": 0.2962963,
+        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
-        "unit": "g"
+        "unit": "Stück"
       },
       {
         "amountPerPerson": 0.2222222222,
@@ -1342,11 +1342,11 @@
         "unit": "Dosen"
       },
       {
-        "amountPerPerson": 33.33333333,
-        "basis": "g",
+        "amountPerPerson": 0.22222222,
+        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
-        "unit": "g"
+        "unit": "Stück"
       },
       {
         "amountPerPerson": 44.44444444,
@@ -1479,11 +1479,11 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 33.33333333,
-        "basis": "g",
+        "amountPerPerson": 0.22222222,
+        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
-        "unit": "g"
+        "unit": "Stück"
       },
       {
         "amountPerPerson": 5.555555556,
@@ -1711,11 +1711,11 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 33.33333333,
-        "basis": "g",
+        "amountPerPerson": 0.22222222,
+        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
-        "unit": "g"
+        "unit": "Stück"
       },
       {
         "amountPerPerson": 33.33333333,
@@ -1841,11 +1841,11 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 33.33333333,
-        "basis": "g",
+        "amountPerPerson": 0.22222222,
+        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
-        "unit": "g"
+        "unit": "Stück"
       },
       {
         "amountPerPerson": 2.222222222,
@@ -2172,11 +2172,11 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 50,
-        "basis": "g",
+        "amountPerPerson": 0.33333333,
+        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
-        "unit": "g"
+        "unit": "Stück"
       },
       {
         "amountPerPerson": 40,
@@ -2454,5 +2454,93 @@
     "instructions": null,
     "kind": "drink",
     "title": "Bloody Mary - als Shot: Mexikaner"
+  },
+  {
+    "basePersons": 4,
+    "countOnly": false,
+    "description": "Dieser Bauernsalat ist nicht nur ein Klassiker der griechischen Küche, sondern auch ein wahres Geschmackserlebnis.",
+    "id": "snack11",
+    "ingredients": [
+      {
+        "amountPerPerson": 0.25,
+        "basis": "Stück",
+        "foodId": "gurken",
+        "foodName": "Gurken",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 0.5,
+        "basis": "Stück",
+        "foodId": "paprika",
+        "foodName": "Paprika",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 125.0,
+        "basis": "g",
+        "foodId": "tomaten",
+        "foodName": "Tomaten",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 75.0,
+        "basis": "g",
+        "foodId": "zwiebeln",
+        "foodName": "Zwiebeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "basis": "g",
+        "foodId": "feta",
+        "foodName": "Feta",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.25,
+        "basis": "g",
+        "foodId": "oregano",
+        "foodName": "Oregano",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 25.0,
+        "basis": "g",
+        "foodId": "oliven",
+        "foodName": "Oliven",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 31.25,
+        "basis": "ml",
+        "foodId": "olivenoel",
+        "foodName": "Olivenöl",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": 0.25,
+        "basis": "Stück",
+        "foodId": "zitronen",
+        "foodName": "Zitronen",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 0.0,
+        "basis": "g",
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.0,
+        "basis": "g",
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Gurke waschen und ungeschält in dünne Scheiben oder Stücke schneiden. Paprika waschen, entkernen und in dünne Streifen schneiden. Tomaten waschen, putzen und achteln. Zwiebeln schälen und in feine Ringe schneiden. Schafskäse würfeln und mit Oregano bestreuen.\n2. Oliven abgießen und mit Gurke, Paprika, Tomaten, Zwiebeln und Schafskäse in eine Schüssel geben.\n3. Olivenöl, Zitronensaft, Salz und Pfeffer zu einem Dressing verrühren und über den Salat gießen. Umrühren.",
+    "kind": "snack",
+    "title": "Snack 11: Griechischer Bauernsalat"
   }
 ]

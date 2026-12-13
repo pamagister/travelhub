@@ -19,8 +19,8 @@ describe('CatalogRepository with the bundled seed', () => {
     const repo = CatalogRepository.loadBundled();
 
     expect(repo.foods).toHaveLength(984);
-    expect(repo.recipes).toHaveLength(35);
-    expect(repo.recipes.filter((recipe) => !recipe.countOnly)).toHaveLength(34);
+    expect(repo.recipes).toHaveLength(36);
+    expect(repo.recipes.filter((recipe) => !recipe.countOnly)).toHaveLength(35);
     expect(repo.recipes.filter((recipe) => recipe.countOnly)).toHaveLength(1);
     expect(repo.getRecipeById('restaurantbesuch')?.countOnly).toBe(true);
     expect(repo.shoppingItems).toHaveLength(150);
@@ -34,7 +34,7 @@ describe('CatalogRepository with the bundled seed', () => {
     const drinkRows = repo.recipes
       .filter((recipe) => recipe.kind === 'drink')
       .reduce((sum, recipe) => sum + recipe.ingredients.length, 0);
-    expect(recipeRows).toBe(271);
+    expect(recipeRows).toBe(282);
     expect(drinkRows).toBe(25);
   });
 

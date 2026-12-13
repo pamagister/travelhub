@@ -7080,14 +7080,14 @@
     "proteinPer100": 0.5
   },
   {
-    "basis": "g",
+    "basis": "Stück",
     "carbsPer100": 6.4,
     "fatPer100": 0.5,
     "fibrePer100": 3.6,
-    "gramsPerBasis": 1,
+    "gramsPerBasis": 150,
     "id": "paprika",
     "kcalPer100": 36.8,
-    "kjPerBasis": 153.9712,
+    "kjPerBasis": 23095.68,
     "name": "Paprika",
     "proteinPer100": 1.3
   },

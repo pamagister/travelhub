@@ -140,6 +140,23 @@
         620
       ],
       "type": "duplicateFoodRowRemoved"
+    },
+    {
+      "contexts": [
+        "recipe:snack11"
+      ],
+      "from": "g",
+      "name": "paprika",
+      "to": "Stück (150 g)",
+      "type": "basisConsolidation"
+    },
+    {
+      "contexts": [
+        "recipe:snack11",
+        "https://www.chefkoch.de/rezepte/262751102375096/Griechischer-Bauernsalat.html"
+      ],
+      "name": "Griechischer Bauernsalat",
+      "type": "chefkochImport"
     }
   ],
   "counts": {
@@ -148,9 +165,9 @@
     "drinkIngredientRows": 25,
     "foodRowsInSheet": 985,
     "foods": 984,
-    "recipeCards": 34,
-    "recipeIngredientRows": 271,
-    "recipesIncludingPseudoItem": 35,
+    "recipeCards": 35,
+    "recipeIngredientRows": 282,
+    "recipesIncludingPseudoItem": 36,
     "referencedNamesDistinct": 152,
     "referencedNamesMapped": 134,
     "referencedNamesNutritionLess": 18,

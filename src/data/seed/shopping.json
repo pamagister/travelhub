@@ -1073,15 +1073,15 @@
     "pricePerPack": 4
   },
   {
-    "basis": "g",
+    "basis": "Stück",
     "beverage": null,
     "category": "Gemüse",
     "foodId": "paprika",
     "id": "paprika",
     "name": "Paprika",
-    "packLabel": "kg",
+    "packLabel": "Stück a 150g",
     "packSize": null,
-    "pricePerPack": 3
+    "pricePerPack": 0.45
   },
   {
     "basis": "g",

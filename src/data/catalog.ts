@@ -173,11 +173,11 @@ export interface CatalogData {
 /** Expected seed shape, frozen for v1. */
 export const EXPECTED_COUNTS = {
   foods: 984,
-  recipeCards: 34,
-  recipesIncludingPseudoItem: 35,
+  recipeCards: 35,
+  recipesIncludingPseudoItem: 36,
   shoppingItems: 150,
   beverageLines: 24,
-  recipeIngredientRows: 271,
+  recipeIngredientRows: 282,
   drinkIngredientRows: 25,
 } as const;
 
