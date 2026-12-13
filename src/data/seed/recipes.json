@@ -271,7 +271,7 @@
         "unit": "ml"
       },
       {
-        "amountPerPerson": 62.5,
+        "amountPerPerson": 80,
         "basis": "g",
         "foodId": "mehl",
         "foodName": "Mehl",
@@ -321,7 +321,7 @@
       }
     ],
     "instructions": null,
-    "kind": "breakfast-addon",
+    "kind": "breakfast-main",
     "title": "Frühstück Spezial: Pfannkuchen"
   },
   {
