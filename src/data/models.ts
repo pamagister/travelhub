@@ -40,6 +40,7 @@ export const LIMITS = {
   expenseCategoryMaxLength: 50,
   expenseDescriptionMaxLength: 100,
   expenseNameMaxLength: 50,
+  costFactor: { min: 0, max: 10 },
 } as const;
 
 /** `groups/{groupId}/info/` (§8). */
@@ -128,6 +129,8 @@ export function buildPlan(params: TripParams, selections: PlanSelections): Plan 
 export interface Member {
   displayName?: string;
   joinedAt: number;
+  /** Relative share weight for future expense bookings; missing means 1. */
+  costFactor?: number;
   isAlias?: boolean;
 }
 

@@ -55,9 +55,12 @@
             "$other": {
               ".validate": false
             },
-            ".write": "auth != null && (root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val() === $memberId || root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true)",
+            ".write": "auth != null && (root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true || (root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val() === $memberId && newData.child('costFactor').val() === data.child('costFactor').val()))",
             "isAlias": {
               ".validate": "newData.isBoolean() && newData.val() === true"
+            },
+            "costFactor": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
             }
           }
         },

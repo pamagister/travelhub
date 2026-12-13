@@ -20,6 +20,7 @@ import {
   settlementLogEntry,
   sharesSumToTotal,
   splitEqually,
+  splitByWeights,
   summarizeByCategory,
   summarizeByDay,
   summarizeByPerson,
@@ -137,6 +138,19 @@ describe('splitEqually', () => {
     expect(() => splitEqually(100, ['a', 'a'])).toThrow(RangeError);
     expect(() => splitEqually(-1, ['a'])).toThrow(RangeError);
     expect(() => splitEqually(10.5, ['a'])).toThrow(RangeError);
+  });
+});
+
+describe('splitByWeights', () => {
+  it('allocates weighted shares exactly and deterministically', () => {
+    expect(splitByWeights(1000, ['adult', 'child'], { adult: 1, child: 0.5 })).toEqual({ adult: 667, child: 333 });
+    expect(splitByWeights(1000, ['a', 'b', 'c'], { a: 1, b: 0.5, c: 0 })).toEqual({ a: 667, b: 333, c: 0 });
+    expect(splitByWeights(1, ['a', 'b'], { a: 1, b: 1 })).toEqual({ a: 1, b: 0 });
+  });
+  it('rejects invalid and all-zero weights', () => {
+    expect(() => splitByWeights(100, ['a'], { a: 0 })).toThrow(RangeError);
+    expect(() => splitByWeights(100, ['a'], { a: -1 })).toThrow(RangeError);
+    expect(() => splitByWeights(100, ['a'], { a: Number.NaN })).toThrow(RangeError);
   });
 });
 

@@ -153,6 +153,8 @@ export interface MembersRepository {
   ): Promise<void>;
   /** Alias expressing intent at display-name edit call sites. */
   setDisplayName(memberId: string, displayName: string | null): Promise<void>;
+  /** Admin-only cost weight for future expense splits; 1 is the default. */
+  setCostFactor(memberId: string, costFactor: number): Promise<void>;
   /** Register a new UID mapping without overwriting an established identity. */
   registerIdentity(uid: string, memberId: string): Promise<void>;
   findMemberId(uid: string): Promise<string | null>;

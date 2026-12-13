@@ -782,6 +782,12 @@ export class RtdbMembersRepository implements MembersRepository {
     await this.upsertMember(memberId, displayName);
   }
 
+  async setCostFactor(memberId: string, costFactor: number): Promise<void> {
+    if (!Number.isFinite(costFactor) || costFactor < LIMITS.costFactor.min || costFactor > LIMITS.costFactor.max) throw new RangeError('Cost factor must be between 0 and 10');
+    if (!parseMember(await this.db.once(memberPath(this.groupId, memberId)))) throw new Error('Cannot update a missing member');
+    await this.db.set(`${memberPath(this.groupId, memberId)}/costFactor`, Math.round(costFactor * 10) / 10);
+  }
+
   private identityPath(uid: string): string {
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) throw new TypeError('Invalid Firebase UID');
     return `groups/${this.groupId}/uidMembers/${uid}`;

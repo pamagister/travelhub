@@ -32,6 +32,7 @@ interface StubRepos {
     subscribeMembers: GroupRepositories['members']['subscribeMembers'];
     upsertMember: ReturnType<typeof vi.fn>;
     setDisplayName: ReturnType<typeof vi.fn>;
+    setCostFactor: ReturnType<typeof vi.fn>;
     deleteMember: ReturnType<typeof vi.fn>;
     findMemberId: ReturnType<typeof vi.fn>;
     registerIdentity: ReturnType<typeof vi.fn>;
@@ -89,6 +90,7 @@ function stubRepos(options: {
     },
     upsertMember: vi.fn(async () => {}),
     setDisplayName: vi.fn(async () => {}),
+    setCostFactor: vi.fn(async () => {}),
     deleteMember: vi.fn(async () => {}),
     findMemberId: vi.fn(async () => null),
     registerIdentity: vi.fn(async () => {}),

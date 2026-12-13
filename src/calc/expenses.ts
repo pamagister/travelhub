@@ -170,6 +170,24 @@ export function splitEqually(
 }
 
 /** True when the shares of a booking exactly cover its total. */
+/** Weighted cent-exact split using the largest-remainder method. */
+export function splitByWeights(amountCents: number, participantIds: readonly string[], weights: Readonly<Record<string, number>>): Record<string, number> {
+  if (!Number.isInteger(amountCents) || amountCents < 0) throw new RangeError('Invalid amount');
+  if (!participantIds.length || new Set(participantIds).size !== participantIds.length || participantIds.some((id) => !id)) throw new RangeError('Participants must be unique non-empty IDs');
+  const entries = participantIds.map((id, index) => {
+    const weight = weights[id] ?? 1;
+    if (!Number.isFinite(weight) || weight < 0) throw new RangeError(`Invalid weight for ${id}`);
+    return { id, index, weight, cents: 0, remainder: 0 };
+  });
+  const totalWeight = entries.reduce((sum, entry) => sum + entry.weight, 0);
+  if (!(totalWeight > 0) || !Number.isFinite(totalWeight)) throw new RangeError('At least one positive cost factor is required');
+  let allocated = 0;
+  for (const entry of entries) { const exact = amountCents * entry.weight / totalWeight; entry.cents = Math.floor(exact); entry.remainder = exact - entry.cents; allocated += entry.cents; }
+  const order = [...entries].sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+  for (let i = 0; i < amountCents - allocated; i += 1) order[i]!.cents += 1;
+  return Object.fromEntries(entries.map(({ id, cents }) => [id, cents]));
+}
+
 export function sharesSumToTotal(expense: Pick<Expense, 'amountCents' | 'shares'>): boolean {
   let sum = 0;
   for (const cents of Object.values(expense.shares)) {

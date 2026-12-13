@@ -24,7 +24,7 @@ import {
   formatTimestampDE,
   parseEuroToCents,
   settlementLogEntry,
-  splitEqually,
+  splitByWeights,
   summarizeByCategory,
   summarizeByDay,
   summarizeByPerson,
@@ -312,13 +312,13 @@ export default function ExpensesScreen({
     return [...new Set(merged)];
   }, [expenseList]);
 
+  const selectedWeights = useMemo(() => Object.fromEntries(orderedSelectedIds.map((id) => [id, members[id]?.costFactor ?? 1])), [orderedSelectedIds, members]);
+  const hasPositiveSelectedWeight = orderedSelectedIds.some((id) => (selectedWeights[id] ?? 1) > 0);
   const previewShares = useMemo(() => {
     const amountCents = parseEuroToCents(amountText);
-    if (amountCents === null || amountCents <= 0 || orderedSelectedIds.length === 0) {
-      return null;
-    }
-    return splitEqually(amountCents, orderedSelectedIds);
-  }, [amountText, orderedSelectedIds]);
+    if (amountCents === null || amountCents <= 0 || orderedSelectedIds.length === 0 || !hasPositiveSelectedWeight) return null;
+    return splitByWeights(amountCents, orderedSelectedIds, selectedWeights);
+  }, [amountText, orderedSelectedIds, selectedWeights, hasPositiveSelectedWeight]);
 
   const resetForm = (): void => {
     setEditingId(null);
@@ -352,7 +352,8 @@ export default function ExpensesScreen({
       );
       return;
     }
-    const shares = splitEqually(amountCents, orderedSelectedIds);
+    if (!hasPositiveSelectedWeight) { setFormError('Mindestens eine teilnehmende Person benötigt einen Kostenfaktor größer als 0.'); return; }
+    const shares = splitByWeights(amountCents, orderedSelectedIds, selectedWeights);
     const names: Record<string, string> = {};
     for (const personId of new Set([effectivePayerId, ...orderedSelectedIds])) {
       names[personId] = resolveLabel(personId);
@@ -678,14 +679,14 @@ export default function ExpensesScreen({
                   }
                   disabled={saving}
                 />
-                <span>{resolveLabel(personId)}</span>
+                <span>{resolveLabel(personId)}{(members[personId]?.costFactor ?? 1) !== 1 ? ` · Faktor ${String(members[personId]?.costFactor ?? 1).replace('.', ',')}` : ''}</span>
               </label>
             ))}
           </fieldset>
 
           {previewShares !== null && (
             <p aria-live="polite">
-              Aufteilung zu gleichen Teilen:{' '}
+              Gewichtete Aufteilung:{' '}
               {Object.entries(previewShares)
                 .map(([personId, cents]) => `${resolveLabel(personId)} ${formatCents(cents)}`)
                 .join(' · ')}

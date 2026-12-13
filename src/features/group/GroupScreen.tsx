@@ -624,36 +624,33 @@ export default function GroupScreen({
             {memberEntries.map(([memberIdKey, member]) => {
               const memberLabel = member.displayName || 'Ohne Namen';
               return (
-              <li key={memberIdKey}>
-                <span className="member-info">
-                  {memberLabel}
-                  {memberIdKey === memberId ? ' (du)' : ''}
-                  {member.isAlias ? ' · Gast' : ''}
-                  {admins[memberIdKey] ? ' · Admin' : ''}
-                  {member.joinedAt > 0 && (
-                    <> · beigetreten am {new Date(member.joinedAt).toLocaleDateString('de-DE')}</>
-                  )}
-                </span>
-                {isAdmin && memberIdKey !== memberId && (
-                  <span className="member-actions">
-                    <button type="button" onClick={() => void runSave(() => repositories.members.setAdmin(memberIdKey, !admins[memberIdKey]))}>
-                      {admins[memberIdKey] ? 'Admin entfernen' : 'Zum Admin machen'}
-                    </button>
-                    <button
-                      type="button"
-                      className="member-delete-button"
-                      aria-label={`${memberLabel} löschen`}
-                      title={`${memberLabel} löschen`}
-                      onClick={() => {
-                        setMemberDeleteId(memberIdKey);
-                        setMemberDeleteStage(1);
-                        setMemberDeleteName('');
-                      }}
-                    >
-                      <TrashIcon />
-                    </button>
-                  </span>
-                )}
+              <li key={memberIdKey} className="member-row">
+                <details className="member-details">
+                  <summary className="member-info">
+                    <span>{memberLabel}{memberIdKey === memberId ? ' (du)' : ''}</span>
+                    <span className="member-badges">{member.isAlias ? 'Gast · ' : ''}{admins[memberIdKey] ? 'Admin · ' : ''}Faktor {String(member.costFactor ?? 1).replace('.', ',')}</span>
+                  </summary>
+                  <div className="member-details-content">
+                    {member.joinedAt > 0 && <p>Beigetreten am {new Date(member.joinedAt).toLocaleDateString('de-DE')}</p>}
+                    <div className="member-factor-control">
+                      <label htmlFor={`member-factor-${memberIdKey}`}>Kostenfaktor</label>
+                      {isAdmin ? <input id={`member-factor-${memberIdKey}`} type="number" inputMode="decimal" min={0} max={10} step={0.1}
+                        key={`member-factor-${memberIdKey}-${member.costFactor ?? 1}-${resetNonce}`} defaultValue={member.costFactor ?? 1}
+                        onBlur={(event) => {
+                          const value = event.currentTarget.valueAsNumber;
+                          if (!Number.isFinite(value) || value < 0 || value > 10) { event.currentTarget.value = String(member.costFactor ?? 1); return; }
+                          const normalized = Math.round(value * 10) / 10;
+                          if (normalized !== (member.costFactor ?? 1)) void runSave(() => repositories.members.setCostFactor(memberIdKey, normalized));
+                        }} /> : <span>{String(member.costFactor ?? 1).replace('.', ',')}</span>}
+                      <span className="muted">(0 = kostenfrei, 1 = voller Anteil)</span>
+                    </div>
+                    {isAdmin && memberIdKey !== memberId && <span className="member-actions">
+                      <button type="button" onClick={() => void runSave(() => repositories.members.setAdmin(memberIdKey, !admins[memberIdKey]))}>{admins[memberIdKey] ? 'Admin entfernen' : 'Zum Admin machen'}</button>
+                      <button type="button" className="member-delete-button" aria-label={`${memberLabel} löschen`} title={`${memberLabel} löschen`}
+                        onClick={() => { setMemberDeleteId(memberIdKey); setMemberDeleteStage(1); setMemberDeleteName(''); }}><TrashIcon /></button>
+                    </span>}
+                  </div>
+                </details>
               </li>
               );
             })}
