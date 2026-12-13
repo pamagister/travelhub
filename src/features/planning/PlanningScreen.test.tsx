@@ -100,11 +100,11 @@ describe('recipe detail', () => {
     expect(within(row).getByText('Energie pro Person: 41 kJ')).toBeInTheDocument();
   });
 
-  it('marks energy approximate when nutrition is missing (Abendessen 4)', () => {
+  it('marks energy approximate when nutrition is missing (Abendessen 11)', () => {
     renderPlanning();
-    const row = recipeRow('Abendessen 4');
-    expect(within(row).getByText('Kreuzkümmel: 10 g')).toBeInTheDocument();
-    expect(within(row).getByText(/Energie pro Person: ca\. 3\.570 kJ/)).toBeInTheDocument();
+    const row = recipeRow('Abendessen 11');
+    expect(within(row).getByText('Muskat: 11 g')).toBeInTheDocument();
+    expect(within(row).getByText(/Energie pro Person: ca\. 3\.883 kJ/)).toBeInTheDocument();
     expect(within(row).getByText(/ungefähre Angabe/)).toBeInTheDocument();
   });
 

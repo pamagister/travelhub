@@ -157,6 +157,25 @@
       ],
       "name": "Griechischer Bauernsalat",
       "type": "chefkochImport"
+    },
+    {
+      "contexts": [
+        "recipe:snack1",
+        "recipe:snack2",
+        "recipe:snack3",
+        "recipe:snack4",
+        "recipe:snack5",
+        "recipe:snack7",
+        "recipe:abend3",
+        "recipe:abend4",
+        "recipe:abend5",
+        "recipe:abend6",
+        "recipe:abend7",
+        "recipe:abend8",
+        "recipe:abend9"
+      ],
+      "name": "Join the Crew Kochbuch — Mengen für 8 Personen (base 9 → 8)",
+      "type": "jtcBase8Consolidation"
     }
   ],
   "counts": {
@@ -166,7 +185,7 @@
     "foodRowsInSheet": 985,
     "foods": 984,
     "recipeCards": 35,
-    "recipeIngredientRows": 282,
+    "recipeIngredientRows": 278,
     "recipesIncludingPseudoItem": 36,
     "referencedNamesDistinct": 152,
     "referencedNamesMapped": 134,

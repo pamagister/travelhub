@@ -34,7 +34,7 @@ describe('CatalogRepository with the bundled seed', () => {
     const drinkRows = repo.recipes
       .filter((recipe) => recipe.kind === 'drink')
       .reduce((sum, recipe) => sum + recipe.ingredients.length, 0);
-    expect(recipeRows).toBe(282);
+    expect(recipeRows).toBe(278);
     expect(drinkRows).toBe(25);
   });
 

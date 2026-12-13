@@ -177,7 +177,7 @@ export const EXPECTED_COUNTS = {
   recipesIncludingPseudoItem: 36,
   shoppingItems: 150,
   beverageLines: 24,
-  recipeIngredientRows: 282,
+  recipeIngredientRows: 278,
   drinkIngredientRows: 25,
 } as const;
 
