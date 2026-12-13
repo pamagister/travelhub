@@ -1,5 +1,5 @@
 /**
- * Bordkasse (shared cash) screen: book expenses split equally among
+ * Gruppenkasse (shared cash) screen: book expenses split equally among
  * the checked participants, see balances and suggested transfers
  * (simplified or pairwise), record compensation payments, evaluate
  * totals by category/day/person, and read the append-only booking
@@ -570,10 +570,10 @@ export default function ExpensesScreen({
   const noMembers = formPersonIds.length === 0;
 
   return (
-    <div className="bordkasse">
-      <section className="panel" aria-labelledby="bordkasse-heading">
-        <h2 id="bordkasse-heading">Bordkasse</h2>
-        <p>Die ganze Crew sieht dieselbe Kasse. Beträge in Euro.</p>
+    <div className="gruppenkasse">
+      <section className="panel" aria-labelledby="gruppenkasse-heading">
+        <h2 id="gruppenkasse-heading">Gruppenkasse</h2>
+        <p>Die ganze Gruppe sieht dieselbe Kasse. Beträge in Euro.</p>
         {expenseList.length > 0 && (
           <p>
             <strong>Gesamt ausgegeben: {formatCents(totalCents)}</strong> in{' '}
@@ -640,7 +640,7 @@ export default function ExpensesScreen({
             type="text"
             autoComplete="off"
             maxLength={100}
-            placeholder="z. B. Diesel bunkern"
+            placeholder="z. B. Einkauf fürs Abendessen"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             disabled={saving || noMembers}

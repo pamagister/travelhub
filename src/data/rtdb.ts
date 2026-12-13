@@ -15,7 +15,7 @@
  *
  * Two deliberate multi-location exceptions, both one atomic
  * `update()` at the group root: member deletion (no dangling
- * references, see `deleteMember`) and every Bordkasse money mutation
+ * references, see `deleteMember`) and every Gruppenkasse money mutation
  * (expense/settlement record + its append-only booking-log entry in
  * the same update, so money and audit trail can never diverge).
  */
@@ -158,7 +158,7 @@ function sanitizeDisplayName(name: string): string | null {
 }
 
 /* ------------------------------------------------------------------ */
-/* Bordkasse sanitizers: refuse to write money records that break    */
+/* Gruppenkasse sanitizers: refuse to write money records that break    */
 /* the invariants the parsers and rules rely on. Throwing here is    */
 /* deliberate — a silently "repaired" amount would falsify balances. */
 /* ------------------------------------------------------------------ */

@@ -1,5 +1,5 @@
 /**
- * Money-safety tests for the Bordkasse calc layer (pure functions):
+ * Money-safety tests for the Gruppenkasse calc layer (pure functions):
  * cent-exact splitting for every amount/participant count, zero-sum
  * balances, transfers that really settle everyone, pairwise netting,
  * and strict German amount parsing that never rounds silently.

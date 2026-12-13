@@ -300,7 +300,7 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
     }
   });
 
-  it('keeps Bordkasse records + booking log and alias flags; drops corrupt expenses', () => {
+  it('keeps Gruppenkasse records + booking log and alias flags; drops corrupt expenses', () => {
     const expense = {
       amountCents: 2450,
       category: 'Einkauf',

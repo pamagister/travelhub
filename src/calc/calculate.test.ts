@@ -136,6 +136,10 @@ describe('aggregation', () => {
       catalog,
     );
     expect(result.lines[0]?.totalBasis).toBeCloseTo(800); // (50 + 30) * 10
+    expect(result.lines[0]?.sources).toEqual([
+      { sourceId: 'main1', kind: 'recipe', label: 'main1', count: 1, amountBasis: 500 },
+      { sourceId: 'snack1', kind: 'recipe', label: 'snack1', count: 1, amountBasis: 300 },
+    ]);
   });
 
   it('uses drinkers (personen - antialkoholiker) for drinks', () => {

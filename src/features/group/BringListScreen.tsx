@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { BringItem, Member } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import ValueStepper from '../planning/ValueStepper';
+import TrashIcon from '../../components/TrashIcon';
 
 interface Props {
   repositories: GroupRepositories;
@@ -101,7 +102,7 @@ export default function BringListScreen({ repositories, members, memberId, onWri
             aria-label={`${item.name} ausblenden`}
             title="Eintrag ausblenden"
             onClick={() => void repositories.bringItems.setBringItemActive(item.id, false).catch(onWriteError)}
-          >🗑</button>
+          ><TrashIcon /></button>
         </div>
         <div className="bring-item-assignments">
           <ValueStepper

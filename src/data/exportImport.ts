@@ -175,7 +175,7 @@ export function validateGroupExportEnvelope(
   };
 }
 
-/** RTDB-shaped Bordkasse records (the parser's `id` is the key). */
+/** RTDB-shaped Gruppenkasse records (the parser's `id` is the key). */
 function expenseToRecord(expense: Expense): Record<string, unknown> {
   const record: Record<string, unknown> = {
     amountCents: expense.amountCents,
@@ -295,7 +295,7 @@ export function sanitizeGroupSubtree(
         record.displayName = member.displayName;
       }
       if (member.isAlias === true) {
-        // Aliases matter for the Bordkasse (guests/children without a
+        // Aliases matter for the Gruppenkasse (guests/children without a
         // device); dropping the flag on import would silently turn
         // them into regular app members.
         record.isAlias = true;
@@ -361,7 +361,7 @@ export function sanitizeGroupSubtree(
     result.shoppingOverrides = overrideRecords;
   }
 
-  // Bordkasse: money records and their audit log must survive the
+  // Gruppenkasse: money records and their audit log must survive the
   // export/import round-trip byte-for-byte (semantically) — balances
   // after an import have to match balances before the export. The
   // strict parsers drop corrupt records, so an import can never

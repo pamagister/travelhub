@@ -34,6 +34,7 @@ function line(partial: Partial<ShoppingLine>): ShoppingLine {
     lineKjExDrinks: 4000,
     weightKg: 0.4,
     vorcrewQty: 0,
+    sources: [],
     ...partial,
   };
 }

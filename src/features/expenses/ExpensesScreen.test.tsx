@@ -1,5 +1,5 @@
 /**
- * Bordkasse screen tests against a fake ExpensesRepository that
+ * Gruppenkasse screen tests against a fake ExpensesRepository that
  * mimics RTDB subscriptions (immediate callback + notify on write).
  * The money assertions check the exact records handed to the
  * repository — including the audit/log fields — not just the DOM.
@@ -142,7 +142,7 @@ afterEach(() => {
 describe('ExpensesScreen booking', () => {
   it('renders the empty cash desk with all panels', () => {
     renderScreen();
-    expect(screen.getByRole('heading', { name: 'Bordkasse' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Gruppenkasse' })).toBeTruthy();
     expect(screen.getByText('Noch keine Ausgaben gebucht.')).toBeTruthy();
     expect(screen.getByText('Alle Salden sind ausgeglichen.')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Buchungslog' })).toBeTruthy();

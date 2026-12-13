@@ -262,7 +262,7 @@ describe('GroupScreen', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Mitglied löschen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ron löschen' }));
     expect(screen.getByText(/Mitglied wirklich löschen\?/)).toBeInTheDocument();
     expect(members.deleteMember).not.toHaveBeenCalled();
 
@@ -338,9 +338,9 @@ describe('GroupScreen', () => {
       screen.queryByRole('heading', { name: 'Frühstück' }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Bordkasse' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Gruppenkasse' }));
     expect(
-      screen.getByRole('heading', { name: 'Bordkasse' }),
+      screen.getByRole('heading', { name: 'Gruppenkasse' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Buchungslog' }),

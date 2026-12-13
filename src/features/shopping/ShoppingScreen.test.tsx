@@ -382,6 +382,18 @@ describe('overrides (P5-W03, D9)', () => {
     expect(screen.getByLabelText('Bergkäse Vorcrew (g)')).toBeInTheDocument();
   });
 
+  it('expanded options show which recipe needs how much of the item', () => {
+    renderShopping();
+    // Sources stay hidden while collapsed.
+    expect(screen.queryByText('Benötigt für:')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Optionen für Bergkäse anzeigen' }));
+    expect(screen.getByText('Benötigt für:')).toBeInTheDocument();
+    // Synthetic recipe ×2: 100 g per person × 2 personen × 2 = 400 g.
+    expect(screen.getByText('Synthetisch ×2')).toBeInTheDocument();
+    expect(screen.getByText('400 g', { selector: '.line-source-amount' })).toBeInTheDocument();
+  });
+
   it('Vorcrew reduces the pack count and clearing writes 0', async () => {
     const fake = renderShopping();
     expect(screen.getByText('2× Pack 200g')).toBeInTheDocument();

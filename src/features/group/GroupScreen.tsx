@@ -57,6 +57,7 @@ import BringListScreen from './BringListScreen';
 import ExpensesScreen from '../expenses/ExpensesScreen';
 import RecipeInstructionsScreen from '../planning/RecipeInstructionsScreen';
 import AccountSecurityPanel from './AccountSecurityPanel';
+import TrashIcon from '../../components/TrashIcon';
 import { buildGroupLink } from './routing';
 
 export interface GroupScreenProps {
@@ -98,7 +99,7 @@ const GROUP_SECTIONS: readonly { id: GroupSection; label: string; icon: string }
   { id: 'auswahl', label: 'Einkaufsplanung', icon: 'calendar' },
   { id: 'einkaufsliste', label: 'Einkaufsliste', icon: 'shopping' },
   { id: 'mitbringen', label: 'Wer bringt was?', icon: 'bring' },
-  { id: 'kasse', label: 'Bordkasse', icon: 'wallet' },
+  { id: 'kasse', label: 'Gruppenkasse', icon: 'wallet' },
   { id: 'anleitungen', label: 'Rezept-Anleitungen', icon: 'book' },
   { id: 'einstellungen', label: 'Einstellungen', icon: 'settings' },
 ];
@@ -620,37 +621,42 @@ export default function GroupScreen({
           <p>Noch keine Mitglieder.</p>
         ) : (
           <ul className="member-list">
-            {memberEntries.map(([memberIdKey, member]) => (
+            {memberEntries.map(([memberIdKey, member]) => {
+              const memberLabel = member.displayName || 'Ohne Namen';
+              return (
               <li key={memberIdKey}>
-                <span>
-                  {member.displayName || 'Ohne Namen'}
+                <span className="member-info">
+                  {memberLabel}
                   {memberIdKey === memberId ? ' (du)' : ''}
                   {member.isAlias ? ' · Gast' : ''}
                   {admins[memberIdKey] ? ' · Admin' : ''}
+                  {member.joinedAt > 0 && (
+                    <> · beigetreten am {new Date(member.joinedAt).toLocaleDateString('de-DE')}</>
+                  )}
                 </span>
-                {member.joinedAt > 0 && (
-                  <span>
-                    {' '}
-                    · beigetreten am{' '}
-                    {new Date(member.joinedAt).toLocaleDateString('de-DE')}
-                  </span>
-                )}
                 {isAdmin && memberIdKey !== memberId && (
-                  <>
+                  <span className="member-actions">
                     <button type="button" onClick={() => void runSave(() => repositories.members.setAdmin(memberIdKey, !admins[memberIdKey]))}>
                       {admins[memberIdKey] ? 'Admin entfernen' : 'Zum Admin machen'}
                     </button>
-                    <button type="button" className="danger-action" onClick={() => {
-                      setMemberDeleteId(memberIdKey);
-                      setMemberDeleteStage(1);
-                      setMemberDeleteName('');
-                    }}>
-                      Mitglied löschen
+                    <button
+                      type="button"
+                      className="member-delete-button"
+                      aria-label={`${memberLabel} löschen`}
+                      title={`${memberLabel} löschen`}
+                      onClick={() => {
+                        setMemberDeleteId(memberIdKey);
+                        setMemberDeleteStage(1);
+                        setMemberDeleteName('');
+                      }}
+                    >
+                      <TrashIcon />
                     </button>
-                  </>
+                  </span>
                 )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
         {isAdmin && memberDeleteId && pendingDeleteMember && (

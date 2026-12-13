@@ -179,7 +179,7 @@ export interface ShoppingOverride {
 export type ShoppingOverrides = Record<string, ShoppingOverride>;
 
 /**
- * One shared-cash booking (`groups/{groupId}/expenses/{expenseId}`, Bordkasse).
+ * One shared-cash booking (`groups/{groupId}/expenses/{expenseId}`, Gruppenkasse).
  *
  * Money is integer cents only — never floats. `shares` maps every
  * participating member ID to their exact cent share (including a possible

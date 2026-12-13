@@ -1,5 +1,5 @@
 /**
- * Pure shared-cash (Bordkasse) calculations — no React, no Firebase.
+ * Pure shared-cash (Gruppenkasse) calculations — no React, no Firebase.
  *
  * Money rules enforced here (single source of truth for every layer):
  * - All amounts are integer euro cents. Floats never enter balances.

@@ -311,7 +311,7 @@ export function parseShoppingOverrides(value: unknown): ShoppingOverrides {
 }
 
 /* ------------------------------------------------------------------ */
-/* Bordkasse parsers (expenses / settlements / bookingLog)             */
+/* Gruppenkasse parsers (expenses / settlements / bookingLog)             */
 /*                                                                     */
 /* Money records are stricter than the rest of the app: a record     */
 /* that breaks an invariant (non-integer cents, shares not summing   */

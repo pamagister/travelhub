@@ -228,7 +228,7 @@ export interface ShoppingOverridesRepository {
 }
 
 /**
- * Shared cash (Bordkasse): expenses, compensation settlements and the
+ * Shared cash (Gruppenkasse): expenses, compensation settlements and the
  * append-only booking log. Every money mutation writes its record
  * AND its log entry in ONE atomic multi-path update at the group
  * root, so a booking can never exist without its audit entry (or

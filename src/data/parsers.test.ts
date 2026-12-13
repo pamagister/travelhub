@@ -233,7 +233,7 @@ describe('manual items / shopping state / overrides parsers', () => {
   });
 });
 
-describe('Bordkasse parsers', () => {
+describe('Gruppenkasse parsers', () => {
   const validExpense = {
     amountCents: 2450,
     category: 'Einkauf',

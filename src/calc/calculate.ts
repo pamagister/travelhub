@@ -31,6 +31,7 @@ import type {
   CheckValues,
   PlanInput,
   ShoppingLine,
+  ShoppingLineSource,
   ShoppingOverrides,
   TripTotals,
 } from './types';
@@ -140,13 +141,16 @@ export function calculateTrip(
   }
 
   const totalsByItemId = new Map<string, BasisTotals>();
+  const sourcesByItemId = new Map<string, Map<string, ShoppingLineSource>>();
   for (const item of catalog.shopping) {
     totalsByItemId.set(item.id, { total: 0, drinkTotal: 0 });
+    sourcesByItemId.set(item.id, new Map());
   }
   const addContribution = (
     itemId: string,
     amount: number,
     isDrink: boolean,
+    source?: Omit<ShoppingLineSource, 'amountBasis'>,
   ): void => {
     if (!(amount > 0)) {
       return;
@@ -158,6 +162,16 @@ export function calculateTrip(
     entry.total += amount;
     if (isDrink) {
       entry.drinkTotal += amount;
+    }
+    if (source) {
+      const bySource = sourcesByItemId.get(itemId);
+      const key = `${source.kind}:${source.sourceId}`;
+      const existing = bySource?.get(key);
+      if (existing) {
+        existing.amountBasis += amount;
+      } else {
+        bySource?.set(key, { ...source, amountBasis: amount });
+      }
     }
   };
 
@@ -200,7 +214,12 @@ export function calculateTrip(
       const amount = isDrink
         ? nonNegative(ingredient.amountPerDrinker) * drinkers * count
         : nonNegative(ingredient.amountPerPerson) * personen * count;
-      addContribution(item.id, amount, isDrink);
+      addContribution(item.id, amount, isDrink, {
+        sourceId: recipe.id,
+        kind: 'recipe',
+        label: recipe.title,
+        count,
+      });
     }
   }
 
@@ -230,7 +249,12 @@ export function calculateTrip(
         amount = value * (beverage.gramsPerUnit ?? 1);
         break;
     }
-    addContribution(item.id, amount, false);
+    addContribution(item.id, amount, false, {
+      sourceId: item.id,
+      kind: 'beverage',
+      label: null,
+      count: value,
+    });
   }
 
   // --- Non-Food contributions (DRAFT bucket, #11) ---------------------------
@@ -242,7 +266,13 @@ export function calculateTrip(
     if (item.category !== 'Non-Food') {
       continue;
     }
-    addContribution(item.id, nonNegative(nonFoodValues[item.id]), false);
+    const value = nonNegative(nonFoodValues[item.id]);
+    addContribution(item.id, value, false, {
+      sourceId: item.id,
+      kind: 'nonFood',
+      label: null,
+      count: value,
+    });
   }
 
   // --- Water check value ----------------------------------------------------
@@ -327,6 +357,9 @@ export function calculateTrip(
       lineKjExDrinks: lineKj - drinkKj,
       weightKg,
       vorcrewQty,
+      sources: [...(sourcesByItemId.get(item.id)?.values() ?? [])].filter(
+        (source) => source.amountBasis > 0,
+      ),
     });
   }
 

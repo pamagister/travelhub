@@ -42,7 +42,7 @@ werden vor der Gebinde-Berechnung abgezogen.
 - Gemeinsames Abhaken in Echtzeit mit Namensanzeige, Filter offen/erledigt
 - Pseudonyme Mitglieder mit optional abgesichertem Zugang, Admin-Verwaltung und Gastpersonen ohne eigenes Konto
 - Gemeinsame Mitbringliste mit Teilmengen-Zusagen, Fortschrittsanzeige und Wiederherstellung ausgeblendeter Einträge
-- Bordkasse: Ausgaben in Euro buchen (Betrag, Kategorie, Tag, wer
+- Gruppenkasse: Ausgaben in Euro buchen (Betrag, Kategorie, Tag, wer
   bezahlt hat), gleichmäßig auf die angehakten Personen aufteilen
   (z. B. Kinder beim Alkohol oder Spätankömmlinge abwählen),
   Salden mit vereinfachten oder paarweisen Überweisungsvorschlägen,
@@ -54,7 +54,7 @@ werden vor der Gebinde-Berechnung abgezogen.
 - Teilen per Link und als Text, JSON-Export/-Import der Gruppendaten
 - Installierbar als PWA; die App-Schale funktioniert offline
 
-### Bordkasse im Detail
+### Gruppenkasse im Detail
 
 Alle Beträge werden in Cent gespeichert; die Anteile einer Buchung
 ergeben immer exakt den Gesamtbetrag (Restcents gehen an die ersten
@@ -66,7 +66,7 @@ Buchungslog bleibt auch nach dem Löschen einer Buchung sichtbar.
 Beim Import werden nur Buchungen übernommen, deren Anteile exakt
 die Summe ergeben; fehlerhafte Datensätze werden verworfen statt
 die Salden zu verfälschen. **Wichtig für Betreiber:** Für die
-Bordkasse sind neue Schreibregeln nötig — `database.rules.json`
+Gruppenkasse sind neue Schreibregeln nötig — `database.rules.json`
 enthält die Namespaces `expenses/`, `settlements/` und
 `bookingLog/`. In der laufenden Instanz sind sie seit dem
 13.12.2026 deployed und per REST-Probes verifiziert (gültige
@@ -81,9 +81,9 @@ zu melden).
 
 - Tagesbezogener Essensplan (statt reiner Zählung)
 - Rezepte und Lebensmittel selbst pflegen/erweitern
-- Belegfotos an Buchungen der Bordkasse (derzeit bewusst ohne Foto-
+- Belegfotos an Buchungen der Gruppenkasse (derzeit bewusst ohne Foto-
   Upload; das Datenmodell sieht die Erweiterung vor)
-- Aufteilung der Bordkasse nach Anteilen/Prozent (derzeit gleichmäßig
+- Aufteilung der Gruppenkasse nach Anteilen/Prozent (derzeit gleichmäßig
   auf die ausgewählten Personen)
 - PDF- und Excel-Export
 

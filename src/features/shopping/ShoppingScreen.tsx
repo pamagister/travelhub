@@ -576,6 +576,27 @@ export default function ShoppingScreen({
               />
               Nicht kaufen
             </label>
+            {line.sources.length > 0 && (
+              <div className="line-sources">
+                <span className="line-sources-heading">Benötigt für:</span>
+                <ul className="line-sources-list">
+                  {line.sources.map((source) => (
+                    <li key={`${source.kind}-${source.sourceId}`}>
+                      <span>
+                        {source.kind === 'recipe'
+                          ? `${source.label ?? source.sourceId} ×${formatNumber(source.count, 0)}`
+                          : source.kind === 'beverage'
+                            ? 'Getränke-Grundversorgung'
+                            : 'Eingeplante Non-Food-Menge'}
+                      </span>
+                      <span className="line-source-amount">
+                        {`${formatNumber(source.amountBasis)} ${line.basis}`}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </li>

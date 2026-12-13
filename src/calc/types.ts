@@ -67,6 +67,21 @@ export interface CatalogForCalc {
   shopping: readonly ShoppingItem[];
 }
 
+/**
+ * One contribution to a shopping line, for the "needed for" detail in
+ * the expanded shopping-list row. `amountBasis` is in the line's basis
+ * units; `count` is the planned recipe count (×) respectively the
+ * beverage/non-food input value.
+ */
+export interface ShoppingLineSource {
+  sourceId: string;
+  kind: 'recipe' | 'beverage' | 'nonFood';
+  /** Recipe title for recipe sources; null for beverage/non-food. */
+  label: string | null;
+  count: number;
+  amountBasis: number;
+}
+
 /** One visible shopping-list line (total > 0 and not excluded). */
 export interface ShoppingLine {
   itemId: string;
@@ -107,6 +122,8 @@ export interface ShoppingLine {
   weightKg: number | null;
   /** Vorcrew amount applied to this line, in basis units (default 0). */
   vorcrewQty: number;
+  /** Per-recipe/beverage/non-food contributions summing to `totalBasis`. */
+  sources: ShoppingLineSource[];
 }
 
 export interface TripTotals {

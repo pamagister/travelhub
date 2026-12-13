@@ -545,7 +545,7 @@ describe('manual items, shopping state and overrides', () => {
   });
 });
 
-describe('Bordkasse repository (expenses + settlements + booking log)', () => {
+describe('Gruppenkasse repository (expenses + settlements + booking log)', () => {
   const expense = {
     id: 'exp-1',
     amountCents: 2450,
