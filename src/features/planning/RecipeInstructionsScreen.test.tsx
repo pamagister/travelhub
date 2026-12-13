@@ -58,7 +58,8 @@ describe('RecipeInstructionsScreen (#9)', () => {
     expect(screen.getByText(/Frühstück Basic/)).toBeInTheDocument();
     expect(screen.getByText(/2× geplant/)).toBeInTheDocument();
     expect(screen.getAllByText(/Restaurantbesuch/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Gin Tonic|Gin Ton/)).toBeInTheDocument();\n    expect(screen.getByText(/Zutaten für 4 Personen/).closest('details')).not.toHaveAttribute('open');
+    expect(screen.getByText(/Gin Tonic|Gin Ton/)).toBeInTheDocument();
+    expect(screen.getByText(/Zutaten für 4 Personen/).closest('details')).not.toHaveAttribute('open');
     expect(screen.getByText(/Zutaten für 4 Personen/)).toBeInTheDocument();
     expect(screen.getByText(/Zutaten für 4 Trinker/)).toBeInTheDocument();
     // Not selected: other catalog recipes must not appear.
