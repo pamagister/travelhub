@@ -94,7 +94,7 @@ type ParamField = keyof typeof PARAM_RANGES;
 type GroupSection = 'auswahl' | 'einkaufsliste' | 'mitbringen' | 'anleitungen' | 'einstellungen';
 
 const GROUP_SECTIONS: readonly { id: GroupSection; label: string; icon: string }[] = [
-  { id: 'auswahl', label: 'Reiseplanung', icon: 'calendar' },
+  { id: 'auswahl', label: 'Einkaufsplanung', icon: 'calendar' },
   { id: 'einkaufsliste', label: 'Einkaufsliste', icon: 'shopping' },
   { id: 'mitbringen', label: 'Wer bringt was?', icon: 'bring' },
   { id: 'anleitungen', label: 'Rezept-Anleitungen', icon: 'book' },
@@ -534,7 +534,7 @@ export default function GroupScreen({
       )}
 
       {section === 'anleitungen' && (
-        <RecipeInstructionsScreen repositories={repositories} catalog={catalog} />
+        <RecipeInstructionsScreen repositories={repositories} catalog={catalog} params={group?.params ?? DEFAULT_TRIP_PARAMS} />
       )}
 
       {section === 'einstellungen' && (
