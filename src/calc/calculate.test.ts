@@ -643,21 +643,13 @@ describe('checks', () => {
     }
   });
 
-  it('drinks rounds/day: 1 and 3 are fine, outside warns', () => {
+  it('does not impose a drinks rounds/day minimum or maximum', () => {
     const at = (rounds: number) =>
       calculateTrip(checkInput({ drinkRounds: { drinkx: rounds } }), checkCatalog());
     expect(at(5).warnings.map((w) => w.code)).not.toContain('drinks-too-few');
     expect(at(15).warnings.map((w) => w.code)).not.toContain('drinks-too-many');
-    expect(at(4).warnings).toContainEqual({
-      code: 'drinks-too-few',
-      expected: 1,
-      actual: 0.8,
-    });
-    expect(at(16).warnings).toContainEqual({
-      code: 'drinks-too-many',
-      expected: 3,
-      actual: 3.2,
-    });
+    expect(at(4).warnings.map((warning) => warning.code)).not.toContain('drinks-too-few');
+    expect(at(16).warnings.map((warning) => warning.code)).not.toContain('drinks-too-many');
   });
 });
 
