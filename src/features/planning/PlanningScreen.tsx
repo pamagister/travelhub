@@ -93,8 +93,8 @@ function PlanningScreen({
     [catalog.shoppingItems],
   );
   const effectiveNonFood = useMemo(
-    () => effectiveNonFoodValues(nonFoodItems, selections.nonFood ?? {}),
-    [nonFoodItems, selections.nonFood],
+    () => effectiveNonFoodValues(nonFoodItems, selections.nonFood ?? {}, params.personen, params.tage),
+    [nonFoodItems, selections.nonFood, params.personen, params.tage],
   );
   const effectiveBeverages = useMemo(
     () => effectiveBeverageValues(beverageItems, selections.beverages),
@@ -185,6 +185,8 @@ function PlanningScreen({
           count={sanitizeCount(selections[bucket][recipe.id] ?? 0)}
           onCountChange={onCountChange}
           foodsById={foodsById}
+          personCount={params.personen}
+          drinkerCount={Math.max(0, params.personen - params.antialkoholiker)}
         />
       ))}
     </ul>
@@ -228,7 +230,7 @@ function PlanningScreen({
 
       <section className="panel" aria-labelledby="drinks-heading">
         <h2 id="drinks-heading">Drinks</h2>
-        <p>Eine Runde versorgt alle Trinkerinnen und Trinker einmal.</p>
+        <p>Eine Runde versorgt alle Trinker einmal.</p>
         {renderRecipes('drinkRounds', byKind('drink'), handleDrinkRounds)}
       </section>
     </div>
