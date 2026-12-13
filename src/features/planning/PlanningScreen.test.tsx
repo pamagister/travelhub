@@ -172,7 +172,8 @@ describe('beverages', () => {
   it('shows zero Non-Food defaults and person-day based toilet paper', () => {
     const plan = renderPlanning();
     expect(screen.getByRole('heading', { name: 'Non-Food' })).toBeInTheDocument();
-    expect(screen.getByRole('spinbutton', { name: 'Küchenpapier (Rollen)' })).toHaveValue(0);\n    expect(screen.getByRole('spinbutton', { name: 'Toilettenpapier (Rollen)' })).toHaveValue(9);
+    expect(screen.getByRole('spinbutton', { name: 'Küchenpapier (Rollen)' })).toHaveValue(0);
+    expect(screen.getByRole('spinbutton', { name: 'Toilettenpapier (Rollen)' })).toHaveValue(9);
     fireEvent.click(screen.getByRole('button', { name: 'Küchenpapier (Rollen) erhöhen' }));
     expect(plan.setSelection).toHaveBeenCalledWith('nonFood', 'kuechenpapier', 1);
   });
