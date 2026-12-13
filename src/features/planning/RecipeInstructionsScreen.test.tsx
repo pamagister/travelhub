@@ -67,6 +67,26 @@ describe('RecipeInstructionsScreen (#9)', () => {
     expect(screen.queryByText(/Cuba Libre/)).not.toBeInTheDocument();
   });
 
+  it('orders hint, emoji nutrition, ingredients, then preparation', () => {
+    render(
+      <RecipeInstructionsScreen
+        repositories={{
+          plan: fakePlan({ ...EMPTY_SELECTIONS, dinners: { abend11: 1 } }),
+        }}
+        catalog={catalog}
+      />,
+    );
+    const hint = screen.getByText(/1\. Ofen auf 210 Grad/);
+    const nutrition = screen.getByText('🔥 3.883 kJ 🥚 40 g 🌾 93 g');
+    const ingredients = screen.getByText(/Zutaten für 4 Personen/);
+    const preparation = screen.getByRole('heading', { name: 'Zubereitung' });
+    const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(hint.compareDocumentPosition(nutrition) & follows).toBeTruthy();
+    expect(nutrition.compareDocumentPosition(ingredients) & follows).toBeTruthy();
+    expect(ingredients.compareDocumentPosition(preparation) & follows).toBeTruthy();
+    expect(screen.queryByText(/Energie pro Person/)).not.toBeInTheDocument();
+  });
+
   it('shows the empty hint when nothing is selected', () => {
     render(
       <RecipeInstructionsScreen

@@ -8,7 +8,7 @@ import type { SelectionBucket } from '../../data/paths';
 import type { GroupRepositories } from '../../data/repositories';
 import { formatIngredientAmount, formatNumber, instructionSteps } from './format';
 import type { PlanningCatalog } from './PlanningScreen';
-import { recipeEnergy } from './RecipeRow';
+import { RecipeNutritionLine, recipeNutrition } from './RecipeRow';
 
 export interface RecipeInstructionsScreenProps {
   repositories: Pick<GroupRepositories, 'plan'>;
@@ -73,7 +73,7 @@ export default function RecipeInstructionsScreen({
             {group.recipes.map((recipe) => {
               const isDrink = recipe.kind === 'drink';
               const ingredientPeople = isDrink ? drinkers : params.personen;
-              const energy = recipe.countOnly ? null : recipeEnergy(recipe, foodsById);
+              const nutrition = recipe.countOnly ? null : recipeNutrition(recipe, foodsById);
               return (
                 <li key={recipe.id} className="recipe-row">
                   <details className="recipe-detail">
@@ -86,14 +86,7 @@ export default function RecipeInstructionsScreen({
                     {recipe.countOnly ? <p>Kein Rezept – Restaurantbesuch (nur Zählung).</p> : (
                       <>
                         {recipe.description && <p>{recipe.description}</p>}
-                        {recipe.instructions && (
-                          <>
-                            <h4>Zubereitung</h4>
-                            <ol>
-                              {instructionSteps(recipe.instructions).map((step, index) => <li key={index}>{step}</li>)}
-                            </ol>
-                          </>
-                        )}
+                        {nutrition && <RecipeNutritionLine nutrition={nutrition} />}
                         <h4>{isDrink
                           ? `Zutaten für ${formatNumber(ingredientPeople, 0)} Trinker`
                           : `Zutaten für ${formatNumber(ingredientPeople, 0)} Personen`}</h4>
@@ -110,13 +103,13 @@ export default function RecipeInstructionsScreen({
                             );
                           })}
                         </ul>
-                        {energy && (
-                          <p className="recipe-energy">
-                            {isDrink
-                              ? `Energie pro Trinker: ${energy.hasMissingNutrition ? 'ca. ' : ''}${formatNumber(Math.round(energy.kj), 0)} kJ`
-                              : `Energie pro Person: ${energy.hasMissingNutrition ? 'ca. ' : ''}${formatNumber(Math.round(energy.kj), 0)} kJ`}
-                            {energy.hasMissingNutrition && ' (ungefähre Angabe, da für einzelne Zutaten keine Nährwerte vorliegen)'}
-                          </p>
+                        {recipe.instructions && (
+                          <>
+                            <h4>Zubereitung</h4>
+                            <ol>
+                              {instructionSteps(recipe.instructions).map((step, index) => <li key={index}>{step}</li>)}
+                            </ol>
+                          </>
                         )}
                       </>
                     )}

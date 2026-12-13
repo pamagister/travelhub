@@ -91,29 +91,45 @@ describe('steppers', () => {
 });
 
 describe('recipe detail', () => {
-  it('shows group-scaled ingredients and per-person energy (41 kJ for Basic)', () => {
+  it('shows group-scaled ingredients and emoji nutrition per person (Basic)', () => {
     renderPlanning();
     const row = recipeRow('Frühstück Basic');
     expect(within(row).getByText('Kaffee: 81 g')).toBeInTheDocument();
     expect(within(row).getByText('H-Milch: 135 ml')).toBeInTheDocument();
     expect(within(row).getByText('Zutaten für 9 Personen')).toBeInTheDocument();
-    expect(within(row).getByText('Energie pro Person: 41 kJ')).toBeInTheDocument();
+    expect(within(row).getByText('🔥 41 kJ 🥚 1 g 🌾 1 g')).toBeInTheDocument();
+    expect(within(row).queryByText(/Energie pro Person/)).not.toBeInTheDocument();
   });
 
-  it('marks energy approximate when nutrition is missing (Abendessen 11)', () => {
+  it('shows emoji nutrition without boilerplate when nutrition is missing (Abendessen 11)', () => {
     renderPlanning();
     const row = recipeRow('Abendessen 11');
     expect(within(row).getByText('Muskat: 11 g')).toBeInTheDocument();
-    expect(within(row).getByText(/Energie pro Person: ca\. 3\.883 kJ/)).toBeInTheDocument();
-    expect(within(row).getByText(/ungefähre Angabe/)).toBeInTheDocument();
+    expect(within(row).getByText('🔥 3.883 kJ 🥚 40 g 🌾 93 g')).toBeInTheDocument();
+    expect(within(row).queryByText(/ungefähre Angabe/)).not.toBeInTheDocument();
+    expect(within(row).queryByText(/Energie pro Person/)).not.toBeInTheDocument();
   });
 
-  it('shows drink ingredients and energy per drinker', () => {
+  it('shows drink ingredients and emoji nutrition per drinker', () => {
     renderPlanning();
     const row = recipeRow('Gin Tonic');
     expect(within(row).getByText('Zutaten für 7 Trinker')).toBeInTheDocument();
     expect(within(row).getByText('Gin: 280 ml')).toBeInTheDocument();
-    expect(within(row).getByText('Energie pro Trinker: 461 kJ')).toBeInTheDocument();
+    expect(within(row).getByText('🔥 461 kJ 🥚 0 g 🌾 10 g')).toBeInTheDocument();
+    expect(within(row).queryByText(/Energie pro Trinker/)).not.toBeInTheDocument();
+  });
+
+  it('orders detail as hint, nutrition, ingredients, then preparation', () => {
+    renderPlanning();
+    const row = recipeRow('Abendessen 11');
+    const hint = within(row).getByText(/1\. Ofen auf 210 Grad/);
+    const nutrition = within(row).getByText(/🔥 3\.883 kJ/);
+    const ingredients = within(row).getByText(/Zutaten für/);
+    const preparation = within(row).getByRole('heading', { name: 'Zubereitung' });
+    const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(hint.compareDocumentPosition(nutrition) & follows).toBeTruthy();
+    expect(nutrition.compareDocumentPosition(ingredients) & follows).toBeTruthy();
+    expect(ingredients.compareDocumentPosition(preparation) & follows).toBeTruthy();
   });
 
   it('restaurantbesuch has no ingredient list', () => {
@@ -182,8 +198,9 @@ describe('beverages', () => {
 });
 
 describe('checks panel', () => {
+  // 7 main breakfasts for 7 days: frueh2 (3) + frueh3 (3) + frueh6 Pfannkuchen (1, now a main); frueh4/frueh5 are add-ons.
   const fixtureLike: PlanSelections = {
-    breakfast: { frueh2: 4, frueh3: 3, frueh4: 3, frueh5: 3, frueh6: 1 },
+    breakfast: { frueh2: 3, frueh3: 3, frueh4: 3, frueh5: 3, frueh6: 1 },
     snacks: { snack2: 1, snack3: 1, snack4: 1, snack5: 1, snack8: 1, snack9: 1 },
     dinners: { abend1: 1, abend3: 1, abend4: 1, abend7: 1, restaurantbesuch: 1 },
     drinkRounds: { 'gin-tonic': 4, 'cuba-libre': 4, 'aperol-spritz': 4 },

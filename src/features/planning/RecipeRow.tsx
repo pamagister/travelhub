@@ -17,33 +17,53 @@ export interface RecipeRowProps {
   drinkerCount?: number;
 }
 
-interface RecipeEnergy {
+export interface RecipeNutrition {
   kj: number;
-  hasMissingNutrition: boolean;
+  protein: number;
+  carbs: number;
 }
 
-export function recipeEnergy(recipe: Recipe, foodsById: ReadonlyMap<string, Food>): RecipeEnergy {
+/** Nutrition per portion (per person, or per drinker for drinks). */
+export function recipeNutrition(recipe: Recipe, foodsById: ReadonlyMap<string, Food>): RecipeNutrition {
   let kj = 0;
-  let hasMissingNutrition = false;
+  let protein = 0;
+  let carbs = 0;
   for (const ingredient of recipe.ingredients) {
     const amount = recipe.kind === 'drink'
       ? (ingredient.amountPerDrinker ?? 0)
       : (ingredient.amountPerPerson ?? 0);
     const food = ingredient.foodId !== null ? foodsById.get(ingredient.foodId) : undefined;
-    if (!food) {
-      hasMissingNutrition = true;
-      continue;
-    }
+    if (!food) continue;
     kj += (food.kjPerBasis * amount) / 100;
+    protein += (food.proteinPer100 * amount * food.gramsPerBasis) / 100;
+    carbs += (food.carbsPer100 * amount * food.gramsPerBasis) / 100;
   }
-  return { kj, hasMissingNutrition };
+  return { kj, protein, carbs };
+}
+
+/**
+ * Emoji-only nutrition line per portion, e.g. "🔥 850 kJ 🥚 23 g 🌾 55 g".
+ * The aria-label spells the values out for screen readers.
+ */
+export function RecipeNutritionLine({ nutrition }: { nutrition: RecipeNutrition }) {
+  const kj = formatNumber(Math.round(nutrition.kj), 0);
+  const protein = formatNumber(Math.round(nutrition.protein), 0);
+  const carbs = formatNumber(Math.round(nutrition.carbs), 0);
+  return (
+    <p
+      className="recipe-energy"
+      aria-label={`${kj} Kilojoule, ${protein} Gramm Protein, ${carbs} Gramm Kohlenhydrate pro Portion`}
+    >
+      {`🔥 ${kj} kJ 🥚 ${protein} g 🌾 ${carbs} g`}
+    </p>
+  );
 }
 
 function RecipeRow({
   recipe, count, onCountChange, foodsById, personCount = 4, drinkerCount = personCount,
 }: RecipeRowProps) {
   const isDrink = recipe.kind === 'drink';
-  const energy = recipe.countOnly ? null : recipeEnergy(recipe, foodsById);
+  const nutrition = recipe.countOnly ? null : recipeNutrition(recipe, foodsById);
   const ingredientPeople = isDrink ? drinkerCount : personCount;
   const ingredientLabel = isDrink
     ? `Zutaten für ${formatNumber(ingredientPeople, 0)} Trinker`
@@ -56,14 +76,7 @@ function RecipeRow({
           <details className="recipe-detail">
             <summary className="recipe-title">{recipe.title}</summary>
             {recipe.description && <p>{recipe.description}</p>}
-            {recipe.instructions && (
-              <>
-                <h4>Zubereitung</h4>
-                <ol>
-                  {instructionSteps(recipe.instructions).map((step, index) => <li key={index}>{step}</li>)}
-                </ol>
-              </>
-            )}
+            {nutrition && <RecipeNutritionLine nutrition={nutrition} />}
             <h4>{ingredientLabel}</h4>
             <ul>
               {recipe.ingredients.map((ingredient, index) => {
@@ -79,13 +92,13 @@ function RecipeRow({
                 );
               })}
             </ul>
-            {energy && (
-              <p className="recipe-energy">
-                {isDrink
-                  ? `Energie pro Trinker: ${energy.hasMissingNutrition ? 'ca. ' : ''}${formatNumber(Math.round(energy.kj), 0)} kJ`
-                  : `Energie pro Person: ${energy.hasMissingNutrition ? 'ca. ' : ''}${formatNumber(Math.round(energy.kj), 0)} kJ`}
-                {energy.hasMissingNutrition && ' (ungefähre Angabe, da für einzelne Zutaten keine Nährwerte vorliegen)'}
-              </p>
+            {recipe.instructions && (
+              <>
+                <h4>Zubereitung</h4>
+                <ol>
+                  {instructionSteps(recipe.instructions).map((step, index) => <li key={index}>{step}</li>)}
+                </ol>
+              </>
             )}
           </details>
         ) : (
