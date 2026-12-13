@@ -89,19 +89,19 @@ describe('steppers', () => {
 });
 
 describe('recipe detail', () => {
-  it('shows ingredients per person and section 7 energy (41 kJ for Basic)', () => {
+  it('shows group-scaled ingredients and per-person energy (41 kJ for Basic)', () => {
     renderPlanning();
     const row = recipeRow('Frühstück Basic');
-    expect(within(row).getByText('Kaffee: 9 g')).toBeInTheDocument();
-    expect(within(row).getByText('H-Milch: 15 ml')).toBeInTheDocument();
-    expect(within(row).getByText('Zutaten pro Person')).toBeInTheDocument();
+    expect(within(row).getByText('Kaffee: 80 g')).toBeInTheDocument();
+    expect(within(row).getByText('H-Milch: 135 ml')).toBeInTheDocument();
+    expect(within(row).getByText('Zutaten für 9 Personen')).toBeInTheDocument();
     expect(within(row).getByText('Energie pro Person: 41 kJ')).toBeInTheDocument();
   });
 
   it('marks energy approximate when nutrition is missing (Abendessen 4)', () => {
     renderPlanning();
     const row = recipeRow('Abendessen 4');
-    expect(within(row).getByText('Kreuzkümmel: 1,11')).toBeInTheDocument();
+    expect(within(row).getByText('Kreuzkümmel: 10')).toBeInTheDocument();
     expect(within(row).getByText(/Energie pro Person: ca\. 3\.570 kJ/)).toBeInTheDocument();
     expect(within(row).getByText(/ungefähre Angabe/)).toBeInTheDocument();
   });
@@ -109,8 +109,8 @@ describe('recipe detail', () => {
   it('shows drink ingredients and energy per drinker', () => {
     renderPlanning();
     const row = recipeRow('Gin Tonic');
-    expect(within(row).getByText('Zutaten pro Trinker')).toBeInTheDocument();
-    expect(within(row).getByText('Gin: 40 ml')).toBeInTheDocument();
+    expect(within(row).getByText('Zutaten für 7 Trinker')).toBeInTheDocument();
+    expect(within(row).getByText('Gin: 280 ml')).toBeInTheDocument();
     expect(within(row).getByText('Energie pro Trinker: 461 kJ')).toBeInTheDocument();
   });
 
@@ -132,18 +132,18 @@ describe('beverages', () => {
     const water = screen.getByRole('spinbutton', { name: 'Stilles Wasser (L/Person/Tag)' });
     expect(water).toHaveValue(1.5);
     expect(water).toHaveAttribute('step', '0.1');
-    expect(screen.getByRole('spinbutton', { name: 'Bier (L/Trinker/Tag)' })).toHaveValue(0.66);
+    expect(screen.getByRole('spinbutton', { name: 'Bier (L/Trinker/Tag)' })).toHaveValue(0);
     const juice = screen.getByRole('spinbutton', { name: 'Orangensaft (L gesamt)' });
-    expect(juice).toHaveValue(2);
+    expect(juice).toHaveValue(0);
     expect(juice).toHaveAttribute('step', '0.5');
     const chips = screen.getByRole('spinbutton', { name: 'Chips, Flips, Tacos etc. (Tüten)' });
-    expect(chips).toHaveValue(4);
+    expect(chips).toHaveValue(0);
     expect(chips).toHaveAttribute('step', '1');
     const karotten = screen.getByRole('spinbutton', { name: 'Karotten (kg)' });
-    expect(karotten).toHaveValue(1);
+    expect(karotten).toHaveValue(0);
     expect(karotten).toHaveAttribute('step', '0.5');
     const wein = screen.getByRole('spinbutton', { name: 'Wein (Flaschen à 0,7 L)' });
-    expect(wein).toHaveValue(2);
+    expect(wein).toHaveValue(0);
     expect(wein).toHaveAttribute('step', '1');
     expect(plan.setBeverageValue).not.toHaveBeenCalled();
     expect(plan.setSelection).not.toHaveBeenCalled();
@@ -169,12 +169,12 @@ describe('beverages', () => {
     expect(plan.setBeverageValue).toHaveBeenCalledWith('karotten', 1500);
   });
 
-  it('shows the Non-Food list with Excel default 1 and writes counts (#11)', () => {
+  it('shows zero Non-Food defaults and person-day based toilet paper', () => {
     const plan = renderPlanning();
     expect(screen.getByRole('heading', { name: 'Non-Food' })).toBeInTheDocument();
-    expect(screen.getByRole('spinbutton', { name: 'Küchenpapier (Rollen)' })).toHaveValue(1);
+    expect(screen.getByRole('spinbutton', { name: 'Küchenpapier (Rollen)' })).toHaveValue(0);\n    expect(screen.getByRole('spinbutton', { name: 'Toilettenpapier (Rollen)' })).toHaveValue(9);
     fireEvent.click(screen.getByRole('button', { name: 'Küchenpapier (Rollen) erhöhen' }));
-    expect(plan.setSelection).toHaveBeenCalledWith('nonFood', 'kuechenpapier', 2);
+    expect(plan.setSelection).toHaveBeenCalledWith('nonFood', 'kuechenpapier', 1);
   });
 });
 
