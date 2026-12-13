@@ -9,10 +9,15 @@
  * security rules enforce (`models.ts` / `database.rules.json`).
  */
 
+import { isValidDateKey } from '../calc/expenses';
 import {
   DEFAULT_TRIP_PARAMS,
   LIMITS,
   SCHEMA_VERSION,
+  type BookingLogEntry,
+  type BookingLogKind,
+  type Expense,
+  type ExpenseSettlement,
   type GroupInfo,
   type ManualItem,
   type Member,
@@ -300,6 +305,289 @@ export function parseShoppingOverrides(value: unknown): ShoppingOverrides {
     const override = parseShoppingOverride(entryValue);
     if (override) {
       result[itemKey] = override;
+    }
+  }
+  return result;
+}
+
+/* ------------------------------------------------------------------ */
+/* Bordkasse parsers (expenses / settlements / bookingLog)             */
+/*                                                                     */
+/* Money records are stricter than the rest of the app: a record     */
+/* that breaks an invariant (non-integer cents, shares not summing   */
+/* to the total, invalid day, self-settlement) is dropped entirely   */
+/* instead of being clamped — showing wrong money is worse than      */
+/* hiding a corrupt record, and the rules + write sanitizers keep    */
+/* well-formed clients from ever producing one.                      */
+/* ------------------------------------------------------------------ */
+
+/** True when `key` is safe to use as a member/expense ID map key. */
+function isSafeIdKey(key: string): boolean {
+  return (
+    key.length > 0 &&
+    key.trim() === key &&
+    !/[/.$#[\]]/.test(key) &&
+    key !== '__proto__'
+  );
+}
+
+/** Fallback label for a person without any stored display name. */
+export function fallbackPersonLabel(personId: string): string {
+  return `Ohne Namen (${personId.slice(0, 8)})`;
+}
+
+function parseBoundedName(value: unknown, fallback: string): string {
+  if (typeof value !== 'string') {
+    return fallback;
+  }
+  const name = value.slice(0, LIMITS.expenseNameMaxLength);
+  return name.trim() ? name : fallback;
+}
+
+function parsePositiveCents(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || !Number.isInteger(value)) {
+    return null;
+  }
+  if (value < LIMITS.expenseAmountCents.min || value > LIMITS.expenseAmountCents.max) {
+    return null;
+  }
+  return value;
+}
+
+function parseShareCents(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || !Number.isInteger(value)) {
+    return null;
+  }
+  if (value < 0 || value > LIMITS.expenseAmountCents.max) {
+    return null;
+  }
+  return value;
+}
+
+/** Parse one `expenses/{expenseId}` record; `null` when invalid. */
+export function parseExpense(id: string, value: unknown): Expense | null {
+  if (!isRecord(value) || !isSafeIdKey(id)) {
+    return null;
+  }
+  const amountCents = parsePositiveCents(value.amountCents);
+  if (amountCents === null) {
+    return null;
+  }
+  const category =
+    typeof value.category === 'string'
+      ? value.category.trim().slice(0, LIMITS.expenseCategoryMaxLength)
+      : '';
+  if (!category) {
+    return null;
+  }
+  if (typeof value.date !== 'string' || !isValidDateKey(value.date)) {
+    return null;
+  }
+  const payerId = value.payerId;
+  if (typeof payerId !== 'string' || !isSafeIdKey(payerId)) {
+    return null;
+  }
+  if (!isRecord(value.shares)) {
+    return null;
+  }
+  const shares: Record<string, number> = {};
+  let sharesTotal = 0;
+  for (const [personId, centsValue] of Object.entries(value.shares)) {
+    if (!isSafeIdKey(personId)) {
+      return null;
+    }
+    const cents = parseShareCents(centsValue);
+    if (cents === null) {
+      return null;
+    }
+    shares[personId] = cents;
+    sharesTotal += cents;
+  }
+  if (Object.keys(shares).length === 0 || sharesTotal !== amountCents) {
+    return null;
+  }
+  const rawNames = isRecord(value.names) ? value.names : {};
+  const names: Record<string, string> = {};
+  for (const [personId, nameValue] of Object.entries(rawNames)) {
+    if (isSafeIdKey(personId) && typeof nameValue === 'string') {
+      names[personId] = nameValue.slice(0, LIMITS.expenseNameMaxLength);
+    }
+  }
+  for (const personId of [payerId, ...Object.keys(shares)]) {
+    names[personId] = parseBoundedName(names[personId], fallbackPersonLabel(personId));
+  }
+  const createdBy = value.createdBy;
+  const updatedBy = value.updatedBy;
+  if (typeof createdBy !== 'string' || !isSafeIdKey(createdBy)) {
+    return null;
+  }
+  if (typeof updatedBy !== 'string' || !isSafeIdKey(updatedBy)) {
+    return null;
+  }
+  const expense: Expense = {
+    id,
+    amountCents,
+    category,
+    date: value.date,
+    payerId,
+    shares,
+    names,
+    createdBy,
+    createdByName: parseBoundedName(value.createdByName, fallbackPersonLabel(createdBy)),
+    createdAt: toBoundedNumber(value.createdAt, 0, 0),
+    updatedBy,
+    updatedByName: parseBoundedName(value.updatedByName, fallbackPersonLabel(updatedBy)),
+    updatedAt: toBoundedNumber(value.updatedAt, 0, 0),
+  };
+  if (typeof value.description === 'string') {
+    const description = value.description.trim().slice(0, LIMITS.expenseDescriptionMaxLength);
+    if (description) {
+      expense.description = description;
+    }
+  }
+  return expense;
+}
+
+/** Parse the `expenses/` node, dropping invalid records. */
+export function parseExpenses(value: unknown): Record<string, Expense> {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const result: Record<string, Expense> = {};
+  for (const [id, entryValue] of Object.entries(value)) {
+    const expense = parseExpense(id, entryValue);
+    if (expense) {
+      result[id] = expense;
+    }
+  }
+  return result;
+}
+
+/** Parse one `settlements/{settlementId}` record; `null` when invalid. */
+export function parseExpenseSettlement(
+  id: string,
+  value: unknown,
+): ExpenseSettlement | null {
+  if (!isRecord(value) || !isSafeIdKey(id)) {
+    return null;
+  }
+  const amountCents = parsePositiveCents(value.amountCents);
+  if (amountCents === null) {
+    return null;
+  }
+  const fromId = value.fromId;
+  const toId = value.toId;
+  if (typeof fromId !== 'string' || !isSafeIdKey(fromId)) {
+    return null;
+  }
+  if (typeof toId !== 'string' || !isSafeIdKey(toId) || fromId === toId) {
+    return null;
+  }
+  if (typeof value.date !== 'string' || !isValidDateKey(value.date)) {
+    return null;
+  }
+  const createdBy = value.createdBy;
+  if (typeof createdBy !== 'string' || !isSafeIdKey(createdBy)) {
+    return null;
+  }
+  return {
+    id,
+    fromId,
+    toId,
+    amountCents,
+    date: value.date,
+    fromName: parseBoundedName(value.fromName, fallbackPersonLabel(fromId)),
+    toName: parseBoundedName(value.toName, fallbackPersonLabel(toId)),
+    createdBy,
+    createdByName: parseBoundedName(value.createdByName, fallbackPersonLabel(createdBy)),
+    createdAt: toBoundedNumber(value.createdAt, 0, 0),
+  };
+}
+
+/** Parse the `settlements/` node, dropping invalid records. */
+export function parseExpenseSettlements(
+  value: unknown,
+): Record<string, ExpenseSettlement> {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const result: Record<string, ExpenseSettlement> = {};
+  for (const [id, entryValue] of Object.entries(value)) {
+    const settlement = parseExpenseSettlement(id, entryValue);
+    if (settlement) {
+      result[id] = settlement;
+    }
+  }
+  return result;
+}
+
+const BOOKING_LOG_KINDS: ReadonlySet<string> = new Set<BookingLogKind>([
+  'expense-created',
+  'expense-updated',
+  'expense-deleted',
+  'settlement-created',
+  'settlement-deleted',
+]);
+
+/** Parse one `bookingLog/{logId}` record; `null` when invalid. */
+export function parseBookingLogEntry(
+  id: string,
+  value: unknown,
+): BookingLogEntry | null {
+  if (!isRecord(value) || !isSafeIdKey(id)) {
+    return null;
+  }
+  if (typeof value.kind !== 'string' || !BOOKING_LOG_KINDS.has(value.kind)) {
+    return null;
+  }
+  const amountCents = parsePositiveCents(value.amountCents);
+  if (amountCents === null) {
+    return null;
+  }
+  const refId = value.refId;
+  const actorId = value.actorId;
+  if (typeof refId !== 'string' || !isSafeIdKey(refId)) {
+    return null;
+  }
+  if (typeof actorId !== 'string' || !isSafeIdKey(actorId)) {
+    return null;
+  }
+  if (typeof value.date !== 'string' || !isValidDateKey(value.date)) {
+    return null;
+  }
+  const entry: BookingLogEntry = {
+    id,
+    kind: value.kind as BookingLogKind,
+    refId,
+    amountCents,
+    date: value.date,
+    actorId,
+    actorName: parseBoundedName(value.actorName, fallbackPersonLabel(actorId)),
+    at: toBoundedNumber(value.at, 0, 0),
+  };
+  const optionalString = (field: 'category' | 'payerName' | 'fromName' | 'toName'): void => {
+    const raw = value[field];
+    if (typeof raw === 'string' && raw.trim()) {
+      entry[field] = raw.slice(0, LIMITS.expenseNameMaxLength);
+    }
+  };
+  optionalString('category');
+  optionalString('payerName');
+  optionalString('fromName');
+  optionalString('toName');
+  return entry;
+}
+
+/** Parse the `bookingLog/` node, dropping invalid entries. */
+export function parseBookingLog(value: unknown): Record<string, BookingLogEntry> {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const result: Record<string, BookingLogEntry> = {};
+  for (const [id, entryValue] of Object.entries(value)) {
+    const entry = parseBookingLogEntry(id, entryValue);
+    if (entry) {
+      result[id] = entry;
     }
   }
   return result;

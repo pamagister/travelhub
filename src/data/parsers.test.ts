@@ -5,6 +5,11 @@ import {
   EMPTY_SELECTIONS,
 } from './models';
 import {
+  parseBookingLog,
+  parseExpense,
+  parseExpenseSettlement,
+  parseExpenses,
+  parseExpenseSettlements,
   parseGroupInfo,
   parseManualItems,
   parseMembers,
@@ -225,5 +230,93 @@ describe('manual items / shopping state / overrides parsers', () => {
       a: { vorcrewQty: 500, excluded: true },
       b: {},
     });
+  });
+});
+
+describe('Bordkasse parsers', () => {
+  const validExpense = {
+    amountCents: 2450,
+    category: 'Einkauf',
+    description: 'Tankquittung',
+    date: '2026-08-03',
+    payerId: 'anna',
+    shares: { anna: 1225, ben: 1225 },
+    names: { anna: 'Anna', ben: 'Ben' },
+    createdBy: 'ben',
+    createdByName: 'Ben',
+    createdAt: 111,
+    updatedBy: 'anna',
+    updatedByName: 'Anna',
+    updatedAt: 222,
+  };
+
+  it('parses a valid expense and keeps the audit fields', () => {
+    expect(parseExpense('exp-1', validExpense)).toEqual({
+      id: 'exp-1',
+      ...validExpense,
+    });
+  });
+
+  it('drops expenses whose shares do not sum exactly to the total', () => {
+    expect(parseExpense('x', { ...validExpense, shares: { anna: 1225, ben: 1224 } })).toBeNull();
+    expect(parseExpense('x', { ...validExpense, shares: { anna: 1225, ben: 1226 } })).toBeNull();
+    expect(parseExpense('x', { ...validExpense, shares: {} })).toBeNull();
+    expect(
+      parseExpenses({
+        good: validExpense,
+        bad: { ...validExpense, shares: { anna: 1 } },
+      }),
+    ).toEqual({ good: { id: 'good', ...validExpense } });
+  });
+
+  it('drops expenses with float/negative cents, bad dates or missing audit IDs', () => {
+    expect(parseExpense('x', { ...validExpense, amountCents: 24.5 })).toBeNull();
+    expect(parseExpense('x', { ...validExpense, amountCents: 0 })).toBeNull();
+    expect(parseExpense('x', { ...validExpense, shares: { anna: -1, ben: 2451 } })).toBeNull();
+    expect(parseExpense('x', { ...validExpense, date: '2026-02-30' })).toBeNull();
+    expect(parseExpense('x', { ...validExpense, createdBy: '' })).toBeNull();
+    expect(parseExpense('x', { ...validExpense, category: '  ' })).toBeNull();
+    expect(parseExpense('bad/id', validExpense)).toBeNull();
+  });
+
+  it('fills missing snapshot names with a readable fallback', () => {
+    const parsed = parseExpense('x', { ...validExpense, names: { anna: 'Anna' } });
+    expect(parsed?.names).toEqual({ anna: 'Anna', ben: expect.stringContaining('Ohne Namen') });
+  });
+
+  it('parses settlements and rejects self-payments', () => {
+    const valid = {
+      fromId: 'ben',
+      toId: 'anna',
+      amountCents: 1225,
+      date: '2026-08-04',
+      fromName: 'Ben',
+      toName: 'Anna',
+      createdBy: 'anna',
+      createdByName: 'Anna',
+      createdAt: 333,
+    };
+    expect(parseExpenseSettlement('s-1', valid)).toEqual({ id: 's-1', ...valid });
+    expect(parseExpenseSettlement('s-1', { ...valid, toId: 'ben' })).toBeNull();
+    expect(parseExpenseSettlements({ s: valid, bad: { ...valid, amountCents: -5 } })).toEqual({
+      s: { id: 's', ...valid },
+    });
+  });
+
+  it('parses booking-log entries and drops unknown kinds', () => {
+    const valid = {
+      kind: 'expense-created',
+      refId: 'exp-1',
+      amountCents: 2450,
+      date: '2026-08-03',
+      category: 'Einkauf',
+      payerName: 'Anna',
+      actorId: 'ben',
+      actorName: 'Ben',
+      at: 111,
+    };
+    expect(parseBookingLog({ log1: valid })).toEqual({ log1: { id: 'log1', ...valid } });
+    expect(parseBookingLog({ log1: { ...valid, kind: 'exploded' } })).toEqual({});
+    expect(parseBookingLog({ log1: { ...valid, amountCents: 0 } })).toEqual({});
   });
 });

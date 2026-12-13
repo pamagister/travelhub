@@ -23,10 +23,16 @@
 
 import {
   SCHEMA_VERSION,
+  type BookingLogEntry,
+  type Expense,
+  type ExpenseSettlement,
   type ManualItem,
 } from './models';
 import {
   isRecord,
+  parseBookingLog,
+  parseExpenseSettlements,
+  parseExpenses,
   parseGroupInfo,
   parseManualItems,
   parseMembers,
@@ -169,6 +175,59 @@ export function validateGroupExportEnvelope(
   };
 }
 
+/** RTDB-shaped Bordkasse records (the parser's `id` is the key). */
+function expenseToRecord(expense: Expense): Record<string, unknown> {
+  const record: Record<string, unknown> = {
+    amountCents: expense.amountCents,
+    category: expense.category,
+    date: expense.date,
+    payerId: expense.payerId,
+    shares: expense.shares,
+    names: expense.names,
+    createdBy: expense.createdBy,
+    createdByName: expense.createdByName,
+    createdAt: expense.createdAt,
+    updatedBy: expense.updatedBy,
+    updatedByName: expense.updatedByName,
+    updatedAt: expense.updatedAt,
+  };
+  if (expense.description !== undefined) {
+    record.description = expense.description;
+  }
+  return record;
+}
+
+function settlementToRecord(settlement: ExpenseSettlement): Record<string, unknown> {
+  return {
+    fromId: settlement.fromId,
+    toId: settlement.toId,
+    amountCents: settlement.amountCents,
+    date: settlement.date,
+    fromName: settlement.fromName,
+    toName: settlement.toName,
+    createdBy: settlement.createdBy,
+    createdByName: settlement.createdByName,
+    createdAt: settlement.createdAt,
+  };
+}
+
+function bookingLogToRecord(entry: BookingLogEntry): Record<string, unknown> {
+  const record: Record<string, unknown> = {
+    kind: entry.kind,
+    refId: entry.refId,
+    amountCents: entry.amountCents,
+    date: entry.date,
+    actorId: entry.actorId,
+    actorName: entry.actorName,
+    at: entry.at,
+  };
+  if (entry.category !== undefined) record.category = entry.category;
+  if (entry.payerName !== undefined) record.payerName = entry.payerName;
+  if (entry.fromName !== undefined) record.fromName = entry.fromName;
+  if (entry.toName !== undefined) record.toName = entry.toName;
+  return record;
+}
+
 /** RTDB-shaped manual item record (the parser's `id` is the key). */
 function manualItemToRecord(item: ManualItem): Record<string, unknown> {
   const record: Record<string, unknown> = {
@@ -193,7 +252,8 @@ function manualItemToRecord(item: ManualItem): Record<string, unknown> {
  * write on import (P6-W02):
  *
  * - only the known namespaces (`info`, `params`, `members`,
- *   `selections`, `manualItems`, `shoppingState`, `shoppingOverrides`)
+ *   `selections`, `manualItems`, `shoppingState`, `shoppingOverrides`,
+ *   `expenses`, `settlements`, `bookingLog`)
  *   survive; unknown namespaces/fields are dropped,
  * - `info/` keeps its `createdAt`, gets `updatedAt = now`, the name
  *   is trimmed (empty name rejects, the rules require length > 0),
@@ -233,6 +293,12 @@ export function sanitizeGroupSubtree(
       const record: Record<string, unknown> = { joinedAt: member.joinedAt };
       if (member.displayName !== undefined) {
         record.displayName = member.displayName;
+      }
+      if (member.isAlias === true) {
+        // Aliases matter for the Bordkasse (guests/children without a
+        // device); dropping the flag on import would silently turn
+        // them into regular app members.
+        record.isAlias = true;
       }
       memberRecords[memberId] = record;
     }
@@ -293,6 +359,38 @@ export function sanitizeGroupSubtree(
   }
   if (Object.keys(overrideRecords).length > 0) {
     result.shoppingOverrides = overrideRecords;
+  }
+
+  // Bordkasse: money records and their audit log must survive the
+  // export/import round-trip byte-for-byte (semantically) — balances
+  // after an import have to match balances before the export. The
+  // strict parsers drop corrupt records, so an import can never
+  // smuggle in an expense whose shares do not sum to its total.
+  const expenses = filterSafeKeys(parseExpenses(group.expenses));
+  if (Object.keys(expenses).length > 0) {
+    const expenseRecords: Record<string, unknown> = {};
+    for (const [expenseId, expense] of Object.entries(expenses)) {
+      expenseRecords[expenseId] = expenseToRecord(expense);
+    }
+    result.expenses = expenseRecords;
+  }
+
+  const settlements = filterSafeKeys(parseExpenseSettlements(group.settlements));
+  if (Object.keys(settlements).length > 0) {
+    const settlementRecords: Record<string, unknown> = {};
+    for (const [settlementId, settlement] of Object.entries(settlements)) {
+      settlementRecords[settlementId] = settlementToRecord(settlement);
+    }
+    result.settlements = settlementRecords;
+  }
+
+  const bookingLog = filterSafeKeys(parseBookingLog(group.bookingLog));
+  if (Object.keys(bookingLog).length > 0) {
+    const logRecords: Record<string, unknown> = {};
+    for (const [logId, entry] of Object.entries(bookingLog)) {
+      logRecords[logId] = bookingLogToRecord(entry);
+    }
+    result.bookingLog = logRecords;
   }
 
   return result;

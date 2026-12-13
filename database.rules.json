@@ -238,6 +238,141 @@
             }
           },
           ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()"
+        },
+        "expenses": {
+          ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
+          "$expenseId": {
+            ".validate": "newData.hasChildren(['amountCents', 'category', 'date', 'payerId', 'shares', 'names', 'createdBy', 'createdByName', 'createdAt', 'updatedBy', 'updatedByName', 'updatedAt'])",
+            "amountCents": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000000"
+            },
+            "category": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "description": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            },
+            "date": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+            },
+            "payerId": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "shares": {
+              ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
+              "$memberId": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 10000000"
+              }
+            },
+            "names": {
+              ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
+              "$memberId": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+              }
+            },
+            "createdBy": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "createdByName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "updatedBy": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "updatedByName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()"
+        },
+        "settlements": {
+          ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
+          "$settlementId": {
+            ".validate": "newData.hasChildren(['fromId', 'toId', 'amountCents', 'date', 'fromName', 'toName', 'createdBy', 'createdByName', 'createdAt']) && newData.child('fromId').val() !== newData.child('toId').val()",
+            "fromId": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "toId": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "amountCents": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000000"
+            },
+            "date": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+            },
+            "fromName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "toName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "createdBy": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "createdByName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()"
+        },
+        "bookingLog": {
+          ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
+          "$logId": {
+            ".write": "auth != null && !data.exists() && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()",
+            ".validate": "newData.hasChildren(['kind', 'refId', 'amountCents', 'date', 'actorId', 'actorName', 'at'])",
+            "kind": {
+              ".validate": "newData.isString() && (newData.val() === 'expense-created' || newData.val() === 'expense-updated' || newData.val() === 'expense-deleted' || newData.val() === 'settlement-created' || newData.val() === 'settlement-deleted')"
+            },
+            "refId": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "amountCents": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000000"
+            },
+            "date": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+            },
+            "category": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "payerName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "fromName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "toName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "actorId": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "actorName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
         }
       }
     }

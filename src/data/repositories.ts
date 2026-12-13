@@ -20,7 +20,10 @@
  */
 
 import type {
+  BookingLogEntry,
   CreateGroupInput,
+  Expense,
+  ExpenseSettlement,
   Group,
   GroupInfo,
   ManualItem,
@@ -224,6 +227,37 @@ export interface ShoppingOverridesRepository {
   ): Promise<void>;
 }
 
+/**
+ * Shared cash (Bordkasse): expenses, compensation settlements and the
+ * append-only booking log. Every money mutation writes its record
+ * AND its log entry in ONE atomic multi-path update at the group
+ * root, so a booking can never exist without its audit entry (or
+ * vice versa) — the log stays trustworthy even for deletions.
+ */
+export interface ExpensesRepository {
+  readonly groupId: string;
+  subscribeExpenses(callback: (expenses: Record<string, Expense>) => void): Unsubscribe;
+  subscribeSettlements(
+    callback: (settlements: Record<string, ExpenseSettlement>) => void,
+  ): Unsubscribe;
+  subscribeBookingLog(
+    callback: (entries: Record<string, BookingLogEntry>) => void,
+  ): Unsubscribe;
+  /**
+   * Create or replace one expense together with its log entry
+   * (`expense-created` / `expense-updated`). Rejects records that
+   * break the money invariants (shares not summing to the total,
+   * non-positive amounts, invalid dates, …).
+   */
+  saveExpense(expense: Expense, log: BookingLogEntry): Promise<void>;
+  /** Delete one expense together with its `expense-deleted` log entry. */
+  deleteExpense(expense: Expense, log: BookingLogEntry): Promise<void>;
+  /** Create one settlement together with its `settlement-created` log entry. */
+  saveSettlement(settlement: ExpenseSettlement, log: BookingLogEntry): Promise<void>;
+  /** Delete one settlement together with its `settlement-deleted` log entry. */
+  deleteSettlement(settlement: ExpenseSettlement, log: BookingLogEntry): Promise<void>;
+}
+
 /** All per-group repositories bound to one database port + group ID. */
 export interface GroupRepositories {
   group: GroupRepository;
@@ -233,4 +267,5 @@ export interface GroupRepositories {
   shoppingState: ShoppingStateRepository;
   shoppingOverrides: ShoppingOverridesRepository;
   bringItems: BringItemsRepository;
+  expenses: ExpensesRepository;
 }

@@ -36,6 +36,10 @@ export const LIMITS = {
   manualItemNoteMaxLength: 500,
   shoppingCompletedByMaxLength: 100,
   shoppingCompletedByNameMaxLength: 50,
+  expenseAmountCents: { min: 1, max: 10_000_000 },
+  expenseCategoryMaxLength: 50,
+  expenseDescriptionMaxLength: 100,
+  expenseNameMaxLength: 50,
 } as const;
 
 /** `groups/{groupId}/info/` (§8). */
@@ -173,6 +177,90 @@ export interface ShoppingOverride {
 }
 
 export type ShoppingOverrides = Record<string, ShoppingOverride>;
+
+/**
+ * One shared-cash booking (`groups/{groupId}/expenses/{expenseId}`, Bordkasse).
+ *
+ * Money is integer cents only — never floats. `shares` maps every
+ * participating member ID to their exact cent share (including a possible
+ * 0 share); the invariant `sum(shares) === amountCents` is enforced by
+ * the calc layer, the write-side sanitizers and the snapshot parser
+ * (an expense breaking it is dropped on read instead of corrupting
+ * balances). `names` is a snapshot of display names for the payer and
+ * all participants at booking time, so renamed/deleted members keep a
+ * readable label in balances and in the booking log. `date` is the
+ * local expense day (`YYYY-MM-DD`) and is distinct from the audit
+ * timestamps: `createdBy*`/`createdAt` record who entered the booking
+ * when, `updatedBy*`/`updatedAt` the last edit.
+ */
+export interface Expense {
+  id: string;
+  amountCents: number;
+  category: string;
+  description?: string;
+  date: string;
+  payerId: string;
+  shares: Record<string, number>;
+  names: Record<string, string>;
+  createdBy: string;
+  createdByName: string;
+  createdAt: number;
+  updatedBy: string;
+  updatedByName: string;
+  updatedAt: number;
+}
+
+/** Input for creating/replacing one expense record. */
+export type ExpenseInput = Expense;
+
+/**
+ * One recorded compensation payment between two people
+ * (`groups/{groupId}/settlements/{settlementId}`): `fromId` paid
+ * `amountCents` to `toId` on `date`. Settlements are real bookings
+ * that offset balances; merely ticking a suggested transfer without
+ * storing it would let recomputed suggestions contradict reality.
+ */
+export interface ExpenseSettlement {
+  id: string;
+  fromId: string;
+  toId: string;
+  amountCents: number;
+  date: string;
+  fromName: string;
+  toName: string;
+  createdBy: string;
+  createdByName: string;
+  createdAt: number;
+}
+
+/** Kinds of entries in the append-only booking log (`bookingLog/`). */
+export type BookingLogKind =
+  | 'expense-created'
+  | 'expense-updated'
+  | 'expense-deleted'
+  | 'settlement-created'
+  | 'settlement-deleted';
+
+/**
+ * One append-only audit entry (`groups/{groupId}/bookingLog/{logId}`):
+ * who did what to which booking when — visible to the whole crew and
+ * kept even after the booking itself is edited or deleted (the entry
+ * carries the amount/category/date snapshot of the action).
+ */
+export interface BookingLogEntry {
+  id: string;
+  kind: BookingLogKind;
+  refId: string;
+  amountCents: number;
+  date: string;
+  category?: string;
+  payerName?: string;
+  fromName?: string;
+  toName?: string;
+  actorId: string;
+  actorName: string;
+  at: number;
+}
 
 /** Input for creating a group (P3-W02): name plus the trip parameters. */
 export interface CreateGroupInput {

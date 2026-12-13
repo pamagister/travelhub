@@ -544,3 +544,181 @@ describe('manual items, shopping state and overrides', () => {
     });
   });
 });
+
+describe('Bordkasse repository (expenses + settlements + booking log)', () => {
+  const expense = {
+    id: 'exp-1',
+    amountCents: 2450,
+    category: 'Einkauf',
+    description: 'Tankquittung',
+    date: '2026-08-03',
+    payerId: 'anna',
+    shares: { anna: 1225, ben: 1225 },
+    names: { anna: 'Anna', ben: 'Ben' },
+    createdBy: 'ben',
+    createdByName: 'Ben',
+    createdAt: 111,
+    updatedBy: 'ben',
+    updatedByName: 'Ben',
+    updatedAt: 111,
+  };
+  const createdLog = {
+    id: 'log-1',
+    kind: 'expense-created' as const,
+    refId: 'exp-1',
+    amountCents: 2450,
+    date: '2026-08-03',
+    category: 'Einkauf',
+    payerName: 'Anna',
+    actorId: 'ben',
+    actorName: 'Ben',
+    at: 111,
+  };
+
+  it('writes expense + log in ONE atomic update at the group root', async () => {
+    const { db, repos } = await seededDb();
+    await repos.expenses.saveExpense(expense, createdLog);
+
+    expect(db.writes).toHaveLength(1);
+    const write = db.writes[0]!;
+    expect(write.op).toBe('update');
+    expect(write.path).toBe(`groups/${GROUP_ID}`);
+    expect(Object.keys(write.updates ?? {}).sort()).toEqual([
+      'bookingLog/log-1',
+      'expenses/exp-1',
+    ]);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/expenses/exp-1`)).toEqual({
+      amountCents: 2450,
+      category: 'Einkauf',
+      description: 'Tankquittung',
+      date: '2026-08-03',
+      payerId: 'anna',
+      shares: { anna: 1225, ben: 1225 },
+      names: { anna: 'Anna', ben: 'Ben' },
+      createdBy: 'ben',
+      createdByName: 'Ben',
+      createdAt: 111,
+      updatedBy: 'ben',
+      updatedByName: 'Ben',
+      updatedAt: 111,
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/bookingLog/log-1`)).toMatchObject({
+      kind: 'expense-created',
+      actorName: 'Ben',
+      amountCents: 2450,
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/params/personen`)).toBe(9);
+  });
+
+  it('rejects expenses whose shares do not sum to the total — without writing', async () => {
+    const { db, repos } = await seededDb();
+    await expect(
+      repos.expenses.saveExpense(
+        { ...expense, shares: { anna: 1225, ben: 1224 } },
+        createdLog,
+      ),
+    ).rejects.toThrow(/must sum exactly/);
+    await expect(
+      repos.expenses.saveExpense({ ...expense, date: '2026-02-30' }, createdLog),
+    ).rejects.toThrow(/Invalid expense date/);
+    expect(db.writes).toHaveLength(0);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/expenses`)).toBeNull();
+  });
+
+  it('deleting an expense keeps its full log trail (created + deleted)', async () => {
+    const { db, repos } = await seededDb();
+    await repos.expenses.saveExpense(expense, createdLog);
+    await repos.expenses.deleteExpense(expense, {
+      ...createdLog,
+      id: 'log-2',
+      kind: 'expense-deleted',
+      at: 222,
+    });
+
+    expect(db.snapshotAt(`groups/${GROUP_ID}/expenses/exp-1`)).toBeNull();
+    const log = db.snapshotAt(`groups/${GROUP_ID}/bookingLog`) as Record<string, { kind: string }>;
+    expect(Object.values(log).map((entry) => entry.kind).sort()).toEqual([
+      'expense-created',
+      'expense-deleted',
+    ]);
+  });
+
+  it('rejects a log entry that does not belong to the mutated record', async () => {
+    const { db, repos } = await seededDb();
+    await expect(
+      repos.expenses.saveExpense(expense, { ...createdLog, refId: 'exp-other' }),
+    ).rejects.toThrow(/does not belong/);
+    expect(db.writes).toHaveLength(0);
+  });
+
+  it('settlements save/delete atomically with their log entries', async () => {
+    const { db, repos } = await seededDb();
+    const settlement = {
+      id: 'set-1',
+      fromId: 'ben',
+      toId: 'anna',
+      amountCents: 1225,
+      date: '2026-08-04',
+      fromName: 'Ben',
+      toName: 'Anna',
+      createdBy: 'anna',
+      createdByName: 'Anna',
+      createdAt: 333,
+    };
+    const log = {
+      id: 'log-1',
+      kind: 'settlement-created' as const,
+      refId: 'set-1',
+      amountCents: 1225,
+      date: '2026-08-04',
+      fromName: 'Ben',
+      toName: 'Anna',
+      actorId: 'anna',
+      actorName: 'Anna',
+      at: 333,
+    };
+    await repos.expenses.saveSettlement(settlement, log);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/settlements/set-1/amountCents`)).toBe(1225);
+
+    await expect(
+      repos.expenses.saveSettlement({ ...settlement, id: 'set-2', toId: 'ben' }, { ...log, id: 'log-2', refId: 'set-2' }),
+    ).rejects.toThrow(/two different people/);
+
+    await repos.expenses.deleteSettlement(settlement, {
+      ...log,
+      id: 'log-3',
+      kind: 'settlement-deleted',
+      at: 444,
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/settlements/set-1`)).toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/bookingLog/log-3/kind`)).toBe('settlement-deleted');
+  });
+
+  it('subscriptions deliver parsed records and drop corrupt ones', async () => {
+    const { db, repos } = await seededDb();
+    await repos.expenses.saveExpense(expense, createdLog);
+    const seen: unknown[] = [];
+    const unsubscribe = repos.expenses.subscribeExpenses((value) => seen.push(value));
+    expect(seen.at(-1)).toEqual({ 'exp-1': expense });
+    unsubscribe();
+
+    await db.set(`groups/${GROUP_ID}/expenses/corrupt`, {
+      amountCents: 100,
+      category: 'Einkauf',
+      date: '2026-08-03',
+      payerId: 'anna',
+      shares: { anna: 99 },
+      names: { anna: 'Anna' },
+      createdBy: 'anna',
+      createdByName: 'Anna',
+      createdAt: 1,
+      updatedBy: 'anna',
+      updatedByName: 'Anna',
+      updatedAt: 1,
+    });
+    const afterCorrupt: unknown[] = [];
+    const unsubscribe2 = repos.expenses.subscribeExpenses((value) => afterCorrupt.push(value));
+    expect(Object.keys(afterCorrupt.at(-1) as Record<string, unknown>)).toEqual(['exp-1']);
+    unsubscribe2();
+  });
+});

@@ -136,3 +136,24 @@ export function shoppingOverrideItemPath(
 ): string {
   return `${shoppingOverridesPath(groupId)}/${assertPathSegment(itemKey, 'shopping item key')}`;
 }
+
+export function expensesPath(groupId: string): string {
+  return `${groupPath(groupId)}/expenses`;
+}
+export function expensePath(groupId: string, expenseId: string): string {
+  return `${expensesPath(groupId)}/${assertPathSegment(expenseId, 'expense ID')}`;
+}
+
+export function settlementsPath(groupId: string): string {
+  return `${groupPath(groupId)}/settlements`;
+}
+export function settlementPath(groupId: string, settlementId: string): string {
+  return `${settlementsPath(groupId)}/${assertPathSegment(settlementId, 'settlement ID')}`;
+}
+
+export function bookingLogPath(groupId: string): string {
+  return `${groupPath(groupId)}/bookingLog`;
+}
+export function bookingLogEntryPath(groupId: string, logId: string): string {
+  return `${bookingLogPath(groupId)}/${assertPathSegment(logId, 'booking log ID')}`;
+}

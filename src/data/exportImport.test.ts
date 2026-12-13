@@ -300,6 +300,84 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
     }
   });
 
+  it('keeps Bordkasse records + booking log and alias flags; drops corrupt expenses', () => {
+    const expense = {
+      amountCents: 2450,
+      category: 'Einkauf',
+      description: 'Tankquittung',
+      date: '2026-08-03',
+      payerId: 'member-1',
+      shares: { 'member-1': 1225, 'member-2': 1225 },
+      names: { 'member-1': 'Martina', 'member-2': 'Kind' },
+      createdBy: 'member-2',
+      createdByName: 'Kind',
+      createdAt: 111,
+      updatedBy: 'member-1',
+      updatedByName: 'Martina',
+      updatedAt: 222,
+    };
+    const dirty = {
+      ...validGroup(),
+      members: {
+        'member-1': { displayName: 'Martina', joinedAt: 42 },
+        'member-2': { displayName: 'Kind', joinedAt: 43, isAlias: true },
+      },
+      expenses: {
+        'exp-1': expense,
+        // Shares do not sum to the total: must not survive an import.
+        corrupt: { ...expense, shares: { 'member-1': 1 } },
+      },
+      settlements: {
+        'set-1': {
+          fromId: 'member-2',
+          toId: 'member-1',
+          amountCents: 1225,
+          date: '2026-08-04',
+          fromName: 'Kind',
+          toName: 'Martina',
+          createdBy: 'member-1',
+          createdByName: 'Martina',
+          createdAt: 333,
+        },
+      },
+      bookingLog: {
+        'log-1': {
+          kind: 'expense-created',
+          refId: 'exp-1',
+          amountCents: 2450,
+          date: '2026-08-03',
+          category: 'Einkauf',
+          payerName: 'Martina',
+          actorId: 'member-2',
+          actorName: 'Kind',
+          at: 111,
+        },
+      },
+    };
+    const sanitized = sanitizeGroupExport(createGroupExportEnvelope(dirty), 5555);
+
+    expect(sanitized.members).toEqual({
+      'member-1': { displayName: 'Martina', joinedAt: 42 },
+      'member-2': { displayName: 'Kind', joinedAt: 43, isAlias: true },
+    });
+    expect(sanitized.expenses).toEqual({ 'exp-1': expense });
+    expect(sanitized.settlements).toMatchObject({
+      'set-1': { amountCents: 1225, fromId: 'member-2', toId: 'member-1' },
+    });
+    expect(sanitized.bookingLog).toMatchObject({
+      'log-1': { kind: 'expense-created', actorName: 'Kind', amountCents: 2450 },
+    });
+
+    const flat = flattenLeaves(sanitized);
+    expect(flat['expenses/exp-1/amountCents']).toBe(2450);
+    expect(flat['expenses/exp-1/shares/member-2']).toBe(1225);
+    expect(flat['settlements/set-1/fromName']).toBe('Kind');
+    expect(flat['bookingLog/log-1/at']).toBe(111);
+    for (const key of Object.keys(flat)) {
+      expect(key.split('/').every(isSafePathSegment)).toBe(true);
+    }
+  });
+
   it('flattens leaves and skips empty objects / null values', () => {
     expect(
       flattenLeaves({ a: { b: 1, empty: {} }, c: null, d: 'x' }),

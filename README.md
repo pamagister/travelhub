@@ -42,16 +42,49 @@ werden vor der Gebinde-Berechnung abgezogen.
 - Gemeinsames Abhaken in Echtzeit mit Namensanzeige, Filter offen/erledigt
 - Pseudonyme Mitglieder mit optional abgesichertem Zugang, Admin-Verwaltung und Gastpersonen ohne eigenes Konto
 - Gemeinsame Mitbringliste mit Teilmengen-Zusagen, Fortschrittsanzeige und Wiederherstellung ausgeblendeter Einträge
+- Bordkasse: Ausgaben in Euro buchen (Betrag, Kategorie, Tag, wer
+  bezahlt hat), gleichmäßig auf die angehakten Personen aufteilen
+  (z. B. Kinder beim Alkohol oder Spätankömmlinge abwählen),
+  Salden mit vereinfachten oder paarweisen Überweisungsvorschlägen,
+  Ausgleichszahlungen verbuchen, Auswertung nach Kategorie, Tag und
+  Person sowie ein für alle sichtbares Buchungslog (wer hat wann
+  welche Buchung eingetragen, bearbeitet oder gelöscht)
 - Plausibilitäts-Checks (z. B. Frühstücke für alle Tage? Genug Wasser?)
   sowie Preis-, Gewichts- und Energie-Schätzung (kJ pro Person und Tag)
 - Teilen per Link und als Text, JSON-Export/-Import der Gruppendaten
 - Installierbar als PWA; die App-Schale funktioniert offline
 
+### Bordkasse im Detail
+
+Alle Beträge werden in Cent gespeichert; die Anteile einer Buchung
+ergeben immer exakt den Gesamtbetrag (Restcents gehen an die ersten
+Personen in der Liste). Als bezahlt markierte Überweisungen werden
+als eigene Ausgleichszahlungen gespeichert und verrechnen die
+Salden entsprechend — Vorschläge werden daraus immer neu berechnet.
+Jede Buchung zeigt im Log, wer sie eingetragen hat und wann; das
+Buchungslog bleibt auch nach dem Löschen einer Buchung sichtbar.
+Beim Import werden nur Buchungen übernommen, deren Anteile exakt
+die Summe ergeben; fehlerhafte Datensätze werden verworfen statt
+die Salden zu verfälschen. **Wichtig für Betreiber:** Für die
+Bordkasse sind neue Schreibregeln nötig — `database.rules.json`
+enthält die Namespaces `expenses/`, `settlements/` und
+`bookingLog/`. In der laufenden Instanz sind sie seit dem
+13.12.2026 deployed und per REST-Probes verifiziert (gültige
+Buchungen möglich; Float-Beträge, negative Anteile, unbekannte
+Felder, Selbst-Ausgleich und nachträgliche Log-Änderungen werden
+abgelehnt). Wer die App selbst hostet, muss die Regeln wie gewohnt
+deployen — sonst lehnt die Datenbank Buchungen ab (die App zeigt
+dann einen Fehler und behält die Eingaben, statt „gespeichert“
+zu melden).
+
 ## Roadmap
 
 - Tagesbezogener Essensplan (statt reiner Zählung)
 - Rezepte und Lebensmittel selbst pflegen/erweitern
-- Geteilte Ausgaben mit Ausgleichsrechnung („wer schuldet wem“)
+- Belegfotos an Buchungen der Bordkasse (derzeit bewusst ohne Foto-
+  Upload; das Datenmodell sieht die Erweiterung vor)
+- Aufteilung der Bordkasse nach Anteilen/Prozent (derzeit gleichmäßig
+  auf die ausgewählten Personen)
 - PDF- und Excel-Export
 
 ## Technik

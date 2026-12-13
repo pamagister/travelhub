@@ -39,7 +39,9 @@ function renderPlanning(initial: PlanSelections = EMPTY_SELECTIONS, params: Trip
   return plan;
 }
 
-vi.setConfig({ testTimeout: 30000 });
+// The full-catalog stepper tests need well over the 5s default on
+// slow hosts (measured ~27s isolated, more under parallel load).
+vi.setConfig({ testTimeout: 120000 });
 
 function recipeRow(titlePart: string): HTMLElement {
   const matches = screen.getAllByText(new RegExp(titlePart));

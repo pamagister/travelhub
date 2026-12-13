@@ -106,6 +106,13 @@ function stubRepos(options: {
     manualItems: { groupId: GROUP_ID, subscribeManualItems: noopSubscribe },
     shoppingState: { groupId: GROUP_ID, subscribeShoppingState: noopSubscribe },
     shoppingOverrides: { groupId: GROUP_ID, subscribeShoppingOverrides: noopSubscribe },
+    bringItems: { groupId: GROUP_ID, subscribeBringItems: noopSubscribe },
+    expenses: {
+      groupId: GROUP_ID,
+      subscribeExpenses: noopSubscribe,
+      subscribeSettlements: noopSubscribe,
+      subscribeBookingLog: noopSubscribe,
+    },
   } as unknown as GroupRepositories;
   return { group, members, repos };
 }
@@ -329,6 +336,17 @@ describe('GroupScreen', () => {
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Frühstück' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bordkasse' }));
+    expect(
+      screen.getByRole('heading', { name: 'Bordkasse' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Buchungslog' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Einkaufsliste' }),
     ).not.toBeInTheDocument();
 
     fireEvent.click(

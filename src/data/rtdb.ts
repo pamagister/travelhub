@@ -12,6 +12,12 @@
  * root, display-name/joinedAt at a member record, name+updatedAt at
  * `info/`, overrides at one item record). Setters sanitize values into
  * the ranges the security rules enforce before writing.
+ *
+ * Two deliberate multi-location exceptions, both one atomic
+ * `update()` at the group root: member deletion (no dangling
+ * references, see `deleteMember`) and every Bordkasse money mutation
+ * (expense/settlement record + its append-only booking-log entry in
+ * the same update, so money and audit trail can never diverge).
  */
 
 import {
@@ -24,11 +30,15 @@ import {
   type Database,
 } from 'firebase/database';
 
+import { isValidDateKey } from '../calc/expenses';
 import { generateGroupId, isValidGroupId } from './groupId';
 import {
   LIMITS,
   SCHEMA_VERSION,
+  type BookingLogEntry,
   type CreateGroupInput,
+  type Expense,
+  type ExpenseSettlement,
   type GroupInfo,
   type ManualItemInput,
   type Member,
@@ -39,6 +49,9 @@ import {
   type Unsubscribe,
 } from './models';
 import {
+  parseBookingLog,
+  parseExpenseSettlements,
+  parseExpenses,
   parseGroupInfo,
   parseManualItems,
   parseMember,
@@ -59,6 +72,9 @@ import {
   type ImportGroupResult,
 } from './exportImport';
 import {
+  assertPathSegment,
+  bookingLogPath,
+  expensesPath,
   groupInfoPath,
   groupParamsPath,
   groupPath,
@@ -70,6 +86,7 @@ import {
   membersPath,
   selectionPath,
   selectionsPath,
+  settlementsPath,
   shoppingOverrideItemPath,
   shoppingOverridesPath,
   shoppingStateItemPath,
@@ -84,6 +101,7 @@ import type {
   GroupRepositories,
   GroupRepository,
   BringItemsRepository,
+  ExpensesRepository,
   ManualItemsRepository,
   MembersRepository,
   PlanRepository,
@@ -137,6 +155,164 @@ function sanitizeGroupName(name: string): string {
 function sanitizeDisplayName(name: string): string | null {
   const trimmed = name.trim().slice(0, LIMITS.displayNameMaxLength);
   return trimmed ? trimmed : null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Bordkasse sanitizers: refuse to write money records that break    */
+/* the invariants the parsers and rules rely on. Throwing here is    */
+/* deliberate — a silently "repaired" amount would falsify balances. */
+/* ------------------------------------------------------------------ */
+
+function sanitizeCentsAmount(value: number, label: string): number {
+  const cents = requireFinite(value, label);
+  if (
+    !Number.isInteger(cents) ||
+    cents < LIMITS.expenseAmountCents.min ||
+    cents > LIMITS.expenseAmountCents.max
+  ) {
+    throw new RangeError(
+      `${label} must be integer cents between ${LIMITS.expenseAmountCents.min} and ${LIMITS.expenseAmountCents.max}`,
+    );
+  }
+  return cents;
+}
+
+function sanitizeMoneyName(value: string, label: string): string {
+  const clean = value.trim().slice(0, LIMITS.expenseNameMaxLength);
+  if (!clean) {
+    throw new RangeError(`${label} must not be empty`);
+  }
+  return clean;
+}
+
+function sanitizeExpenseRecord(expense: Expense): Record<string, unknown> {
+  assertPathSegment(expense.id, 'expense ID');
+  assertPathSegment(expense.payerId, 'payer ID');
+  assertPathSegment(expense.createdBy, 'createdBy ID');
+  assertPathSegment(expense.updatedBy, 'updatedBy ID');
+  const amountCents = sanitizeCentsAmount(expense.amountCents, 'Expense amount');
+  const category = expense.category.trim();
+  if (!category || category.length > LIMITS.expenseCategoryMaxLength) {
+    throw new RangeError('Expense category is missing or too long');
+  }
+  if (!isValidDateKey(expense.date)) {
+    throw new RangeError(`Invalid expense date: ${JSON.stringify(expense.date)}`);
+  }
+  const participantIds = Object.keys(expense.shares);
+  if (participantIds.length === 0) {
+    throw new RangeError('Expense needs at least one participant');
+  }
+  const shares: Record<string, number> = {};
+  let sharesTotal = 0;
+  for (const personId of participantIds) {
+    assertPathSegment(personId, 'participant ID');
+    const cents = expense.shares[personId]!;
+    if (!Number.isInteger(cents) || cents < 0 || cents > LIMITS.expenseAmountCents.max) {
+      throw new RangeError(`Invalid share for participant ${personId}`);
+    }
+    shares[personId] = cents;
+    sharesTotal += cents;
+  }
+  if (sharesTotal !== amountCents) {
+    throw new RangeError(
+      `Expense shares (${sharesTotal}) must sum exactly to the total (${amountCents})`,
+    );
+  }
+  const names: Record<string, string> = {};
+  for (const personId of [expense.payerId, ...participantIds]) {
+    const snapshot = expense.names[personId];
+    if (snapshot === undefined) {
+      throw new RangeError(`Missing name snapshot for ${personId}`);
+    }
+    names[personId] = sanitizeMoneyName(snapshot, `Name snapshot for ${personId}`);
+  }
+  const record: Record<string, unknown> = {
+    amountCents,
+    category,
+    date: expense.date,
+    payerId: expense.payerId,
+    shares,
+    names,
+    createdBy: expense.createdBy,
+    createdByName: sanitizeMoneyName(expense.createdByName, 'createdByName'),
+    createdAt: Math.round(sanitizeNonNegative(expense.createdAt, 'expense createdAt')),
+    updatedBy: expense.updatedBy,
+    updatedByName: sanitizeMoneyName(expense.updatedByName, 'updatedByName'),
+    updatedAt: Math.round(sanitizeNonNegative(expense.updatedAt, 'expense updatedAt')),
+  };
+  const description = (expense.description ?? '').trim();
+  if (description.length > LIMITS.expenseDescriptionMaxLength) {
+    throw new RangeError('Expense description is too long');
+  }
+  if (description) {
+    record.description = description;
+  }
+  return record;
+}
+
+function sanitizeSettlementRecord(settlement: ExpenseSettlement): Record<string, unknown> {
+  assertPathSegment(settlement.id, 'settlement ID');
+  assertPathSegment(settlement.fromId, 'settlement from ID');
+  assertPathSegment(settlement.toId, 'settlement to ID');
+  assertPathSegment(settlement.createdBy, 'createdBy ID');
+  if (settlement.fromId === settlement.toId) {
+    throw new RangeError('Settlement must involve two different people');
+  }
+  const amountCents = sanitizeCentsAmount(settlement.amountCents, 'Settlement amount');
+  if (!isValidDateKey(settlement.date)) {
+    throw new RangeError(`Invalid settlement date: ${JSON.stringify(settlement.date)}`);
+  }
+  return {
+    fromId: settlement.fromId,
+    toId: settlement.toId,
+    amountCents,
+    date: settlement.date,
+    fromName: sanitizeMoneyName(settlement.fromName, 'fromName'),
+    toName: sanitizeMoneyName(settlement.toName, 'toName'),
+    createdBy: settlement.createdBy,
+    createdByName: sanitizeMoneyName(settlement.createdByName, 'createdByName'),
+    createdAt: Math.round(sanitizeNonNegative(settlement.createdAt, 'settlement createdAt')),
+  };
+}
+
+const BOOKING_LOG_KINDS = new Set<string>([
+  'expense-created',
+  'expense-updated',
+  'expense-deleted',
+  'settlement-created',
+  'settlement-deleted',
+]);
+
+function sanitizeBookingLogRecord(entry: BookingLogEntry): Record<string, unknown> {
+  assertPathSegment(entry.id, 'booking log ID');
+  assertPathSegment(entry.refId, 'booking log ref ID');
+  assertPathSegment(entry.actorId, 'booking log actor ID');
+  if (!BOOKING_LOG_KINDS.has(entry.kind)) {
+    throw new RangeError(`Unknown booking log kind: ${JSON.stringify(entry.kind)}`);
+  }
+  const amountCents = sanitizeCentsAmount(entry.amountCents, 'Booking log amount');
+  if (!isValidDateKey(entry.date)) {
+    throw new RangeError(`Invalid booking log date: ${JSON.stringify(entry.date)}`);
+  }
+  const record: Record<string, unknown> = {
+    kind: entry.kind,
+    refId: entry.refId,
+    amountCents,
+    date: entry.date,
+    actorId: entry.actorId,
+    actorName: sanitizeMoneyName(entry.actorName, 'booking log actorName'),
+    at: Math.round(sanitizeNonNegative(entry.at, 'booking log timestamp')),
+  };
+  const optional = (field: 'category' | 'payerName' | 'fromName' | 'toName', value?: string): void => {
+    if (value === undefined) return;
+    const clean = value.trim().slice(0, LIMITS.expenseNameMaxLength);
+    if (clean) record[field] = clean;
+  };
+  optional('category', entry.category);
+  optional('payerName', entry.payerName);
+  optional('fromName', entry.fromName);
+  optional('toName', entry.toName);
+  return record;
 }
 
 function sanitizeParams(input: {
@@ -973,6 +1149,114 @@ export class RtdbShoppingOverridesRepository
   }
 }
 
+export class RtdbExpensesRepository implements ExpensesRepository {
+  readonly groupId: string;
+
+  constructor(
+    private readonly db: GroupDatabase,
+    groupId: string,
+  ) {
+    groupPath(groupId);
+    this.groupId = groupId;
+  }
+
+  subscribeExpenses(
+    callback: (expenses: Record<string, Expense>) => void,
+  ): Unsubscribe {
+    return this.db.onValue(expensesPath(this.groupId), (value) => {
+      callback(parseExpenses(value));
+    });
+  }
+
+  subscribeSettlements(
+    callback: (settlements: Record<string, ExpenseSettlement>) => void,
+  ): Unsubscribe {
+    return this.db.onValue(settlementsPath(this.groupId), (value) => {
+      callback(parseExpenseSettlements(value));
+    });
+  }
+
+  subscribeBookingLog(
+    callback: (entries: Record<string, BookingLogEntry>) => void,
+  ): Unsubscribe {
+    return this.db.onValue(bookingLogPath(this.groupId), (value) => {
+      callback(parseBookingLog(value));
+    });
+  }
+
+  /**
+   * One atomic update at the group root carrying exactly the money
+   * record leaf (`null` on delete) and its new booking-log leaf.
+   * The log entry must belong to the mutated record — a mismatched
+   * pair would falsify the audit trail and is rejected here.
+   */
+  private async writeMoneyAndLog(
+    recordPath: string,
+    record: Record<string, unknown> | null,
+    log: BookingLogEntry,
+    expectedKinds: readonly string[],
+    refId: string,
+  ): Promise<void> {
+    if (!expectedKinds.includes(log.kind)) {
+      throw new RangeError(`Unexpected booking log kind for this operation: ${log.kind}`);
+    }
+    if (log.refId !== refId) {
+      throw new RangeError('Booking log entry does not belong to the mutated record');
+    }
+    const logRecord = sanitizeBookingLogRecord(log);
+    await this.db.update(groupPath(this.groupId), {
+      [recordPath]: record,
+      [`bookingLog/${assertPathSegment(log.id, 'booking log ID')}`]: logRecord,
+    });
+  }
+
+  async saveExpense(expense: Expense, log: BookingLogEntry): Promise<void> {
+    const record = sanitizeExpenseRecord(expense);
+    await this.writeMoneyAndLog(
+      `expenses/${assertPathSegment(expense.id, 'expense ID')}`,
+      record,
+      log,
+      ['expense-created', 'expense-updated'],
+      expense.id,
+    );
+  }
+
+  async deleteExpense(expense: Expense, log: BookingLogEntry): Promise<void> {
+    // Validate the snapshot being deleted, then remove it atomically
+    // with its deletion log entry (the log entry itself stays).
+    sanitizeExpenseRecord(expense);
+    await this.writeMoneyAndLog(
+      `expenses/${assertPathSegment(expense.id, 'expense ID')}`,
+      null,
+      log,
+      ['expense-deleted'],
+      expense.id,
+    );
+  }
+
+  async saveSettlement(settlement: ExpenseSettlement, log: BookingLogEntry): Promise<void> {
+    const record = sanitizeSettlementRecord(settlement);
+    await this.writeMoneyAndLog(
+      `settlements/${assertPathSegment(settlement.id, 'settlement ID')}`,
+      record,
+      log,
+      ['settlement-created'],
+      settlement.id,
+    );
+  }
+
+  async deleteSettlement(settlement: ExpenseSettlement, log: BookingLogEntry): Promise<void> {
+    sanitizeSettlementRecord(settlement);
+    await this.writeMoneyAndLog(
+      `settlements/${assertPathSegment(settlement.id, 'settlement ID')}`,
+      null,
+      log,
+      ['settlement-deleted'],
+      settlement.id,
+    );
+  }
+}
+
 /** Build all per-group repositories over one database port. */
 export function repositoriesForGroup(
   db: GroupDatabase,
@@ -986,6 +1270,7 @@ export function repositoriesForGroup(
     shoppingState: new RtdbShoppingStateRepository(db, groupId),
     shoppingOverrides: new RtdbShoppingOverridesRepository(db, groupId),
     bringItems: new RtdbBringItemsRepository(db, groupId),
+    expenses: new RtdbExpensesRepository(db, groupId),
   };
 }
 
