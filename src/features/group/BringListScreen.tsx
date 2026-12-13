@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { BringItem, Member } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
+import ValueStepper from '../planning/ValueStepper';
 
 interface Props {
   repositories: GroupRepositories;
@@ -15,7 +16,6 @@ export default function BringListScreen({ repositories, members, memberId, onWri
   const [name, setName] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [unit, setUnit] = useState('Stück');
-  const [assignmentDrafts, setAssignmentDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const defaultsSeeded = useRef(false);
   useEffect(() => repositories.bringItems.subscribeBringItems((snapshot) => { setItems(snapshot); setItemsLoaded(true); }), [repositories]);
@@ -60,21 +60,15 @@ export default function BringListScreen({ repositories, members, memberId, onWri
     } catch { onWriteError(); } finally { setBusy(false); }
   };
 
-  const updateAssignment = async (item: BringItem, personId: string) => {
-    const raw = assignmentDrafts[item.id + ':' + personId] ?? String(item.assignments[personId]?.quantity ?? '');
-    const amount = raw.trim() ? Number(raw) : 0;
-    try {
-      await repositories.bringItems.setBringAssignment(item.id, personId, amount > 0 ? amount : null);
-    } catch { onWriteError(); }
-  };
+
 
   const activeItems = Object.values(items).filter(item => item.active).sort((a,b) => a.name.localeCompare(b.name, 'de'));
   const inactiveItems = Object.values(items).filter(item => !item.active).sort((a,b) => a.name.localeCompare(b.name, 'de'));
 
-  return <section className="panel" aria-labelledby="bring-list-heading">
+  return <section className="panel bring-list-panel" aria-labelledby="bring-list-heading">
     <h2 id="bring-list-heading">Wer bringt was?</h2>
     <p>Tragt ein, was benötigt wird. Mehrere Personen können Teilmengen übernehmen.</p>
-    <form onSubmit={event => void addItem(event)}>
+    <form className="bring-add-form" onSubmit={event => void addItem(event)}>
       <label htmlFor="bring-name">Gegenstand</label>
       <input id="bring-name" value={name} maxLength={100} onChange={event => setName(event.target.value)} placeholder="z. B. Badesachen, Spiele, Grillkohle" required />
       <div className="form-grid">
@@ -88,14 +82,41 @@ export default function BringListScreen({ repositories, members, memberId, onWri
       const assigned = Object.values(item.assignments).reduce((sum, entry) => sum + entry.quantity, 0);
       const complete = assigned >= item.requiredQuantity;
       return <article className="bring-item" key={item.id}>
-        <div className="section-heading">
-          <div><h3>{item.name}</h3><p>{assigned} / {item.requiredQuantity} {item.unit} übernommen · {complete ? 'Vollständig' : assigned ? 'Teilweise offen' : 'Noch offen'}</p></div>
-          <button type="button" onClick={() => void repositories.bringItems.setBringItemActive(item.id, false).catch(onWriteError)}>Erledigt / ausblenden</button>
+        <div className="bring-item-head">
+          <div className="bring-item-title">
+            <h3>{item.name}</h3>
+            <p className="bring-item-progress">
+              <span aria-label={complete ? 'Vollständig' : 'Noch offen'}>{complete ? '✓' : 'ℹ️'}</span>
+              <span>{assigned} / {item.requiredQuantity} {item.unit}</span>
+            </p>
+          </div>
+          <button
+            className="bring-item-delete"
+            type="button"
+            aria-label={`${item.name} ausblenden`}
+            title="Eintrag ausblenden"
+            onClick={() => void repositories.bringItems.setBringItemActive(item.id, false).catch(onWriteError)}
+          >🗑</button>
         </div>
-        {people.map(([personId, person]) => <div className="inline-form" key={personId}>
-          <label htmlFor={item.id + '-' + personId}>{person.displayName || 'Ohne Namen'}{personId === memberId ? ' (du)' : ''}</label>
-          <input id={item.id + '-' + personId} type="number" min="0" max="10000" placeholder="0" value={assignmentDrafts[item.id + ':' + personId] ?? String(item.assignments[personId]?.quantity ?? '')} onChange={event => setAssignmentDrafts(old => ({...old, [item.id + ':' + personId]: event.target.value}))} onBlur={() => void updateAssignment(item, personId)} />
-        </div>)}
+        <div className="bring-item-assignments">
+          {people.map(([personId, person]) => {
+            const amount = item.assignments[personId]?.quantity ?? 0;
+            const label = person.displayName || 'Ohne Namen';
+            return <div className="bring-assignment" key={personId}>
+              <span className="bring-assignment-person">{label}{personId === memberId ? ' (du)' : ''}</span>
+              {personId === memberId ? (
+                <ValueStepper
+                  label={`${item.name}: eigene Menge`}
+                  value={amount}
+                  step={1}
+                  onChange={(value) => repositories.bringItems.setBringAssignment(item.id, memberId, value > 0 ? value : null).catch(onWriteError)}
+                />
+              ) : (
+                <span className="bring-assignment-static">{amount > 0 ? `${amount} ${item.unit}` : '—'}</span>
+              )}
+            </div>;
+          })}
+        </div>
       </article>;
     })}
     {inactiveItems.length > 0 && <details><summary>Ausgeblendete Einträge ({inactiveItems.length})</summary>
