@@ -215,13 +215,29 @@ body {
 }
 
 .recipe-detail {
-  margin-top: 0.25rem;
+  margin-top: 0;
+  min-width: 0;
+  flex: 1;
 }
 
 .recipe-detail summary {
   cursor: pointer;
   color: #2060e3;
   font-weight: 600;
+  list-style-position: inside;
+}
+
+.recipe-detail[open] {
+  flex: 1 1 100%;
+}
+
+.recipe-detail ol {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.recipe-detail ol li {
+  margin: 0.35rem 0;
 }
 
 .recipe-detail h4 {
