@@ -8,8 +8,6 @@
  * - water: no warning when |actual - 1.6| <= 0.3 litres/person/day
  *   (Excel uses a strict < 0.3; the endpoint is treated as inside the
  *   tolerance here, guarded by a small epsilon against float noise);
- * - drinks: no warning for 1-3 rounds/day inclusive (Excel: <1 and >3
- *   are flagged).
  */
 
 import type { CalcWarning } from './types';
@@ -67,21 +65,6 @@ export function buildWarnings(counts: CheckCounts): CalcWarning[] {
       expected: 1.6,
       actual: counts.waterPerPersonDayLitres,
     });
-  }
-  if (counts.drinksRoundsPerDay !== null) {
-    if (counts.drinksRoundsPerDay < 1 - EPSILON) {
-      warnings.push({
-        code: 'drinks-too-few',
-        expected: 1,
-        actual: counts.drinksRoundsPerDay,
-      });
-    } else if (counts.drinksRoundsPerDay > 3 + EPSILON) {
-      warnings.push({
-        code: 'drinks-too-many',
-        expected: 3,
-        actual: counts.drinksRoundsPerDay,
-      });
-    }
   }
   return warnings;
 }
