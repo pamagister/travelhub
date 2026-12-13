@@ -569,3 +569,35 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   .connection-pill { max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mobile-menu-current { font-size: 10px; }.group-nav button span { display: inline; }
 }
+
+
+/* Compact shared bring list */
+.bring-list-panel { gap: 0.4rem; }
+.bring-list-panel > p { margin: 0 0 0.2rem; color: #78838b; font-size: 0.82rem; }
+.bring-add-form { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0.4rem 0.6rem !important; padding-bottom: 0.65rem; border-bottom: 1px solid #e8edef; }
+.bring-add-form > label { grid-column: 1 / -1; margin-bottom: -0.25rem; }
+.bring-add-form > input { grid-column: 1 / -1; }
+.bring-add-form .form-grid { grid-column: 1; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin: 0; }
+.bring-add-form .form-grid > div { gap: 0.2rem; }
+.bring-add-form .form-grid label { font-size: 0.75rem; }
+.bring-add-form .form-grid input { padding: 0.38rem 0.45rem; }
+.bring-add-form > button { grid-column: 2; grid-row: 3; min-height: 36px; padding: 0.35rem 0.65rem; white-space: nowrap; font-size: 0.82rem; }
+.bring-item { padding: 0.6rem 0; border-bottom: 1px solid #edf0f1; }
+.bring-item-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.bring-item-title { min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.3rem 0.65rem; }
+.bring-item-title h3 { margin: 0; color: #35424b; font-size: 0.94rem; font-weight: 700; }
+.bring-item-progress { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; color: #879198; font-size: 0.74rem; white-space: nowrap; }
+.bring-item-progress span:first-child { color: #15803d; font-size: 0.9rem; font-weight: 800; }
+.bring-item-delete { width: 31px; height: 31px; flex: 0 0 31px; display: grid; place-items: center; padding: 0 !important; border: 1px solid #fecaca !important; border-radius: 8px !important; color: #b91c1c !important; background: #fff5f5 !important; font-size: 0.95rem !important; }
+.bring-item-delete:hover { background: #fee2e2 !important; }
+.bring-item-assignments { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-top: 0.4rem; }
+.bring-assignment { min-width: 0; display: inline-flex; align-items: center; gap: 0.35rem; }
+.bring-assignment-person { color: #56636b; font-size: 0.77rem; }
+.bring-assignment .count-stepper { gap: 0.15rem; }
+.bring-assignment .count-stepper button { width: 1.65rem; min-height: 1.65rem; padding: 0; border-radius: 6px; font-size: 0.9rem; }
+.bring-assignment .count-stepper input { width: 2.5rem; padding: 0.2rem; font-size: 0.78rem; }
+.bring-assignment-static { color: #929ba0; font-size: 0.72rem; }
+@media (max-width: 520px) {
+  .bring-add-form { grid-template-columns: minmax(0, 1fr) auto; }
+  .bring-item-assignments { gap: 0.35rem 0.8rem; }
+}
