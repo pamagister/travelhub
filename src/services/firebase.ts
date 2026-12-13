@@ -1,5 +1,5 @@
 /**
- * Firebase app initialization (Phase 3, P3-W01; docs/foundation_plan.md §4).
+ * Firebase app initialization
  *
  * Configuration is read from `VITE_FIREBASE_*` environment variables, with
  * the maintainer's public web-app config (`.env.example`, originally from

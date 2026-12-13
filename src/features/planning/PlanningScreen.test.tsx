@@ -193,7 +193,7 @@ describe('checks panel', () => {
     expect(screen.getByRole('heading', { name: 'Plausibilitätsprüfung' })).toBeInTheDocument();
     expect(screen.getByText(/Snacks: geplant 6, erwartet 7\./)).toBeInTheDocument();
     expect(screen.getByText(/Abendessen: geplant 5, erwartet 7\./)).toBeInTheDocument();
-    // 2.012857... L/day (defaults 2.0 plus recipe water contributions, cf. golden test).
+    // 2.012857... L/day (defaults 2.0 plus recipe water contributions).
     expect(screen.getByText(/Wasser: geplant 2,01 L\/Person\/Tag, Ziel ungefähr 1,6 L\/Person\/Tag\./)).toBeInTheDocument();
     expect(screen.queryByText(/Alles plausibel/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Hauptfrühstücke: geplant/)).not.toBeInTheDocument();

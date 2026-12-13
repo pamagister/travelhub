@@ -17,8 +17,7 @@
  * whose ingredient basis differs from the shopping item basis are
  * skipped rather than mixing bases.
  *
- * Excel deviations are intentional and pinned by the golden tests
- * (src/calc/golden.test.ts, fixture notes): Non-Food hardcoding,
+ * Excel deviations are intentional: Non-Food hardcoding,
  * Pesto's stale price cell, Snack 5 Joghurt's missing G cell, loose
  * goods packs (= display amount in Excel, null here), the 1.1/1.05
  * weight factors, and the ex-drinks definition (drink rounds only,

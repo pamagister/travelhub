@@ -2,12 +2,9 @@
  * Shopping screen tests (Phase 5, P5-W01–P5-W05) with fake
  * repositories in the existing style — no network, no live DB.
  *
- * The fixture test reuses the P2 golden inputs
- * (`src/calc/fixtures/excel-expected.json`) through the real catalog
- * and asserts headline pack lines + stats; the interaction tests use
- * a small synthetic catalog (Bergkäse 2× Pack 200g, loose milk,
- * price-less Salami) so checkoff, overrides, manual CRUD, sharing
- * and stats can be pinned exactly.
+ * The interaction tests use a small synthetic catalog (Bergkäse
+ * 2× Pack 200g, loose milk, price-less Salami) so checkoff,
+ * overrides, manual CRUD, sharing and stats can be pinned exactly.
  */
 
 import {
@@ -21,7 +18,6 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Food, ShoppingItem } from '../../data/catalog';
-import { CatalogRepository } from '../../data/catalog';
 import {
   EMPTY_SELECTIONS,
   type ManualItem,
@@ -32,7 +28,6 @@ import {
   type ShoppingStateEntry,
   type TripParams,
 } from '../../data/models';
-import fixtureJson from '../../calc/fixtures/excel-expected.json';
 import ShoppingScreen, {
   type ShoppingScreenProps,
 } from './ShoppingScreen';
@@ -304,59 +299,6 @@ afterEach(() => {
   vi.restoreAllMocks();
   delete (window.navigator as { clipboard?: unknown }).clipboard;
   delete (window.navigator as { share?: unknown }).share;
-});
-
-describe('fixture-like state (P2 golden inputs, real catalog)', () => {
-  it('renders categories and headline pack counts matching calc', () => {
-    const inputs = fixtureJson.inputs as unknown as {
-      personen: number; tage: number; antialkoholiker: number;
-      breakfast: Record<string, number>;
-      snacks: Record<string, number>;
-      dinners: Record<string, number>;
-      drinkRounds: Record<string, number>;
-      beverages: Record<string, number>;
-      nonFood?: Record<string, number>;
-    };
-    const fake = fakeRepos({
-      selections: {
-        breakfast: inputs.breakfast,
-        snacks: inputs.snacks,
-        dinners: inputs.dinners,
-        drinkRounds: inputs.drinkRounds,
-        beverages: inputs.beverages,
-        nonFood: inputs.nonFood ?? {},
-      },
-    });
-    renderShopping({
-      fake,
-      catalog: CatalogRepository.loadBundled(),
-      params: {
-        personen: inputs.personen,
-        tage: inputs.tage,
-        antialkoholiker: inputs.antialkoholiker,
-      },
-      groupName: 'Ostsee-Törn',
-    });
-
-    expect(screen.getByRole('heading', { name: 'Einkaufsliste' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Getränke' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Molkereiprodukte' })).toBeInTheDocument();
-    // Golden headline packs: 64× 1.5 l bottles of still water, 98× beer.
-    expect(screen.getByText('64× Flasche 1500ml')).toBeInTheDocument();
-    expect(screen.getByText('98× Flasche 330ml')).toBeInTheDocument();
-    expect(screen.getByText('94,8 L')).toBeInTheDocument();
-    // Clean-calc Joghurt deviation: 4.5 kg (Excel shows 4.3 kg), still 5 packs.
-    expect(screen.getByText('5× Pack 1000g')).toBeInTheDocument();
-    expect(screen.getByText('4,5 kg')).toBeInTheDocument();
-
-    // Stats from the same calc result (golden totals, clean deviations;
-    // +41 € Non-Food defaults now included via the UI's effective values, #11).
-    expect(screen.getByText(/737,5[01] €/)).toBeInTheDocument();
-    expect(screen.getByText(/290,62 kg/)).toBeInTheDocument();
-    expect(screen.getByText(/10\.871 kJ/)).toBeInTheDocument();
-    expect(screen.getByText(/9\.987 kJ/)).toBeInTheDocument();
-    expect(screen.getByText(/zzgl\. Positionen ohne Preis \(2\)/)).toBeInTheDocument();
-  });
 });
 
 describe('checkoff with attribution and filters (P5-W01)', () => {

@@ -84,21 +84,6 @@ Ohne `.env` oder mit leeren Werten in `.env` verwendet die App die
 des Maintainers). Für ein eigenes Firebase-Projekt siehe den Abschnitt
 „Eigenes Firebase-Projekt“ weiter unten.
 
-## Katalog neu erzeugen
-
-Der Lebensmittel- und Rezeptkatalog unter `src/data/seed/` wird aus der
-Excel-Datei des ursprünglichen Planungstools erzeugt. Die Quelldatei
-liegt lokal unter `temp/*.xlsx` (nicht im Repository). Erzeugen mit:
-
-```bash
-python3 scripts/import_excel.py temp/<datei>.xlsx src/data/seed
-```
-
-Hilfsskript für die Excel-Testfixtures:
-`python3 scripts/extract_excel_fixture.py` (Details in den Skripten
-unter `scripts/`). Die erzeugten JSON-Dateien und der Importbericht
-(`src/data/seed/import-report.json`) werden mit eingecheckt.
-
 ## Eigenes Firebase-Projekt
 
 TravelHub synchronisiert über eine Firebase Realtime Database. Für eine

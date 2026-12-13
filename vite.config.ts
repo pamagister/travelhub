@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // GitHub Pages project site: https://pamagister.github.io/travelhub/
-// (see docs/foundation_plan.md §4/§10, P6-W04 verifies the deployed build).
 export default defineConfig({
   base: '/travelhub/',
   plugins: [

@@ -1,6 +1,5 @@
 /**
  * Pure calculation types for the meal-plan -> shopping-list engine
- * (Phase 2, P2-W01-W03; docs/foundation_plan.md §8/§9, D2/D8/D9).
  *
  * This module depends only on the bundled seed types from
  * `src/data/catalog.ts` (type-only import). No React, Firebase or DOM

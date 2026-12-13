@@ -5,8 +5,6 @@
 **This project is a DRAFT and work in progress until further notice**
 (explicitly stated by the maintainer on 2026-12-11).
 
-- The database schema (RTDB tree under `groups/{groupId}/`, see
-  `docs/foundation_plan.md` §8) may change at any time.
 - Schema changes may be **breaking and without migration**. Existing
   groups/projects created with an older schema may simply be discarded;
   do not write migration code for old test data unless the maintainer
@@ -20,9 +18,6 @@
 
 ## Durable instructions
 
-- Plan, code identifiers, comments and documentation: English.
-  UI text and user docs (README): German (decision D12 in
-  `docs/foundation_plan.md`, which remains the authoritative plan).
 - Keep changes surgical and minimal; talk to Firebase only through the
   repositories in `src/data/` (no `firebase/*` imports in UI components).
 - Deleting something (group, manual item, local group entry) only after
