@@ -1413,7 +1413,7 @@
       },
       {
         "amountPerPerson": 1.111111111,
-        "basis": "g",
+        "basis": null,
         "foodId": null,
         "foodName": "Kreuzkümmel",
         "unit": "g"
@@ -2106,7 +2106,7 @@
       },
       {
         "amountPerPerson": 1.25,
-        "basis": "g",
+        "basis": null,
         "foodId": null,
         "foodName": "Muskat",
         "unit": "g"
