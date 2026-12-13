@@ -628,7 +628,7 @@ export default function GroupScreen({
                 <details className="member-details">
                   <summary className="member-info">
                     <span>{memberLabel}{memberIdKey === memberId ? ' (du)' : ''}</span>
-                    <span className="member-badges">{member.isAlias ? 'Gast · ' : ''}{admins[memberIdKey] ? 'Admin · ' : ''}Faktor {String(member.costFactor ?? 1).replace('.', ',')}</span>
+                    <span className="member-badges">{member.isAlias ? ' · Gast · ' : ''}{admins[memberIdKey] ? ' · Admin · ' : ''}Faktor {String(member.costFactor ?? 1).replace('.', ',')}</span>
                   </summary>
                   <div className="member-details-content">
                     {member.joinedAt > 0 && <p>Beigetreten am {new Date(member.joinedAt).toLocaleDateString('de-DE')}</p>}
