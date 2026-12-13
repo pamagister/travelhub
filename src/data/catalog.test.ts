@@ -32,8 +32,6 @@ describe('CatalogRepository with the bundled seed', () => {
       for (const ingredient of recipe.ingredients) {
         if (ingredient.foodId !== null) {
           expect(repo.getFoodById(ingredient.foodId)).toBeDefined();
-        } else {
-          expect(ingredient.basis).toBeNull();
         }
       }
     }
@@ -94,7 +92,6 @@ describe('CatalogRepository with the bundled seed', () => {
   it('keeps per-person amounts from batch cards (Pfannkuchen, base 4)', () => {
     const repo = CatalogRepository.loadBundled();
     const pfannkuchen = repo.getRecipeById('frueh6');
-    expect(pfannkuchen?.basePersons).toBe(4);
     const eggs = pfannkuchen?.ingredients.find(
       (ingredient) => ingredient.foodName === 'Eier',
     );

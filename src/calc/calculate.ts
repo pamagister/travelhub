@@ -24,6 +24,7 @@
  * not the whole Getränke category).
  */
 
+import { foodKjPerBasis } from '../data/catalog';
 import { buildWarnings } from './checks';
 import type {
   CalculationResult,
@@ -208,7 +209,9 @@ export function calculateTrip(
       if (!item) {
         continue;
       }
-      if (ingredient.basis !== null && ingredient.basis !== item.basis) {
+      const effectiveBasis =
+        ingredient.unit ?? foodsById.get(ingredient.foodId)?.basis ?? null;
+      if (effectiveBasis !== null && effectiveBasis !== item.basis) {
         continue;
       }
       const amount = isDrink
@@ -306,7 +309,7 @@ export function calculateTrip(
     const remainingBasis = Math.max(totalBasis - vorcrewQty, 0);
     const display = displayFor(totalBasis, item.basis);
     const food = item.foodId !== null ? foodsById.get(item.foodId) : undefined;
-    const kjPerBasis = food ? food.kjPerBasis : 0;
+    const kjPerBasis = food ? foodKjPerBasis(food) : 0;
     const lineKj = (kjPerBasis * totalBasis) / 100;
     const drinkKj = (kjPerBasis * agg.drinkTotal) / 100;
 

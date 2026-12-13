@@ -10,8 +10,8 @@
  *
  * Conventions (do not redesign):
  * - Amounts stay in the food's basis units (g/ml/Stück/Dosen …).
- * - `kjPerBasis` is the stored kJ-per-basis value; line energy is
- *   `kjPerBasis * amount / 100` (§7).
+ * - kJ per basis unit is derived via `foodKjPerBasis`; line energy is
+ *   `kjPerBasis * amount / 100` (§7). It is not stored in the seed.
  */
 
 import foodsJson from './seed/foods.json';
@@ -32,8 +32,14 @@ export interface Food {
   carbsPer100: number;
   proteinPer100: number;
   fibrePer100: number;
-  /** Stored kJ per one basis unit (Lebensmittel column I). */
-  kjPerBasis: number;
+}
+
+/**
+ * kJ per one basis unit, derived from the stored per-100 values:
+ * `kcalPer100 * 4.184 * gramsPerBasis` (Excel Lebensmittel column I).
+ */
+export function foodKjPerBasis(food: Food): number {
+  return food.kcalPer100 * 4.184 * food.gramsPerBasis;
 }
 
 /**
@@ -60,8 +66,6 @@ export interface RecipeIngredient {
   amountPerDrinker?: number;
   /** Unit as written in Excel (column E); null when Excel has none. */
   unit: string | null;
-  /** Food basis if resolvable, otherwise null. */
-  basis: string | null;
 }
 
 export interface Recipe {
@@ -71,12 +75,6 @@ export interface Recipe {
   title: string;
   description: string | null;
   instructions: string | null;
-  /**
-   * Persons the original card's batch amounts were written for
-   * (per-person amounts are already normalized, this is provenance).
-   * Null for drinks (amounts are per drinker) and restaurantbesuch.
-   */
-  basePersons: number | null;
   /** True only for the count-only restaurantbesuch pseudo-item. */
   countOnly: boolean;
   ingredients: RecipeIngredient[];
@@ -182,8 +180,8 @@ function validateCatalog(data: CatalogData): void {
     if (!(food.gramsPerBasis > 0)) {
       fail(`food ${food.id}: gramsPerBasis must be > 0`);
     }
-    if (!Number.isFinite(food.kjPerBasis) || food.kjPerBasis < 0) {
-      fail(`food ${food.id}: kjPerBasis must be a finite number >= 0`);
+    if (!Number.isFinite(food.kcalPer100) || food.kcalPer100 < 0) {
+      fail(`food ${food.id}: kcalPer100 must be a finite number >= 0`);
     }
   }
 
@@ -214,26 +212,11 @@ function validateCatalog(data: CatalogData): void {
             `drink/per-person amount field used inconsistently with kind`,
         );
       }
-      if (ingredient.foodId === null) {
-        if (ingredient.basis !== null) {
-          fail(
-            `recipe ${recipe.id} ingredient ${JSON.stringify(ingredient.foodName)}: ` +
-              `basis must be null when foodId is null (nutrition-less)`,
-          );
-        }
-      } else {
-        if (!foodIds.has(ingredient.foodId)) {
-          fail(
-            `recipe ${recipe.id} ingredient ${JSON.stringify(ingredient.foodName)}: ` +
-              `unknown foodId ${JSON.stringify(ingredient.foodId)}`,
-          );
-        }
-        if (ingredient.basis === null) {
-          fail(
-            `recipe ${recipe.id} ingredient ${JSON.stringify(ingredient.foodName)}: ` +
-              `basis is required when foodId is set`,
-          );
-        }
+      if (ingredient.foodId !== null && !foodIds.has(ingredient.foodId)) {
+        fail(
+          `recipe ${recipe.id} ingredient ${JSON.stringify(ingredient.foodName)}: ` +
+            `unknown foodId ${JSON.stringify(ingredient.foodId)}`,
+        );
       }
     }
   }

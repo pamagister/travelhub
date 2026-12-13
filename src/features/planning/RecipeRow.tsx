@@ -4,7 +4,7 @@
  * remains explicitly per person / per drinker.
  */
 import { memo } from 'react';
-import type { Food, Recipe } from '../../data/catalog';
+import { foodKjPerBasis, type Food, type Recipe } from '../../data/catalog';
 import CountStepper from './CountStepper';
 import { formatIngredientAmount, formatNumber, instructionSteps } from './format';
 
@@ -34,7 +34,7 @@ export function recipeNutrition(recipe: Recipe, foodsById: ReadonlyMap<string, F
       : (ingredient.amountPerPerson ?? 0);
     const food = ingredient.foodId !== null ? foodsById.get(ingredient.foodId) : undefined;
     if (!food) continue;
-    kj += (food.kjPerBasis * amount) / 100;
+    kj += (foodKjPerBasis(food) * amount) / 100;
     protein += (food.proteinPer100 * amount * food.gramsPerBasis) / 100;
     carbs += (food.carbsPer100 * amount * food.gramsPerBasis) / 100;
   }
@@ -84,7 +84,7 @@ function RecipeRow({
                   ? (ingredient.amountPerDrinker ?? 0)
                   : (ingredient.amountPerPerson ?? 0);
                 const amount = baseAmount * ingredientPeople;
-                const unit = ingredient.unit ?? ingredient.basis ?? '';
+                const unit = ingredient.unit ?? '';
                 return (
                   <li key={`${ingredient.foodName}-${index}`}>
                     {ingredient.foodName}: {formatIngredientAmount(amount, unit)}{unit ? ` ${unit}` : ''}

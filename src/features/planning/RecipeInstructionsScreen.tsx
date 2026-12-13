@@ -95,7 +95,7 @@ export default function RecipeInstructionsScreen({
                             const baseAmount = isDrink
                               ? (ingredient.amountPerDrinker ?? 0)
                               : (ingredient.amountPerPerson ?? 0);
-                            const unit = ingredient.unit ?? ingredient.basis ?? '';
+                            const unit = ingredient.unit ?? '';
                             return (
                               <li key={`${ingredient.foodName}-${index}`}>
                                 {ingredient.foodName}: {formatIngredientAmount(baseAmount * ingredientPeople, unit)}{unit ? ` ${unit}` : ''}

@@ -323,11 +323,10 @@ def apply_consolidations(foods, recipes, shopping, cfg, report) -> bool:
         assert old_basis == "g" and cons["basis"] == "Stück", "only g -> Stück supported"
         food["basis"] = "Stück"
         food["gramsPerBasis"] = cons["gramsPerBasis"]
-        food["kjPerBasis"] = round(food["kjPerBasis"] * grams, 4)  # per 100 -> per piece
         occurrences = 0
         for recipe in recipes:
             for ing in recipe["ingredients"]:
-                if ing.get("foodId") == food["id"] and ing.get("basis") == "g":
+                if ing.get("foodId") == food["id"] and ing.get("unit") == "g":
                     amount = ing.get("amountPerPerson", ing.get("amountPerDrinker"))
                     if amount is not None:
                         new = round8(amount / grams)
@@ -335,7 +334,7 @@ def apply_consolidations(foods, recipes, shopping, cfg, report) -> bool:
                             ing["amountPerPerson"] = new
                         else:
                             ing["amountPerDrinker"] = new
-                    ing["basis"] = ing["unit"] = "Stück"
+                    ing["unit"] = "Stück"
                     occurrences += 1
         for item in shopping:
             if item.get("foodId") == food["id"] and item["basis"] == "g":
@@ -368,7 +367,7 @@ def main(argv=None) -> int:
     ap.add_argument("--id", help="recipe id (default: next numbered id for the kind)")
     ap.add_argument("--title", help="recipe title (default: '<Kind> N: <name>')")
     ap.add_argument("--description", help="recipe description (default: first sentence of Chefkoch abstract)")
-    ap.add_argument("--persons", type=int, help="basePersons override (default: parsed yield)")
+    ap.add_argument("--persons", type=int, help="persons override for per-person normalization (default: parsed yield)")
     ap.add_argument("--file", help="parse a local HTML file instead of fetching the URL")
     ap.add_argument("--apply", action="store_true", help="write changes (default: dry-run report only)")
     ap.add_argument("--create-foods", action="store_true", help="create stub foods for unmatched ingredients")
@@ -420,7 +419,7 @@ def main(argv=None) -> int:
                 food = {
                     "basis": basis_guess, "carbsPer100": 0, "fatPer100": 0, "fibrePer100": 0,
                     "gramsPerBasis": cfg.get("pieceGrams", {}).get(slugify(sub["name"]), 1) if basis_guess == "Stück" else 1,
-                    "id": slugify(sub["name"]), "kcalPer100": 0, "kjPerBasis": 0,
+                    "id": slugify(sub["name"]), "kcalPer100": 0,
                     "name": sub["name"][:1].upper() + sub["name"][1:], "proteinPer100": 0,
                 }
                 foods.append(food)
@@ -439,12 +438,12 @@ def main(argv=None) -> int:
             key = food["id"]
             entry = {
                 "foodName": food["name"], "foodId": food["id"],
-                "unit": food["basis"], "basis": food["basis"],
+                "unit": food["basis"],
                 "_how": how, "_per": per_person, "_total": total,
             }
             if kind == "drink":
                 entry = {"foodName": food["name"], "foodId": food["id"], "unit": food["basis"],
-                         "basis": food["basis"], "_how": how, "_per": round8(total), "_total": total}
+                         "_how": how, "_per": round8(total), "_total": total}
             if key in merged:
                 merged[key]["_per"] = round8(merged[key]["_per"] + per_person)
                 merged[key]["_how"] += f" + {how} (merged)"
@@ -458,7 +457,7 @@ def main(argv=None) -> int:
         amount_key = "amountPerDrinker" if kind == "drink" else "amountPerPerson"
         ingredients.append({
             "amountPerPerson" if kind != "drink" else "amountPerDrinker": e["_per"],
-            "basis": e["basis"], "foodId": e["foodId"], "foodName": e["foodName"], "unit": e["unit"],
+            "foodId": e["foodId"], "foodName": e["foodName"], "unit": e["unit"],
         })
         report.append(f"  FINAL {e['foodName']}: {e['_per']:g} {e['unit']} per person [{e['_how']}]")
 
@@ -486,7 +485,7 @@ def main(argv=None) -> int:
         instructions = "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1))
 
     recipe = {
-        "basePersons": persons, "countOnly": False, "description": description or None,
+        "countOnly": False, "description": description or None,
         "id": recipe_id, "ingredients": ingredients,
         "instructions": instructions, "kind": kind, "title": title,
     }
@@ -504,7 +503,7 @@ def main(argv=None) -> int:
         "beverageLines": sum(1 for s in shopping if s.get("beverage") is not None),
     }
 
-    print(f"Recipe: {title}  (id={recipe_id}, kind={kind}, basePersons={persons})")
+    print(f"Recipe: {title}  (id={recipe_id}, kind={kind}, persons={persons})")
     print(f"Source: {args.url}")
     print("\n".join(report))
     print(f"\nCounts after import: {new_counts}")

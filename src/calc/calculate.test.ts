@@ -15,7 +15,6 @@ function makeFood(partial: Partial<Food> & { id: string }): Food {
     carbsPer100: 0,
     proteinPer100: 0,
     fibrePer100: 0,
-    kjPerBasis: 0,
     ...partial,
   };
 }
@@ -42,7 +41,6 @@ function makeRecipe(partial: Partial<Recipe> & { id: string }): Recipe {
     title: partial.id,
     description: null,
     instructions: null,
-    basePersons: null,
     countOnly: false,
     ingredients: [],
     ...partial,
@@ -63,13 +61,14 @@ function makeInput(partial: Partial<PlanInput> = {}): PlanInput {
   };
 }
 
-const rice = makeFood({ id: 'rice', kjPerBasis: 1400 });
-const ginFood = makeFood({ id: 'gin', basis: 'ml', kjPerBasis: 900 });
+// kcalPer100 chosen so foodKjPerBasis (= kcal * 4.184 * gramsPerBasis) hits the round kJ values below.
+const rice = makeFood({ id: 'rice', kcalPer100: 1400 / 4.184 });
+const ginFood = makeFood({ id: 'gin', basis: 'ml', kcalPer100: 900 / 4.184 });
 const eggFood = makeFood({
   id: 'egg',
   basis: 'Stück',
   gramsPerBasis: 50,
-  kjPerBasis: 20920,
+  kcalPer100: 100,
 });
 
 function riceCatalog(extra: Partial<CatalogForCalc> = {}): CatalogForCalc {
@@ -80,7 +79,7 @@ function riceCatalog(extra: Partial<CatalogForCalc> = {}): CatalogForCalc {
         id: 'main1',
         kind: 'breakfast-main',
         ingredients: [
-          { foodName: 'Rice', foodId: 'rice', amountPerPerson: 50, unit: 'g', basis: 'g' },
+          { foodName: 'Rice', foodId: 'rice', amountPerPerson: 50, unit: 'g' },
         ],
       }),
     ],
@@ -119,14 +118,14 @@ describe('aggregation', () => {
           id: 'main1',
           kind: 'breakfast-main',
           ingredients: [
-            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 50, unit: 'g', basis: 'g' },
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 50, unit: 'g' },
           ],
         }),
         makeRecipe({
           id: 'snack1',
           kind: 'snack',
           ingredients: [
-            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 30, unit: 'g', basis: 'g' },
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 30, unit: 'g' },
           ],
         }),
       ],
@@ -150,7 +149,7 @@ describe('aggregation', () => {
           id: 'gin-tonic',
           kind: 'drink',
           ingredients: [
-            { foodName: 'Gin', foodId: 'gin', amountPerDrinker: 40, unit: 'ml', basis: 'ml' },
+            { foodName: 'Gin', foodId: 'gin', amountPerDrinker: 40, unit: 'ml' },
           ],
         }),
       ],
@@ -258,7 +257,7 @@ describe('aggregation', () => {
           id: 'main1',
           kind: 'breakfast-main',
           ingredients: [
-            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 50, unit: 'ml', basis: 'ml' },
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 50, unit: 'ml' },
           ],
         }),
       ],
@@ -288,7 +287,7 @@ describe('packs, Vorcrew and exclusion', () => {
           id: 'main1',
           kind: 'breakfast-main',
           ingredients: [
-            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 100.1, unit: 'g', basis: 'g' },
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 100.1, unit: 'g' },
           ],
         }),
       ],
@@ -305,7 +304,7 @@ describe('packs, Vorcrew and exclusion', () => {
           id: 'main1',
           kind: 'breakfast-main',
           ingredients: [
-            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 100.1, unit: 'g', basis: 'g' },
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 100.1, unit: 'g' },
           ],
         }),
       ],
@@ -357,7 +356,7 @@ describe('display amounts and loose goods', () => {
           id: 'main1',
           kind: 'breakfast-main',
           ingredients: [
-            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 36.25, unit: 'g', basis: 'g' },
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 36.25, unit: 'g' },
           ],
         }),
       ],
@@ -381,7 +380,7 @@ describe('display amounts and loose goods', () => {
           id: 'snack1',
           kind: 'snack',
           ingredients: [
-            { foodName: 'Egg', foodId: 'egg', amountPerPerson: 150, unit: 'Stück', basis: 'Stück' },
+            { foodName: 'Egg', foodId: 'egg', amountPerPerson: 150, unit: 'Stück' },
           ],
         }),
       ],
@@ -413,7 +412,7 @@ describe('display amounts and loose goods', () => {
           id: 'main1',
           kind: 'breakfast-main',
           ingredients: [
-            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 90, unit: 'g', basis: 'g' },
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 90, unit: 'g' },
           ],
         }),
       ],
@@ -436,7 +435,7 @@ describe('energy, price and weight totals', () => {
           id: 'gin-tonic',
           kind: 'drink',
           ingredients: [
-            { foodName: 'Gin', foodId: 'gin', amountPerDrinker: 40, unit: 'ml', basis: 'ml' },
+            { foodName: 'Gin', foodId: 'gin', amountPerDrinker: 40, unit: 'ml' },
           ],
         }),
       ],
@@ -471,7 +470,7 @@ describe('energy, price and weight totals', () => {
           id: 'snack1',
           kind: 'snack',
           ingredients: [
-            { foodName: 'Ghost', foodId: 'ghost', amountPerPerson: 2, unit: 'Stück', basis: 'Stück' },
+            { foodName: 'Ghost', foodId: 'ghost', amountPerPerson: 2, unit: 'Stück' },
           ],
         }),
       ],

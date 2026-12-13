@@ -48,7 +48,6 @@ function food(partial: Partial<Food>): Food {
     carbsPer100: 0,
     proteinPer100: 0,
     fibrePer100: 0,
-    kjPerBasis: 0,
     ...partial,
   };
 }
@@ -71,9 +70,10 @@ function shopItem(partial: Partial<ShoppingItem>): ShoppingItem {
 /** Synthetic catalog: Käse 400 g (2×200 g), Milch 1000 ml loose, Salami 100 g without price. */
 const syntheticCatalog: ShoppingScreenProps['catalog'] = {
   foods: [
-    food({ id: 'food-kaese', name: 'Bergkäse', kjPerBasis: 1000 }),
-    food({ id: 'food-milch', name: 'Milch', basis: 'ml', kjPerBasis: 250 }),
-    food({ id: 'food-salami', name: 'Salami', kjPerBasis: 500 }),
+    // kcalPer100 chosen so foodKjPerBasis hits 1000 / 250 / 500 kJ respectively.
+    food({ id: 'food-kaese', name: 'Bergkäse', kcalPer100: 1000 / 4.184 }),
+    food({ id: 'food-milch', name: 'Milch', basis: 'ml', kcalPer100: 250 / 4.184 }),
+    food({ id: 'food-salami', name: 'Salami', kcalPer100: 500 / 4.184 }),
   ],
   recipes: [
     {
@@ -82,12 +82,11 @@ const syntheticCatalog: ShoppingScreenProps['catalog'] = {
       title: 'Synthetisch',
       description: null,
       instructions: null,
-      basePersons: null,
       countOnly: false,
       ingredients: [
-        { foodName: 'Bergkäse', foodId: 'food-kaese', amountPerPerson: 100, unit: 'g', basis: 'g' },
-        { foodName: 'Milch', foodId: 'food-milch', amountPerPerson: 250, unit: 'ml', basis: 'ml' },
-        { foodName: 'Salami', foodId: 'food-salami', amountPerPerson: 25, unit: 'g', basis: 'g' },
+        { foodName: 'Bergkäse', foodId: 'food-kaese', amountPerPerson: 100, unit: 'g' },
+        { foodName: 'Milch', foodId: 'food-milch', amountPerPerson: 250, unit: 'ml' },
+        { foodName: 'Salami', foodId: 'food-salami', amountPerPerson: 25, unit: 'g' },
       ],
     },
   ],

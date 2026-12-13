@@ -1,20 +1,17 @@
 [
   {
-    "basePersons": 1,
     "countOnly": false,
     "description": "Ohne Kaffee geht gar nix",
     "id": "frueh1",
     "ingredients": [
       {
         "amountPerPerson": 9,
-        "basis": "g",
         "foodId": "kaffee",
         "foodName": "Kaffee",
         "unit": "g"
       },
       {
         "amountPerPerson": 15,
-        "basis": "ml",
         "foodId": "h-milch",
         "foodName": "H-Milch",
         "unit": "ml"
@@ -25,77 +22,66 @@
     "title": "Frühstück Basic: Kaffee (ggf. auch für den Nachmittag)"
   },
   {
-    "basePersons": 1,
     "countOnly": false,
     "description": "Das klassische Frühstück: Brötchen, Aufstrich, Marmelade, Käse und Wurst",
     "id": "frueh2",
     "ingredients": [
       {
         "amountPerPerson": 100,
-        "basis": "g",
         "foodId": "broetchen",
         "foodName": "Brötchen",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "butter",
         "foodName": "Butter",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "nutella",
         "foodName": "Nutella",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "marmelade",
         "foodName": "Marmelade",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "schinken-luftgetrocknet",
         "foodName": "Schinken, luftgetrocknet",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "frischkaese",
         "foodName": "Frischkäse",
         "unit": "g"
       },
       {
         "amountPerPerson": 20,
-        "basis": "g",
         "foodId": "kaeseaufschnitt",
         "foodName": "Käseaufschnitt",
         "unit": "g"
       },
       {
         "amountPerPerson": 100,
-        "basis": "ml",
         "foodId": "fruchtsaft",
         "foodName": "Fruchtsaft",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0.05,
-        "basis": "Stück",
         "foodId": "avocado",
         "foodName": "Avocado",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "salami",
         "foodName": "Salami",
         "unit": "g"
@@ -106,49 +92,42 @@
     "title": "Frühstück 1: Brötchen mit Marmelade und Aufschnitt"
   },
   {
-    "basePersons": 1,
     "countOnly": false,
     "description": "Müslifrühstück mit Milch, Cornflakes, Haferflocken und Müsli. Ideal hierzu passt natürlich ein Obstsalat.",
     "id": "frueh3",
     "ingredients": [
       {
         "amountPerPerson": 40,
-        "basis": "g",
         "foodId": "muesli-div-sorten",
         "foodName": "Müsli, div. Sorten",
         "unit": "g"
       },
       {
         "amountPerPerson": 30,
-        "basis": "g",
         "foodId": "haferflocken",
         "foodName": "Haferflocken",
         "unit": "g"
       },
       {
         "amountPerPerson": 30,
-        "basis": "g",
         "foodId": "cornflakes",
         "foodName": "Cornflakes",
         "unit": "g"
       },
       {
         "amountPerPerson": 100,
-        "basis": "g",
         "foodId": "joghurt",
         "foodName": "Joghurt",
         "unit": "g"
       },
       {
         "amountPerPerson": 150,
-        "basis": "ml",
         "foodId": "h-milch",
         "foodName": "H-Milch",
         "unit": "ml"
       },
       {
         "amountPerPerson": 100,
-        "basis": "ml",
         "foodId": "fruchtsaft",
         "foodName": "Fruchtsaft",
         "unit": "ml"
@@ -159,28 +138,24 @@
     "title": "Frühstück 2: Müsli mit Früchten"
   },
   {
-    "basePersons": 1,
     "countOnly": false,
     "description": "Bacon mit Ei als besonderes Extra zum Frühstück. \n1. Eier je nach Wunsch als gekochtes Frühstücksei, Rührei (ggf. mit Milch und etwas Zwiebeln oder Lauch) oder als Spiegelei zubereiten. Am besten für eine Variante entscheiden, um das Kochteam nicht zu überfordern.\n2. Bacon schön knusprig backen. Dies am Besten erst gegen Ende, weil der Bacon schnell abkühlt.",
     "id": "frueh4",
     "ingredients": [
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "bacon",
         "foodName": "Bacon",
         "unit": "g"
       },
       {
         "amountPerPerson": 1,
-        "basis": "Stück",
         "foodId": "eier",
         "foodName": "Eier",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 3,
-        "basis": "ml",
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
@@ -191,49 +166,42 @@
     "title": "Frühstück EXTRA: Rühr- oder Spiegelei mit Bacon"
   },
   {
-    "basePersons": 1,
     "countOnly": false,
     "description": "Ein Obstsalat als besonders Extra- Früh zum Müsli, Abends als Bowle. Die Basis aus Orangen, Äpfeln, Weintrauben und Bananen kann je nach Laune mal um Ananas oder mal um Melone ergänzt werden.",
     "id": "frueh5",
     "ingredients": [
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "orangen",
         "foodName": "Orangen",
         "unit": "g"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "aepfel",
         "foodName": "Äpfel",
         "unit": "g"
       },
       {
         "amountPerPerson": 30,
-        "basis": "g",
         "foodId": "weintrauben",
         "foodName": "Weintrauben",
         "unit": "g"
       },
       {
         "amountPerPerson": 30,
-        "basis": "g",
         "foodId": "bananen",
         "foodName": "Bananen",
         "unit": "g"
       },
       {
         "amountPerPerson": 30,
-        "basis": "g",
         "foodId": "ananas",
         "foodName": "Ananas",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.02,
-        "basis": "Stück",
         "foodId": "wassermelone",
         "foodName": "Wassermelone",
         "unit": "Stück"
@@ -244,77 +212,66 @@
     "title": "Frühstück EXTRA: Obstsalat"
   },
   {
-    "basePersons": 4,
     "countOnly": false,
     "description": "Dies hier ist die Königsdisziplin. Die Crew wird es lieben!\nTipp: Da es keine Kleinigkeit ist, Pfannkuchen für die ganze Crew zu backen, empfiehlt es sich, nur das halbe Rezept pro Frühstück vorzusehen und mit Müsli zu ergänzen.\n",
     "id": "frueh6",
     "ingredients": [
       {
         "amountPerPerson": 1.25,
-        "basis": "Stück",
         "foodId": "eier",
         "foodName": "Eier",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "zucker",
         "foodName": "Zucker",
         "unit": "g"
       },
       {
         "amountPerPerson": 125,
-        "basis": "ml",
         "foodId": "h-milch",
         "foodName": "H-Milch",
         "unit": "ml"
       },
       {
         "amountPerPerson": 80,
-        "basis": "g",
         "foodId": "mehl",
         "foodName": "Mehl",
         "unit": "g"
       },
       {
         "amountPerPerson": 2.5,
-        "basis": "g",
         "foodId": "backpulver",
         "foodName": "Backpulver",
         "unit": "g"
       },
       {
         "amountPerPerson": 7.5,
-        "basis": "ml",
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "marmelade",
         "foodName": "Marmelade",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "nutella",
         "foodName": "Nutella",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "kaeseaufschnitt",
         "foodName": "Käseaufschnitt",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "schinken-luftgetrocknet",
         "foodName": "Schinken, luftgetrocknet",
         "unit": "g"
@@ -325,70 +282,60 @@
     "title": "Frühstück Spezial: Pfannkuchen"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Schnell und einfach und für jeden was dabei.",
     "id": "snack1",
     "ingredients": [
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "baguette",
         "foodName": "Baguette",
         "unit": "g"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "frischkaese",
         "foodName": "Frischkäse",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.375,
-        "basis": "Dosen",
         "foodId": "thunfisch-konserve-in-oel",
         "foodName": "Thunfisch Konserve in Öl",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 12.5,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "ml",
         "foodId": "sojasauce",
         "foodName": "Sojasauce",
         "unit": "ml"
       },
       {
         "amountPerPerson": 37.5,
-        "basis": "g",
         "foodId": "oliven",
         "foodName": "Oliven",
         "unit": "g"
       },
       {
         "amountPerPerson": 30,
-        "basis": "g",
         "foodId": "antipasti-gefuellte-pepperoni",
         "foodName": "Antipasti (gefüllte Pepperoni)",
         "unit": "g"
       },
       {
         "amountPerPerson": 30,
-        "basis": "g",
         "foodId": "kaese-am-stueck",
         "foodName": "Käse am Stück",
         "unit": "g"
       },
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "tomaten",
         "foodName": "Tomaten",
         "unit": "g"
@@ -399,77 +346,66 @@
     "title": "Snack 1: Jause-Teller mit Thunfischcreme"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Erfrischend und einfach und schnell aufgetischt.",
     "id": "snack2",
     "ingredients": [
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "mozzarella",
         "foodName": "Mozzarella",
         "unit": "g"
       },
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "tomaten",
         "foodName": "Tomaten",
         "unit": "g"
       },
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "baguette",
         "foodName": "Baguette",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "balsamico-essig",
         "foodName": "Balsamico-Essig",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "ml",
         "foodId": "olivenoel",
         "foodName": "Olivenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 150,
-        "basis": "g",
         "foodId": "joghurt",
         "foodName": "Joghurt",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Stück",
         "foodId": "gurken",
         "foodName": "Gurken",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "oliven",
         "foodName": "Oliven",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
@@ -480,28 +416,24 @@
     "title": "Snack 2: Tomate-Mozzarella mit Oliven & Tzatziki"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Salzig-fruchtig-frische Kombination. Ein Super-Sommer-Snack",
     "id": "snack3",
     "ingredients": [
       {
         "amountPerPerson": 0.125,
-        "basis": "Stück",
         "foodId": "wassermelone",
         "foodName": "Wassermelone",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "feta",
         "foodName": "Feta",
         "unit": "g"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "baguette",
         "foodName": "Baguette",
         "unit": "g"
@@ -512,70 +444,60 @@
     "title": "Snack 3: Wassermelone mit Feta"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Kompliziert? Nein überhaupt nicht! Bruschetta ist auch an Bord einfach und schnell zubereitet.",
     "id": "snack4",
     "ingredients": [
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "baguette",
         "foodName": "Baguette",
         "unit": "g"
       },
       {
         "amountPerPerson": 250,
-        "basis": "g",
         "foodId": "tomaten",
         "foodName": "Tomaten",
         "unit": "g"
       },
       {
         "amountPerPerson": 37.5,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "ml",
         "foodId": "olivenoel",
         "foodName": "Olivenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "basilikum",
         "foodName": "Basilikum",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "schinken-luftgetrocknet",
         "foodName": "Schinken, luftgetrocknet",
         "unit": "g"
@@ -586,126 +508,108 @@
     "title": "Snack 4: Bruschetta"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Deftig, lecker und mal was anderes. Dauert etwas länger, aber es lohnt sich!",
     "id": "snack5",
     "ingredients": [
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "couscous",
         "foodName": "Couscous",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "tomatenmark",
         "foodName": "Tomatenmark",
         "unit": "g"
       },
       {
         "amountPerPerson": 25,
-        "basis": "g",
         "foodId": "oliven",
         "foodName": "Oliven",
         "unit": "g"
       },
       {
         "amountPerPerson": 30,
-        "basis": "g",
         "foodId": "tomaten-getrocknet",
         "foodName": "Tomaten getrocknet",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "pinienkerne",
         "foodName": "Pinienkerne",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.375,
-        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 37.5,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.125,
-        "basis": "Stück",
         "foodId": "gurken",
         "foodName": "Gurken",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 3,
-        "basis": "g",
         "foodId": "honig",
         "foodName": "Honig",
         "unit": "g"
       },
       {
         "amountPerPerson": 40,
-        "basis": "g",
         "foodId": "feta",
         "foodName": "Feta",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "balsamico-essig",
         "foodName": "Balsamico-Essig",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "ml",
         "foodId": "olivenoel",
         "foodName": "Olivenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "basilikum",
         "foodName": "Basilikum",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "thymian",
         "foodName": "Thymian",
         "unit": "g"
       },
       {
         "amountPerPerson": 30,
-        "basis": "g",
         "foodId": "joghurt",
         "foodName": "Joghurt",
         "unit": "g"
@@ -716,105 +620,90 @@
     "title": "Snack 5: Couscous-Salat"
   },
   {
-    "basePersons": 4,
     "countOnly": false,
     "description": "Der Klassiker zum Grillen eignet sich auch super als schnelle Zwischenmahlzeit an Bord!",
     "id": "snack6",
     "ingredients": [
       {
         "amountPerPerson": 100,
-        "basis": "g",
         "foodId": "pasta",
         "foodName": "Pasta",
         "unit": "g"
       },
       {
         "amountPerPerson": 25,
-        "basis": "g",
         "foodId": "tomaten-getrocknet",
         "foodName": "Tomaten getrocknet",
         "unit": "g"
       },
       {
         "amountPerPerson": 12.5,
-        "basis": "g",
         "foodId": "rucola",
         "foodName": "Rucola",
         "unit": "g"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "mozzarella",
         "foodName": "Mozzarella",
         "unit": "g"
       },
       {
         "amountPerPerson": 37.5,
-        "basis": "g",
         "foodId": "parmaschinken",
         "foodName": "Parmaschinken",
         "unit": "g"
       },
       {
         "amountPerPerson": 2.5,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 1.25,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
         "amountPerPerson": 15,
-        "basis": "ml",
         "foodId": "olivenoel",
         "foodName": "Olivenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "balsamico-essig",
         "foodName": "Balsamico-Essig",
         "unit": "g"
       },
       {
         "amountPerPerson": 2.5,
-        "basis": "g",
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "pesto",
         "foodName": "Pesto",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "senf",
         "foodName": "Senf",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "honig",
         "foodName": "Honig",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "parmesan",
         "foodName": "Parmesan",
         "unit": "g"
@@ -825,91 +714,78 @@
     "title": "Snack 6: Nudelsalat"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Mal was ganz anderes.\nHört sich exotisch an? Schmeckt aber super lecker, versprochen!",
     "id": "snack7",
     "ingredients": [
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "baguette",
         "foodName": "Baguette",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.5,
-        "basis": "Stück",
         "foodId": "mango",
         "foodName": "Mango",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "mozzarella",
         "foodName": "Mozzarella",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Stück",
         "foodId": "avocado",
         "foodName": "Avocado",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 25,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "basilikum",
         "foodName": "Basilikum",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "ml",
         "foodId": "olivenoel",
         "foodName": "Olivenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "balsamico-essig",
         "foodName": "Balsamico-Essig",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "honig",
         "foodName": "Honig",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "rucola",
         "foodName": "Rucola",
         "unit": "g"
@@ -920,42 +796,36 @@
     "title": "Snack 7: Avocado-Mango-Mozzarrella-Salat"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Milchreis kommt immer gut an, wenn man zeitig in der Bucht oder am Hafen ist und vor dem Landgang noch Lust auf einen Snack hat, der richtig satt macht. Lässt sich auch unterwegs gut zubereiten.",
     "id": "snack8",
     "ingredients": [
       {
         "amountPerPerson": 62.5,
-        "basis": "g",
         "foodId": "milchreis",
         "foodName": "Milchreis",
         "unit": "g"
       },
       {
         "amountPerPerson": 250,
-        "basis": "ml",
         "foodId": "h-milch",
         "foodName": "H-Milch",
         "unit": "ml"
       },
       {
         "amountPerPerson": 2,
-        "basis": "g",
         "foodId": "zimt",
         "foodName": "Zimt",
         "unit": "g"
       },
       {
         "amountPerPerson": 125,
-        "basis": "g",
         "foodId": "apfelmus",
         "foodName": "Apfelmus",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "zucker",
         "foodName": "Zucker",
         "unit": "g"
@@ -966,28 +836,24 @@
     "title": "Snack 8: Milchreis mit Zucker und Zimt"
   },
   {
-    "basePersons": 4,
     "countOnly": false,
     "description": "Sommerlich leicht und einfach lecker. Der süß-salzige Kontrast ist ideal für sonnige Stunden.",
     "id": "snack9",
     "ingredients": [
       {
         "amountPerPerson": 0.25,
-        "basis": "Stück",
         "foodId": "galia-oder-honigmelone",
         "foodName": "Galia- oder Honigmelone",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 40,
-        "basis": "g",
         "foodId": "parmaschinken",
         "foodName": "Parmaschinken",
         "unit": "g"
       },
       {
         "amountPerPerson": 25,
-        "basis": "g",
         "foodId": "baguette",
         "foodName": "Baguette",
         "unit": "g"
@@ -998,91 +864,78 @@
     "title": "Snack 9: Melone mit Parmaschinken"
   },
   {
-    "basePersons": 4,
     "countOnly": false,
     "description": "Typisch italienische belegte Panini",
     "id": "snack10",
     "ingredients": [
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "baguette",
         "foodName": "Baguette",
         "unit": "g"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "mozzarella",
         "foodName": "Mozzarella",
         "unit": "g"
       },
       {
         "amountPerPerson": 12.5,
-        "basis": "g",
         "foodId": "pesto",
         "foodName": "Pesto",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.26666667,
-        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 37.5,
-        "basis": "g",
         "foodId": "tomaten",
         "foodName": "Tomaten",
         "unit": "g"
       },
       {
         "amountPerPerson": 12.5,
-        "basis": "g",
         "foodId": "schinken-luftgetrocknet",
         "foodName": "Schinken, luftgetrocknet",
         "unit": "g"
       },
       {
         "amountPerPerson": 12.5,
-        "basis": "g",
         "foodId": "salami",
         "foodName": "Salami",
         "unit": "g"
       },
       {
         "amountPerPerson": 12.5,
-        "basis": "g",
         "foodId": "rucola",
         "foodName": "Rucola",
         "unit": "g"
       },
       {
         "amountPerPerson": 25,
-        "basis": "g",
         "foodId": "creme-fraiche",
         "foodName": "Creme Fraiche",
         "unit": "g"
       },
       {
         "amountPerPerson": 2.5,
-        "basis": "g",
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
       },
       {
         "amountPerPerson": 1.25,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 1.25,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
@@ -1093,56 +946,48 @@
     "title": "Snack 10: Panini - Belegtes Baguette"
   },
   {
-    "basePersons": 4,
     "countOnly": false,
     "description": null,
     "id": "abend1",
     "ingredients": [
       {
         "amountPerPerson": 150,
-        "basis": "g",
         "foodId": "pasta",
         "foodName": "Pasta",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Dosen",
         "foodId": "tomaten-konserve",
         "foodName": "Tomaten Konserve",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 20,
-        "basis": "g",
         "foodId": "kaese-am-stueck",
         "foodName": "Käse am Stück",
         "unit": "g"
       },
       {
         "amountPerPerson": 25,
-        "basis": "g",
         "foodId": "tomaten",
         "foodName": "Tomaten",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "ml",
         "foodId": "olivenoel",
         "foodName": "Olivenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 1.25,
-        "basis": "g",
         "foodId": "kraeuter-der-provence",
         "foodName": "Kräuter der Provence",
         "unit": "g"
       },
       {
         "amountPerPerson": 2.5,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
@@ -1153,35 +998,30 @@
     "title": "Abendessen 1: Spaghetti mit Tomatensauce"
   },
   {
-    "basePersons": 4,
     "countOnly": false,
     "description": null,
     "id": "abend2",
     "ingredients": [
       {
         "amountPerPerson": 150,
-        "basis": "g",
         "foodId": "pasta",
         "foodName": "Pasta",
         "unit": "g"
       },
       {
         "amountPerPerson": 37.5,
-        "basis": "g",
         "foodId": "pesto",
         "foodName": "Pesto",
         "unit": "g"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "parmesan",
         "foodName": "Parmesan",
         "unit": "g"
       },
       {
         "amountPerPerson": 2.5,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
@@ -1192,105 +1032,90 @@
     "title": "Abendessen 2: Spaghetti Pesto"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Einkaufen, alles zum Boot bringen, Bootseinweisung.... An Tag 01 ist immer viel zu tun.\nDa will man abends nicht mehr lange in der Küche stehen und kochen.\nDie Wraps eignen sich daher super für ein schnell zubereitetes, gemeinsames Abendessen.",
     "id": "abend3",
     "ingredients": [
       {
         "amountPerPerson": 2.5,
-        "basis": "Stück",
         "foodId": "tortilla-wraps",
         "foodName": "Tortilla Wraps",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 0.125,
-        "basis": "Stück",
         "foodId": "salat",
         "foodName": "Salat",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 62.5,
-        "basis": "g",
         "foodId": "tomaten",
         "foodName": "Tomaten",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Dosen",
         "foodId": "kidney-bohnen-konserve",
         "foodName": "Kidney-Bohnen Konserve",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Dosen",
         "foodId": "mais-konserve",
         "foodName": "Mais Konserve",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "kaese-gerieben",
         "foodName": "Käse gerieben",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.125,
-        "basis": "Stück",
         "foodId": "gurken",
         "foodName": "Gurken",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 100,
-        "basis": "g",
         "foodId": "feta",
         "foodName": "Feta",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.625,
-        "basis": "Stück",
         "foodId": "avocado",
         "foodName": "Avocado",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 25,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "zucchini",
         "foodName": "Zucchini",
         "unit": "g"
       },
       {
         "amountPerPerson": 75,
-        "basis": "ml",
         "foodId": "salsa-sauce",
         "foodName": "Salsa-Sauce",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0.125,
-        "basis": "Dosen",
         "foodId": "thunfisch-konserve-in-oel",
         "foodName": "Thunfisch Konserve in Öl",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 100,
-        "basis": "g",
         "foodId": "tzatziki",
         "foodName": "Tzatziki",
         "unit": "g"
@@ -1301,112 +1126,96 @@
     "title": "Abendessen 3: Veggie - Wraps"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Schnell und lecker für eine große Gruppe zubereitet.\nReis wäre die klassische Beilage, alternativ gibt es z.B. auch Reisnudeln oder diverses Brot wie u.a. Naan.",
     "id": "abend4",
     "ingredients": [
       {
         "amountPerPerson": 100,
-        "basis": "g",
         "foodId": "reis",
         "foodName": "Reis",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.5,
-        "basis": "Dosen",
         "foodId": "kokosmilch",
         "foodName": "Kokosmilch",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Dosen",
         "foodId": "kichererbsen-konserve",
         "foodName": "Kichererbsen Konserve",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "sojasprossen",
         "foodName": "Sojasprossen",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.5,
-        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "karotten",
         "foodName": "Karotten",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.375,
-        "basis": "Stück",
         "foodId": "brokkoli",
         "foodName": "Brokkoli",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
       },
       {
         "amountPerPerson": 2.5,
-        "basis": "g",
         "foodId": "gemuesebruehe",
         "foodName": "Gemüsebrühe",
         "unit": "g"
       },
       {
         "amountPerPerson": 2,
-        "basis": "ml",
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "currypulver",
         "foodName": "Currypulver",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "ml",
         "foodId": "sojasauce",
         "foodName": "Sojasauce",
         "unit": "ml"
       },
       {
         "amountPerPerson": 10,
-        "basis": "g",
         "foodId": "erdnuesse",
         "foodName": "Erdnüsse",
         "unit": "g"
@@ -1417,84 +1226,72 @@
     "title": "Abendessen 4: Kichererbsen-Curry"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Statt Halloumi kann man auch Frikadellen oder eine Feta-Variation zubereiten.\n\nOfenkartoffeln & -gemüse:\n1. Kartoffeln und Gemüse waschen.\n2. Kartoffeln in gleich große Stücke schneiden. Karotten in fingerbreite Stücke schneiden.\n3. Kartoffeln und Karotten auf ein Backblech/-form geben, salzen, pfeffern und Rosmarin hinzufügen und mit Öl (ca. halbe Tasse) übergießen und gut verteilen.\n4. Bei 180°C für vorerst 30 Minuten in den Ofen geben. Nach 15 Minuten mal umrühren. \n5. Währenddessen Zucchini und Paprika in ähnlich große Stücke schneiden, etwas salzen und pfeffern und nach 30 Minuten zu den Kartoffeln und Karotten in den Ofen geben und weitere 15-20 Minuten backen lassen.\n6. Stecht ab und an mal in die Kartoffeln, um zu überprüfen, ob sie durch sind.\n\nHalloumi: \nÖl in einer Pfanne erhitzen und den Halloumi (wahlweise mit Kräutern) von beiden Seiten gold-braun anbraten.",
     "id": "abend5",
     "ingredients": [
       {
         "amountPerPerson": 125,
-        "basis": "g",
         "foodId": "halloumi",
         "foodName": "Halloumi",
         "unit": "g"
       },
       {
         "amountPerPerson": 300,
-        "basis": "g",
         "foodId": "kartoffeln",
         "foodName": "Kartoffeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "karotten",
         "foodName": "Karotten",
         "unit": "g"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "zucchini",
         "foodName": "Zucchini",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 10,
-        "basis": "ml",
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "paprikapulver",
         "foodName": "Paprikapulver",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "rosmarin",
         "foodName": "Rosmarin",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "tzatziki",
         "foodName": "Tzatziki",
         "unit": "g"
@@ -1505,112 +1302,96 @@
     "title": "Abendessen 5: Ofengemüse mit Halloumi"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Der \"Reste-Schlucker\" unter den Gerichten - daher perfekt für die Halbzeit, bevor man neues Gemüse kauft oder am letzten Tag.\nAlles was Gemüse übrig ist findet hier Verwendung.",
     "id": "abend6",
     "ingredients": [
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "rote-linsen",
         "foodName": "Rote Linsen",
         "unit": "g"
       },
       {
         "amountPerPerson": 125,
-        "basis": "g",
         "foodId": "hackfleisch",
         "foodName": "Hackfleisch",
         "unit": "g"
       },
       {
         "amountPerPerson": 33.33333333,
-        "basis": "g",
         "foodId": "tomaten",
         "foodName": "Tomaten",
         "unit": "g"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 3,
-        "basis": "g",
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.5,
-        "basis": "Dosen",
         "foodId": "tomaten-konserve",
         "foodName": "Tomaten Konserve",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 0.375,
-        "basis": "Dosen",
         "foodId": "kidney-bohnen-konserve",
         "foodName": "Kidney-Bohnen Konserve",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Dosen",
         "foodId": "mais-konserve",
         "foodName": "Mais Konserve",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 2.5,
-        "basis": "g",
         "foodId": "gemuesebruehe",
         "foodName": "Gemüsebrühe",
         "unit": "g"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "creme-fraiche",
         "foodName": "Creme Fraiche",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "ml",
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "paprikapulver",
         "foodName": "Paprikapulver",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "chilipulver",
         "foodName": "Chilipulver",
         "unit": "g"
@@ -1621,154 +1402,132 @@
     "title": "Abendessen 6: Chili sin/con Carne"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Achtung - Gesund! Viel Gemüse und eine große Portion guter Geschmack.",
     "id": "abend7",
     "ingredients": [
       {
         "amountPerPerson": 250,
-        "basis": "g",
         "foodId": "pasta",
         "foodName": "Pasta",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.5,
-        "basis": "Dosen",
         "foodId": "tomaten-konserve",
         "foodName": "Tomaten Konserve",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 0.125,
-        "basis": "Dosen",
         "foodId": "kichererbsen-konserve",
         "foodName": "Kichererbsen Konserve",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "saure-sahne",
         "foodName": "Saure Sahne",
         "unit": "g"
       },
       {
         "amountPerPerson": 31.25,
-        "basis": "ml",
         "foodId": "stilles-wasser",
         "foodName": "Stilles Wasser",
         "unit": "ml"
       },
       {
         "amountPerPerson": 1.25,
-        "basis": "g",
         "foodId": "gemuesebruehe",
         "foodName": "Gemüsebrühe",
         "unit": "g"
       },
       {
         "amountPerPerson": 25,
-        "basis": "ml",
         "foodId": "wein",
         "foodName": "Wein",
         "unit": "ml"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "zucchini",
         "foodName": "Zucchini",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 37.5,
-        "basis": "g",
         "foodId": "karotten",
         "foodName": "Karotten",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Stück",
         "foodId": "brokkoli",
         "foodName": "Brokkoli",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 25,
-        "basis": "g",
         "foodId": "aubergine",
         "foodName": "Aubergine",
         "unit": "g"
       },
       {
         "amountPerPerson": 37.5,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 2,
-        "basis": "g",
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "ml",
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "kraeuter-der-provence",
         "foodName": "Kräuter der Provence",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "paprikapulver",
         "foodName": "Paprikapulver",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "oregano",
         "foodName": "Oregano",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "basilikum",
         "foodName": "Basilikum",
         "unit": "g"
@@ -1779,70 +1538,60 @@
     "title": "Abendessen 7: Pasta nach Ratatouille-Art"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Schon mal mit Quinoa gekocht? Nein? Dann wird es höchste Zeit!\nMan nutzt sie wie Reis, kurz kochen und dann ab in die Pfanne.\nYummi!",
     "id": "abend8",
     "ingredients": [
       {
         "amountPerPerson": 62.5,
-        "basis": "g",
         "foodId": "quinoa",
         "foodName": "Quinoa",
         "unit": "g"
       },
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "zucchini",
         "foodName": "Zucchini",
         "unit": "g"
       },
       {
         "amountPerPerson": 75,
-        "basis": "g",
         "foodId": "karotten",
         "foodName": "Karotten",
         "unit": "g"
       },
       {
         "amountPerPerson": 25,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 1.25,
-        "basis": "g",
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "halloumi",
         "foodName": "Halloumi",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "ml",
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0,
-        "basis": "ml",
         "foodId": "sojasauce",
         "foodName": "Sojasauce",
         "unit": "ml"
@@ -1853,105 +1602,90 @@
     "title": "Abendessen 8: Quinoa-Gemüse-Pfanne"
   },
   {
-    "basePersons": 8,
     "countOnly": false,
     "description": "Mal was anderes: Indisches Dal.\nIndisch ist vielleicht auf den ersten Blick nicht jedermanns Ding - aber wie sagt man so schön?\nProbieren geht über Studieren!",
     "id": "abend9",
     "ingredients": [
       {
         "amountPerPerson": 80,
-        "basis": "g",
         "foodId": "reis",
         "foodName": "Reis",
         "unit": "g"
       },
       {
         "amountPerPerson": 80,
-        "basis": "g",
         "foodId": "rote-linsen",
         "foodName": "Rote Linsen",
         "unit": "g"
       },
       {
         "amountPerPerson": 2,
-        "basis": "g",
         "foodId": "gemuesebruehe",
         "foodName": "Gemüsebrühe",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Dosen",
         "foodId": "kokosmilch",
         "foodName": "Kokosmilch",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Dosen",
         "foodId": "tomaten-konserve",
         "foodName": "Tomaten Konserve",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 3,
-        "basis": "g",
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "ingwer",
         "foodName": "Ingwer",
         "unit": "g"
       },
       {
         "amountPerPerson": 2,
-        "basis": "g",
         "foodId": "paprikapulver",
         "foodName": "Paprikapulver",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "g",
         "foodId": "currypulver",
         "foodName": "Currypulver",
         "unit": "g"
       },
       {
         "amountPerPerson": 5,
-        "basis": "ml",
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 0,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.0625,
-        "basis": "Stück",
         "foodId": "limetten",
         "foodName": "Limetten",
         "unit": "Stück"
@@ -1962,63 +1696,54 @@
     "title": "Abendessen 9: Indisches Dal mit Reis"
   },
   {
-    "basePersons": 3,
     "countOnly": false,
     "description": "Spaghetti al dente kochen.\n\nZwiebel klein würfeln und mit etwas Öl im Topf anbraten, den Thunfisch zufügen. Anschließend die Sahne zugeben. Tomatenmark dazugeben, bis die Sauce eine schöne rosa Farbe bekommen hat. Reichlich Kräuter der Provence dazu und mit Salz abschmecken. Vielleicht etwas andicken.\n\nTipp: Alternativ kann man statt Thunfisch auch Zucchini und Lachs nehmen. Ein Spritzer Zitrone rundet den Geschmack ab. Knoblauch in Abstimmung mit der Gruppe.",
     "id": "abend10",
     "ingredients": [
       {
         "amountPerPerson": 150,
-        "basis": "g",
         "foodId": "pasta",
         "foodName": "Pasta",
         "unit": "g"
       },
       {
         "amountPerPerson": 20,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.3333333333,
-        "basis": "Dosen",
         "foodId": "thunfisch-konserve-in-oel",
         "foodName": "Thunfisch Konserve in Öl",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 1.666666667,
-        "basis": "ml",
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 66.66666667,
-        "basis": "g",
         "foodId": "saure-sahne",
         "foodName": "Saure Sahne",
         "unit": "g"
       },
       {
         "amountPerPerson": 3.333333333,
-        "basis": "g",
         "foodId": "tomatenmark",
         "foodName": "Tomatenmark",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.6666666667,
-        "basis": "g",
         "foodId": "kraeuter-der-provence",
         "foodName": "Kräuter der Provence",
         "unit": "g"
       },
       {
         "amountPerPerson": 1.666666667,
-        "basis": "g",
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
@@ -2029,77 +1754,66 @@
     "title": "Abendessen 10: Spaghetti mit Thunfisch-Sahne-Sauce"
   },
   {
-    "basePersons": 4,
     "countOnly": false,
     "description": "1. Ofen auf 210 Grad Umluft vorheizen und eine Auflaufform bereitstellen.\n2. Nudeln nach Packungsanweisung al dente garen. Auflaufform mit Butter fetten.\n3. Zwiebel schälen und sehr fein hacken. Schinken würfeln. Für die Sauce Sahne, Eier, geriebenen Muskat, Salz und Pfeffer verquirlen.\n4. Die gekochten und abgeschütteten Nudeln mit Zwiebel und Schinken vermischen. In die Auflaufform geben. Mit Sahne übergießen. Geriebenen Käse darüber verteilen und 25-30 Minuten im Ofen backen, bis der Käse goldbraun ist. Genießen.",
     "id": "abend11",
     "ingredients": [
       {
         "amountPerPerson": 125,
-        "basis": "g",
         "foodId": "pasta",
         "foodName": "Pasta",
         "unit": "g"
       },
       {
         "amountPerPerson": 2.5,
-        "basis": "g",
         "foodId": "butter",
         "foodName": "Butter",
         "unit": "g"
       },
       {
         "amountPerPerson": 20,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 40,
-        "basis": "g",
         "foodId": "schinken-luftgetrocknet",
         "foodName": "Schinken, luftgetrocknet",
         "unit": "g"
       },
       {
         "amountPerPerson": 100,
-        "basis": "g",
         "foodId": "saure-sahne",
         "foodName": "Saure Sahne",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.5,
-        "basis": "Stück",
         "foodId": "eier",
         "foodName": "Eier",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 1.25,
-        "basis": null,
         "foodId": null,
         "foodName": "Muskat",
         "unit": "g"
       },
       {
         "amountPerPerson": 37.5,
-        "basis": "g",
         "foodId": "kaese-gerieben",
         "foodName": "Käse gerieben",
         "unit": "g"
       },
       {
         "amountPerPerson": 1.25,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 1.25,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
@@ -2110,63 +1824,54 @@
     "title": "Abendessen 11: Nudelauflauf mit Schinken-Sahne-Sauce"
   },
   {
-    "basePersons": 4,
     "countOnly": false,
     "description": "Pizzadillas sind:\nDas köstliche Ergebnis einer Romanze zwischen Pizza und Quesadilla, Extrakäsig, Knusprig und vollgepackt mit typischen Pizza-Zutaten, In 15 Minuten fertig.\nMit einer zweiten Pfanne geht die Pizzadilla-Produktion gleich noch einmal so schnell.",
     "id": "abend12",
     "ingredients": [
       {
         "amountPerPerson": 2.5,
-        "basis": "Stück",
         "foodId": "tortilla-wraps",
         "foodName": "Tortilla Wraps",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "tomatenmark",
         "foodName": "Tomatenmark",
         "unit": "g"
       },
       {
         "amountPerPerson": 2.5,
-        "basis": "g",
         "foodId": "oregano",
         "foodName": "Oregano",
         "unit": "g"
       },
       {
         "amountPerPerson": 50,
-        "basis": "g",
         "foodId": "kaese-gerieben",
         "foodName": "Käse gerieben",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.33333333,
-        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 40,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Dosen",
         "foodId": "mais-konserve",
         "foodName": "Mais Konserve",
         "unit": "Dosen"
       },
       {
         "amountPerPerson": 12.5,
-        "basis": "g",
         "foodId": "salami",
         "foodName": "Salami",
         "unit": "g"
@@ -2177,7 +1882,6 @@
     "title": "Abendessen 12: Pizzadillas – die gesunde Tortilla-Pizza"
   },
   {
-    "basePersons": null,
     "countOnly": true,
     "description": null,
     "id": "restaurantbesuch",
@@ -2187,28 +1891,24 @@
     "title": "Restaurantbesuch"
   },
   {
-    "basePersons": null,
     "countOnly": false,
     "description": "Der Longdrink stellt die perfekte Erfrischung für warme Sommertage dar. \nGin in ein Longdrinkglas mit Eiswürfeln geben und mit Tonic Water auffüllen. Mit Zitrone oder Gurke garnieren.",
     "id": "gin-tonic",
     "ingredients": [
       {
         "amountPerDrinker": 40,
-        "basis": "ml",
         "foodId": "gin",
         "foodName": "Gin",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 160,
-        "basis": "ml",
         "foodId": "tonic",
         "foodName": "Tonic",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 0.02,
-        "basis": "Stück",
         "foodId": "gurken",
         "foodName": "Gurken",
         "unit": "Stück"
@@ -2219,28 +1919,24 @@
     "title": "Gin Tonic"
   },
   {
-    "basePersons": null,
     "countOnly": false,
     "description": "Eine milde Kombination aus süßer Cola, säuerlichem Limettensaft und aromatischem Rum.\nEine halbe Limette auspressen und den Saft zusammen mit dem Rum und 6 Eiswürfeln in den Shaker geben. Shaker verschließen und kurz shaken.\nEin Glas mit Eiswürfeln bestücken und mit der Cola zu 3/4 füllen. Rum-Limetten-Mischung darübergießen.",
     "id": "cuba-libre",
     "ingredients": [
       {
         "amountPerDrinker": 50,
-        "basis": "ml",
         "foodId": "rum",
         "foodName": "Rum",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 150,
-        "basis": "ml",
         "foodId": "cola",
         "foodName": "Cola",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 0.5,
-        "basis": "Stück",
         "foodId": "limetten",
         "foodName": "Limetten",
         "unit": "Stück"
@@ -2251,35 +1947,30 @@
     "title": "Cuba Libre"
   },
   {
-    "basePersons": null,
     "countOnly": false,
     "description": "Der beliebte Aperitif aus Aperol* und Prosecco oder Weißwein, stammt aus der italienischen Region Venezien, weshalb er auch Veneziano genannt wird.\nOrange heiß waschen und in Scheiben schneiden. Mineralwasser und Aperol in ein Glas gießen. 1 Orangenscheibe und Eiswürfel zugeben und mit Prosecco auffüllen.",
     "id": "aperol-spritz",
     "ingredients": [
       {
         "amountPerDrinker": 80,
-        "basis": "ml",
         "foodId": "prosecco",
         "foodName": "Prosecco",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 40,
-        "basis": "ml",
         "foodId": "aperol",
         "foodName": "Aperol",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 20,
-        "basis": "ml",
         "foodId": "sprudelwasser",
         "foodName": "Sprudelwasser",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 20,
-        "basis": "g",
         "foodId": "orangen",
         "foodName": "Orangen",
         "unit": "g"
@@ -2290,28 +1981,24 @@
     "title": "Aperol Spritz"
   },
   {
-    "basePersons": null,
     "countOnly": false,
     "description": "Saft und Wodka mischen, in die Tasse geben und mit Ginger Beer und Crushed Ice auffüllen. Mit Limettenhälften verzieren.",
     "id": "moscow-mule",
     "ingredients": [
       {
         "amountPerDrinker": 0.25,
-        "basis": "Stück",
         "foodId": "limetten",
         "foodName": "Limetten",
         "unit": "Stück"
       },
       {
         "amountPerDrinker": 40,
-        "basis": "ml",
         "foodId": "wodka",
         "foodName": "Wodka",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 120,
-        "basis": "ml",
         "foodId": "ginger-beer-ale",
         "foodName": "Ginger Beer/Ale",
         "unit": "ml"
@@ -2322,28 +2009,24 @@
     "title": "Moscow Mule"
   },
   {
-    "basePersons": null,
     "countOnly": false,
     "description": "Der Screwdriver, auch als Wodka Orange bekannt, ist ein Longdrink auf Basis von Wodka und Orangensaft.\nDie Eiswürfel in ein Longdrinkglas geben, danach den Wodka und den Oragensaft zugeben, kurz umrühren und mit einer Orangenscheibe dekorieren.",
     "id": "screwdriver",
     "ingredients": [
       {
         "amountPerDrinker": 60,
-        "basis": "ml",
         "foodId": "wodka",
         "foodName": "Wodka",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 120,
-        "basis": "ml",
         "foodId": "orangensaft",
         "foodName": "Orangensaft",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 20,
-        "basis": "g",
         "foodId": "orangen",
         "foodName": "Orangen",
         "unit": "g"
@@ -2354,70 +2037,60 @@
     "title": "Screwdriver"
   },
   {
-    "basePersons": null,
     "countOnly": false,
     "description": "Die Bloody Mary ist ein Cocktail-Klassiker, der für seine pikante Note beliebt ist. Er ist eine tolle Alternative zu all den süßen Cocktails.\n \n1. Alle Zutaten mit den Eiswürfeln in einen Shaker geben und kräftig mischen.\n2. Den Drink in ein Longdrinkglas füllen und gegebenenfalls mit Eis auffüllen.\n3. Mit Zitronenscheibe garnieren und die Kräuter und Gewürze darüber streuen.\n\nSeid vorsichtig mit dem Tabasco! Nicht jeder mag es feurig-scharf. Lasst also beim Mixen am besten die scharfe Soße außen vor und stellt die Flasche stattdessen auf den Tisch, sodass sich jeder nehmen kann, so viel er will.\nEine Bloody Mary auf kleine Shot-Gläser verteilt ergibt übrigens den beliebten Mexikaner, einen scharfen Kurzen.\nFür eine Virgin Bloody Mary, also eine jungfräuliche, sprich alkoholfreie, Variante des Cocktails, lasst ihr einfach den Wodka weg und verdoppelt die Menge an Tomatensaft. So wird aus dem pikanten Drink schnell ein Kater-Getränk zum sonntäglichen Brunch oder einfach ein aufregend gewürzter Tomatensaft, den man sich jederzeit gönnen kann.\nWenn ihr den Wodka durch Gin ersetzt, wird daraus ein Spicy Red Snapper.",
     "id": "bloody-mary-als-shot-mexikaner",
     "ingredients": [
       {
         "amountPerDrinker": 40,
-        "basis": "ml",
         "foodId": "wodka",
         "foodName": "Wodka",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 80,
-        "basis": "ml",
         "foodId": "tomatensaft",
         "foodName": "Tomatensaft",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 0.25,
-        "basis": "Stück",
         "foodId": "limetten",
         "foodName": "Limetten",
         "unit": "Stück"
       },
       {
         "amountPerDrinker": 2,
-        "basis": "ml",
         "foodId": "worcestersauce",
         "foodName": "Worcestersauce",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 2,
-        "basis": "ml",
         "foodId": "tabasco-sauce",
         "foodName": "Tabasco-Sauce",
         "unit": "ml"
       },
       {
         "amountPerDrinker": 0.1,
-        "basis": "Stück",
         "foodId": "zitronen",
         "foodName": "Zitronen",
         "unit": "Stück"
       },
       {
         "amountPerDrinker": 1,
-        "basis": "g",
         "foodId": "rosmarin",
         "foodName": "Rosmarin",
         "unit": "g"
       },
       {
         "amountPerDrinker": 2,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerDrinker": 1,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
@@ -2428,84 +2101,72 @@
     "title": "Bloody Mary - als Shot: Mexikaner"
   },
   {
-    "basePersons": 4,
     "countOnly": false,
     "description": "Dieser Bauernsalat ist nicht nur ein Klassiker der griechischen Küche, sondern auch ein wahres Geschmackserlebnis.",
     "id": "snack11",
     "ingredients": [
       {
         "amountPerPerson": 0.25,
-        "basis": "Stück",
         "foodId": "gurken",
         "foodName": "Gurken",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 0.5,
-        "basis": "Stück",
         "foodId": "paprika",
         "foodName": "Paprika",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 125.0,
-        "basis": "g",
         "foodId": "tomaten",
         "foodName": "Tomaten",
         "unit": "g"
       },
       {
         "amountPerPerson": 75.0,
-        "basis": "g",
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
         "amountPerPerson": 50.0,
-        "basis": "g",
         "foodId": "feta",
         "foodName": "Feta",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "g",
         "foodId": "oregano",
         "foodName": "Oregano",
         "unit": "g"
       },
       {
         "amountPerPerson": 25.0,
-        "basis": "g",
         "foodId": "oliven",
         "foodName": "Oliven",
         "unit": "g"
       },
       {
         "amountPerPerson": 31.25,
-        "basis": "ml",
         "foodId": "olivenoel",
         "foodName": "Olivenöl",
         "unit": "ml"
       },
       {
         "amountPerPerson": 0.25,
-        "basis": "Stück",
         "foodId": "zitronen",
         "foodName": "Zitronen",
         "unit": "Stück"
       },
       {
         "amountPerPerson": 0.0,
-        "basis": "g",
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
         "amountPerPerson": 0.0,
-        "basis": "g",
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
