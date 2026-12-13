@@ -246,7 +246,7 @@
   {
     "basePersons": 4,
     "countOnly": false,
-    "description": "Dies hier ist die Königsdisziplin, denn Eier- bzw. Pfannkuchen für viele Leute backen ist der Knaller und kommt spitzenmäßig an.\nTipp: Da es keine Kleinigkeit ist, Pfannkuchen für die ganze Crew zu backen, empfiehlt es sich, nur das halbe Rezept pro Frühstück vorzusehen und mit Müsli zu ergänzen.\n\nDie Eier mit dem Zucker cremig aufschlagen, dann mit der Milch verrühren. Nun Salz, Mehl und Backpulver dazugeben und alles zu einem glatten Teig rühren. Danach ist es von Vorteil, den Teig etwas ruhen zu lassen, da das Mehl noch ausquillt. Dann 1 - 2 große Schöpfkellen Teig in eine auf mittlere Hitze erhitzte, beschichtete Pfanne geben. Nach ca. 2 Minuten bilden sich kleine Bläschen, dann den Pfannkuchen einmal wenden und von der anderen Seite schön goldbraun ausbacken.",
+    "description": "Dies hier ist die Königsdisziplin. Die Crew wird es lieben!\nTipp: Da es keine Kleinigkeit ist, Pfannkuchen für die ganze Crew zu backen, empfiehlt es sich, nur das halbe Rezept pro Frühstück vorzusehen und mit Müsli zu ergänzen.\n",
     "id": "frueh6",
     "ingredients": [
       {
@@ -320,7 +320,7 @@
         "unit": "g"
       }
     ],
-    "instructions": null,
+    "instructions": "1. Die Eier mit dem Zucker cremig aufschlagen, dann mit der Milch verrühren.\n2. Nun Salz, Mehl und Backpulver dazugeben und alles zu einem glatten Teig rühren. \n3. Danach ist es von Vorteil, den Teig etwas ruhen zu lassen, da das Mehl noch ausquillt. \n4. Dann 1 - 2 große Schöpfkellen Teig in eine auf mittlere Hitze erhitzte, beschichtete Pfanne geben.\n5. Nach ca. 2 Minuten bilden sich kleine Bläschen, dann den Pfannkuchen einmal wenden und von der anderen Seite schön goldbraun ausbacken.",
     "kind": "breakfast-main",
     "title": "Frühstück Spezial: Pfannkuchen"
   },
