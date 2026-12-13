@@ -77,6 +77,21 @@ interface CategoryGroup {
   manual: ManualItem[];
 }
 
+const CATEGORY_ICONS: Record<string, string> = {
+  Getränke: '🥤',
+  Grundnahrungsmittel: '🌾',
+  Snacks: '🍿',
+  Konserven: '🥫',
+  Molkereiprodukte: '🧀',
+  'Fleisch- und Wurstwaren': '🥩',
+  Gemüse: '🥕',
+  Obst: '🍎',
+  'Öl und Saucen': '🫒',
+  Gewürze: '🧂',
+  'Non-Food': '🧻',
+  Sonstiges: '🧺',
+};
+
 /** Parse a Vorcrew input (German decimals allowed); empty/invalid → 0. */
 function parseVorcrewInput(raw: string): number {
   const parsed = parseDecimalInput(raw);
@@ -209,8 +224,10 @@ export default function ShoppingScreen({
       effectiveNonFoodValues(
         catalog.shoppingItems,
         selections.nonFood ?? {},
+        params.personen,
+        params.tage,
       ),
-    [catalog.shoppingItems, selections.nonFood],
+    [catalog.shoppingItems, selections.nonFood, params.personen, params.tage],
   );
 
   const planInput = useMemo(
@@ -703,6 +720,7 @@ export default function ShoppingScreen({
                 aria-labelledby={`shopping-category-${groupIndex}`}
               >
                 <h3 id={`shopping-category-${groupIndex}`}>
+                  <span aria-hidden="true">{CATEGORY_ICONS[group.category] ?? '🛒'} </span>
                   {group.category}
                 </h3>
                 <ul className="shopping-list">
