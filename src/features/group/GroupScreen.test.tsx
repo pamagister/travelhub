@@ -313,7 +313,7 @@ describe('GroupScreen', () => {
     // Default: Auswahl (planning).
     expect(
       screen.getByRole('button', {
-        name: 'Reiseplanung',
+        name: 'Einkaufsplanung',
       }),
     ).toHaveAttribute('aria-current', 'page');
     expect(
