@@ -11,12 +11,13 @@ interface Props {
 
 export default function BringListScreen({ repositories, members, memberId, onWriteError }: Props) {
   const [items, setItems] = useState<Record<string, BringItem>>({});
+  const [itemsLoaded, setItemsLoaded] = useState(false);
   const [name, setName] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [unit, setUnit] = useState('Stück');
   const [assignmentDrafts, setAssignmentDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  useEffect(() => repositories.bringItems.subscribeBringItems(setItems), [repositories]);
+  useEffect(() => repositories.bringItems.subscribeBringItems((snapshot) => { setItems(snapshot); setItemsLoaded(true); }), [repositories]);
   const people = useMemo(() => Object.entries(members).sort((a,b) =>
     (a[1].displayName || '').localeCompare(b[1].displayName || '', 'de')), [members]);
 
