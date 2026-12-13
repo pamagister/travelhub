@@ -1,22 +1,22 @@
 /**
  * Bundled catalog seed types + loader (Phase 1, P1-W04).
  *
- * The seed JSON under `seed/` was generated from the Excel planning
- * tool and is versioned with the app. `CatalogRepository` loads it
- * in-memory and runs schema sanity checks, throwing clear errors on
- * violation so a broken seed fails fast in tests/dev instead of
- * producing wrong shopping lists.
+ * The seed JSON under `seed/` (`foods.json`, `recipes.json`,
+ * `shopping.json`) is versioned with the app. `CatalogRepository`
+ * loads it in-memory and runs schema sanity checks, throwing clear
+ * errors on violation so a broken seed fails fast in tests/dev
+ * instead of producing wrong shopping lists. Absolute counts are
+ * derived from the arrays — the seed carries no meta/counts file.
  *
- * Conventions preserved from Excel (do not redesign):
+ * Conventions (do not redesign):
  * - Amounts stay in the food's basis units (g/ml/Stück/Dosen …).
- * - `kjPerBasis` is the stored kJ-per-basis value from `Lebensmittel`
- *   column I; line energy is `kjPerBasis * amount / 100` (§7).
+ * - `kjPerBasis` is the stored kJ-per-basis value; line energy is
+ *   `kjPerBasis * amount / 100` (§7).
  */
 
 import foodsJson from './seed/foods.json';
 import recipesJson from './seed/recipes.json';
 import shoppingJson from './seed/shopping.json';
-import metaJson from './seed/meta.json';
 
 /** Basis values used by entries on the `Lebensmittel` sheet. */
 export type FoodBasis = 'g' | 'ml' | 'Stück' | 'Dosen';
@@ -127,59 +127,11 @@ export interface ShoppingItem {
   beverage: BeverageDefinition | null;
 }
 
-export interface CorrectionApplied {
-  type: string;
-  name?: string;
-  from?: string;
-  to?: string;
-  occurrences?: number;
-  contexts?: string[];
-  rows?: number[];
-  identical?: boolean;
-}
-
-export interface SeedCounts {
-  foods: number;
-  foodRowsInSheet: number;
-  recipeCards: number;
-  recipesIncludingPseudoItem: number;
-  drinkCards: number;
-  recipeIngredientRows: number;
-  drinkIngredientRows: number;
-  shoppingItems: number;
-  beverageLines: number;
-  referencedNamesDistinct: number;
-  referencedNamesMapped: number;
-  referencedNamesNutritionLess: number;
-  referencedNamesUnmapped: number;
-}
-
-export interface SeedMeta {
-  sourceFile: string;
-  sourceSha256: string;
-  importDate: string;
-  schemaVersion: number;
-  correctionsApplied: CorrectionApplied[];
-  counts: SeedCounts;
-}
-
 export interface CatalogData {
   foods: Food[];
   recipes: Recipe[];
   shopping: ShoppingItem[];
-  meta: SeedMeta;
 }
-
-/** Expected seed shape, frozen for v1. */
-export const EXPECTED_COUNTS = {
-  foods: 984,
-  recipeCards: 35,
-  recipesIncludingPseudoItem: 36,
-  shoppingItems: 150,
-  beverageLines: 24,
-  recipeIngredientRows: 278,
-  drinkIngredientRows: 25,
-} as const;
 
 const FOOD_BASES: ReadonlySet<string> = new Set(['g', 'ml', 'Stück', 'Dosen']);
 const BEVERAGE_KINDS: ReadonlySet<string> = new Set([
@@ -204,40 +156,15 @@ function checkUnique(values: string[], label: string): void {
 }
 
 function validateCatalog(data: CatalogData): void {
-  const { foods, recipes, shopping, meta } = data;
+  const { foods, recipes, shopping } = data;
 
-  if (foods.length !== EXPECTED_COUNTS.foods) {
-    fail(`foods: expected ${EXPECTED_COUNTS.foods}, got ${foods.length}`);
-  }
-  const cards = recipes.filter((recipe) => !recipe.countOnly);
+  // Exactly one count-only pseudo-item, and it must be restaurantbesuch.
   const pseudoItems = recipes.filter((recipe) => recipe.countOnly);
-  if (cards.length !== EXPECTED_COUNTS.recipeCards) {
+  if (pseudoItems.length !== 1 || pseudoItems[0]?.id !== 'restaurantbesuch') {
     fail(
-      `recipe cards: expected ${EXPECTED_COUNTS.recipeCards}, got ${cards.length}`,
-    );
-  }
-  if (
-    recipes.length !== EXPECTED_COUNTS.recipesIncludingPseudoItem ||
-    pseudoItems.length !== 1 ||
-    pseudoItems[0]?.id !== 'restaurantbesuch'
-  ) {
-    fail(
-      `recipes: expected ${EXPECTED_COUNTS.recipesIncludingPseudoItem} entries ` +
-        `including the restaurantbesuch pseudo-item, got ${recipes.length} ` +
-        `(${pseudoItems.length} count-only)`,
-    );
-  }
-  if (shopping.length !== EXPECTED_COUNTS.shoppingItems) {
-    fail(
-      `shopping items: expected ${EXPECTED_COUNTS.shoppingItems}, ` +
-        `got ${shopping.length}`,
-    );
-  }
-  const beverageItems = shopping.filter((item) => item.beverage !== null);
-  if (beverageItems.length !== EXPECTED_COUNTS.beverageLines) {
-    fail(
-      `beverage lines: expected ${EXPECTED_COUNTS.beverageLines}, ` +
-        `got ${beverageItems.length}`,
+      `recipes: expected exactly one count-only pseudo-item ` +
+        `(restaurantbesuch), got ${pseudoItems.length} ` +
+        `(${pseudoItems.map((recipe) => recipe.id).join(', ') || 'none'})`,
     );
   }
 
@@ -260,8 +187,6 @@ function validateCatalog(data: CatalogData): void {
     }
   }
 
-  let recipeIngredientRows = 0;
-  let drinkIngredientRows = 0;
   for (const recipe of recipes) {
     if (recipe.countOnly) {
       if (recipe.ingredients.length !== 0) {
@@ -270,11 +195,6 @@ function validateCatalog(data: CatalogData): void {
       continue;
     }
     const isDrink = recipe.kind === 'drink';
-    if (isDrink) {
-      drinkIngredientRows += recipe.ingredients.length;
-    } else {
-      recipeIngredientRows += recipe.ingredients.length;
-    }
     for (const ingredient of recipe.ingredients) {
       const amount = isDrink
         ? ingredient.amountPerDrinker
@@ -317,19 +237,6 @@ function validateCatalog(data: CatalogData): void {
       }
     }
   }
-  if (recipeIngredientRows !== EXPECTED_COUNTS.recipeIngredientRows) {
-    fail(
-      `recipe ingredient rows: expected ${EXPECTED_COUNTS.recipeIngredientRows}, ` +
-        `got ${recipeIngredientRows}`,
-    );
-  }
-  if (drinkIngredientRows !== EXPECTED_COUNTS.drinkIngredientRows) {
-    fail(
-      `drink ingredient rows: expected ${EXPECTED_COUNTS.drinkIngredientRows}, ` +
-        `got ${drinkIngredientRows}`,
-    );
-  }
-
   for (const item of shopping) {
     if (!item.basis) {
       fail(`shopping item ${item.id}: basis must be a non-empty string`);
@@ -377,33 +284,6 @@ function validateCatalog(data: CatalogData): void {
     }
   }
 
-  if (!/^[0-9a-f]{64}$/.test(meta.sourceSha256)) {
-    fail('meta.sourceSha256 must be a 64-char lowercase hex SHA-256');
-  }
-  if (meta.counts.foods !== foods.length) {
-    fail(
-      `meta.counts.foods (${meta.counts.foods}) does not match foods.json ` +
-        `(${foods.length})`,
-    );
-  }
-  if (meta.counts.shoppingItems !== shopping.length) {
-    fail(
-      `meta.counts.shoppingItems (${meta.counts.shoppingItems}) does not match ` +
-        `shopping.json (${shopping.length})`,
-    );
-  }
-  if (meta.counts.beverageLines !== beverageItems.length) {
-    fail(
-      `meta.counts.beverageLines (${meta.counts.beverageLines}) does not match ` +
-        `merged beverage lines (${beverageItems.length})`,
-    );
-  }
-  if (meta.counts.recipeCards !== cards.length) {
-    fail(
-      `meta.counts.recipeCards (${meta.counts.recipeCards}) does not match ` +
-        `recipes.json cards (${cards.length})`,
-    );
-  }
 }
 
 /**
@@ -414,7 +294,6 @@ export class CatalogRepository {
   readonly foods: readonly Food[];
   readonly recipes: readonly Recipe[];
   readonly shoppingItems: readonly ShoppingItem[];
-  readonly meta: SeedMeta;
 
   private readonly foodsById: ReadonlyMap<string, Food>;
   private readonly foodsByName: ReadonlyMap<string, Food>;
@@ -426,7 +305,6 @@ export class CatalogRepository {
     this.foods = data.foods;
     this.recipes = data.recipes;
     this.shoppingItems = data.shopping;
-    this.meta = data.meta;
     this.foodsById = new Map(data.foods.map((food) => [food.id, food]));
     this.foodsByName = new Map(data.foods.map((food) => [food.name, food]));
     this.recipesById = new Map(data.recipes.map((recipe) => [recipe.id, recipe]));
@@ -441,7 +319,6 @@ export class CatalogRepository {
       foods: foodsJson as unknown as Food[],
       recipes: recipesJson as unknown as Recipe[],
       shopping: shoppingJson as unknown as ShoppingItem[],
-      meta: metaJson as unknown as SeedMeta,
     });
   }
 

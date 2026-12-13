@@ -16,9 +16,9 @@ file when needed, then apply and verify.
 - Matching memory: `scripts/chefkoch-aliases.json` — aliases, synonyms,
   piece weights, TL/container conversions, basis consolidations. This file
   grows with every import; improving it improves all future imports.
-- Targets: `src/data/seed/{foods,recipes,shopping,meta}.json`, plus the
-  frozen counts in `src/data/catalog.ts` (`EXPECTED_COUNTS`) and
-  `src/data/catalog.test.ts`, which the script patches on `--apply`.
+- Targets: `src/data/seed/{foods,recipes,shopping}.json` only. Counts are
+  derived from the arrays (`catalog.ts` validates structure/references,
+  not absolute numbers), so `--apply` patches no code files.
 
 ## Procedure
 
@@ -66,10 +66,10 @@ file when needed, then apply and verify.
 
    `--apply` additionally applies any pending `basisConsolidations` from the
    alias file (e.g. `paprika` g→Stück à 150 g: converts the food, all
-   existing recipe ingredients, and the shopping item incl. price), appends
-   the recipe, updates `meta.json` counts + corrections log, and patches the
-   frozen counts in `catalog.ts`/`catalog.test.ts`. Consolidations are
-   idempotent — re-running does not convert twice.
+   existing recipe ingredients, and the shopping item incl. price) and
+   appends the recipe. Consolidations are idempotent — re-running does not
+   convert twice. The applied consolidation is recorded in the alias file
+   itself; the import report is printed, not persisted.
 
 4. Verify (required by repo instructions):
 
@@ -94,7 +94,7 @@ file when needed, then apply and verify.
 ## Rules
 
 - Dev mode only: never add import fetching to the app/UI.
-- Keep changes surgical: the script writes only the seed JSON files and the
-  two count sites. Review the diff before testing.
+- Keep changes surgical: the script writes only the three seed JSON files.
+  Review the diff before testing.
 - Every amount is stored **per person** (`amountPerPerson`); the script
   divides by the recipe yield parsed from Chefkoch (`Für 4 Portionen`).

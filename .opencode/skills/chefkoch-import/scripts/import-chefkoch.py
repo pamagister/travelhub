@@ -380,17 +380,6 @@ def main(argv=None) -> int:
     foods = json.loads((seed / "foods.json").read_text(encoding="utf-8"))
     recipes = json.loads((seed / "recipes.json").read_text(encoding="utf-8"))
     shopping = json.loads((seed / "shopping.json").read_text(encoding="utf-8"))
-    meta = json.loads((seed / "meta.json").read_text(encoding="utf-8"))
-    old_counts = {
-        "foods": len(foods),
-        "recipeCards": sum(1 for r in recipes if not r["countOnly"]),
-        "recipesIncludingPseudoItem": len(recipes),
-        "recipeIngredientRows": sum(
-            len(r["ingredients"]) for r in recipes if r["kind"] != "drink" and not r["countOnly"]
-        ),
-        "drinkIngredientRows": sum(len(r["ingredients"]) for r in recipes if r["kind"] == "drink"),
-        "shoppingItems": len(shopping),
-    }
 
     html = Path(args.file).read_text(encoding="utf-8", errors="ignore") if args.file else fetch(args.url)
     node = parse_recipe_block(html)
@@ -503,7 +492,7 @@ def main(argv=None) -> int:
     }
     recipes.append(recipe)
 
-    # Recompute frozen counts exactly like catalog.ts validates them.
+    # Counts are derived from the arrays; printed for the report only.
     cards = [r for r in recipes if not r["countOnly"]]
     new_counts = {
         "foods": len(foods),
@@ -537,50 +526,8 @@ def main(argv=None) -> int:
     dump(seed / "foods.json", foods)
     dump(seed / "recipes.json", recipes)
     dump(seed / "shopping.json", shopping)
-    meta["counts"].update({k: v for k, v in new_counts.items() if k in meta["counts"]})
     if consolidated:
-        meta["correctionsApplied"].append({
-            "type": "basisConsolidation", "name": "paprika",
-            "from": "g", "to": "Stück (150 g)", "contexts": [f"recipe:{recipe_id}"],
-        })
-    meta["correctionsApplied"].append({
-        "type": "chefkochImport", "name": name, "contexts": [f"recipe:{recipe_id}", args.url],
-    })
-    dump(seed / "meta.json", meta)
-
-    # Patch the frozen counts in catalog.ts (keyed fields).
-    cat = root / "src/data/catalog.ts"
-    text = cat.read_text(encoding="utf-8")
-    for key in ("foods", "recipeCards", "recipesIncludingPseudoItem", "shoppingItems",
-                "beverageLines", "recipeIngredientRows", "drinkIngredientRows"):
-        text, n = re.subn(rf"({key}: )(\d+)", rf"\g<1>{new_counts[key]}", text, count=1)
-        if n != 1:
-            print(f"WARNING: EXPECTED_COUNTS.{key} not patched in catalog.ts")
-    cat.write_text(text, encoding="utf-8")
-
-    # Patch catalog.test.ts via exact expectation strings built from old counts.
-    test = root / "src/data/catalog.test.ts"
-    t = test.read_text(encoding="utf-8")
-    replacements = [
-        (f"expect(repo.foods).toHaveLength({old_counts['foods']})",
-         f"expect(repo.foods).toHaveLength({new_counts['foods']})"),
-        (f"expect(repo.recipes).toHaveLength({old_counts['recipesIncludingPseudoItem']})",
-         f"expect(repo.recipes).toHaveLength({new_counts['recipesIncludingPseudoItem']})"),
-        (f"!recipe.countOnly)).toHaveLength({old_counts['recipeCards']})",
-         f"!recipe.countOnly)).toHaveLength({new_counts['recipeCards']})"),
-        (f"expect(repo.shoppingItems).toHaveLength({old_counts['shoppingItems']})",
-         f"expect(repo.shoppingItems).toHaveLength({new_counts['shoppingItems']})"),
-        (f"expect(recipeRows).toBe({old_counts['recipeIngredientRows']})",
-         f"expect(recipeRows).toBe({new_counts['recipeIngredientRows']})"),
-        (f"expect(drinkRows).toBe({old_counts['drinkIngredientRows']})",
-         f"expect(drinkRows).toBe({new_counts['drinkIngredientRows']})"),
-    ]
-    for old_s, new_s in replacements:
-        if old_s != new_s and t.count(old_s) == 1:
-            t = t.replace(old_s, new_s)
-        elif old_s != new_s:
-            print(f"WARNING: test expectation not patched uniquely: {old_s}")
-    test.write_text(t, encoding="utf-8")
+        print("Basis consolidation applied (see alias file basisConsolidations).")
     print("\nApplied. Now run: npm test && npm run build")
     return 0
 

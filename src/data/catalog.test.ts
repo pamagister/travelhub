@@ -9,33 +9,52 @@ function rawBundledData(): CatalogData {
       foods: repo.foods,
       recipes: repo.recipes,
       shopping: repo.shoppingItems,
-      meta: repo.meta,
     }),
   ) as CatalogData;
 }
 
 describe('CatalogRepository with the bundled seed', () => {
-  it('passes sanity checks and exposes the expected counts', () => {
+  it('passes sanity checks; counts are derived, not frozen', () => {
     const repo = CatalogRepository.loadBundled();
 
-    expect(repo.foods).toHaveLength(984);
-    expect(repo.recipes).toHaveLength(36);
-    expect(repo.recipes.filter((recipe) => !recipe.countOnly)).toHaveLength(35);
-    expect(repo.recipes.filter((recipe) => recipe.countOnly)).toHaveLength(1);
-    expect(repo.getRecipeById('restaurantbesuch')?.countOnly).toBe(true);
-    expect(repo.shoppingItems).toHaveLength(150);
-    expect(
-      repo.shoppingItems.filter((item) => item.beverage !== null),
-    ).toHaveLength(24);
+    // Exactly one count-only pseudo-item, and it is restaurantbesuch.
+    const pseudoItems = repo.recipes.filter((recipe) => recipe.countOnly);
+    expect(pseudoItems).toHaveLength(1);
+    expect(pseudoItems[0]?.id).toBe('restaurantbesuch');
+    expect(pseudoItems[0]?.ingredients).toHaveLength(0);
 
+    // Every non-pseudo recipe carries ingredients; every ingredient and
+    // shopping item either resolves to a food or is explicitly
+    // nutrition-less (foodId null).
+    for (const recipe of repo.recipes) {
+      if (recipe.countOnly) continue;
+      expect(recipe.ingredients.length).toBeGreaterThan(0);
+      for (const ingredient of recipe.ingredients) {
+        if (ingredient.foodId !== null) {
+          expect(repo.getFoodById(ingredient.foodId)).toBeDefined();
+        } else {
+          expect(ingredient.basis).toBeNull();
+        }
+      }
+    }
+    for (const item of repo.shoppingItems) {
+      if (item.foodId !== null) {
+        expect(repo.getFoodById(item.foodId)).toBeDefined();
+      }
+    }
+
+    // Ingredient rows partition by drink vs per-person exactly once.
+    const totalRows = repo.recipes.reduce(
+      (sum, recipe) => sum + recipe.ingredients.length,
+      0,
+    );
     const recipeRows = repo.recipes
       .filter((recipe) => !recipe.countOnly && recipe.kind !== 'drink')
       .reduce((sum, recipe) => sum + recipe.ingredients.length, 0);
     const drinkRows = repo.recipes
       .filter((recipe) => recipe.kind === 'drink')
       .reduce((sum, recipe) => sum + recipe.ingredients.length, 0);
-    expect(recipeRows).toBe(278);
-    expect(drinkRows).toBe(25);
+    expect(recipeRows + drinkRows).toBe(totalRows);
   });
 
   it('resolves lookups and carries merged beverage definitions', () => {
@@ -57,11 +76,12 @@ describe('CatalogRepository with the bundled seed', () => {
     expect(chips?.beverage?.gramsPerUnit).toBe(200);
   });
 
-  it('throws a clear error when a count is wrong', () => {
+  it('throws a clear error on an unresolved food reference', () => {
     const data = rawBundledData();
-    data.foods = data.foods.slice(1);
+    const ingredient = data.recipes[0]!.ingredients[0]!;
+    ingredient.foodId = 'no-such-food';
     expect(() => new CatalogRepository(data)).toThrowError(
-      /Catalog seed sanity check failed: foods: expected 984, got 983/,
+      /Catalog seed sanity check failed: .*unknown foodId "no-such-food"/,
     );
   });
 
