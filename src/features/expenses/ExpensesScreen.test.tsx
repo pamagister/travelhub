@@ -155,7 +155,7 @@ describe('ExpensesScreen booking', () => {
 
     // Preview shows the cent-exact split before submitting (digit order:
     // Anna, Ben, Kind by joinedAt — remainder cents go to the first).
-    expect(screen.getByText(/Aufteilung zu gleichen Teilen/)).toBeTruthy();
+    expect(screen.getByText(/Gewichtete Aufteilung/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Ausgabe buchen' }));
 
