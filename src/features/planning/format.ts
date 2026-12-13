@@ -48,7 +48,7 @@ export function formatIngredientAmount(amount: number, unit: string): string {
 
 /** Split numbered preparation steps into separate list items. */
 export function instructionSteps(instructions: string): string[] {
-  const matches = [...instructions.matchAll(/(?:^|\s)(\d+)\\.\s+/g)];
+  const matches = [...instructions.matchAll(/(?:^|\s)(\d+)\.\s+/g)];
   if (matches.length === 0) return [instructions.trim()].filter(Boolean);
   return matches.map((match, index) => {
     const start = (match.index ?? 0) + match[0].length;
