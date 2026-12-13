@@ -23,11 +23,17 @@ export interface NonFoodSectionProps {
 export function effectiveNonFoodValues(
   items: readonly ShoppingItem[],
   stored: Record<string, number>,
+  personen = 4,
+  tage = 7,
 ): Record<string, number> {
   const effective: Record<string, number> = {};
   for (const item of items) {
     if (item.category === 'Non-Food') {
-      effective[item.id] = stored[item.id] ?? 1;
+      effective[item.id] = stored[item.id] ?? (
+        item.id === 'toilettenpapier'
+          ? Math.ceil(Math.max(0, personen) * Math.max(0, tage) / 7)
+          : 0
+      );
     }
   }
   return effective;
@@ -45,9 +51,8 @@ export default function NonFoodSection({
     <section className="panel" aria-labelledby="nonfood-heading">
       <h2 id="nonfood-heading">Non-Food</h2>
       <p className="hint">
-        Standardmäßig ist von jedem Artikel 1 Stück vorgesehen (wie in
-        der Excel-Liste). Stelle hier die benötigte Menge ein; 0 lässt
-        den Artikel von der Einkaufsliste verschwinden.
+        Die Mengen starten bei 0. Toilettenpapier wird mit einer Rolle je
+        sieben Personentage vorgeschlagen; alle Werte lassen sich anpassen.
       </p>
       {items.map((item) => {
         const label = `${item.name} (${item.basis})`;
@@ -56,7 +61,7 @@ export default function NonFoodSection({
             <span>{label}</span>
             <ValueStepper
               label={label}
-              value={values[item.id] ?? 1}
+              value={values[item.id] ?? 0}
               step={1}
               onChange={(value) => onValueChange(item.id, value)}
             />
