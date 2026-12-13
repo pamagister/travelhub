@@ -163,10 +163,10 @@ describe('beverages', () => {
     expect(plan.setBeverageValue).toHaveBeenCalledWith('stilles-wasser', 1.6);
 
     fireEvent.click(screen.getByRole('button', { name: 'Wein (Flaschen à 0,7 L) erhöhen' }));
-    expect(plan.setBeverageValue).toHaveBeenCalledWith('wein', 2.1);
+    expect(plan.setBeverageValue).toHaveBeenCalledWith('wein', 0.7);
 
     fireEvent.click(screen.getByRole('button', { name: 'Karotten (kg) erhöhen' }));
-    expect(plan.setBeverageValue).toHaveBeenCalledWith('karotten', 1500);
+    expect(plan.setBeverageValue).toHaveBeenCalledWith('karotten', 500);
   });
 
   it('shows zero Non-Food defaults and person-day based toilet paper', () => {
@@ -206,7 +206,7 @@ describe('checks panel', () => {
       ...fixtureLike,
       snacks: { ...fixtureLike.snacks, snack1: 1 },
       dinners: { ...fixtureLike.dinners, abend2: 1, abend5: 1 },
-      beverages: { 'stilles-wasser': 1.1 },
+      beverages: { 'stilles-wasser': 1.1, sprudelwasser: 0.5 },
     });
     expect(screen.getByText(/Alles plausibel/)).toBeInTheDocument();
     expect(screen.queryByText(/Snacks: geplant/)).not.toBeInTheDocument();
