@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { BringItem, Member } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 
@@ -17,7 +17,31 @@ export default function BringListScreen({ repositories, members, memberId, onWri
   const [unit, setUnit] = useState('Stück');
   const [assignmentDrafts, setAssignmentDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const defaultsSeeded = useRef(false);
   useEffect(() => repositories.bringItems.subscribeBringItems((snapshot) => { setItems(snapshot); setItemsLoaded(true); }), [repositories]);
+
+  // Stable IDs avoid duplicates and seed only missing defaults after the
+  // initial shared snapshot has arrived.
+  useEffect(() => {
+    if (!itemsLoaded || defaultsSeeded.current) return;
+    defaultsSeeded.current = true;
+    const defaults = [
+      ['default-powerbank', 'Powerbank', 1, 'Stück'],
+      ['default-jbl-box', 'JBL Bluetooth Box', 1, 'Stück'],
+      ['default-swim-toys', 'Aufblasbare Schwimmtiere', 1, 'Set'],
+      ['default-clothespins', 'Wäscheklammern', 1, 'Pack'],
+      ['default-dish-towels', 'Geschirrtücher', 3, 'Stück'],
+      ['default-12v-adapter', 'USB-Adapter für die 12V-Steckdose', 1, 'Stück'],
+      ['default-kitchen-knife', 'Gutes Küchenmesser', 1, 'Stück'],
+      ['default-evening-game', 'Kleines Spiel für den Abend', 1, 'Stück'],
+    ] as const;
+    void Promise.all(defaults.filter(([id]) => !items[id]).map(([id, itemName, requiredQuantity, itemUnit]) =>
+      repositories.bringItems.createBringItem({
+        id, name: itemName, requiredQuantity, unit: itemUnit,
+        active: true, createdBy: memberId, createdAt: Date.now(),
+      }),
+    )).catch(onWriteError);
+  }, [items, itemsLoaded, memberId, onWriteError, repositories]);
   const people = useMemo(() => Object.entries(members).sort((a,b) =>
     (a[1].displayName || '').localeCompare(b[1].displayName || '', 'de')), [members]);
 
