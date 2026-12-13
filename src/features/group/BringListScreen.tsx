@@ -104,24 +104,12 @@ export default function BringListScreen({ repositories, members, memberId, onWri
           >🗑</button>
         </div>
         <div className="bring-item-assignments">
-          {people.map(([personId, person]) => {
-            const amount = item.assignments[personId]?.quantity ?? 0;
-            if (personId !== memberId && amount <= 0) return null;
-            const label = person.displayName || 'Ohne Namen';
-            return <div className="bring-assignment" key={personId}>
-              <span className="bring-assignment-person">{label}{personId === memberId ? ' (du)' : ''}</span>
-              {personId === memberId ? (
-                <ValueStepper
-                  label={`${item.name}: eigene Menge`}
-                  value={amount}
-                  step={1}
-                  onChange={(value) => repositories.bringItems.setBringAssignment(item.id, memberId, value > 0 ? value : null).catch(onWriteError)}
-                />
-              ) : (
-                <span className="bring-assignment-static">{amount} {item.unit}</span>
-              )}
-            </div>;
-          })}
+          <ValueStepper
+            label={`${item.name}: eigene Menge`}
+            value={item.assignments[memberId]?.quantity ?? 0}
+            step={1}
+            onChange={(value) => repositories.bringItems.setBringAssignment(item.id, memberId, value > 0 ? value : null).catch(onWriteError)}
+          />
         </div>
       </article>;
     })}
