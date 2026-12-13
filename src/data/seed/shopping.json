@@ -18,7 +18,7 @@
   {
     "basis": "ml",
     "beverage": {
-      "defaultValue": 0.5,
+      "defaultValue": 0,
       "gramsPerUnit": null,
       "kind": "basicPerPersonDay",
       "unitLabel": null
@@ -34,7 +34,7 @@
   {
     "basis": "ml",
     "beverage": {
-      "defaultValue": 0.66,
+      "defaultValue": 0,
       "gramsPerUnit": null,
       "kind": "basicPerDrinkerDay",
       "unitLabel": null
@@ -50,7 +50,7 @@
   {
     "basis": "ml",
     "beverage": {
-      "defaultValue": 0.11,
+      "defaultValue": 0,
       "gramsPerUnit": null,
       "kind": "basicPerDrinkerDay",
       "unitLabel": null
@@ -66,7 +66,7 @@
   {
     "basis": "ml",
     "beverage": {
-      "defaultValue": 0.33,
+      "defaultValue": 0,
       "gramsPerUnit": null,
       "kind": "basicPerDrinkerDay",
       "unitLabel": null
@@ -82,7 +82,7 @@
   {
     "basis": "ml",
     "beverage": {
-      "defaultValue": 2,
+      "defaultValue": 0,
       "gramsPerUnit": null,
       "kind": "absoluteLitres",
       "unitLabel": "Liter"
@@ -98,7 +98,7 @@
   {
     "basis": "ml",
     "beverage": {
-      "defaultValue": 1,
+      "defaultValue": 0,
       "gramsPerUnit": null,
       "kind": "absoluteLitres",
       "unitLabel": "Liter"
@@ -146,7 +146,7 @@
   {
     "basis": "ml",
     "beverage": {
-      "defaultValue": 1.4,
+      "defaultValue": 0,
       "gramsPerUnit": null,
       "kind": "absoluteLitres",
       "unitLabel": "Liter"
@@ -162,7 +162,7 @@
   {
     "basis": "ml",
     "beverage": {
-      "defaultValue": 1.4,
+      "defaultValue": 0,
       "gramsPerUnit": null,
       "kind": "absoluteLitres",
       "unitLabel": "Liter"
@@ -478,7 +478,7 @@
   {
     "basis": "g",
     "beverage": {
-      "defaultValue": 4,
+      "defaultValue": 0,
       "gramsPerUnit": 200,
       "kind": "absoluteUnits",
       "unitLabel": "Tüten"
@@ -494,7 +494,7 @@
   {
     "basis": "g",
     "beverage": {
-      "defaultValue": 3,
+      "defaultValue": 0,
       "gramsPerUnit": 200,
       "kind": "absoluteUnits",
       "unitLabel": "Tüten"
@@ -510,7 +510,7 @@
   {
     "basis": "g",
     "beverage": {
-      "defaultValue": 4,
+      "defaultValue": 0,
       "gramsPerUnit": 200,
       "kind": "absoluteUnits",
       "unitLabel": "Pack"
@@ -526,7 +526,7 @@
   {
     "basis": "g",
     "beverage": {
-      "defaultValue": 5,
+      "defaultValue": 0,
       "gramsPerUnit": 100,
       "kind": "absoluteUnits",
       "unitLabel": "Tafel"
@@ -542,7 +542,7 @@
   {
     "basis": "g",
     "beverage": {
-      "defaultValue": 2,
+      "defaultValue": 0,
       "gramsPerUnit": 200,
       "kind": "absoluteUnits",
       "unitLabel": "Pack"
@@ -1086,7 +1086,7 @@
   {
     "basis": "g",
     "beverage": {
-      "defaultValue": 1000,
+      "defaultValue": 0,
       "gramsPerUnit": 1,
       "kind": "absoluteUnits",
       "unitLabel": "g"
@@ -1190,7 +1190,7 @@
   {
     "basis": "g",
     "beverage": {
-      "defaultValue": 2000,
+      "defaultValue": 0,
       "gramsPerUnit": 1,
       "kind": "absoluteUnits",
       "unitLabel": "g"
@@ -1206,7 +1206,7 @@
   {
     "basis": "g",
     "beverage": {
-      "defaultValue": 2000,
+      "defaultValue": 0,
       "gramsPerUnit": 1,
       "kind": "absoluteUnits",
       "unitLabel": "g"
