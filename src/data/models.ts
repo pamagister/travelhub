@@ -55,7 +55,7 @@ export interface TripParams {
 
 /** Defaults used when the `params/` node (or a field) is missing. */
 export const DEFAULT_TRIP_PARAMS: TripParams = {
-  personen: 1,
+  personen: 4,
   tage: 1,
   antialkoholiker: 0,
 };
