@@ -81,6 +81,10 @@ export default function BringListScreen({ repositories, members, memberId, onWri
     {activeItems.map(item => {
       const assigned = Object.values(item.assignments).reduce((sum, entry) => sum + entry.quantity, 0);
       const complete = assigned >= item.requiredQuantity;
+      const contributors = people.flatMap(([personId, person]) => {
+        const amount = item.assignments[personId]?.quantity ?? 0;
+        return amount > 0 ? [`${amount}x ${person.displayName || 'Ohne Namen'}`] : [];
+      });
       return <article className="bring-item" key={item.id}>
         <div className="bring-item-head">
           <div className="bring-item-title">
@@ -88,6 +92,7 @@ export default function BringListScreen({ repositories, members, memberId, onWri
             <p className="bring-item-progress">
               <span aria-label={complete ? 'Vollständig' : 'Noch offen'}>{complete ? '✓' : 'ℹ️'}</span>
               <span>{assigned} / {item.requiredQuantity} {item.unit}</span>
+              {contributors.length > 0 && <span className="bring-item-contributors">({contributors.join(', ')})</span>}
             </p>
           </div>
           <button
@@ -101,6 +106,7 @@ export default function BringListScreen({ repositories, members, memberId, onWri
         <div className="bring-item-assignments">
           {people.map(([personId, person]) => {
             const amount = item.assignments[personId]?.quantity ?? 0;
+            if (personId !== memberId && amount <= 0) return null;
             const label = person.displayName || 'Ohne Namen';
             return <div className="bring-assignment" key={personId}>
               <span className="bring-assignment-person">{label}{personId === memberId ? ' (du)' : ''}</span>
@@ -112,7 +118,7 @@ export default function BringListScreen({ repositories, members, memberId, onWri
                   onChange={(value) => repositories.bringItems.setBringAssignment(item.id, memberId, value > 0 ? value : null).catch(onWriteError)}
                 />
               ) : (
-                <span className="bring-assignment-static">{amount > 0 ? `${amount} ${item.unit}` : '—'}</span>
+                <span className="bring-assignment-static">{amount} {item.unit}</span>
               )}
             </div>;
           })}
