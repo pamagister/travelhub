@@ -22,7 +22,7 @@
   repositories in `src/data/` (no `firebase/*` imports in UI components).
 - Deleting something (group, manual item, local group entry) only after
   an explicit user confirmation in the UI.
-- Verify with `npm test` and `npm run build` before committing/pushing.
+- Verify by running `npm test` during pre-commit when committing/pushing.
   Local tests are mandatory: the pre-commit hook (`.githooks/pre-commit`)
   runs `npm test` and blocks the commit on failure. Enable it once per
   clone with `git config core.hooksPath .githooks` (hooks are per-clone;
