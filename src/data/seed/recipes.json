@@ -2457,5 +2457,93 @@
     "instructions": "1. Salat waschen und klein schneiden. Tomaten, Gurke und Paprika waschen und in Stücke schneiden. Aus der Hälfte des Olivenöls, Balsamico-Essig, Salz und Pfeffer ein Dressing rühren und über den Salat geben.\n2. Zucchini in Scheiben schneiden und mit dem restlichen Olivenöl, Kräutern der Provence, Salz und Pfeffer marinieren und etwas ziehen lassen.\n3. Rindfleisch salzen und pfeffern und auf dem Grill nach Wunsch garen.\n4. Halloumi in Scheiben schneiden und auf dem Grill (oder in der Pfanne) von beiden Seiten goldbraun grillen.\n5. Baguette in Scheiben schneiden und nach Wunsch kurz aufgrillen. Alles mit der marinierten Zucchini, Senf und Ketchup servieren.",
     "kind": "dinner",
     "title": "BBQ-Abend (Fleisch+Grillkäse+Zuccini)"
+  },
+  {
+    "countOnly": false,
+    "description": "All American Burger - amerikanischer Burger.",
+    "id": "abend15",
+    "ingredients": [
+      {
+        "amountPerPerson": 37.5,
+        "foodId": "zwiebeln",
+        "foodName": "Zwiebeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 150.0,
+        "foodId": "hackfleisch",
+        "foodName": "Hackfleisch",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.25,
+        "foodId": "worcestersauce",
+        "foodName": "Worcestersauce",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 11.25,
+        "foodId": "sonnenblumenoel",
+        "foodName": "Sonnenblumenöl",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": 20.0,
+        "foodId": "kaeseaufschnitt",
+        "foodName": "Käseaufschnitt",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.03333333,
+        "foodId": "salat",
+        "foodName": "Salat",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 60.0,
+        "foodId": "tomaten",
+        "foodName": "Tomaten",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 20,
+        "foodId": "saure-gurken",
+        "foodName": "Saure Gurken",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 5,
+        "foodId": "senf",
+        "foodName": "Senf",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.0,
+        "foodId": "tomatenketchup",
+        "foodName": "Tomatenketchup",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "broetchen",
+        "foodName": "Brötchen",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\n2. Das Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\n3. In der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\n4. Die Hamburgerbrötchen halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten. Dann alle Schnittflächen mit Ketchup bestreichen.\n5. Anschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Hamburgerbrötchen bedecken. Sofort servieren. Tipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden.",
+    "kind": "dinner",
+    "title": "All-American Burger"
   }
 ]

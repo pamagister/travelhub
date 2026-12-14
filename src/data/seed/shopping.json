@@ -1845,5 +1845,16 @@
     "packLabel": "Pack",
     "packSize": 1,
     "pricePerPack": 1
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Konserven",
+    "foodId": "saure-gurken",
+    "id": "saure-gurken",
+    "name": "Saure Gurken",
+    "packLabel": "Glas 370g",
+    "packSize": 370,
+    "pricePerPack": 1.5
   }
 ]

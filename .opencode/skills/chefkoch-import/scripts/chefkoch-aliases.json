@@ -13,7 +13,15 @@
     "fruhstucksspeck": { "foodId": "bacon" },
     "ei": { "foodId": "eier" },
     "salatblatter": { "foodId": "salat" },
-    "toastbrot": { "foodId": "toastbrot" }
+    "toastbrot": { "foodId": "toastbrot" },
+    "pflanzenöl": { "foodId": "sonnenblumenoel" },
+    "schmelzkäse": { "foodId": "kaeseaufschnitt" },
+    "blätter friséesalat": { "foodId": "salat" },
+    "burgerbrötchen": { "foodId": "broetchen" },
+    "saure gurke": { "foodId": "saure-gurken" },
+    "saure gurken": { "foodId": "saure-gurken" },
+    "gewürzgurke": { "foodId": "saure-gurken" },
+    "gewürzgurken": { "foodId": "saure-gurken" }
   },
   "synonyms": {
     "salatgurke": "gurken",
@@ -35,7 +43,10 @@
     "knoblauch": 50,
     "haehnchenbrust-aufschnitt": 15,
     "bacon": 15,
-    "toastbrot": 37.5
+    "toastbrot": 37.5,
+    "broetchen": 50,
+    "kaeseaufschnitt": 20,
+    "saure-gurken": 25
   },
   "tlGrams": {
     "oregano": 1.0,
@@ -47,7 +58,8 @@
   },
   "defaultTlGrams": 1.0,
   "containerGrams": {
-    "oliven": { "glas": 100, "dose": 200, "dosen": 200 }
+    "oliven": { "glas": 100, "dose": 200, "dosen": 200 },
+    "saure-gurken": { "glas": 200 }
   },
   "basisConsolidations": [
     {

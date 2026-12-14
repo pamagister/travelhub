@@ -1549,5 +1549,16 @@
     "kcalPer100": 693,
     "name": "Mayonnaise",
     "proteinPer100": 1.4
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 2.0,
+    "fatPer100": 0.3,
+    "fibrePer100": 1.0,
+    "gramsPerBasis": 1,
+    "id": "saure-gurken",
+    "kcalPer100": 11,
+    "name": "Saure Gurken",
+    "proteinPer100": 0.4
   }
 ]
