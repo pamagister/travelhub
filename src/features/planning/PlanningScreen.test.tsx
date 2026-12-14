@@ -97,7 +97,7 @@ describe('recipe detail', () => {
     expect(within(row).getByText('Kaffee: 81 g')).toBeInTheDocument();
     expect(within(row).getByText('H-Milch: 135 ml')).toBeInTheDocument();
     expect(within(row).getByText('Zutaten für 9 Personen')).toBeInTheDocument();
-    expect(within(row).getByText('🔥 41 kJ 🥚 1 g 🌾 1 g')).toBeInTheDocument();
+    expect(within(row).getByText('🔥 41 kJ 🥚 1 g 🧈 0 g 🌾 1 g')).toBeInTheDocument();
     expect(within(row).queryByText(/Energie pro Person/)).not.toBeInTheDocument();
   });
 
@@ -105,7 +105,7 @@ describe('recipe detail', () => {
     renderPlanning();
     const row = recipeRow('Nudelauflauf mit Schinken-Sahne-Sauce');
     expect(within(row).getByText('Muskat: 11 g')).toBeInTheDocument();
-    expect(within(row).getByText('🔥 3.904 kJ 🥚 42 g 🌾 93 g')).toBeInTheDocument();
+    expect(within(row).getByText('🔥 3.904 kJ 🥚 42 g 🧈 43 g 🌾 93 g')).toBeInTheDocument();
     expect(within(row).queryByText(/ungefähre Angabe/)).not.toBeInTheDocument();
     expect(within(row).queryByText(/Energie pro Person/)).not.toBeInTheDocument();
   });
@@ -115,7 +115,7 @@ describe('recipe detail', () => {
     const row = recipeRow('Gin Tonic');
     expect(within(row).getByText('Zutaten für 7 Trinker')).toBeInTheDocument();
     expect(within(row).getByText('Gin: 280 ml')).toBeInTheDocument();
-    expect(within(row).getByText('🔥 461 kJ 🥚 0 g 🌾 10 g')).toBeInTheDocument();
+    expect(within(row).getByText('🔥 461 kJ 🥚 0 g 🧈 0 g 🌾 10 g')).toBeInTheDocument();
     expect(within(row).queryByText(/Energie pro Trinker/)).not.toBeInTheDocument();
   });
 

@@ -20,6 +20,7 @@ export interface RecipeRowProps {
 export interface RecipeNutrition {
   kj: number;
   protein: number;
+  fat: number;
   carbs: number;
 }
 
@@ -27,6 +28,7 @@ export interface RecipeNutrition {
 export function recipeNutrition(recipe: Recipe, foodsById: ReadonlyMap<string, Food>): RecipeNutrition {
   let kj = 0;
   let protein = 0;
+  let fat = 0;
   let carbs = 0;
   for (const ingredient of recipe.ingredients) {
     const amount = recipe.kind === 'drink'
@@ -36,25 +38,27 @@ export function recipeNutrition(recipe: Recipe, foodsById: ReadonlyMap<string, F
     if (!food) continue;
     kj += (foodKjPerBasis(food) * amount) / 100;
     protein += (food.proteinPer100 * amount * food.gramsPerBasis) / 100;
+    fat += (food.fatPer100 * amount * food.gramsPerBasis) / 100;
     carbs += (food.carbsPer100 * amount * food.gramsPerBasis) / 100;
   }
-  return { kj, protein, carbs };
+  return { kj, protein, fat, carbs };
 }
 
 /**
- * Emoji-only nutrition line per portion, e.g. "🔥 850 kJ 🥚 23 g 🌾 55 g".
+ * Emoji-only nutrition line per portion, e.g. "🔥 850 kJ 🥚 23 g 🧈 10 g 🌾 55 g".
  * The aria-label spells the values out for screen readers.
  */
 export function RecipeNutritionLine({ nutrition }: { nutrition: RecipeNutrition }) {
   const kj = formatNumber(Math.round(nutrition.kj), 0);
   const protein = formatNumber(Math.round(nutrition.protein), 0);
+  const fat = formatNumber(Math.round(nutrition.fat), 0);
   const carbs = formatNumber(Math.round(nutrition.carbs), 0);
   return (
     <p
       className="recipe-energy"
-      aria-label={`${kj} Kilojoule, ${protein} Gramm Protein, ${carbs} Gramm Kohlenhydrate pro Portion`}
+      aria-label={`${kj} Kilojoule, ${protein} Gramm Protein, ${fat} Gramm Fett, ${carbs} Gramm Kohlenhydrate pro Portion`}
     >
-      {`🔥 ${kj} kJ 🥚 ${protein} g 🌾 ${carbs} g`}
+      {`🔥 ${kj} kJ 🥚 ${protein} g 🧈 ${fat} g 🌾 ${carbs} g`}
     </p>
   );
 }
