@@ -2304,7 +2304,7 @@
     ],
     "instructions": "1. Die Mayonnaise mit dem Senf verrühren und mit Pfeffer und Salz abschmecken. Die Salatblätter in kleine Streifen schneiden und mit der Mayonnaise vermengen.\n2. Die Toastscheiben rösten. Zwei Scheiben ergeben zusammen ein Sandwich. Dementsprechend 4 Scheiben mit dem Salatgemisch belegen und auf jede davon die Hähnchenbrustscheiben verteilen. Die anderen 4 Scheiben mit der Salatseite nach oben darauf legen.\n3. Tomaten und gekochte Eier in Scheiben schneiden und auf die Sandwiches legen. Den Bacon ohne Fett in einer Pfanne knusprig braten und zuletzt auf die Sandwiches geben. Die übrigen Toastscheiben darauf setzen, nochmals pfeffern.\n4. Die Sandwiches diagonal durchschneiden und servieren. \n \nAls Beilage passen dazu - typisch amerikanisch - Pommes Frites und eventuell ein gemischter Salat.",
     "kind": "snack",
-    "title": "Snack 12: New York Club Sandwich von Feline86"
+    "title": "New York Club Sandwich"
   },
   {
     "countOnly": false,
@@ -2354,9 +2354,109 @@
         "unit": "g"
       }
     ],
-    "instructions": "1. Die Kartoffeln kochen, schälen (es gehen aber auch kalte Kartoffeln, zum Beispiel vom Vortag) und eine ausreichend große Portion auf jeden Teller legen. Quark und Joghurt zu gleichen Teilen verrühren, die fein gewürfelte Zwiebel unterheben und mit Salz und Pfeffer abschmecken. Auf jeden Teller eine Portion (z.B. 100 g Quark und 100 g Joghurt) neben die Kartoffeln geben.\n2. Den Abschluss bildet ein Stückchen Butter auf jedem Teller (à ca. 30g).\n3. Ein Rezept aus meiner Kindheit, das ich auch heute noch sehr schätze und gern zubereite. Es handelt sich um ein sehr schnell zubereitetes Gericht.",
+    "instructions": "1. Die Kartoffeln kochen, schälen (es gehen aber auch kalte Kartoffeln, zum Beispiel vom Vortag) und eine ausreichend große Portion auf jeden Teller legen. Quark und Joghurt zu gleichen Teilen verrühren und mit Salz und Pfeffer abschmecken. Die fein gewürfelte Zwiebel separat dazu reichen. \n2. Den Abschluss bildet ein Stückchen Butter auf jedem Teller (à ca. 30g).",
     "kind": "dinner",
-    "title": "Abendessen 13: Kartoffeln mit Quark von Alita"
+    "title": "Kartoffeln mit Quark"
+  },
+  {
+    "countOnly": false,
+    "description": "BBQ-Abend mit 125 g Rindfleisch und 125 g Grillkäse (Halloumi) pro Person, dazu Baguette, ein leichter grüner Salat und marinierte Zucchini. Senf und Ketchup zum Grillgut.",
+    "id": "abend14",
+    "ingredients": [
+      {
+        "amountPerPerson": 125,
+        "foodId": "rindfleisch",
+        "foodName": "Rindfleisch",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 125,
+        "foodId": "halloumi",
+        "foodName": "Halloumi",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 50,
+        "foodId": "baguette",
+        "foodName": "Baguette",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.25,
+        "foodId": "salat",
+        "foodName": "Salat",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 50,
+        "foodId": "tomaten",
+        "foodName": "Tomaten",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.125,
+        "foodId": "gurken",
+        "foodName": "Gurken",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 0.25,
+        "foodId": "paprika",
+        "foodName": "Paprika",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 100,
+        "foodId": "zucchini",
+        "foodName": "Zucchini",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 10,
+        "foodId": "olivenoel",
+        "foodName": "Olivenöl",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": 1.25,
+        "foodId": "kraeuter-der-provence",
+        "foodName": "Kräuter der Provence",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 5,
+        "foodId": "balsamico-essig",
+        "foodName": "Balsamico-Essig",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 10,
+        "foodId": "senf",
+        "foodName": "Senf",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 10,
+        "foodId": "tomatenketchup",
+        "foodName": "Tomatenketchup",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Salat waschen und klein schneiden. Tomaten, Gurke und Paprika waschen und in Stücke schneiden. Aus der Hälfte des Olivenöls, Balsamico-Essig, Salz und Pfeffer ein Dressing rühren und über den Salat geben.\n2. Zucchini in Scheiben schneiden und mit dem restlichen Olivenöl, Kräutern der Provence, Salz und Pfeffer marinieren und etwas ziehen lassen.\n3. Rindfleisch salzen und pfeffern und auf dem Grill nach Wunsch garen.\n4. Halloumi in Scheiben schneiden und auf dem Grill (oder in der Pfanne) von beiden Seiten goldbraun grillen.\n5. Baguette in Scheiben schneiden und nach Wunsch kurz aufgrillen. Alles mit der marinierten Zucchini, Senf und Ketchup servieren.",
+    "kind": "dinner",
+    "title": "BBQ-Abend (Fleisch+Grillkäse+Zuccini)"
   },
   {
     "countOnly": false,
