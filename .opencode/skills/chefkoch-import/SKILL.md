@@ -48,8 +48,16 @@ file when needed, then apply and verify.
      skipped by calc.
    - **Duplicates merged**: two lines hitting the same generic food
      (red + green paprika) are summed into one ingredient.
-   - **No-amount lines** (`Salz und Pfeffer`): imported with amount `0`
-     in the food's basis — no invented defaults.
+   - **No-amount lines** (`Salz und Pfeffer`, `1 Prise …`, `etwas …`):
+     imported with amount `null` in the food's basis — unknown quantity,
+     no invented defaults and never `0` (the catalog validator rejects
+     zero amounts; see `AGENTS.md` "Recipe ingredient quantities").
+     `null` is correct for spices/herbs seasoned to taste. For fresh
+     ingredients, vegetables and liquids without an amount, replace the
+     `null` with a realistic per-person estimate by hand before/after
+     applying — the script cannot estimate those.
+     Maintainer exception: `Currypulver` without an amount is budgeted
+     by the script at 3 g per person.
    - `UNMATCHED` lines with near candidates: add an entry to
      `chefkoch-aliases.json` (`aliases` map: normalized Chefkoch name →
      `foodId`) and re-run. Never hand-edit `foods.json` to make a match fit.
@@ -98,3 +106,6 @@ file when needed, then apply and verify.
   Review the diff before testing.
 - Every amount is stored **per person** (`amountPerPerson`); the script
   divides by the recipe yield parsed from Chefkoch (`Für 4 Portionen`).
+- Amounts without a quantity are `null` (unknown), never `0` — see
+  `AGENTS.md` "Recipe ingredient quantities", including the hand-estimate
+  rule for fresh ingredients and the Currypulver exception (3 g/person).

@@ -254,11 +254,12 @@ class Matcher:
 # unit conversion to the food's basis (per total recipe, before /persons)
 
 
-def convert(ing: dict, food: dict, cfg: dict) -> tuple[float, str]:
+def convert(ing: dict, food: dict, cfg: dict) -> tuple[float | None, str]:
+    """Convert to the food's basis; None = unknown quantity (stored as null)."""
     amount, unit = ing["amount"], ing["unit"]
     basis = food["basis"]
     if amount is None:
-        return 0.0, "no amount given"
+        return None, "no amount given -> unknown quantity (null)"
     factors = {"kg": ("g", 1000.0), "g": ("g", 1.0), "mg": ("g", 0.001),
                "l": ("ml", 1000.0), "ml": ("ml", 1.0)}
     if unit in factors:
@@ -305,7 +306,7 @@ def convert(ing: dict, food: dict, cfg: dict) -> tuple[float, str]:
         raise ValueError(f"no container weight known for {food['id']} (add containerGrams)")
 
     if unit == "Prise":
-        return 0.0, "Prise -> 0"
+        return None, "Prise -> unknown quantity (null)"
     raise ValueError(f"unknown unit {unit!r} for {food['id']}")
 
 
@@ -434,18 +435,29 @@ def main(argv=None) -> int:
                 unmatched = True
                 report.append(f"CONVERT-FAIL {label!r}: {exc}")
                 continue
-            per_person = 0.0 if persons is None else round8(total / persons)
+            # Maintainer decision (AGENTS.md): Currypulver stays budgeted
+            # at 3 g per person even when the source gives no amount.
+            if total is None and food["id"] == "currypulver":
+                per_value = 3.0
+                how += "; currypulver budgeted at 3 g/person"
+            elif total is None:
+                per_value = None  # unknown quantity -> null in the seed
+            elif kind == "drink":
+                per_value = round8(total)
+            else:
+                per_value = round8(total / persons)
             key = food["id"]
             entry = {
                 "foodName": food["name"], "foodId": food["id"],
                 "unit": food["basis"],
-                "_how": how, "_per": per_person, "_total": total,
+                "_how": how, "_per": per_value, "_total": total,
             }
-            if kind == "drink":
-                entry = {"foodName": food["name"], "foodId": food["id"], "unit": food["basis"],
-                         "_how": how, "_per": round8(total), "_total": total}
             if key in merged:
-                merged[key]["_per"] = round8(merged[key]["_per"] + per_person)
+                existing = merged[key]["_per"]
+                if existing is None:
+                    merged[key]["_per"] = per_value
+                elif per_value is not None:
+                    merged[key]["_per"] = round8(existing + per_value)
                 merged[key]["_how"] += f" + {how} (merged)"
             else:
                 merged[key] = entry
@@ -459,12 +471,17 @@ def main(argv=None) -> int:
             "amountPerPerson" if kind != "drink" else "amountPerDrinker": e["_per"],
             "foodId": e["foodId"], "foodName": e["foodName"], "unit": e["unit"],
         })
-        report.append(f"  FINAL {e['foodName']}: {e['_per']:g} {e['unit']} per person [{e['_how']}]")
+        amount_text = (
+            "unknown quantity (null)"
+            if e["_per"] is None
+            else f"{e['_per']:g} {e['unit']}"
+        )
+        report.append(f"  FINAL {e['foodName']}: {amount_text} per person [{e['_how']}]")
 
     prefix = {"snack": ("snack", "Snack"), "dinner": ("abend", "Abendessen"),
               "breakfast-basic": ("frueh", "Frühstück"), "breakfast-main": ("frueh", "Frühstück"),
               "breakfast-addon": ("frueh", "Frühstück")}.get(kind, ("drink", "Drink"))
-    if kind == "drink":
+    if kind == "drink" and not args.id:
         raise SystemExit("drink imports need an explicit --id (no numbering scheme)")
     existing_nums = [int(re.match(rf"{prefix[0]}(\d+)$", r["id"]).group(1))
                      for r in recipes if re.match(rf"{prefix[0]}\d+$", r["id"])]
