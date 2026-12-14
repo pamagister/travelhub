@@ -29,6 +29,7 @@ import {
   type TripParams,
 } from '../../data/models';
 import ShoppingScreen, {
+  shoppingTitleSummary,
   type ShoppingScreenProps,
 } from './ShoppingScreen';
 import { manualShoppingStateKey } from './shoppingKeys';
@@ -606,29 +607,58 @@ describe('share-as-text (P5-W04)', () => {
   });
 });
 
-describe('stats panel (P5-W05)', () => {
-  it('shows price, weight and kJ vs. target incl. missing-price note', () => {
+describe('compact title summary (#35)', () => {
+  it('shows only the emoji summary under the heading, no Statistik panel', () => {
     renderShopping();
-    // 2×200g Käse à 2 € + 1 kg loose milk à 1 €/kg; Salami has no price.
-    expect(screen.getByText(/zzgl\. Positionen ohne Preis \(1\)/)).toBeInTheDocument();
-    expect(screen.getByText(/1,5 kg/)).toBeInTheDocument();
-    // (4000 + 2500 + 500) kJ / (2×2) = 1.750 kJ/person/day, ex-drinks equal.
-    const statsText = screen
-      .getByRole('heading', { name: 'Statistik' })
-      .closest('section')!.textContent ?? '';
-    expect(statsText).toMatch(/Gesamtpreis:\s*5,00/);
-    expect(statsText).toContain('Energie nach Quelle');
-    expect(statsText).toContain('Kosten nach Quelle');
-    expect(statsText).toContain('1.750 kJ');
-    expect(statsText).toContain('8.400 kJ');
-    expect(statsText).toContain('unter dem Ziel');
+    expect(screen.getByRole('heading', { name: 'Einkaufsliste' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Statistik' })).not.toBeInTheDocument();
+    // 2×200g Käse à 2 € + 1 kg loose milk à 1 €/kg = 5 €; 1,5 kg -> 2 kg.
+    // (4000 + 2500 + 500) kJ / (2×2) = 1.750 kJ/person/day, no Getränke here.
+    expect(screen.getByText(/🔥 1\.750 kJ\s+💵 5 €\s+⚖️ 2 kg/)).toBeInTheDocument();
   });
 
-  it('shows — for per-person-day energy when personen/tage are 0', () => {
+  it('shows — for kJ when personen/tage are 0', () => {
     renderShopping({ params: { personen: 0, tage: 0, antialkoholiker: 0 } });
-    expect(screen.getByText('Energie pro Person und Tag: —')).toBeInTheDocument();
-    expect(
-      screen.getByText('Energie pro Person und Tag ohne Drinks: —'),
-    ).toBeInTheDocument();
+    // With 0 persons every recipe amount is 0, so price/weight are 0 too.
+    expect(screen.getByText(/🔥 — kJ\s+💵 0 €\s+⚖️ 0 kg/)).toBeInTheDocument();
+  });
+
+  it('excludes the Getränke segment from the per-person-day kJ value', () => {
+    const summary = shoppingTitleSummary(
+      {
+        totalKj: 10000,
+        totalKjExDrinks: 9999,
+        kjPerPersonDay: 0,
+        kjPerPersonDayExDrinks: 0,
+        restaurantKj: 0,
+        energyBreakdown: {
+          grundnahrungsmittel: 0,
+          obst: 0,
+          gemuese: 0,
+          uebrigeLebensmittel: 0,
+          snacks: 0,
+          getraenke: 2000,
+          restaurant: 0,
+        },
+        costBreakdown: {
+          grundnahrungsmittel: 0,
+          obst: 0,
+          gemuese: 0,
+          uebrigeLebensmittel: 0,
+          snacks: 0,
+          alkoholfrei: 0,
+          alkoholisch: 0,
+          nonFood: 0,
+        },
+        totalPrice: 322.4,
+        totalWeightKg: 89.6,
+        missingPriceItems: [],
+        missingWeightItems: [],
+      },
+      2,
+      2,
+    );
+    // (10000 - 2000) / 4 = 2000 kJ/person/day without Getränke.
+    expect(summary).toBe('🔥 2.000 kJ  💵 322 €  ⚖️ 90 kg');
   });
 });

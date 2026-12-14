@@ -154,7 +154,11 @@ export interface ShoppingLine {
 export interface EnergyBreakdown {
   /** Lines in the `Grundnahrungsmittel` category. */
   grundnahrungsmittel: number;
-  /** All other solid-food lines except `Snacks`/`Getränke`/`Non-Food`. */
+  /** Lines in the `Obst` category. */
+  obst: number;
+  /** Lines in the `Gemüse` category. */
+  gemuese: number;
+  /** All other solid-food lines except `Obst`/`Gemüse`/`Snacks`/`Getränke`/`Non-Food`. */
   uebrigeLebensmittel: number;
   /** Lines in the `Snacks` category. */
   snacks: number;
@@ -173,6 +177,10 @@ export interface EnergyBreakdown {
  */
 export interface CostBreakdown {
   grundnahrungsmittel: number;
+  /** Lines in the `Obst` category. */
+  obst: number;
+  /** Lines in the `Gemüse` category. */
+  gemuese: number;
   uebrigeLebensmittel: number;
   snacks: number;
   /** `Getränke` lines that are not alcoholic (water, juices, soft drinks, 0.0 beer…). */

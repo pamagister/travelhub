@@ -214,6 +214,22 @@ describe('beverages', () => {
   });
 });
 
+describe('statistics at the bottom', () => {
+  it('renders Statistik last, after the Drinks section', () => {
+    renderPlanning({ breakfast: { frueh3: 1 }, snacks: {}, dinners: {}, drinkRounds: {}, beverages: {}, nonFood: {} });
+    const statsHeading = screen.getByRole('heading', { name: 'Statistik' });
+    const drinksHeading = screen.getByRole('heading', { name: 'Drinks' });
+    const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(drinksHeading.compareDocumentPosition(statsHeading) & follows).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Energie nach Quelle (kJ pro Person und Tag)' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Kosten nach Quelle' })).toBeInTheDocument();
+    // Müsli mit Früchten brings Obst into the breakdown.
+    expect(screen.getAllByText('Obst').length).toBeGreaterThan(0);
+  });
+});
+
 describe('checks panel', () => {
   // 7 main breakfasts for 7 days: frueh2 (3) + frueh3 (3) + frueh6 Pfannkuchen (1, now a main); frueh4/frueh5 are add-ons.
   const fixtureLike: PlanSelections = {

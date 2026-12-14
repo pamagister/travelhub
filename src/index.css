@@ -539,6 +539,11 @@ body {
   margin: 0.25rem 0;
 }
 
+.shopping-title-summary {
+  margin: 0.25rem 0 0.5rem;
+  font-weight: 600;
+}
+
 /* Compact horizontal stacked breakdown bars (energy/cost by source). */
 .stats-breakdown {
   margin-top: 0.5rem;

@@ -23,6 +23,7 @@ import {
 } from '../../data/models';
 import type { SelectionBucket } from '../../data/paths';
 import type { GroupRepositories } from '../../data/repositories';
+import StatsPanel from '../shopping/StatsPanel';
 import BeveragesSection from './BeveragesSection';
 import NonFoodSection, { effectiveNonFoodValues } from './NonFoodSection';
 import ChecksPanel from './ChecksPanel';
@@ -101,7 +102,7 @@ function PlanningScreen({
     [beverageItems, selections.beverages],
   );
 
-  const warnings = useMemo(() => {
+  const calculation = useMemo(() => {
     const result = calculateTrip(
       {
         personen: params.personen,
@@ -121,8 +122,9 @@ function PlanningScreen({
       },
       {},
     );
-    return result.warnings;
+    return result;
   }, [params, selections, effectiveBeverages, effectiveNonFood, catalog]);
+  const warnings = calculation.warnings;
 
   const setSelection = useCallback(
     (bucket: SelectionBucket, itemId: string, value: number): void => {
@@ -237,6 +239,12 @@ function PlanningScreen({
         <p>Eine Runde versorgt alle Trinker einmal.</p>
         {renderRecipes('drinkRounds', byKind('drink'), handleDrinkRounds)}
       </section>
+
+      <StatsPanel
+        totals={calculation.totals}
+        personen={params.personen}
+        tage={params.tage}
+      />
     </div>
   );
 }

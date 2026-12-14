@@ -9,10 +9,12 @@
  * (`calc/` already guards the division).
  *
  * Two compact horizontal stacked bars show where the energy and the
- * cost come from: Grundnahrungsmittel, all other solid food except
- * Snacks, Snacks, drinks (costs split into alcoholic/non-alcoholic),
- * plus Restaurantbesuche (energy) / Non-Food (costs) when present so
- * the segments always sum to the displayed total.
+ * cost come from: Grundnahrungsmittel, Obst, Gemüse, all other solid
+ * food except Snacks, Snacks, drinks (costs split into
+ * alcoholic/non-alcoholic), plus Restaurantbesuche (energy) /
+ * Non-Food (costs) when present so the segments always sum to the
+ * displayed total. Energy is shown per person per day (whole kJ).
+ * The panel is rendered at the bottom of the planning screen.
  */
 
 import type { TripTotals } from '../../calc/types';
@@ -121,15 +123,23 @@ export default function StatsPanel({
   const missingPriceCount = totals.missingPriceItems.length;
   const energy = totals.energyBreakdown;
   const costs = totals.costBreakdown;
+  // Energy by source is shown per person per day (whole kJ); without a
+  // divisor the energy bar is omitted (uniform scaling keeps shares).
+  const perDayDivisor = personen * tage;
+  const perDay = (value: number) => (perDayDivisor > 0 ? value / perDayDivisor : 0);
   const energySegments: BreakdownSegment[] = [
-    { key: 'grund', label: 'Grundnahrungsmittel', value: energy.grundnahrungsmittel, color: '#2f6fed' },
-    { key: 'uebrige', label: 'Übrige feste Lebensmittel', value: energy.uebrigeLebensmittel, color: '#7c8da6' },
-    { key: 'snacks', label: 'Snacks', value: energy.snacks, color: '#f59e0b' },
-    { key: 'getraenke', label: 'Getränke', value: energy.getraenke, color: '#0ea5e9' },
-    { key: 'restaurant', label: 'Restaurantbesuche', value: energy.restaurant, color: '#8b5cf6' },
+    { key: 'grund', label: 'Grundnahrungsmittel', value: perDay(energy.grundnahrungsmittel), color: '#2f6fed' },
+    { key: 'obst', label: 'Obst', value: perDay(energy.obst), color: '#65a30d' },
+    { key: 'gemuese', label: 'Gemüse', value: perDay(energy.gemuese), color: '#059669' },
+    { key: 'uebrige', label: 'Übrige feste Lebensmittel', value: perDay(energy.uebrigeLebensmittel), color: '#7c8da6' },
+    { key: 'snacks', label: 'Snacks', value: perDay(energy.snacks), color: '#f59e0b' },
+    { key: 'getraenke', label: 'Getränke', value: perDay(energy.getraenke), color: '#0ea5e9' },
+    { key: 'restaurant', label: 'Restaurantbesuche', value: perDay(energy.restaurant), color: '#8b5cf6' },
   ];
   const costSegments: BreakdownSegment[] = [
     { key: 'grund', label: 'Grundnahrungsmittel', value: costs.grundnahrungsmittel, color: '#2f6fed' },
+    { key: 'obst', label: 'Obst', value: costs.obst, color: '#65a30d' },
+    { key: 'gemuese', label: 'Gemüse', value: costs.gemuese, color: '#059669' },
     { key: 'uebrige', label: 'Übrige feste Lebensmittel', value: costs.uebrigeLebensmittel, color: '#7c8da6' },
     { key: 'snacks', label: 'Snacks', value: costs.snacks, color: '#f59e0b' },
     { key: 'alkoholfrei', label: 'Alkoholfreie Getränke', value: costs.alkoholfrei, color: '#38bdf8' },
@@ -175,7 +185,7 @@ export default function StatsPanel({
         </>
       )}
       <BreakdownBar
-        heading="Energie nach Quelle"
+        heading="Energie nach Quelle (kJ pro Person und Tag)"
         segments={energySegments}
         formatValue={formatKj}
       />

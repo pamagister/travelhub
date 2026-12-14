@@ -787,8 +787,10 @@ describe('non-food counts (#11)', () => {
 describe('restaurant visits and source breakdowns', () => {
   const snackFood = makeFood({ id: 'snack-food', kcalPer100: 1000 / 4.184 });
   const cheeseFood = makeFood({ id: 'cheese-food', kcalPer100: 1000 / 4.184 });
+  const appleFood = makeFood({ id: 'apple-food', kcalPer100: 1000 / 4.184 });
+  const carrotFood = makeFood({ id: 'carrot-food', kcalPer100: 1000 / 4.184 });
   const catalog: CatalogForCalc = {
-    foods: [rice, snackFood, cheeseFood, ginFood],
+    foods: [rice, snackFood, cheeseFood, appleFood, carrotFood, ginFood],
     recipes: [
       makeRecipe({
         id: 'restaurantbesuch',
@@ -807,6 +809,8 @@ describe('restaurant visits and source breakdowns', () => {
         kind: 'dinner',
         ingredients: [
           { foodName: 'Cheese', foodId: 'cheese-food', amountPerPerson: 20, unit: 'g' },
+          { foodName: 'Apple', foodId: 'apple-food', amountPerPerson: 10, unit: 'g' },
+          { foodName: 'Carrot', foodId: 'carrot-food', amountPerPerson: 5, unit: 'g' },
         ],
       }),
       makeRecipe({
@@ -827,6 +831,8 @@ describe('restaurant visits and source breakdowns', () => {
     shopping: [
       makeItem({ id: 'rice-item', foodId: 'rice', category: 'Grundnahrungsmittel', packSize: 500, pricePerPack: 2 }),
       makeItem({ id: 'cheese-item', foodId: 'cheese-food', category: 'Molkereiprodukte', packSize: 100, pricePerPack: 4 }),
+      makeItem({ id: 'apple-item', foodId: 'apple-food', category: 'Obst', packSize: 100, pricePerPack: 6 }),
+      makeItem({ id: 'carrot-item', foodId: 'carrot-food', category: 'Gemüse', packSize: 100, pricePerPack: 7 }),
       makeItem({ id: 'snack-item', foodId: 'snack-food', category: 'Snacks', packSize: 100, pricePerPack: 3 }),
       makeItem({ id: 'gin', foodId: 'gin', category: 'Getränke', basis: 'ml', packSize: 500, pricePerPack: 20 }),
       makeItem({
@@ -864,7 +870,7 @@ describe('restaurant visits and source breakdowns', () => {
     expect(result.totals.energyBreakdown.restaurant).toBeCloseTo(restaurantKj);
     // No shopping line, price or weight for the visit itself.
     expect(result.lines.map((line) => line.itemId)).not.toContain('restaurantbesuch');
-    expect(result.lines).toHaveLength(6);
+    expect(result.lines).toHaveLength(8);
     expect(result.totals.totalKjExDrinks).toBeCloseTo(result.totals.totalKj - 4500);
     expect(result.totals.kjPerPersonDay).toBeCloseTo(result.totals.totalKj / 50);
     expect(result.checks.dinners).toBe(3);
@@ -883,11 +889,15 @@ describe('restaurant visits and source breakdowns', () => {
     );
     const energy = result.totals.energyBreakdown;
     expect(energy.grundnahrungsmittel).toBeCloseTo(7000);
+    expect(energy.obst).toBeCloseTo(1000);
+    expect(energy.gemuese).toBeCloseTo(500);
     expect(energy.uebrigeLebensmittel).toBeCloseTo(2000);
     expect(energy.snacks).toBeCloseTo(10000);
     expect(energy.getraenke).toBeCloseTo(4500);
     expect(
       energy.grundnahrungsmittel +
+        energy.obst +
+        energy.gemuese +
         energy.uebrigeLebensmittel +
         energy.snacks +
         energy.getraenke +
@@ -896,6 +906,8 @@ describe('restaurant visits and source breakdowns', () => {
 
     const costs = result.totals.costBreakdown;
     expect(costs.grundnahrungsmittel).toBeCloseTo(2);
+    expect(costs.obst).toBeCloseTo(6);
+    expect(costs.gemuese).toBeCloseTo(7);
     expect(costs.uebrigeLebensmittel).toBeCloseTo(8);
     expect(costs.snacks).toBeCloseTo(30);
     expect(costs.alkoholfrei).toBeCloseTo(20); // cola
@@ -903,6 +915,8 @@ describe('restaurant visits and source breakdowns', () => {
     expect(costs.nonFood).toBeCloseTo(0);
     expect(
       costs.grundnahrungsmittel +
+        costs.obst +
+        costs.gemuese +
         costs.uebrigeLebensmittel +
         costs.snacks +
         costs.alkoholfrei +

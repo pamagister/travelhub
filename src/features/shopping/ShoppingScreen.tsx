@@ -40,7 +40,6 @@ import {
 } from '../planning/PlanningScreen';
 import { effectiveNonFoodValues } from '../planning/NonFoodSection';
 import ManualItemForm, { parseDecimalInput } from './ManualItemForm';
-import StatsPanel from './StatsPanel';
 import { buildShareText, type ShareGroup } from './shareText';
 import { manualShoppingStateKey } from './shoppingKeys';
 
@@ -142,6 +141,31 @@ function VorcrewInput({
       }}
     />
   );
+}
+
+/**
+ * Compact one-line summary under the "Einkaufsliste" heading, e.g.
+ * "🔥 8.430 kJ  💵 322 € ⚖️ 90 kg" (all values rounded to whole
+ * numbers). The kJ value is energy per person per day without
+ * Getränke (total minus the Getränke breakdown segment); without a
+ * per-day divisor it shows `—`.
+ */
+export function shoppingTitleSummary(
+  totals: TripTotals,
+  personen: number,
+  tage: number,
+): string {
+  const perDayDivisor = personen * tage;
+  const kjPerPersonDay =
+    perDayDivisor > 0
+      ? (totals.totalKj - totals.energyBreakdown.getraenke) / perDayDivisor
+      : null;
+  const whole = (value: number) => formatNumber(Math.round(value), 0);
+  return [
+    `🔥 ${kjPerPersonDay === null ? '—' : whole(kjPerPersonDay)} kJ`,
+    `💵 ${whole(totals.totalPrice)} €`,
+    `⚖️ ${whole(totals.totalWeightKg)} kg`,
+  ].join('  ');
 }
 
 export default function ShoppingScreen({
@@ -674,17 +698,14 @@ export default function ShoppingScreen({
     <div className="shopping">
       <section className="panel" aria-labelledby="shopping-heading">
         <h2 id="shopping-heading">Einkaufsliste</h2>
+        <p className="shopping-title-summary">
+          {shoppingTitleSummary(totals, params.personen, params.tage)}
+        </p>
         {localError && (
           <p className="error" role="alert">
             {localError}
           </p>
         )}
-
-        <StatsPanel
-          totals={totals}
-          personen={params.personen}
-          tage={params.tage}
-        />
 
         <div
           className="shopping-filter"
