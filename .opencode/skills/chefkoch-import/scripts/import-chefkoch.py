@@ -371,7 +371,7 @@ def main(argv=None) -> int:
     ap.add_argument("url", help="Chefkoch recipe URL")
     ap.add_argument("--kind", choices=["breakfast-basic", "breakfast-main", "breakfast-addon", "snack", "dinner", "drink"])
     ap.add_argument("--id", help="recipe id (default: next numbered id for the kind)")
-    ap.add_argument("--title", help="recipe title (default: '<Kind> N: <name>')")
+    ap.add_argument("--title", help="recipe title (default: recipe name, no meal prefix)")
     ap.add_argument("--description", help="recipe description (default: first sentence of Chefkoch abstract)")
     ap.add_argument("--persons", type=int, help="persons override for per-person normalization (default: parsed yield)")
     ap.add_argument("--file", help="parse a local HTML file instead of fetching the URL")
@@ -483,18 +483,20 @@ def main(argv=None) -> int:
         )
         report.append(f"  FINAL {e['foodName']}: {amount_text} per person [{e['_how']}]")
 
-    prefix = {"snack": ("snack", "Snack"), "dinner": ("abend", "Abendessen"),
-              "breakfast-basic": ("frueh", "Frühstück"), "breakfast-main": ("frueh", "Frühstück"),
-              "breakfast-addon": ("frueh", "Frühstück")}.get(kind, ("drink", "Drink"))
+    id_prefix = {"snack": "snack", "dinner": "abend",
+                 "breakfast-basic": "frueh", "breakfast-main": "frueh",
+                 "breakfast-addon": "frueh"}.get(kind, "drink")
     if kind == "drink" and not args.id:
         raise SystemExit("drink imports need an explicit --id (no numbering scheme)")
-    existing_nums = [int(re.match(rf"{prefix[0]}(\d+)$", r["id"]).group(1))
-                     for r in recipes if re.match(rf"{prefix[0]}\d+$", r["id"])]
+    existing_nums = [int(re.match(rf"{id_prefix}(\d+)$", r["id"]).group(1))
+                     for r in recipes if re.match(rf"{id_prefix}\d+$", r["id"])]
     number = (max(existing_nums) + 1) if existing_nums else 1
-    recipe_id = args.id or f"{prefix[0]}{number}"
+    recipe_id = args.id or f"{id_prefix}{number}"
     if any(r["id"] == recipe_id for r in recipes):
         raise SystemExit(f"recipe id {recipe_id} already exists")
-    title = args.title or f"{prefix[1]} {number}: {name}"
+    # Seed convention: titles carry no meal prefix ("Abendessen 12: …");
+    # the UI grouping headings already provide the category.
+    title = args.title or name
     abstract = (node.get("abstract") or node.get("description") or "").strip()
     description = args.description or (re.split(r"(?<=[.!?])\s+", abstract)[0][:200] if abstract else None)
     instructions = None

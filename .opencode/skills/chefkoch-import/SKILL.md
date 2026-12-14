@@ -31,7 +31,9 @@ file when needed, then apply and verify.
    `--kind` is one of `breakfast-basic|breakfast-main|breakfast-addon|snack|dinner|drink`.
    Omit it and the script guesses (salad/snack keywords → `snack`, default `dinner`).
    The recipe id is derived from the kind (`snack11`, `abend13`, `frueh7`, …);
-   override with `--id`, the title prefix with `--title`, description with `--description`.
+   override with `--id` and `--title`, description with `--description`.
+   Generated titles are the plain recipe name — no meal prefix like
+   `Abendessen 12:` (the UI grouping headings provide the category).
 
 2. Review the matching report carefully. For every ingredient it shows:
    Chefkoch text → matched `foodId` (tier + score), the unit conversion, and
