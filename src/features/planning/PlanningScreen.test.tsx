@@ -105,7 +105,7 @@ describe('recipe detail', () => {
     renderPlanning();
     const row = recipeRow('Nudelauflauf mit Schinken-Sahne-Sauce');
     expect(within(row).getByText('Muskat: 11 g')).toBeInTheDocument();
-    expect(within(row).getByText('🔥 3.904 kJ 🥚 42 g 🧈 43 g 🌾 93 g')).toBeInTheDocument();
+    expect(within(row).getByText('🔥 4.537 kJ 🥚 42 g 🧈 59 g 🌾 94 g')).toBeInTheDocument();
     expect(within(row).queryByText(/ungefähre Angabe/)).not.toBeInTheDocument();
     expect(within(row).queryByText(/Energie pro Person/)).not.toBeInTheDocument();
   });
@@ -115,7 +115,7 @@ describe('recipe detail', () => {
     const row = recipeRow('Gin Tonic');
     expect(within(row).getByText('Zutaten für 7 Trinker')).toBeInTheDocument();
     expect(within(row).getByText('Gin: 280 ml')).toBeInTheDocument();
-    expect(within(row).getByText('🔥 461 kJ 🥚 0 g 🧈 0 g 🌾 10 g')).toBeInTheDocument();
+    expect(within(row).getByText('🔥 543 kJ 🥚 0 g 🧈 0 g 🌾 10 g')).toBeInTheDocument();
     expect(within(row).queryByText(/Energie pro Trinker/)).not.toBeInTheDocument();
   });
 
@@ -123,7 +123,7 @@ describe('recipe detail', () => {
     renderPlanning();
     const row = recipeRow('Nudelauflauf mit Schinken-Sahne-Sauce');
     const hint = within(row).getByText(/1\. Ofen auf 210 Grad/);
-    const nutrition = within(row).getByText(/🔥 3\.904 kJ/);
+    const nutrition = within(row).getByText(/🔥 4\.537 kJ/);
     const ingredients = within(row).getByText(/Zutaten für/);
     const preparation = within(row).getByRole('heading', { name: 'Zubereitung' });
     const follows = Node.DOCUMENT_POSITION_FOLLOWING;

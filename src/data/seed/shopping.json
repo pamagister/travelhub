@@ -302,6 +302,17 @@
   {
     "basis": "g",
     "beverage": null,
+    "category": "Getränke",
+    "foodId": "eiswuerfel",
+    "id": "eiswuerfel",
+    "name": "Eiswürfel",
+    "packLabel": "Beutel 1000g",
+    "packSize": 1000,
+    "pricePerPack": 1
+  },
+  {
+    "basis": "g",
+    "beverage": null,
     "category": "Grundnahrungsmittel",
     "foodId": "pasta",
     "id": "pasta",
@@ -583,7 +594,7 @@
     "category": "Snacks",
     "foodId": "walnuss",
     "id": "walnuss",
-    "name": "Walnuß",
+    "name": "Walnuss",
     "packLabel": "g",
     "packSize": null,
     "pricePerPack": null
@@ -950,6 +961,28 @@
     "packLabel": "Pack 200g",
     "packSize": 200,
     "pricePerPack": 1
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Molkereiprodukte",
+    "foodId": "sahne",
+    "id": "sahne",
+    "name": "Sahne",
+    "packLabel": "Pack 200g",
+    "packSize": 200,
+    "pricePerPack": 1.5
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Molkereiprodukte",
+    "foodId": "tofu",
+    "id": "tofu",
+    "name": "Tofu",
+    "packLabel": "Pack 400g",
+    "packSize": 400,
+    "pricePerPack": 3
   },
   {
     "basis": "g",
@@ -1440,6 +1473,17 @@
     "pricePerPack": 2
   },
   {
+    "basis": "ml",
+    "beverage": null,
+    "category": "Öl und Saucen",
+    "foodId": "mayonnaise",
+    "id": "mayonnaise",
+    "name": "Mayonnaise",
+    "packLabel": "Flasche 250ml",
+    "packSize": 250,
+    "pricePerPack": 2.5
+  },
+  {
     "basis": "g",
     "beverage": null,
     "category": "Gewürze",
@@ -1591,6 +1635,17 @@
     "name": "Kräuter der Provence",
     "packLabel": "Pack 1000g",
     "packSize": 1000,
+    "pricePerPack": 2
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Gewürze",
+    "foodId": "muskat",
+    "id": "muskat",
+    "name": "Muskatnuss",
+    "packLabel": "Pack 30g",
+    "packSize": 30,
     "pricePerPack": 2
   },
   {

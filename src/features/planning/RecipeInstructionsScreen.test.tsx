@@ -77,7 +77,7 @@ describe('RecipeInstructionsScreen (#9)', () => {
       />,
     );
     const hint = screen.getByText(/1\. Ofen auf 210 Grad/);
-    const nutrition = screen.getByText('🔥 3.904 kJ 🥚 42 g 🧈 43 g 🌾 93 g');
+    const nutrition = screen.getByText('🔥 4.537 kJ 🥚 42 g 🧈 59 g 🌾 94 g');
     const ingredients = screen.getByText(/Zutaten für 4 Personen/);
     const preparation = screen.getByRole('heading', { name: 'Zubereitung' });
     const follows = Node.DOCUMENT_POSITION_FOLLOWING;

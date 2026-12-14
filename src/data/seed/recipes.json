@@ -707,9 +707,15 @@
         "foodId": "parmesan",
         "foodName": "Parmesan",
         "unit": "g"
+      },
+      {
+        "amountPerPerson": 20,
+        "foodId": "mayonnaise",
+        "foodName": "Mayonnaise",
+        "unit": "ml"
       }
     ],
-    "instructions": "1. Nudeln al dente kochen.\n2. Tomaten, Mozzarella, Rucola und Optionales (z.B. Parmaschinken) in einer großen Schüssel vermengen.\n3. Öl und Essig hinzufügen und mit Salz & Pfeffer würzen.\n4. Dip aus Honig, Senf und Pesto anrühren und über den Salat geben.\n5. Mit Parmesan abrunden",
+    "instructions": "1. Nudeln al dente kochen.\n2. Tomaten, Mozzarella, Rucola und Optionales (z.B. Parmaschinken) in einer großen Schüssel vermengen.\n3. Öl und Essig hinzufügen und mit Salz & Pfeffer würzen.\n4. Dip aus Honig, Senf, Pesto und Mayonnaise anrühren und über den Salat geben.\n5. Mit Parmesan abrunden",
     "kind": "snack",
     "title": "Nudelsalat"
   },
@@ -1595,9 +1601,15 @@
         "foodId": "sojasauce",
         "foodName": "Sojasauce",
         "unit": "ml"
+      },
+      {
+        "amountPerPerson": 80,
+        "foodId": "tofu",
+        "foodName": "Tofu",
+        "unit": "g"
       }
     ],
-    "instructions": "1. Quinoa waschen und abtropfen lassen.\n2. Öl in einem Topf  erhitzen und Quinoa kurz darin schwenken und zwei Minuten anrösten.\n3. Mit 1,5 Wasser ablöschen und ca. 20 Minuten lang köcheln lassen.\n4. Zucchini, Möhren, Paprika, Zwiebeln und Knoblauch ggfs. schälen und klein würfeln.\n5. Quinoa abgießen.\n6. Öl in einer Pfanne erhitzen und das Gemüse bis zu 10 Minuten anbraten.\n7. Quinoa dazu geben und weiter anbraten.\n8. Alles mit etwas Sojasauce würzen.\n\nOptional: Halloumi oder Spiegelei dazu servieren:\n-> Halloumi in einer Pfanne gold-braun braten.\n-> Eier nacheinander in der Pfanne braten.",
+    "instructions": "1. Quinoa waschen und abtropfen lassen.\n2. Öl in einem Topf  erhitzen und Quinoa kurz darin schwenken und zwei Minuten anrösten.\n3. Mit 1,5 Wasser ablöschen und ca. 20 Minuten lang köcheln lassen.\n4. Zucchini, Möhren, Paprika, Zwiebeln und Knoblauch ggfs. schälen und klein würfeln.\n5. Quinoa abgießen.\n6. Öl in einer Pfanne erhitzen und das Gemüse bis zu 10 Minuten anbraten.\n7. Tofu würfeln und mit anbraten, Quinoa dazu geben und weiter anbraten.\n8. Alles mit etwas Sojasauce würzen.\n\nOptional: Halloumi oder Spiegelei dazu servieren:\n-> Halloumi in einer Pfanne gold-braun braten.\n-> Eier nacheinander in der Pfanne braten.",
     "kind": "dinner",
     "title": "Quinoa-Gemüse-Pfanne"
   },
@@ -1726,8 +1738,8 @@
       },
       {
         "amountPerPerson": 66.66666667,
-        "foodId": "saure-sahne",
-        "foodName": "Saure Sahne",
+        "foodId": "sahne",
+        "foodName": "Sahne",
         "unit": "g"
       },
       {
@@ -1784,8 +1796,8 @@
       },
       {
         "amountPerPerson": 100,
-        "foodId": "saure-sahne",
-        "foodName": "Saure Sahne",
+        "foodId": "sahne",
+        "foodName": "Sahne",
         "unit": "g"
       },
       {
@@ -1796,7 +1808,7 @@
       },
       {
         "amountPerPerson": 1.25,
-        "foodId": null,
+        "foodId": "muskat",
         "foodName": "Muskat",
         "unit": "g"
       },
@@ -1912,6 +1924,12 @@
         "foodId": "gurken",
         "foodName": "Gurken",
         "unit": "Stück"
+      },
+      {
+        "amountPerDrinker": 50,
+        "foodId": "eiswuerfel",
+        "foodName": "Eiswürfel",
+        "unit": "g"
       }
     ],
     "instructions": null,
@@ -1940,6 +1958,12 @@
         "foodId": "limetten",
         "foodName": "Limetten",
         "unit": "Stück"
+      },
+      {
+        "amountPerDrinker": 50,
+        "foodId": "eiswuerfel",
+        "foodName": "Eiswürfel",
+        "unit": "g"
       }
     ],
     "instructions": null,
@@ -1974,6 +1998,12 @@
         "foodId": "orangen",
         "foodName": "Orangen",
         "unit": "g"
+      },
+      {
+        "amountPerDrinker": 50,
+        "foodId": "eiswuerfel",
+        "foodName": "Eiswürfel",
+        "unit": "g"
       }
     ],
     "instructions": null,
@@ -2002,6 +2032,12 @@
         "foodId": "ginger-beer-ale",
         "foodName": "Ginger Beer/Ale",
         "unit": "ml"
+      },
+      {
+        "amountPerDrinker": 50,
+        "foodId": "eiswuerfel",
+        "foodName": "Eiswürfel",
+        "unit": "g"
       }
     ],
     "instructions": null,
@@ -2029,6 +2065,12 @@
         "amountPerDrinker": 20,
         "foodId": "orangen",
         "foodName": "Orangen",
+        "unit": "g"
+      },
+      {
+        "amountPerDrinker": 50,
+        "foodId": "eiswuerfel",
+        "foodName": "Eiswürfel",
         "unit": "g"
       }
     ],
@@ -2093,6 +2135,12 @@
         "amountPerDrinker": 1,
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
+        "unit": "g"
+      },
+      {
+        "amountPerDrinker": 50,
+        "foodId": "eiswuerfel",
+        "foodName": "Eiswürfel",
         "unit": "g"
       }
     ],
