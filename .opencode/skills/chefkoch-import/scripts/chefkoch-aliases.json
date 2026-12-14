@@ -8,7 +8,12 @@
     "schafskaese": { "foodId": "feta" },
     "schafskäse": { "foodId": "feta" },
     "salatgurke": { "foodId": "gurken" },
-    "salatgurken": { "foodId": "gurken" }
+    "salatgurken": { "foodId": "gurken" },
+    "hahnchenbrustaufschnitt": { "foodId": "haehnchenbrust-aufschnitt" },
+    "fruhstucksspeck": { "foodId": "bacon" },
+    "ei": { "foodId": "eier" },
+    "salatblatter": { "foodId": "salat" },
+    "toastbrot": { "foodId": "toastbrot" }
   },
   "synonyms": {
     "salatgurke": "gurken",
@@ -27,14 +32,18 @@
     "bananen": 120,
     "birnen": 180,
     "orangen": 200,
-    "knoblauch": 50
+    "knoblauch": 50,
+    "haehnchenbrust-aufschnitt": 15,
+    "bacon": 15,
+    "toastbrot": 37.5
   },
   "tlGrams": {
     "oregano": 1.0,
     "paprikapulver": 2.3,
     "chilipulver": 1.8,
     "zimt": 2.0,
-    "kurkuma": 2.2
+    "kurkuma": 2.2,
+    "senf": 5.0
   },
   "defaultTlGrams": 1.0,
   "containerGrams": {

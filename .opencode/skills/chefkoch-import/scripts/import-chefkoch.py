@@ -98,7 +98,7 @@ def parse_recipe_block(html: str) -> dict:
 FRACTIONS = {"½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 0.125}
 UNIT_RE = (
     r"(?:kg|g|mg|ml|l|TL|EL|Stück|Stk|Glas|Gläser|Dose|Dosen|Pack|Paket|"
-    r"Bund|Kopf|Köpfe|Prise|Scheibe|Scheiben|Zehe|Zehen)"
+    r"Bund|Kopf|Köpfe|Prise|Scheibe/n|Scheiben|Scheibe|Zehe|Zehen)"
 )
 def parse_amount(text: str) -> tuple[float | None, str]:
     """Return (amount, rest) for a leading amount incl. fractions/ranges."""
@@ -127,6 +127,9 @@ def parse_ingredient(line: str) -> dict:
         m = re.match(rf"^({UNIT_RE})\b\s*(.*)$", rest, re.S)
         if m:
             unit, rest = m.group(1), m.group(2).strip()
+    # "Ei(er)"/"Tomate(n)": drop the plural marker before note extraction,
+    # otherwise "(er)" is mistaken for a note and pollutes the name.
+    rest = re.sub(r"\((?:n|er|e|en)\)", "", rest)
     note = None
     m = re.search(r"\(([^)]*)\)", rest)
     if m:
@@ -271,6 +274,8 @@ def convert(ing: dict, food: dict, cfg: dict) -> tuple[float | None, str]:
             return grams / food["gramsPerBasis"], f"{amount} {unit} -> pieces"
         if from_basis == "ml" and basis == "g":  # liquids ~1 g/ml
             return grams, f"{amount} {unit} (~1 g/ml)"
+        if from_basis == "g" and basis == "ml":  # liquids ~1 g/ml
+            return grams, f"{amount} {unit} (~1 g/ml)"
         raise ValueError(f"cannot convert {unit} to basis {basis} for {food['id']}")
 
     if unit in ("TL", "EL"):
@@ -282,7 +287,7 @@ def convert(ing: dict, food: dict, cfg: dict) -> tuple[float | None, str]:
             return value, f"{amount} {unit} -> {value:g} {basis}" + ("" if dry else " (5/15 ml per TL/EL)")
         raise ValueError(f"cannot convert {unit} to basis {basis} for {food['id']}")
 
-    piece_unit = unit is None or unit in ("Stück", "Stk", "Kopf", "Köpfe", "Zehe", "Zehen", "Scheibe", "Scheiben", "Bund", "Bund(e)")
+    piece_unit = unit is None or unit in ("Stück", "Stk", "Kopf", "Köpfe", "Zehe", "Zehen", "Scheibe", "Scheibe/n", "Scheiben", "Bund", "Bund(e)")
     if piece_unit:
         if basis == "Stück":
             return amount, f"{amount} Stück"

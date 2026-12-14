@@ -380,6 +380,17 @@
     "basis": "g",
     "beverage": null,
     "category": "Grundnahrungsmittel",
+    "foodId": "toastbrot",
+    "id": "toastbrot",
+    "name": "Toastbrot",
+    "packLabel": "Pack 750g",
+    "packSize": 750,
+    "pricePerPack": 2
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Grundnahrungsmittel",
     "foodId": "broetchen",
     "id": "broetchen",
     "name": "Brötchen",
@@ -1038,6 +1049,17 @@
     "packLabel": "Pack 100g",
     "packSize": 100,
     "pricePerPack": 0.7
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Fleisch- und Wurstwaren",
+    "foodId": "haehnchenbrust-aufschnitt",
+    "id": "haehnchenbrust-aufschnitt",
+    "name": "Hähnchenbrustaufschnitt",
+    "packLabel": "Pack 100g",
+    "packSize": 100,
+    "pricePerPack": 2
   },
   {
     "basis": "g",

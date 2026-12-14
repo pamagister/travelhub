@@ -464,6 +464,17 @@
   {
     "basis": "g",
     "carbsPer100": 1,
+    "fatPer100": 1.8,
+    "fibrePer100": 0,
+    "gramsPerBasis": 1,
+    "id": "haehnchenbrust-aufschnitt",
+    "kcalPer100": 105,
+    "name": "Hähnchenbrustaufschnitt",
+    "proteinPer100": 20.5
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 1,
     "fatPer100": 26,
     "fibrePer100": 0,
     "gramsPerBasis": 1,
@@ -1230,6 +1241,17 @@
     "kcalPer100": 0,
     "name": "Thymian",
     "proteinPer100": 0
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 49,
+    "fatPer100": 4,
+    "fibrePer100": 3,
+    "gramsPerBasis": 1,
+    "id": "toastbrot",
+    "kcalPer100": 267.5,
+    "name": "Toastbrot",
+    "proteinPer100": 8.5
   },
   {
     "basis": "g",

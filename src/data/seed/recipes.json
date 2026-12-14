@@ -2235,5 +2235,127 @@
     "instructions": "1. Gurke waschen und ungeschält in dünne Scheiben oder Stücke schneiden. Paprika waschen, entkernen und in dünne Streifen schneiden. Tomaten waschen, putzen und achteln. Zwiebeln schälen und in feine Ringe schneiden. Schafskäse würfeln und mit Oregano bestreuen.\n2. Oliven abgießen und mit Gurke, Paprika, Tomaten, Zwiebeln und Schafskäse in eine Schüssel geben.\n3. Olivenöl, Zitronensaft, Salz und Pfeffer zu einem Dressing verrühren und über den Salat gießen. Umrühren.",
     "kind": "snack",
     "title": "Griechischer Bauernsalat"
+  },
+  {
+    "countOnly": false,
+    "description": "New York Club Sandwich - schnelles, leckeres Sandwich für den kleinen Hunger.",
+    "id": "snack12",
+    "ingredients": [
+      {
+        "amountPerPerson": 45.0,
+        "foodId": "haehnchenbrust-aufschnitt",
+        "foodName": "Hähnchenbrustaufschnitt",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 45.0,
+        "foodId": "bacon",
+        "foodName": "Bacon",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.0,
+        "foodId": "eier",
+        "foodName": "Eier",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 60.0,
+        "foodId": "tomaten",
+        "foodName": "Tomaten",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.08333333,
+        "foodId": "salat",
+        "foodName": "Salat",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 25.0,
+        "foodId": "mayonnaise",
+        "foodName": "Mayonnaise",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": 3.75,
+        "foodId": "senf",
+        "foodName": "Senf",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 75.0,
+        "foodId": "toastbrot",
+        "foodName": "Toastbrot",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Die Mayonnaise mit dem Senf verrühren und mit Pfeffer und Salz abschmecken. Die Salatblätter in kleine Streifen schneiden und mit der Mayonnaise vermengen.\n2. Die Toastscheiben rösten. Zwei Scheiben ergeben zusammen ein Sandwich. Dementsprechend 4 Scheiben mit dem Salatgemisch belegen und auf jede davon die Hähnchenbrustscheiben verteilen. Die anderen 4 Scheiben mit der Salatseite nach oben darauf legen.\n3. Tomaten und gekochte Eier in Scheiben schneiden und auf die Sandwiches legen. Den Bacon ohne Fett in einer Pfanne knusprig braten und zuletzt auf die Sandwiches geben. Die übrigen Toastscheiben darauf setzen, nochmals pfeffern.\n4. Die Sandwiches diagonal durchschneiden und servieren. \n \nAls Beilage passen dazu - typisch amerikanisch - Pommes Frites und eventuell ein gemischter Salat.",
+    "kind": "snack",
+    "title": "Snack 12: New York Club Sandwich von Feline86"
+  },
+  {
+    "countOnly": false,
+    "description": "Kartoffeln mit Quark.",
+    "id": "abend13",
+    "ingredients": [
+      {
+        "amountPerPerson": 250.0,
+        "foodId": "kartoffeln",
+        "foodName": "Kartoffeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 100.0,
+        "foodId": "quark",
+        "foodName": "Quark",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 100.0,
+        "foodId": "joghurt",
+        "foodName": "Joghurt",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 30.0,
+        "foodId": "butter",
+        "foodName": "Butter",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 37.5,
+        "foodId": "zwiebeln",
+        "foodName": "Zwiebeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Die Kartoffeln kochen, schälen (es gehen aber auch kalte Kartoffeln, zum Beispiel vom Vortag) und eine ausreichend große Portion auf jeden Teller legen. Quark und Joghurt zu gleichen Teilen verrühren, die fein gewürfelte Zwiebel unterheben und mit Salz und Pfeffer abschmecken. Auf jeden Teller eine Portion (z.B. 100 g Quark und 100 g Joghurt) neben die Kartoffeln geben.\n2. Den Abschluss bildet ein Stückchen Butter auf jedem Teller (à ca. 30g).\n3. Ein Rezept aus meiner Kindheit, das ich auch heute noch sehr schätze und gern zubereite. Es handelt sich um ein sehr schnell zubereitetes Gericht.",
+    "kind": "dinner",
+    "title": "Abendessen 13: Kartoffeln mit Quark von Alita"
   }
 ]
