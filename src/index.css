@@ -124,6 +124,18 @@ body {
   min-width: 0;
 }
 
+.member-factor-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.member-factor-control input {
+  width: 5rem;
+}
+
 .member-actions {
   display: inline-flex;
   align-items: center;

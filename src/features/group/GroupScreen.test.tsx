@@ -277,6 +277,32 @@ describe('GroupScreen', () => {
     await waitFor(() => expect(members.deleteMember).toHaveBeenCalledWith('member-2', MEMBER_ID));
   });
 
+  it('shows joined date on the member summary line and no Faktor display there (#25)', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true, withOtherMember: true, asAdmin: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    const joinedSpans = screen.getAllByText(/· Beigetreten am/);
+    expect(joinedSpans).toHaveLength(2);
+    for (const span of joinedSpans) {
+      const summary = span.closest('summary');
+      expect(summary).not.toBeNull();
+      expect(summary?.textContent).not.toContain('Faktor');
+      expect(summary?.closest('details')).not.toHaveAttribute('open');
+    }
+    expect(screen.queryByText(/Faktor 1/)).not.toBeInTheDocument();
+    expect(screen.getAllByLabelText('Kostenfaktor')).toHaveLength(2);
+  });
+
   it('shows the German offline text on a browser offline event (P6-W01)', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem('travelhub:displayName', 'Martina');
