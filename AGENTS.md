@@ -35,6 +35,25 @@
   stays limited to pushes to `main` via the job-level `if`.
 
 
+## Recipe ingredient quantities
+
+- An ingredient amount is either a budgeted estimate (`> 0`) or
+  `null` = quantity unknown/unquantified (e.g. seasoning to taste).
+  `0` is forbidden in the seed; the catalog validator rejects it.
+- Unknown-quantity ingredients are shown in recipe views with their
+  name only — no amount, no unit and no explanatory suffix text.
+- On the shopping list, an unknown quantity adds nothing to the gram
+  total, kJ, weight or price amount, but the item still appears
+  (`quantityUnknown`): packed items guarantee at least one pack
+  (unless covered by a Vorcrew quantity), and `totalBasis` then
+  covers only the quantified contributions (a lower bound).
+- Maintainer decision: Currypulver stays budgeted at 3 g per person
+  instead of unknown-quantity.
+- Recipe imports: "to taste / a pinch / etwas" without a quantity map
+  to `null` for spices/herbs; fresh ingredients, vegetables and
+  liquids without a quantity get a realistic per-person estimate by
+  hand — never `0` and never a blanket flat amount.
+
 ## UI and icon conventions
 
 - Keep the interface responsive, restrained and touch-friendly; use the shared design tokens and components in `src/index.css`.

@@ -534,9 +534,11 @@ export default function ShoppingScreen({
             />
             <span className="shopping-name">{line.name}</span>
           </label>
-          <span className="shopping-amount">
-            {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
-          </span>
+          {line.totalBasis > 0 && (
+            <span className="shopping-amount">
+              {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
+            </span>
+          )}
           {line.packs !== null && (
             <span className="shopping-packs">
               {`${formatNumber(line.packs, 0)}× ${line.packLabel ?? line.name}`}
@@ -589,9 +591,11 @@ export default function ShoppingScreen({
                             ? 'Getränke-Grundversorgung'
                             : 'Eingeplante Non-Food-Menge'}
                       </span>
-                      <span className="line-source-amount">
-                        {`${formatNumber(source.amountBasis)} ${line.basis}`}
-                      </span>
+                      {source.amountBasis > 0 && (
+                        <span className="line-source-amount">
+                          {`${formatNumber(source.amountBasis)} ${line.basis}`}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>

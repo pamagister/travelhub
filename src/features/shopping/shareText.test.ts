@@ -35,6 +35,7 @@ function line(partial: Partial<ShoppingLine>): ShoppingLine {
     weightKg: 0.4,
     vorcrewQty: 0,
     sources: [],
+    quantityUnknown: false,
     ...partial,
   };
 }
@@ -71,6 +72,63 @@ describe('generatedShareLine / manualShareLine', () => {
       ),
     ).toBe('- Frische Milch: 1 L');
     expect(manualShareLine(manual({}))).toBe('- Oliven: 2 Stück');
+  });
+
+  it('formats unknown-quantity-only lines without an amount', () => {
+    expect(
+      generatedShareLine(
+        line({
+          itemId: 'salz',
+          name: 'Salz',
+          totalBasis: 0,
+          displayAmount: 0,
+          packs: 1,
+          packSize: 500,
+          packLabel: 'Pack 500g',
+          quantityUnknown: true,
+        }),
+      ),
+    ).toBe('- 1× Pack 500g');
+    expect(
+      generatedShareLine(
+        line({
+          itemId: 'salz',
+          name: 'Salz',
+          totalBasis: 0,
+          displayAmount: 0,
+          packs: null,
+          packSize: null,
+          packLabel: null,
+          quantityUnknown: true,
+        }),
+      ),
+    ).toBe('- Salz');
+
+    // Unknown-only lines are to-buy lines and appear in the share text.
+    const text = buildShareText(
+      'Gruppe',
+      [
+        {
+          category: 'Öl und Saucen',
+          generated: [
+            line({
+              itemId: 'salz',
+              name: 'Salz',
+              totalBasis: 0,
+              displayAmount: 0,
+              packs: 1,
+              packSize: 500,
+              packLabel: 'Pack 500g',
+              quantityUnknown: true,
+            }),
+          ],
+          manual: [],
+        },
+      ],
+      () => false,
+    );
+    expect(text).toContain('- 1× Pack 500g');
+    expect(text).not.toContain('0 g');
   });
 });
 

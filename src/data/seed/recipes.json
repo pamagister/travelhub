@@ -491,19 +491,19 @@
         "unit": "ml"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "basilikum",
         "foodName": "Basilikum",
         "unit": "g"
@@ -597,25 +597,25 @@
         "unit": "ml"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "basilikum",
         "foodName": "Basilikum",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "thymian",
         "foodName": "Thymian",
         "unit": "g"
@@ -767,19 +767,19 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "basilikum",
         "foodName": "Basilikum",
         "unit": "g"
@@ -791,7 +791,7 @@
         "unit": "ml"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 5,
         "foodId": "balsamico-essig",
         "foodName": "Balsamico-Essig",
         "unit": "g"
@@ -803,7 +803,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 12.5,
         "foodId": "rucola",
         "foodName": "Rucola",
         "unit": "g"
@@ -1167,7 +1167,7 @@
         "unit": "Dosen"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 25,
         "foodId": "sojasprossen",
         "foodName": "Sojasprossen",
         "unit": "g"
@@ -1221,13 +1221,13 @@
         "unit": "ml"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 3,
         "foodId": "currypulver",
         "foodName": "Currypulver",
         "unit": "g"
@@ -1291,25 +1291,25 @@
         "unit": "ml"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "paprikapulver",
         "foodName": "Paprikapulver",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "rosmarin",
         "foodName": "Rosmarin",
         "unit": "g"
@@ -1397,25 +1397,25 @@
         "unit": "ml"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "paprikapulver",
         "foodName": "Paprikapulver",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "chilipulver",
         "foodName": "Chilipulver",
         "unit": "g"
@@ -1521,37 +1521,37 @@
         "unit": "ml"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "kraeuter-der-provence",
         "foodName": "Kräuter der Provence",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "paprikapulver",
         "foodName": "Paprikapulver",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "oregano",
         "foodName": "Oregano",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "basilikum",
         "foodName": "Basilikum",
         "unit": "g"
@@ -1673,7 +1673,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 5,
         "foodId": "ingwer",
         "foodName": "Ingwer",
         "unit": "g"
@@ -1685,7 +1685,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 5,
+        "amountPerPerson": 3,
         "foodId": "currypulver",
         "foodName": "Currypulver",
         "unit": "g"
@@ -1697,13 +1697,13 @@
         "unit": "ml"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": null,
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
@@ -2220,13 +2220,13 @@
         "unit": "Stück"
       },
       {
-        "amountPerPerson": 0.0,
+        "amountPerPerson": null,
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0.0,
+        "amountPerPerson": null,
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"

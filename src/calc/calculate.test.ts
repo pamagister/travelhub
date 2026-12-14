@@ -141,6 +141,98 @@ describe('aggregation', () => {
     ]);
   });
 
+  it('shows unknown-quantity ingredients as a line with at least one pack', () => {
+    const salt = makeFood({ id: 'salt' });
+    const catalog: CatalogForCalc = {
+      foods: [salt],
+      recipes: [
+        makeRecipe({
+          id: 'snack1',
+          ingredients: [
+            { foodName: 'Salt', foodId: 'salt', amountPerPerson: null, unit: 'g' },
+          ],
+        }),
+      ],
+      shopping: [
+        makeItem({
+          id: 'salt-item',
+          foodId: 'salt',
+          packSize: 500,
+          packLabel: 'Pack 500g',
+          pricePerPack: 0.6,
+        }),
+      ],
+    };
+    const result = calculateTrip(makeInput({ snacks: { snack1: 1 } }), catalog);
+    expect(result.lines).toHaveLength(1);
+    const line = result.lines[0]!;
+    expect(line.quantityUnknown).toBe(true);
+    expect(line.totalBasis).toBe(0);
+    expect(line.packs).toBe(1);
+    expect(line.linePrice).toBeCloseTo(0.6);
+    expect(line.lineKj).toBe(0);
+    expect(line.weightKg).toBe(0);
+    expect(line.sources).toEqual([
+      {
+        sourceId: 'snack1',
+        kind: 'recipe',
+        label: 'snack1',
+        count: 1,
+        amountBasis: 0,
+        quantityUnknown: true,
+      },
+    ]);
+    expect(result.totals.totalPrice).toBeCloseTo(0.6);
+
+    // A Vorcrew quantity covering the need removes the pack again.
+    const covered = calculateTrip(
+      makeInput({ snacks: { snack1: 1 } }),
+      catalog,
+      { 'salt-item': { vorcrewQty: 500 } },
+    );
+    expect(covered.lines[0]?.packs).toBe(0);
+    expect(covered.lines[0]?.linePrice).toBe(0);
+  });
+
+  it('does not add a pack for unknown quantities beside quantified ones', () => {
+    const salt = makeFood({ id: 'salt' });
+    const catalog: CatalogForCalc = {
+      foods: [salt],
+      recipes: [
+        makeRecipe({
+          id: 'snack1',
+          ingredients: [
+            { foodName: 'Salt', foodId: 'salt', amountPerPerson: 2, unit: 'g' },
+          ],
+        }),
+        makeRecipe({
+          id: 'snack2',
+          ingredients: [
+            { foodName: 'Salt', foodId: 'salt', amountPerPerson: null, unit: 'g' },
+          ],
+        }),
+      ],
+      shopping: [
+        makeItem({
+          id: 'salt-item',
+          foodId: 'salt',
+          packSize: 500,
+          packLabel: 'Pack 500g',
+          pricePerPack: 0.6,
+        }),
+      ],
+    };
+    const result = calculateTrip(
+      makeInput({ snacks: { snack1: 1, snack2: 1 } }),
+      catalog,
+    );
+    const line = result.lines[0]!;
+    expect(line.totalBasis).toBeCloseTo(20); // quantified part only: 2 * 10
+    expect(line.quantityUnknown).toBe(true);
+    expect(line.packs).toBe(1); // ceil(20 / 500), unknown adds no extra pack
+    expect(line.sources).toHaveLength(2);
+  });
+
   it('uses drinkers (personen - antialkoholiker) for drinks', () => {
     const catalog: CatalogForCalc = {
       foods: [ginFood],

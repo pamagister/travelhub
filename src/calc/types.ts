@@ -80,9 +80,19 @@ export interface ShoppingLineSource {
   label: string | null;
   count: number;
   amountBasis: number;
+  /**
+   * True when this source needs the ingredient with unknown quantity
+   * (seed amount `null`, e.g. seasoning to taste). Such a source may
+   * have `amountBasis` 0 and contributes nothing to the numeric total.
+   * Absent/false for quantified contributions.
+   */
+  quantityUnknown?: boolean;
 }
 
-/** One visible shopping-list line (total > 0 and not excluded). */
+/**
+ * One visible shopping-list line (quantified total > 0, or unknown-quantity
+ * presence — see `quantityUnknown` — and not excluded).
+ */
 export interface ShoppingLine {
   itemId: string;
   name: string;
@@ -124,6 +134,16 @@ export interface ShoppingLine {
   vorcrewQty: number;
   /** Per-recipe/beverage/non-food contributions summing to `totalBasis`. */
   sources: ShoppingLineSource[];
+  /**
+   * True when at least one planned recipe needs this ingredient with
+   * unknown quantity (seed amount `null`). The numeric `totalBasis`
+   * then covers only the quantified contributions (it is a lower
+   * bound): unknown parts add no grams/ml/Stück, kJ or weight, but
+   * guarantee at least one pack for packed items (see `packs` in
+   * `calculate.ts`). An unknown-only packed line has `totalBasis` 0
+   * and `packs` 1 (unless fully covered by a Vorcrew quantity).
+   */
+  quantityUnknown: boolean;
 }
 
 export interface TripTotals {

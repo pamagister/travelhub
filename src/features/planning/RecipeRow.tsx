@@ -85,13 +85,14 @@ function RecipeRow({
             <ul>
               {recipe.ingredients.map((ingredient, index) => {
                 const baseAmount = isDrink
-                  ? (ingredient.amountPerDrinker ?? 0)
-                  : (ingredient.amountPerPerson ?? 0);
-                const amount = baseAmount * ingredientPeople;
+                  ? ingredient.amountPerDrinker
+                  : ingredient.amountPerPerson;
                 const unit = ingredient.unit ?? '';
                 return (
                   <li key={`${ingredient.foodName}-${index}`}>
-                    {ingredient.foodName}: {formatIngredientAmount(amount, unit)}{unit ? ` ${unit}` : ''}
+                    {baseAmount === null
+                      ? ingredient.foodName
+                      : `${ingredient.foodName}: ${formatIngredientAmount((baseAmount ?? 0) * ingredientPeople, unit)}${unit ? ` ${unit}` : ''}`}
                   </li>
                 );
               })}

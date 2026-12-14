@@ -93,12 +93,14 @@ export default function RecipeInstructionsScreen({
                         <ul>
                           {recipe.ingredients.map((ingredient, index) => {
                             const baseAmount = isDrink
-                              ? (ingredient.amountPerDrinker ?? 0)
-                              : (ingredient.amountPerPerson ?? 0);
+                              ? ingredient.amountPerDrinker
+                              : ingredient.amountPerPerson;
                             const unit = ingredient.unit ?? '';
                             return (
                               <li key={`${ingredient.foodName}-${index}`}>
-                                {ingredient.foodName}: {formatIngredientAmount(baseAmount * ingredientPeople, unit)}{unit ? ` ${unit}` : ''}
+                                {baseAmount === null
+                                  ? ingredient.foodName
+                                  : `${ingredient.foodName}: ${formatIngredientAmount((baseAmount ?? 0) * ingredientPeople, unit)}${unit ? ` ${unit}` : ''}`}
                               </li>
                             );
                           })}

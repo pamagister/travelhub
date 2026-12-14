@@ -10,6 +10,7 @@
  * Line formats:
  * - packed generated: `- {packs}× {packLabel} ({displayAmount} {unit})`
  * - loose generated:  `- {name}: {displayAmount} {unit}`
+ * - unknown-quantity-only lines (totalBasis 0): without the amount part
  * - manual:           `- {name}: {amount} {unit}`
  *
  * `{unit}` is the calc display unit (`displayUnit`, e.g. `L`/`kg` for
@@ -31,7 +32,7 @@ export interface ShareGroup {
 
 /** True when a generated line still has to be bought. */
 export function isToBuyGenerated(line: ShoppingLine): boolean {
-  if (!(line.totalBasis > 0)) {
+  if (!(line.totalBasis > 0) && line.quantityUnknown !== true) {
     return false;
   }
   // Fully covered by a Vorcrew override: nothing left to buy.
@@ -46,9 +47,12 @@ export function generatedShareLine(line: ShoppingLine): string {
   const amount = `${formatNumber(line.displayAmount)} ${line.displayUnit}`;
   if (line.packs !== null) {
     const label = line.packLabel ?? line.name;
-    return `- ${formatNumber(line.packs, 0)}× ${label} (${amount})`;
+    // Unknown-quantity-only lines have no amount to show, only the pack.
+    return line.totalBasis > 0
+      ? `- ${formatNumber(line.packs, 0)}× ${label} (${amount})`
+      : `- ${formatNumber(line.packs, 0)}× ${label}`;
   }
-  return `- ${line.name}: ${amount}`;
+  return line.totalBasis > 0 ? `- ${line.name}: ${amount}` : `- ${line.name}`;
 }
 
 /** Share line for one manual item. */

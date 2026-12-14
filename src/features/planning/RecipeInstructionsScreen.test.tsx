@@ -89,6 +89,25 @@ describe('RecipeInstructionsScreen (#9)', () => {
     expect(screen.queryByText(/Energie pro Person/)).not.toBeInTheDocument();
   });
 
+  it('shows unknown-quantity ingredients with their name only', () => {
+    render(
+      <RecipeInstructionsScreen
+        repositories={{
+          plan: fakePlan({ ...EMPTY_SELECTIONS, snacks: { snack4: 1 } }),
+        }}
+        catalog={catalog}
+      />,
+    );
+    // Bruschetta carries Salz/Pfeffer/Basilikum with amount null.
+    expect(screen.getByText('Salz')).toBeInTheDocument();
+    expect(screen.getByText('Pfeffer')).toBeInTheDocument();
+    expect(screen.getByText('Basilikum')).toBeInTheDocument();
+    expect(screen.queryByText(/Salz:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Pfeffer:/)).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('Salz: 0');
+    expect(document.body.textContent).not.toContain('nach Geschmack');
+  });
+
   it('shows the empty hint when nothing is selected', () => {
     render(
       <RecipeInstructionsScreen

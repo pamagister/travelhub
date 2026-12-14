@@ -83,6 +83,42 @@ describe('CatalogRepository with the bundled seed', () => {
     );
   });
 
+  it('has no zero ingredient amounts; unknown quantities are null', () => {
+    const repo = CatalogRepository.loadBundled();
+    for (const recipe of repo.recipes) {
+      for (const ingredient of recipe.ingredients) {
+        const amount =
+          recipe.kind === 'drink'
+            ? ingredient.amountPerDrinker
+            : ingredient.amountPerPerson;
+        // null = unknown quantity; a number must be a budgeted estimate > 0.
+        expect(amount === null || (typeof amount === 'number' && amount > 0)).toBe(
+          true,
+        );
+      }
+    }
+    // Unquantified spices (season to taste) are null, not 0.
+    const bruschetta = repo.recipes.find((recipe) => recipe.title === 'Bruschetta');
+    const salt = bruschetta?.ingredients.find((i) => i.foodName === 'Salz');
+    expect(salt?.amountPerPerson).toBeNull();
+    // Maintainer decision: Currypulver stays budgeted at 3 g per person.
+    const curryAmounts = repo.recipes.flatMap((recipe) =>
+      recipe.ingredients
+        .filter((i) => i.foodId === 'currypulver')
+        .map((i) => i.amountPerPerson),
+    );
+    expect(curryAmounts.length).toBeGreaterThan(0);
+    expect(curryAmounts.every((amount) => amount === 3)).toBe(true);
+  });
+
+  it('rejects a zero ingredient amount', () => {
+    const data = rawBundledData();
+    data.recipes[0]!.ingredients[0]!.amountPerPerson = 0;
+    expect(() => new CatalogRepository(data)).toThrowError(
+      /amount must be null \(unknown quantity\) or a finite number > 0/,
+    );
+  });
+
   it('throws a clear error on duplicate ids', () => {
     const data = rawBundledData();
     data.shopping[1] = { ...data.shopping[1]!, id: data.shopping[0]!.id };

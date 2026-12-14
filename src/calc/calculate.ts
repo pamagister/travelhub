@@ -10,6 +10,10 @@
  *   1000), absoluteLitres (litres * 1000), absoluteUnits (units *
  *   gramsPerUnit; the three direct-gram items carry gramsPerUnit 1).
  *
+ * Ingredients with unknown quantity (seed amount null, e.g. seasoning
+ * to taste) add no numeric amount but make their shopping item appear
+ * (quantityUnknown; packed items guarantee at least one pack).
+ *
  * Recipe ingredients map to shopping items via their resolved food id
  * (the seed models exactly one shopping item per referenced food;
  * nutrition-less ingredients such as Muskat/Kreuzkuemmel have no
@@ -42,8 +46,8 @@ const CEIL_EPSILON = 1e-6;
 /** Totals at or below this are float dust and count as zero. */
 const ZERO_EPSILON = 1e-9;
 
-/** Sanitized non-negative finite number; anything else becomes 0. */
-function nonNegative(value: number | undefined): number {
+/** Sanitized non-negative finite number; null/anything else becomes 0. */
+function nonNegative(value: number | null | undefined): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0
     ? value
     : 0;
@@ -142,6 +146,9 @@ export function calculateTrip(
   }
 
   const totalsByItemId = new Map<string, BasisTotals>();
+  // Items needed by a planned recipe with unknown quantity (seed amount
+  // null, e.g. seasoning to taste): presence without a numeric amount.
+  const unknownItemIds = new Set<string>();
   const sourcesByItemId = new Map<string, Map<string, ShoppingLineSource>>();
   for (const item of catalog.shopping) {
     totalsByItemId.set(item.id, { total: 0, drinkTotal: 0 });
@@ -173,6 +180,19 @@ export function calculateTrip(
       } else {
         bySource?.set(key, { ...source, amountBasis: amount });
       }
+    }
+  };
+
+  /** Record presence of an unknown-quantity ingredient (no numeric amount). */
+  const addUnknownContribution = (
+    itemId: string,
+    source: Omit<ShoppingLineSource, 'amountBasis' | 'quantityUnknown'>,
+  ): void => {
+    unknownItemIds.add(itemId);
+    const bySource = sourcesByItemId.get(itemId);
+    const key = `${source.kind}:${source.sourceId}`;
+    if (bySource && !bySource.has(key)) {
+      bySource.set(key, { ...source, amountBasis: 0, quantityUnknown: true });
     }
   };
 
@@ -214,9 +234,23 @@ export function calculateTrip(
       if (effectiveBasis !== null && effectiveBasis !== item.basis) {
         continue;
       }
+      const rawAmount = isDrink
+        ? ingredient.amountPerDrinker
+        : ingredient.amountPerPerson;
+      if (rawAmount === null && (isDrink ? drinkers > 0 : personen > 0)) {
+        // Unknown quantity (e.g. seasoning to taste): no grams are
+        // added, but the item must appear on the shopping list.
+        addUnknownContribution(item.id, {
+          sourceId: recipe.id,
+          kind: 'recipe',
+          label: recipe.title,
+          count,
+        });
+        continue;
+      }
       const amount = isDrink
-        ? nonNegative(ingredient.amountPerDrinker) * drinkers * count
-        : nonNegative(ingredient.amountPerPerson) * personen * count;
+        ? nonNegative(rawAmount) * drinkers * count
+        : nonNegative(rawAmount) * personen * count;
       addContribution(item.id, amount, isDrink, {
         sourceId: recipe.id,
         kind: 'recipe',
@@ -298,7 +332,8 @@ export function calculateTrip(
   for (const item of catalog.shopping) {
     const agg = totalsByItemId.get(item.id) ?? { total: 0, drinkTotal: 0 };
     const totalBasis = agg.total;
-    if (!(totalBasis > ZERO_EPSILON)) {
+    const quantityUnknown = unknownItemIds.has(item.id);
+    if (!(totalBasis > ZERO_EPSILON) && !quantityUnknown) {
       continue;
     }
     const override = overrides[item.id];
@@ -319,15 +354,22 @@ export function calculateTrip(
     if (item.packSize === null) {
       packs = null;
       packLabel = null;
+      // Unknown-only loose goods have no derivable amount/price: report
+      // the price as missing instead of a misleading 0.
       linePrice =
-        item.pricePerPack === null
+        item.pricePerPack === null ||
+        (!(remainingBasis > 0) && !(totalBasis > ZERO_EPSILON))
           ? null
           : looseLinePrice(remainingBasis, item.basis, item.pricePerPack);
     } else {
       packs =
         remainingBasis > 0
           ? ceilWithEpsilon(remainingBasis / item.packSize)
-          : 0;
+          : // Unknown quantity only: at least one pack must be bought,
+            // unless a Vorcrew quantity already covers the need.
+            quantityUnknown && !(vorcrewQty > 0)
+            ? 1
+            : 0;
       packLabel = item.packLabel;
       linePrice =
         item.pricePerPack === null ? null : packs * item.pricePerPack;
@@ -361,8 +403,9 @@ export function calculateTrip(
       weightKg,
       vorcrewQty,
       sources: [...(sourcesByItemId.get(item.id)?.values() ?? [])].filter(
-        (source) => source.amountBasis > 0,
+        (source) => source.amountBasis > 0 || source.quantityUnknown === true,
       ),
+      quantityUnknown,
     });
   }
 

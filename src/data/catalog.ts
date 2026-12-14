@@ -60,10 +60,16 @@ export interface RecipeIngredient {
   foodName: string;
   /** Resolved food id, or null for explicitly nutrition-less names. */
   foodId: string | null;
-  /** Canonical per-person amount (ingredient block column C). Absent on drinks. */
-  amountPerPerson?: number;
-  /** Per-drinker amount (Drinks cards column B). Present only on drinks. */
-  amountPerDrinker?: number;
+  /**
+   * Canonical per-person amount (ingredient block column C). Absent on
+   * drinks. `null` = quantity unknown/unquantified (e.g. seasoning to
+   * taste): the ingredient contributes no numeric amount anywhere.
+   * A numeric amount is a budgeted estimate and must be > 0; zero is
+   * not a valid seed value (see AGENTS.md "Recipe ingredient quantities").
+   */
+  amountPerPerson?: number | null;
+  /** Per-drinker amount (Drinks cards column B). Present only on drinks; `null` as above. */
+  amountPerDrinker?: number | null;
   /** Unit as written in Excel (column E); null when Excel has none. */
   unit: string | null;
 }
@@ -200,10 +206,13 @@ function validateCatalog(data: CatalogData): void {
       const wrongAmount = isDrink
         ? ingredient.amountPerPerson
         : ingredient.amountPerDrinker;
-      if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0) {
+      if (
+        amount !== null &&
+        (typeof amount !== 'number' || !Number.isFinite(amount) || !(amount > 0))
+      ) {
         fail(
           `recipe ${recipe.id} ingredient ${JSON.stringify(ingredient.foodName)}: ` +
-            `amount must be a finite number >= 0`,
+            `amount must be null (unknown quantity) or a finite number > 0`,
         );
       }
       if (wrongAmount !== undefined) {
