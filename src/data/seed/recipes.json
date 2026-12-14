@@ -97,7 +97,7 @@
     "id": "frueh3",
     "ingredients": [
       {
-        "amountPerPerson": 50,
+        "amountPerPerson": 60,
         "foodId": "muesli-div-sorten",
         "foodName": "Müsli, div. Sorten",
         "unit": "g"
@@ -127,7 +127,7 @@
         "unit": "ml"
       },
       {
-        "amountPerPerson": 25,
+        "amountPerPerson": 50,
         "foodId": "aepfel",
         "foodName": "Äpfel",
         "unit": "g"
