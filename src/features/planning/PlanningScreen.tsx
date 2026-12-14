@@ -178,17 +178,21 @@ function PlanningScreen({
     onCountChange: (recipeId: string, value: number) => void,
   ) => (
     <ul className="recipe-list">
-      {recipes.map((recipe) => (
-        <RecipeRow
-          key={recipe.id}
-          recipe={recipe}
-          count={sanitizeCount(selections[bucket][recipe.id] ?? 0)}
-          onCountChange={onCountChange}
-          foodsById={foodsById}
-          personCount={params.personen}
-          drinkerCount={Math.max(0, params.personen - params.antialkoholiker)}
-        />
-      ))}
+      {/* Count-only pseudo-item (Restaurantbesuch) always first; the
+          sort is stable, so all other rows keep their catalog order. */}
+      {[...recipes]
+        .sort((a, b) => Number(b.countOnly) - Number(a.countOnly))
+        .map((recipe) => (
+          <RecipeRow
+            key={recipe.id}
+            recipe={recipe}
+            count={sanitizeCount(selections[bucket][recipe.id] ?? 0)}
+            onCountChange={onCountChange}
+            foodsById={foodsById}
+            personCount={params.personen}
+            drinkerCount={Math.max(0, params.personen - params.antialkoholiker)}
+          />
+        ))}
     </ul>
   );
 

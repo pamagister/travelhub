@@ -7,6 +7,12 @@
  * per day (total and without drinks) versus the 8,400 kJ target.
  * When personen/tage are 0 the per-person-per-day values show `—`
  * (`calc/` already guards the division).
+ *
+ * Two compact horizontal stacked bars show where the energy and the
+ * cost come from: Grundnahrungsmittel, all other solid food except
+ * Snacks, Snacks, drinks (costs split into alcoholic/non-alcoholic),
+ * plus Restaurantbesuche (energy) / Non-Food (costs) when present so
+ * the segments always sum to the displayed total.
  */
 
 import type { TripTotals } from '../../calc/types';
@@ -30,6 +36,71 @@ function formatKj(value: number): string {
   return `${formatNumber(Math.round(value), 0)} kJ`;
 }
 
+interface BreakdownSegment {
+  key: string;
+  label: string;
+  value: number;
+  color: string;
+}
+
+/** Compact horizontal stacked bar plus its legend rows (value + share). */
+function BreakdownBar({
+  heading,
+  segments,
+  formatValue,
+}: {
+  heading: string;
+  segments: readonly BreakdownSegment[];
+  formatValue(value: number): string;
+}) {
+  const total = segments.reduce((sum, segment) => sum + segment.value, 0);
+  const visible = segments.filter((segment) => segment.value > 0);
+  if (!(total > 0) || visible.length === 0) {
+    return null;
+  }
+  const pct = (value: number) =>
+    `${formatNumber(Math.round((value / total) * 100), 0)} %`;
+  return (
+    <div className="stats-breakdown">
+      <h3 className="stats-breakdown-heading">{heading}</h3>
+      <div
+        className="stats-bar"
+        role="img"
+        aria-label={`${heading}: ${visible
+          .map((segment) => `${segment.label} ${formatValue(segment.value)} (${pct(segment.value)})`)
+          .join(', ')}`}
+      >
+        {visible.map((segment) => (
+          <span
+            key={segment.key}
+            className="stats-bar-segment"
+            style={{
+              width: `${(segment.value / total) * 100}%`,
+              backgroundColor: segment.color,
+            }}
+            title={`${segment.label}: ${formatValue(segment.value)} (${pct(segment.value)})`}
+          />
+        ))}
+      </div>
+      <ul className="stats-breakdown-list">
+        {visible.map((segment) => (
+          <li key={segment.key}>
+            <span
+              className="stats-dot"
+              style={{ backgroundColor: segment.color }}
+              aria-hidden="true"
+            />
+            <span>{segment.label}</span>
+            <span className="stats-breakdown-value">
+              {`${formatValue(segment.value)} (${pct(segment.value)})`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Simple German target status for one per-person-day energy value. */
 function targetStatus(kjPerPersonDay: number): string {
   const rounded = Math.round(kjPerPersonDay);
@@ -48,6 +119,23 @@ export default function StatsPanel({
 }: StatsPanelProps) {
   const hasPerPersonDay = personen > 0 && tage > 0;
   const missingPriceCount = totals.missingPriceItems.length;
+  const energy = totals.energyBreakdown;
+  const costs = totals.costBreakdown;
+  const energySegments: BreakdownSegment[] = [
+    { key: 'grund', label: 'Grundnahrungsmittel', value: energy.grundnahrungsmittel, color: '#2f6fed' },
+    { key: 'uebrige', label: 'Übrige feste Lebensmittel', value: energy.uebrigeLebensmittel, color: '#7c8da6' },
+    { key: 'snacks', label: 'Snacks', value: energy.snacks, color: '#f59e0b' },
+    { key: 'getraenke', label: 'Getränke', value: energy.getraenke, color: '#0ea5e9' },
+    { key: 'restaurant', label: 'Restaurantbesuche', value: energy.restaurant, color: '#8b5cf6' },
+  ];
+  const costSegments: BreakdownSegment[] = [
+    { key: 'grund', label: 'Grundnahrungsmittel', value: costs.grundnahrungsmittel, color: '#2f6fed' },
+    { key: 'uebrige', label: 'Übrige feste Lebensmittel', value: costs.uebrigeLebensmittel, color: '#7c8da6' },
+    { key: 'snacks', label: 'Snacks', value: costs.snacks, color: '#f59e0b' },
+    { key: 'alkoholfrei', label: 'Alkoholfreie Getränke', value: costs.alkoholfrei, color: '#38bdf8' },
+    { key: 'alkoholisch', label: 'Alkoholische Getränke', value: costs.alkoholisch, color: '#e11d48' },
+    { key: 'nonfood', label: 'Non-Food', value: costs.nonFood, color: '#9ca3af' },
+  ];
 
   return (
     <section className="panel stats-panel" aria-labelledby="stats-heading">
@@ -86,6 +174,16 @@ export default function StatsPanel({
           <p>Energie pro Person und Tag ohne Drinks: —</p>
         </>
       )}
+      <BreakdownBar
+        heading="Energie nach Quelle"
+        segments={energySegments}
+        formatValue={formatKj}
+      />
+      <BreakdownBar
+        heading="Kosten nach Quelle"
+        segments={costSegments}
+        formatValue={(value) => EUR_FORMATTER.format(value)}
+      />
     </section>
   );
 }

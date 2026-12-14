@@ -2,7 +2,7 @@
  * Compact, collapsed cooking instructions for selected recipes/drinks.
  */
 import { useEffect, useMemo, useState } from 'react';
-import type { Recipe } from '../../data/catalog';
+import { RESTAURANT_KCAL_PER_PERSON, type Recipe } from '../../data/catalog';
 import { DEFAULT_TRIP_PARAMS, EMPTY_SELECTIONS, type PlanSelections, type TripParams } from '../../data/models';
 import type { SelectionBucket } from '../../data/paths';
 import type { GroupRepositories } from '../../data/repositories';
@@ -57,7 +57,10 @@ export default function RecipeInstructionsScreen({
   };
   const groups = KIND_GROUPS.map((group) => ({
     heading: group.heading,
-    recipes: catalog.recipes.filter((recipe) => group.kinds.includes(recipe.kind) && countFor(recipe) > 0),
+    // Restaurantbesuch (count-only) first, like in the planning list.
+    recipes: catalog.recipes
+      .filter((recipe) => group.kinds.includes(recipe.kind) && countFor(recipe) > 0)
+      .sort((a, b) => Number(b.countOnly) - Number(a.countOnly)),
   })).filter((group) => group.recipes.length > 0);
   const totalSelected = groups.reduce((sum, group) => sum + group.recipes.length, 0);
   const drinkers = Math.max(0, params.personen - params.antialkoholiker);
@@ -83,7 +86,7 @@ export default function RecipeInstructionsScreen({
                         {isDrink ? `${formatNumber(countFor(recipe), 0)}× Runden geplant` : `${formatNumber(countFor(recipe), 0)}× geplant`}
                       </span>
                     </summary>
-                    {recipe.countOnly ? <p>Kein Rezept – Restaurantbesuch (nur Zählung).</p> : (
+                    {recipe.countOnly ? <p className="hint">{`Kein Rezept – wird mit ${formatNumber(RESTAURANT_KCAL_PER_PERSON, 0)} kcal pro Person in der Energiebilanz verbucht (kein Einkauf).`}</p> : (
                       <>
                         {recipe.description && <p>{recipe.description}</p>}
                         {nutrition && <RecipeNutritionLine nutrition={nutrition} />}

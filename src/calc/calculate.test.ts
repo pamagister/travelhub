@@ -783,3 +783,131 @@ describe('non-food counts (#11)', () => {
     expect(result.totals.totalPrice).toBe(6);
   });
 });
+
+describe('restaurant visits and source breakdowns', () => {
+  const snackFood = makeFood({ id: 'snack-food', kcalPer100: 1000 / 4.184 });
+  const cheeseFood = makeFood({ id: 'cheese-food', kcalPer100: 1000 / 4.184 });
+  const catalog: CatalogForCalc = {
+    foods: [rice, snackFood, cheeseFood, ginFood],
+    recipes: [
+      makeRecipe({
+        id: 'restaurantbesuch',
+        kind: 'dinner',
+        countOnly: true,
+      }),
+      makeRecipe({
+        id: 'main1',
+        kind: 'breakfast-main',
+        ingredients: [
+          { foodName: 'Rice', foodId: 'rice', amountPerPerson: 50, unit: 'g' },
+        ],
+      }),
+      makeRecipe({
+        id: 'dinner1',
+        kind: 'dinner',
+        ingredients: [
+          { foodName: 'Cheese', foodId: 'cheese-food', amountPerPerson: 20, unit: 'g' },
+        ],
+      }),
+      makeRecipe({
+        id: 'snack1',
+        kind: 'snack',
+        ingredients: [
+          { foodName: 'Snack', foodId: 'snack-food', amountPerPerson: 100, unit: 'g' },
+        ],
+      }),
+      makeRecipe({
+        id: 'drink1',
+        kind: 'drink',
+        ingredients: [
+          { foodName: 'Gin', foodId: 'gin', amountPerDrinker: 50, unit: 'ml' },
+        ],
+      }),
+    ],
+    shopping: [
+      makeItem({ id: 'rice-item', foodId: 'rice', category: 'Grundnahrungsmittel', packSize: 500, pricePerPack: 2 }),
+      makeItem({ id: 'cheese-item', foodId: 'cheese-food', category: 'Molkereiprodukte', packSize: 100, pricePerPack: 4 }),
+      makeItem({ id: 'snack-item', foodId: 'snack-food', category: 'Snacks', packSize: 100, pricePerPack: 3 }),
+      makeItem({ id: 'gin', foodId: 'gin', category: 'Getränke', basis: 'ml', packSize: 500, pricePerPack: 20 }),
+      makeItem({
+        id: 'cola',
+        category: 'Getränke',
+        basis: 'ml',
+        packSize: 500,
+        pricePerPack: 5,
+        beverage: { kind: 'absoluteLitres', defaultValue: 0, unitLabel: 'Liter', gramsPerUnit: null },
+      }),
+      makeItem({
+        id: 'bier',
+        category: 'Getränke',
+        basis: 'ml',
+        packSize: 500,
+        pricePerPack: 10,
+        beverage: { kind: 'absoluteLitres', defaultValue: 0, unitLabel: 'Liter', gramsPerUnit: null },
+      }),
+    ],
+  };
+
+  it('books 3000 kcal per person per restaurant visit into energy only', () => {
+    const result = calculateTrip(
+      makeInput({
+        breakfast: { main1: 1 },
+        dinners: { dinner1: 1, restaurantbesuch: 2 },
+        snacks: { snack1: 1 },
+        drinkRounds: { drink1: 1 },
+        beverages: { cola: 2, bier: 1 },
+      }),
+      catalog,
+    );
+    const restaurantKj = 2 * 10 * 3000 * 4.184;
+    expect(result.totals.restaurantKj).toBeCloseTo(restaurantKj);
+    expect(result.totals.energyBreakdown.restaurant).toBeCloseTo(restaurantKj);
+    // No shopping line, price or weight for the visit itself.
+    expect(result.lines.map((line) => line.itemId)).not.toContain('restaurantbesuch');
+    expect(result.lines).toHaveLength(6);
+    expect(result.totals.totalKjExDrinks).toBeCloseTo(result.totals.totalKj - 4500);
+    expect(result.totals.kjPerPersonDay).toBeCloseTo(result.totals.totalKj / 50);
+    expect(result.checks.dinners).toBe(3);
+  });
+
+  it('breakdowns sum to the energy and price totals, drinks split by alcohol', () => {
+    const result = calculateTrip(
+      makeInput({
+        breakfast: { main1: 1 },
+        dinners: { dinner1: 1, restaurantbesuch: 2 },
+        snacks: { snack1: 1 },
+        drinkRounds: { drink1: 1 },
+        beverages: { cola: 2, bier: 1 },
+      }),
+      catalog,
+    );
+    const energy = result.totals.energyBreakdown;
+    expect(energy.grundnahrungsmittel).toBeCloseTo(7000);
+    expect(energy.uebrigeLebensmittel).toBeCloseTo(2000);
+    expect(energy.snacks).toBeCloseTo(10000);
+    expect(energy.getraenke).toBeCloseTo(4500);
+    expect(
+      energy.grundnahrungsmittel +
+        energy.uebrigeLebensmittel +
+        energy.snacks +
+        energy.getraenke +
+        energy.restaurant,
+    ).toBeCloseTo(result.totals.totalKj);
+
+    const costs = result.totals.costBreakdown;
+    expect(costs.grundnahrungsmittel).toBeCloseTo(2);
+    expect(costs.uebrigeLebensmittel).toBeCloseTo(8);
+    expect(costs.snacks).toBeCloseTo(30);
+    expect(costs.alkoholfrei).toBeCloseTo(20); // cola
+    expect(costs.alkoholisch).toBeCloseTo(40); // gin + bier
+    expect(costs.nonFood).toBeCloseTo(0);
+    expect(
+      costs.grundnahrungsmittel +
+        costs.uebrigeLebensmittel +
+        costs.snacks +
+        costs.alkoholfrei +
+        costs.alkoholisch +
+        costs.nonFood,
+    ).toBeCloseTo(result.totals.totalPrice);
+  });
+});

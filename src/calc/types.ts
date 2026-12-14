@@ -146,12 +146,55 @@ export interface ShoppingLine {
   quantityUnknown: boolean;
 }
 
+/**
+ * Energy composition of a trip, by shopping-list category group (kJ).
+ * The segments sum to `TripTotals.totalKj`; `restaurant` is the booked
+ * restaurant-visit energy (no shopping line), included so the bars add up.
+ */
+export interface EnergyBreakdown {
+  /** Lines in the `Grundnahrungsmittel` category. */
+  grundnahrungsmittel: number;
+  /** All other solid-food lines except `Snacks`/`Getränke`/`Non-Food`. */
+  uebrigeLebensmittel: number;
+  /** Lines in the `Snacks` category. */
+  snacks: number;
+  /** Lines in the `Getränke` category (beverages + drink-round spirits etc.). */
+  getraenke: number;
+  /** Booked restaurant-visit energy (3000 kcal per person per visit). */
+  restaurant: number;
+}
+
+/**
+ * Cost composition of a trip (EUR), mirroring `EnergyBreakdown` but with
+ * drinks split into alcoholic/non-alcoholic. The segments sum to
+ * `TripTotals.totalPrice` (lines without a price contribute 0 and are
+ * listed in `missingPriceItems`). `Non-Food` is kept separate so the
+ * food segments stay honest.
+ */
+export interface CostBreakdown {
+  grundnahrungsmittel: number;
+  uebrigeLebensmittel: number;
+  snacks: number;
+  /** `Getränke` lines that are not alcoholic (water, juices, soft drinks, 0.0 beer…). */
+  alkoholfrei: number;
+  /** `Getränke` lines that are alcoholic (beer, wine, prosecco, spirits, aperol…). */
+  alkoholisch: number;
+  /** Lines in the `Non-Food` category. */
+  nonFood: number;
+}
+
 export interface TripTotals {
   totalKj: number;
   /** Total energy with drink-round contributions removed (§7 task definition). */
   totalKjExDrinks: number;
   kjPerPersonDay: number;
   kjPerPersonDayExDrinks: number;
+  /** Booked restaurant-visit energy in kJ (already included in totalKj*). */
+  restaurantKj: number;
+  /** Energy composition; segments sum to `totalKj`. */
+  energyBreakdown: EnergyBreakdown;
+  /** Cost composition; segments sum to `totalPrice`. */
+  costBreakdown: CostBreakdown;
   /** Sum of visible line prices (null prices contribute 0). */
   totalPrice: number;
   /**

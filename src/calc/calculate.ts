@@ -26,14 +26,26 @@
  * goods packs (= display amount in Excel, null here), the 1.1/1.05
  * weight factors, and the ex-drinks definition (drink rounds only,
  * not the whole Getränke category).
+ *
+ * Restaurant visits (`restaurantbesuch`, count-only) book a flat
+ * 3,000 kcal per person per visit (`RESTAURANT_KCAL_PER_PERSON`) into
+ * the energy totals only — no shopping line, price or weight — so the
+ * per-person-per-day energy balance also closes on restaurant evenings.
  */
 
-import { foodKjPerBasis } from '../data/catalog';
+import {
+  RESTAURANT_KCAL_PER_PERSON,
+  RESTAURANT_VISIT_ID,
+  foodKjPerBasis,
+  isAlcoholicShoppingItem,
+} from '../data/catalog';
 import { buildWarnings } from './checks';
 import type {
   CalculationResult,
   CatalogForCalc,
   CheckValues,
+  CostBreakdown,
+  EnergyBreakdown,
   PlanInput,
   ShoppingLine,
   ShoppingLineSource,
@@ -202,6 +214,7 @@ export function calculateTrip(
   let snackCount = 0;
   let dinnerCount = 0;
   let drinkRoundsTotal = 0;
+  let restaurantVisits = 0;
 
   for (const recipe of catalog.recipes) {
     const bucket = countForBucket(input, recipe.kind);
@@ -216,6 +229,9 @@ export function calculateTrip(
       dinnerCount += count;
     } else if (recipe.kind === 'drink') {
       drinkRoundsTotal += count;
+    }
+    if (recipe.id === RESTAURANT_VISIT_ID) {
+      restaurantVisits += count;
     }
     if (count === 0 || recipe.countOnly) {
       continue;
@@ -410,19 +426,62 @@ export function calculateTrip(
   }
 
   // --- Totals over visible lines ----------------------------------------------
-  let totalKj = 0;
-  let totalKjExDrinks = 0;
+  // Restaurant energy is booked flat per person per visit and only feeds
+  // the energy totals (and its breakdown segment), never a shopping line.
+  const restaurantKj =
+    restaurantVisits * personen * RESTAURANT_KCAL_PER_PERSON * 4.184;
+  let totalKj = restaurantKj;
+  let totalKjExDrinks = restaurantKj;
   let totalPrice = 0;
   let totalWeightKg = 0;
   const missingPriceItems: string[] = [];
   const missingWeightItems: string[] = [];
+  const energyBreakdown: EnergyBreakdown = {
+    grundnahrungsmittel: 0,
+    uebrigeLebensmittel: 0,
+    snacks: 0,
+    getraenke: 0,
+    restaurant: restaurantKj,
+  };
+  const costBreakdown: CostBreakdown = {
+    grundnahrungsmittel: 0,
+    uebrigeLebensmittel: 0,
+    snacks: 0,
+    alkoholfrei: 0,
+    alkoholisch: 0,
+    nonFood: 0,
+  };
   for (const line of lines) {
     totalKj += line.lineKj;
     totalKjExDrinks += line.lineKjExDrinks;
+    if (line.category === 'Grundnahrungsmittel') {
+      energyBreakdown.grundnahrungsmittel += line.lineKj;
+    } else if (line.category === 'Snacks') {
+      energyBreakdown.snacks += line.lineKj;
+    } else if (line.category === 'Getränke') {
+      energyBreakdown.getraenke += line.lineKj;
+    } else if (line.category !== 'Non-Food') {
+      energyBreakdown.uebrigeLebensmittel += line.lineKj;
+    }
     if (line.linePrice === null) {
       missingPriceItems.push(line.itemId);
     } else {
       totalPrice += line.linePrice;
+      if (line.category === 'Grundnahrungsmittel') {
+        costBreakdown.grundnahrungsmittel += line.linePrice;
+      } else if (line.category === 'Snacks') {
+        costBreakdown.snacks += line.linePrice;
+      } else if (line.category === 'Getränke') {
+        if (isAlcoholicShoppingItem(line.itemId)) {
+          costBreakdown.alkoholisch += line.linePrice;
+        } else {
+          costBreakdown.alkoholfrei += line.linePrice;
+        }
+      } else if (line.category === 'Non-Food') {
+        costBreakdown.nonFood += line.linePrice;
+      } else {
+        costBreakdown.uebrigeLebensmittel += line.linePrice;
+      }
     }
     if (line.weightKg === null) {
       missingWeightItems.push(line.itemId);
@@ -438,6 +497,9 @@ export function calculateTrip(
     kjPerPersonDay: perDayDivisor > 0 ? totalKj / perDayDivisor : 0,
     kjPerPersonDayExDrinks:
       perDayDivisor > 0 ? totalKjExDrinks / perDayDivisor : 0,
+    restaurantKj,
+    energyBreakdown,
+    costBreakdown,
     totalPrice,
     totalWeightKg,
     missingPriceItems,

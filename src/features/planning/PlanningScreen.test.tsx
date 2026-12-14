@@ -141,6 +141,21 @@ describe('recipe detail', () => {
     expect(within(row).queryByText(/Energie pro Person/)).not.toBeInTheDocument();
     expect(within(row).queryByRole('list')).not.toBeInTheDocument();
   });
+
+  it('lists Restaurantbesuch first in Abendessen, expandable with kcal hint', () => {
+    renderPlanning();
+    const section = screen.getByRole('heading', { name: 'Abendessen' }).closest('section');
+    if (!section) throw new Error('dinners section missing');
+    const titles = [...section.querySelectorAll('.recipe-title')].map((el) => el.textContent);
+    expect(titles[0]).toBe('Restaurantbesuch');
+
+    const row = recipeRow('Restaurantbesuch');
+    const details = row.querySelector('details.recipe-detail');
+    expect(details).not.toBeNull();
+    expect(details?.querySelector('summary.recipe-title')?.textContent).toBe('Restaurantbesuch');
+    expect(within(row).getByText(/3\.000 kcal pro Person/)).toBeInTheDocument();
+    expect(within(row).getByText(/kein Einkauf/)).toBeInTheDocument();
+  });
 });
 
 describe('beverages', () => {

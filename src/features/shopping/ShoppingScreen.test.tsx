@@ -610,13 +610,15 @@ describe('stats panel (P5-W05)', () => {
   it('shows price, weight and kJ vs. target incl. missing-price note', () => {
     renderShopping();
     // 2×200g Käse à 2 € + 1 kg loose milk à 1 €/kg; Salami has no price.
-    expect(screen.getByText(/5,00 €/)).toBeInTheDocument();
     expect(screen.getByText(/zzgl\. Positionen ohne Preis \(1\)/)).toBeInTheDocument();
     expect(screen.getByText(/1,5 kg/)).toBeInTheDocument();
     // (4000 + 2500 + 500) kJ / (2×2) = 1.750 kJ/person/day, ex-drinks equal.
     const statsText = screen
       .getByRole('heading', { name: 'Statistik' })
       .closest('section')!.textContent ?? '';
+    expect(statsText).toMatch(/Gesamtpreis:\s*5,00/);
+    expect(statsText).toContain('Energie nach Quelle');
+    expect(statsText).toContain('Kosten nach Quelle');
     expect(statsText).toContain('1.750 kJ');
     expect(statsText).toContain('8.400 kJ');
     expect(statsText).toContain('unter dem Ziel');

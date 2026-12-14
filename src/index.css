@@ -539,6 +539,57 @@ body {
   margin: 0.25rem 0;
 }
 
+/* Compact horizontal stacked breakdown bars (energy/cost by source). */
+.stats-breakdown {
+  margin-top: 0.5rem;
+}
+
+.stats-breakdown-heading {
+  font-size: 0.95rem;
+  margin: 0 0 0.3rem;
+}
+
+.stats-bar {
+  display: flex;
+  height: 0.65rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e5e7eb;
+}
+
+.stats-bar-segment {
+  display: block;
+  height: 100%;
+}
+
+.stats-breakdown-list {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.88rem;
+}
+
+.stats-breakdown-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.stats-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.stats-breakdown-value {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

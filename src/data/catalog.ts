@@ -86,6 +86,38 @@ export interface Recipe {
   ingredients: RecipeIngredient[];
 }
 
+/** Id of the count-only restaurant-visit pseudo-item (a dinner without shopping). */
+export const RESTAURANT_VISIT_ID = 'restaurantbesuch';
+
+/**
+ * Energy booked for one restaurant visit, per person (kcal). A restaurant
+ * evening (starter, main, dessert, drinks) is deliberately booked generously
+ * so the per-person-per-day energy balance (target 8,400 kJ) also balances
+ * on restaurant days. It creates no shopping line, price or weight.
+ */
+export const RESTAURANT_KCAL_PER_PERSON = 3000;
+
+/**
+ * Shopping items in the `Getränke` category that contain alcohol, for the
+ * alcoholic/non-alcoholic split in the cost breakdown. `bier-alkoholfrei`
+ * and `ginger-beer-ale` are deliberately not alcoholic.
+ */
+export const ALCOHOLIC_SHOPPING_ITEM_IDS: ReadonlySet<string> = new Set([
+  'bier',
+  'radler',
+  'wein',
+  'prosecco',
+  'gin',
+  'rum',
+  'wodka',
+  'aperol',
+]);
+
+/** True when the shopping item is an alcoholic drink (see above). */
+export function isAlcoholicShoppingItem(itemId: string): boolean {
+  return ALCOHOLIC_SHOPPING_ITEM_IDS.has(itemId);
+}
+
 /**
  * The four `Getränke` input kinds (§7):
  * - basicPerPersonDay: litres per person per day × personen × tage
@@ -164,7 +196,7 @@ function validateCatalog(data: CatalogData): void {
 
   // Exactly one count-only pseudo-item, and it must be restaurantbesuch.
   const pseudoItems = recipes.filter((recipe) => recipe.countOnly);
-  if (pseudoItems.length !== 1 || pseudoItems[0]?.id !== 'restaurantbesuch') {
+  if (pseudoItems.length !== 1 || pseudoItems[0]?.id !== RESTAURANT_VISIT_ID) {
     fail(
       `recipes: expected exactly one count-only pseudo-item ` +
         `(restaurantbesuch), got ${pseudoItems.length} ` +

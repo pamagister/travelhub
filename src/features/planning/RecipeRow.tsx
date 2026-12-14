@@ -4,7 +4,12 @@
  * remains explicitly per person / per drinker.
  */
 import { memo } from 'react';
-import { foodKjPerBasis, type Food, type Recipe } from '../../data/catalog';
+import {
+  RESTAURANT_KCAL_PER_PERSON,
+  foodKjPerBasis,
+  type Food,
+  type Recipe,
+} from '../../data/catalog';
 import CountStepper from './CountStepper';
 import { formatIngredientAmount, formatNumber, instructionSteps } from './format';
 
@@ -107,7 +112,12 @@ function RecipeRow({
             )}
           </details>
         ) : (
-          <span className="recipe-title">{recipe.title}</span>
+          <details className="recipe-detail">
+            <summary className="recipe-title">{recipe.title}</summary>
+            <p className="hint">
+              {`Wird mit ${formatNumber(RESTAURANT_KCAL_PER_PERSON, 0)} kcal pro Person (${formatNumber(RESTAURANT_KCAL_PER_PERSON * 4.184, 0)} kJ) in der Energiebilanz verbucht – kein Einkauf, keine Zutaten.`}
+            </p>
+          </details>
         )}
         <CountStepper
           label={recipe.title}
