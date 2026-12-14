@@ -865,7 +865,7 @@
         "unit": "g"
       }
     ],
-    "instructions": "Die Melone halbieren und mit einem Löffel entkernen. Die erhaltenen Hälften in vier gleichgroße Teile schneiden und schälen. Die Melonenachtel halbieren. Die Melonenstücke in den Schinken einwickeln. Auf einem Teller servieren und mit Minze nach Wunsch dekorieren.",
+    "instructions": "1. Die Melone halbieren und mit einem Löffel entkernen.\n2. Die erhaltenen Hälften in vier gleichgroße Teile schneiden und schälen.\n3. Die Melonenachtel halbieren.\n4. Die Melonenstücke in den Schinken einwickeln.\n5. Auf einem Teller servieren und mit Minze nach Wunsch dekorieren.",
     "kind": "snack",
     "title": "Melone mit Parmaschinken"
   },
@@ -947,7 +947,7 @@
         "unit": "g"
       }
     ],
-    "instructions": "Das Ciabatta/Baguette/Panini in der Mitte auseinanderschneiden und auf den Bodenteilen je nach Geschmack Pesto und Creme Fraiche verstreichen. Danach den Schinken oder Salami. Als nächstes die Tomaten in Scheiben schneiden und auf das Pesto legen. Danach Schinken, dann Paprikastreifen, den Mozzarella und ganz oben den Rucola verteilen. Den Deckel auflegen und in den Plattengriller legen oder kurz in den vorgeheizten Backofen geben. Die Panini sind fertig, wenn der Käse geschmolzen ist und das Brot etwas Farbe hat.",
+    "instructions": "1. Das Ciabatta/Baguette/Panini in der Mitte auseinanderschneiden und auf den Bodenteilen je nach Geschmack Pesto und Creme Fraiche verstreichen. Danach den Schinken oder Salami.\n2. Als nächstes die Tomaten in Scheiben schneiden und auf das Pesto legen.\n3. Danach Schinken, dann Paprikastreifen, den Mozzarella und ganz oben den Rucola verteilen.\n4. Den Deckel auflegen und in den Plattengriller legen oder kurz in den vorgeheizten Backofen geben.\n5. Die Panini sind fertig, wenn der Käse geschmolzen ist und das Brot etwas Farbe hat.",
     "kind": "snack",
     "title": "Panini - Belegtes Baguette"
   },
@@ -1233,7 +1233,7 @@
   },
   {
     "countOnly": false,
-    "description": "Statt Halloumi kann man auch Frikadellen oder eine Feta-Variation zubereiten.\n\nOfenkartoffeln & -gemüse:\n1. Kartoffeln und Gemüse waschen.\n2. Kartoffeln in gleich große Stücke schneiden. Karotten in fingerbreite Stücke schneiden.\n3. Kartoffeln und Karotten auf ein Backblech/-form geben, salzen, pfeffern und Rosmarin hinzufügen und mit Öl (ca. halbe Tasse) übergießen und gut verteilen.\n4. Bei 180°C für vorerst 30 Minuten in den Ofen geben. Nach 15 Minuten mal umrühren. \n5. Währenddessen Zucchini und Paprika in ähnlich große Stücke schneiden, etwas salzen und pfeffern und nach 30 Minuten zu den Kartoffeln und Karotten in den Ofen geben und weitere 15-20 Minuten backen lassen.\n6. Stecht ab und an mal in die Kartoffeln, um zu überprüfen, ob sie durch sind.\n\nHalloumi: \nÖl in einer Pfanne erhitzen und den Halloumi (wahlweise mit Kräutern) von beiden Seiten gold-braun anbraten.",
+    "description": "Statt Halloumi kann man auch Frikadellen oder eine Feta-Variation zubereiten.",
     "id": "abend5",
     "ingredients": [
       {
@@ -1303,7 +1303,7 @@
         "unit": "g"
       }
     ],
-    "instructions": null,
+    "instructions": "1. Für die Ofenkartoffeln & das Ofengemüse: Kartoffeln und Gemüse waschen.\n2. Kartoffeln in gleich große Stücke schneiden. Karotten in fingerbreite Stücke schneiden.\n3. Kartoffeln und Karotten auf ein Backblech/-form geben, salzen, pfeffern und Rosmarin hinzufügen und mit Öl (ca. halbe Tasse) übergießen und gut verteilen.\n4. Bei 180°C für vorerst 30 Minuten in den Ofen geben. Nach 15 Minuten mal umrühren.\n5. Währenddessen Zucchini und Paprika in ähnlich große Stücke schneiden, etwas salzen und pfeffern und nach 30 Minuten zu den Kartoffeln und Karotten in den Ofen geben und weitere 15-20 Minuten backen lassen.\n6. Stecht ab und an mal in die Kartoffeln, um zu überprüfen, ob sie durch sind.\n7. Halloumi: Öl in einer Pfanne erhitzen und den Halloumi (wahlweise mit Kräutern) von beiden Seiten gold-braun anbraten.",
     "kind": "dinner",
     "title": "Ofengemüse mit Halloumi"
   },
@@ -1709,7 +1709,7 @@
   },
   {
     "countOnly": false,
-    "description": "Spaghetti al dente kochen.\n\nZwiebel klein würfeln und mit etwas Öl im Topf anbraten, den Thunfisch zufügen. Anschließend die Sahne zugeben. Tomatenmark dazugeben, bis die Sauce eine schöne rosa Farbe bekommen hat. Reichlich Kräuter der Provence dazu und mit Salz abschmecken. Vielleicht etwas andicken.\n\nTipp: Alternativ kann man statt Thunfisch auch Zucchini und Lachs nehmen. Ein Spritzer Zitrone rundet den Geschmack ab. Knoblauch in Abstimmung mit der Gruppe.",
+    "description": "Tipp: Alternativ kann man statt Thunfisch auch Zucchini und Lachs nehmen. Ein Spritzer Zitrone rundet den Geschmack ab. Knoblauch in Abstimmung mit der Gruppe.",
     "id": "abend10",
     "ingredients": [
       {
@@ -1761,13 +1761,13 @@
         "unit": "g"
       }
     ],
-    "instructions": null,
+    "instructions": "1. Spaghetti al dente kochen.\n2. Zwiebel klein würfeln und mit etwas Öl im Topf anbraten, den Thunfisch zufügen.\n3. Anschließend die Sahne zugeben. Tomatenmark dazugeben, bis die Sauce eine schöne rosa Farbe bekommen hat.\n4. Reichlich Kräuter der Provence dazu und mit Salz abschmecken. Vielleicht etwas andicken.",
     "kind": "dinner",
     "title": "Spaghetti mit Thunfisch-Sahne-Sauce"
   },
   {
     "countOnly": false,
-    "description": "1. Ofen auf 210 Grad Umluft vorheizen und eine Auflaufform bereitstellen.\n2. Nudeln nach Packungsanweisung al dente garen. Auflaufform mit Butter fetten.\n3. Zwiebel schälen und sehr fein hacken. Schinken würfeln. Für die Sauce Sahne, Eier, geriebenen Muskat, Salz und Pfeffer verquirlen.\n4. Die gekochten und abgeschütteten Nudeln mit Zwiebel und Schinken vermischen. In die Auflaufform geben. Mit Sahne übergießen. Geriebenen Käse darüber verteilen und 25-30 Minuten im Ofen backen, bis der Käse goldbraun ist. Genießen.",
+    "description": null,
     "id": "abend11",
     "ingredients": [
       {
@@ -1831,7 +1831,7 @@
         "unit": "g"
       }
     ],
-    "instructions": "Damit die Zwiebeln im Ofen durchgaren, müsst ihr sie sehr fein hacken. Ihr wollt auf Nummer sicher gehen? Dann schwitzt die Zwiebelwürfel einfach kurz in Öl an.\nWenn ihr es leichter mögt, könnt ihr einen Teil der Sahne auch durch Milch ersetzen",
+    "instructions": "1. Ofen auf 210 Grad Umluft vorheizen und eine Auflaufform bereitstellen.\n2. Nudeln nach Packungsanweisung al dente garen. Auflaufform mit Butter fetten.\n3. Zwiebel schälen und sehr fein hacken. Schinken würfeln. Für die Sauce Sahne, Eier, geriebenen Muskat, Salz und Pfeffer verquirlen.\n4. Die gekochten und abgeschütteten Nudeln mit Zwiebel und Schinken vermischen. In die Auflaufform geben. Mit Sahne übergießen. Geriebenen Käse darüber verteilen und 25-30 Minuten im Ofen backen, bis der Käse goldbraun ist. Genießen.\nDamit die Zwiebeln im Ofen durchgaren, müsst ihr sie sehr fein hacken. Ihr wollt auf Nummer sicher gehen? Dann schwitzt die Zwiebelwürfel einfach kurz in Öl an.\nWenn ihr es leichter mögt, könnt ihr einen Teil der Sahne auch durch Milch ersetzen",
     "kind": "dinner",
     "title": "Nudelauflauf mit Schinken-Sahne-Sauce"
   },
@@ -1904,7 +1904,7 @@
   },
   {
     "countOnly": false,
-    "description": "Der Longdrink stellt die perfekte Erfrischung für warme Sommertage dar. \nGin in ein Longdrinkglas mit Eiswürfeln geben und mit Tonic Water auffüllen. Mit Zitrone oder Gurke garnieren.",
+    "description": "Der Longdrink stellt die perfekte Erfrischung für warme Sommertage dar.",
     "id": "gin-tonic",
     "ingredients": [
       {
@@ -1932,13 +1932,13 @@
         "unit": "g"
       }
     ],
-    "instructions": null,
+    "instructions": "1. Gin in ein Longdrinkglas mit Eiswürfeln geben.\n2. Mit Tonic Water auffüllen.\n3. Mit Zitrone oder Gurke garnieren.",
     "kind": "drink",
     "title": "Gin Tonic"
   },
   {
     "countOnly": false,
-    "description": "Eine milde Kombination aus süßer Cola, säuerlichem Limettensaft und aromatischem Rum.\nEine halbe Limette auspressen und den Saft zusammen mit dem Rum und 6 Eiswürfeln in den Shaker geben. Shaker verschließen und kurz shaken.\nEin Glas mit Eiswürfeln bestücken und mit der Cola zu 3/4 füllen. Rum-Limetten-Mischung darübergießen.",
+    "description": "Eine milde Kombination aus süßer Cola, säuerlichem Limettensaft und aromatischem Rum.",
     "id": "cuba-libre",
     "ingredients": [
       {
@@ -1966,13 +1966,13 @@
         "unit": "g"
       }
     ],
-    "instructions": null,
+    "instructions": "1. Eine halbe Limette auspressen und den Saft zusammen mit dem Rum und 6 Eiswürfeln in den Shaker geben.\n2. Shaker verschließen und kurz shaken.\n3. Ein Glas mit Eiswürfeln bestücken und mit der Cola zu 3/4 füllen.\n4. Rum-Limetten-Mischung darübergießen.",
     "kind": "drink",
     "title": "Cuba Libre"
   },
   {
     "countOnly": false,
-    "description": "Der beliebte Aperitif aus Aperol* und Prosecco oder Weißwein, stammt aus der italienischen Region Venezien, weshalb er auch Veneziano genannt wird.\nOrange heiß waschen und in Scheiben schneiden. Mineralwasser und Aperol in ein Glas gießen. 1 Orangenscheibe und Eiswürfel zugeben und mit Prosecco auffüllen.",
+    "description": "Der beliebte Aperitif aus Aperol* und Prosecco oder Weißwein, stammt aus der italienischen Region Venezien, weshalb er auch Veneziano genannt wird.",
     "id": "aperol-spritz",
     "ingredients": [
       {
@@ -2006,13 +2006,13 @@
         "unit": "g"
       }
     ],
-    "instructions": null,
+    "instructions": "1. Orange heiß waschen und in Scheiben schneiden.\n2. Mineralwasser und Aperol in ein Glas gießen.\n3. 1 Orangenscheibe und Eiswürfel zugeben und mit Prosecco auffüllen.",
     "kind": "drink",
     "title": "Aperol Spritz"
   },
   {
     "countOnly": false,
-    "description": "Saft und Wodka mischen, in die Tasse geben und mit Ginger Beer und Crushed Ice auffüllen. Mit Limettenhälften verzieren.",
+    "description": null,
     "id": "moscow-mule",
     "ingredients": [
       {
@@ -2040,13 +2040,13 @@
         "unit": "g"
       }
     ],
-    "instructions": null,
+    "instructions": "1. Saft und Wodka mischen, in die Tasse geben.\n2. Mit Ginger Beer und Crushed Ice auffüllen.\n3. Mit Limettenhälften verzieren.",
     "kind": "drink",
     "title": "Moscow Mule"
   },
   {
     "countOnly": false,
-    "description": "Der Screwdriver, auch als Wodka Orange bekannt, ist ein Longdrink auf Basis von Wodka und Orangensaft.\nDie Eiswürfel in ein Longdrinkglas geben, danach den Wodka und den Oragensaft zugeben, kurz umrühren und mit einer Orangenscheibe dekorieren.",
+    "description": "Der Screwdriver, auch als Wodka Orange bekannt, ist ein Longdrink auf Basis von Wodka und Orangensaft.",
     "id": "screwdriver",
     "ingredients": [
       {
@@ -2074,13 +2074,13 @@
         "unit": "g"
       }
     ],
-    "instructions": null,
+    "instructions": "1. Die Eiswürfel in ein Longdrinkglas geben.\n2. Danach den Wodka und den Orangensaft zugeben.\n3. Kurz umrühren und mit einer Orangenscheibe dekorieren.",
     "kind": "drink",
     "title": "Screwdriver"
   },
   {
     "countOnly": false,
-    "description": "Die Bloody Mary ist ein Cocktail-Klassiker, der für seine pikante Note beliebt ist. Er ist eine tolle Alternative zu all den süßen Cocktails.\n \n1. Alle Zutaten mit den Eiswürfeln in einen Shaker geben und kräftig mischen.\n2. Den Drink in ein Longdrinkglas füllen und gegebenenfalls mit Eis auffüllen.\n3. Mit Zitronenscheibe garnieren und die Kräuter und Gewürze darüber streuen.\n\nSeid vorsichtig mit dem Tabasco! Nicht jeder mag es feurig-scharf. Lasst also beim Mixen am besten die scharfe Soße außen vor und stellt die Flasche stattdessen auf den Tisch, sodass sich jeder nehmen kann, so viel er will.\nEine Bloody Mary auf kleine Shot-Gläser verteilt ergibt übrigens den beliebten Mexikaner, einen scharfen Kurzen.\nFür eine Virgin Bloody Mary, also eine jungfräuliche, sprich alkoholfreie, Variante des Cocktails, lasst ihr einfach den Wodka weg und verdoppelt die Menge an Tomatensaft. So wird aus dem pikanten Drink schnell ein Kater-Getränk zum sonntäglichen Brunch oder einfach ein aufregend gewürzter Tomatensaft, den man sich jederzeit gönnen kann.\nWenn ihr den Wodka durch Gin ersetzt, wird daraus ein Spicy Red Snapper.",
+    "description": "Die Bloody Mary ist ein Cocktail-Klassiker, der für seine pikante Note beliebt ist. Er ist eine tolle Alternative zu all den süßen Cocktails.\nSeid vorsichtig mit dem Tabasco! Nicht jeder mag es feurig-scharf. Lasst also beim Mixen am besten die scharfe Soße außen vor und stellt die Flasche stattdessen auf den Tisch, sodass sich jeder nehmen kann, so viel er will.\nEine Bloody Mary auf kleine Shot-Gläser verteilt ergibt übrigens den beliebten Mexikaner, einen scharfen Kurzen.\nFür eine Virgin Bloody Mary, also eine jungfräuliche, sprich alkoholfreie, Variante des Cocktails, lasst ihr einfach den Wodka weg und verdoppelt die Menge an Tomatensaft. So wird aus dem pikanten Drink schnell ein Kater-Getränk zum sonntäglichen Brunch oder einfach ein aufregend gewürzter Tomatensaft, den man sich jederzeit gönnen kann.\nWenn ihr den Wodka durch Gin ersetzt, wird daraus ein Spicy Red Snapper.",
     "id": "bloody-mary-als-shot-mexikaner",
     "ingredients": [
       {
@@ -2144,7 +2144,7 @@
         "unit": "g"
       }
     ],
-    "instructions": null,
+    "instructions": "1. Alle Zutaten mit den Eiswürfeln in einen Shaker geben und kräftig mischen.\n2. Den Drink in ein Longdrinkglas füllen und gegebenenfalls mit Eis auffüllen.\n3. Mit Zitronenscheibe garnieren und die Kräuter und Gewürze darüber streuen.",
     "kind": "drink",
     "title": "Bloody Mary - als Shot: Mexikaner"
   },

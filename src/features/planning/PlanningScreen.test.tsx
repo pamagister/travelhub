@@ -122,14 +122,16 @@ describe('recipe detail', () => {
   it('orders detail as hint, nutrition, ingredients, then preparation', () => {
     renderPlanning();
     const row = recipeRow('Nudelauflauf mit Schinken-Sahne-Sauce');
-    const hint = within(row).getByText(/1\. Ofen auf 210 Grad/);
+    const hint = within(row).getByText('Nudelauflauf mit Schinken-Sahne-Sauce');
     const nutrition = within(row).getByText(/🔥 4\.537 kJ/);
     const ingredients = within(row).getByText(/Zutaten für/);
     const preparation = within(row).getByRole('heading', { name: 'Zubereitung' });
+    const firstStep = within(row).getByText(/Ofen auf 210 Grad/);
     const follows = Node.DOCUMENT_POSITION_FOLLOWING;
     expect(hint.compareDocumentPosition(nutrition) & follows).toBeTruthy();
     expect(nutrition.compareDocumentPosition(ingredients) & follows).toBeTruthy();
     expect(ingredients.compareDocumentPosition(preparation) & follows).toBeTruthy();
+    expect(preparation.compareDocumentPosition(firstStep) & follows).toBeTruthy();
   });
 
   it('restaurantbesuch has no ingredient list', () => {

@@ -76,14 +76,16 @@ describe('RecipeInstructionsScreen (#9)', () => {
         catalog={catalog}
       />,
     );
-    const hint = screen.getByText(/1\. Ofen auf 210 Grad/);
+    const hint = screen.getByText('Nudelauflauf mit Schinken-Sahne-Sauce');
     const nutrition = screen.getByText('🔥 4.537 kJ 🥚 42 g 🧈 59 g 🌾 94 g');
     const ingredients = screen.getByText(/Zutaten für 4 Personen/);
     const preparation = screen.getByRole('heading', { name: 'Zubereitung' });
+    const firstStep = screen.getByText(/Ofen auf 210 Grad/);
     const follows = Node.DOCUMENT_POSITION_FOLLOWING;
     expect(hint.compareDocumentPosition(nutrition) & follows).toBeTruthy();
     expect(nutrition.compareDocumentPosition(ingredients) & follows).toBeTruthy();
     expect(ingredients.compareDocumentPosition(preparation) & follows).toBeTruthy();
+    expect(preparation.compareDocumentPosition(firstStep) & follows).toBeTruthy();
     expect(screen.queryByText(/Energie pro Person/)).not.toBeInTheDocument();
   });
 
