@@ -22,9 +22,10 @@
   repositories in `src/data/` (no `firebase/*` imports in UI components).
 - Deleting something (group, manual item, local group entry) only after
   an explicit user confirmation in the UI.
-- Verify by running `npm test` during pre-commit when committing/pushing.
-  Local tests are mandatory: the pre-commit hook (`.githooks/pre-commit`)
-  runs `npm test` and blocks the commit on failure. Enable it once per
+- A pre-commit hook already exists (`.githooks/pre-commit`) and runs
+  the full test suite before every commit, blocking the commit on
+  failure. Do **not** run the tests separately before committing —
+  relying on the pre-commit hook is sufficient. Enable it once per
   clone with `git config core.hooksPath .githooks` (hooks are per-clone;
   the CI workflow remains the server-side gate).
 - CI is a single workflow (`.github/workflows/ci.yml`): the `test` job
