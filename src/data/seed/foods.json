@@ -365,13 +365,13 @@
   {
     "basis": "g",
     "carbsPer100": 0,
-    "fatPer100": 76.7,
+    "fatPer100": 40,
     "fibrePer100": 0,
     "gramsPerBasis": 1,
     "id": "bacon",
     "kcalPer100": 698.1,
     "name": "Bacon",
-    "proteinPer100": 4.7
+    "proteinPer100": 20
   },
   {
     "basis": "g",
@@ -1973,11 +1973,11 @@
     "carbsPer100": 0.4,
     "fatPer100": 7,
     "fibrePer100": 0,
-    "gramsPerBasis": 50,
+    "gramsPerBasis": 60,
     "id": "eier",
     "kcalPer100": 100,
     "name": "Eier",
-    "proteinPer100": 8
+    "proteinPer100": 12
   },
   {
     "basis": "g",

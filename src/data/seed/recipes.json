@@ -19,7 +19,7 @@
     ],
     "instructions": null,
     "kind": "breakfast-basic",
-    "title": "Frühstück Basic: Kaffee (ggf. auch für den Nachmittag)"
+    "title": "Kaffee (ggf. auch für den Nachmittag)"
   },
   {
     "countOnly": false,
@@ -89,7 +89,7 @@
     ],
     "instructions": null,
     "kind": "breakfast-main",
-    "title": "Frühstück 1: Brötchen mit Marmelade und Aufschnitt"
+    "title": "Brötchen mit Marmelade und Aufschnitt"
   },
   {
     "countOnly": false,
@@ -135,11 +135,11 @@
     ],
     "instructions": null,
     "kind": "breakfast-main",
-    "title": "Frühstück 2: Müsli mit Früchten"
+    "title": "Müsli mit Früchten"
   },
   {
     "countOnly": false,
-    "description": "Bacon mit Ei als besonderes Extra zum Frühstück. \n1. Eier je nach Wunsch als gekochtes Frühstücksei, Rührei (ggf. mit Milch und etwas Zwiebeln oder Lauch) oder als Spiegelei zubereiten. Am besten für eine Variante entscheiden, um das Kochteam nicht zu überfordern.\n2. Bacon schön knusprig backen. Dies am Besten erst gegen Ende, weil der Bacon schnell abkühlt.",
+    "description": "Bacon mit Ei als besonderes Extra zum Frühstück.",
     "id": "frueh4",
     "ingredients": [
       {
@@ -161,9 +161,9 @@
         "unit": "ml"
       }
     ],
-    "instructions": null,
+    "instructions": "1. Eier je nach Wunsch als gekochtes Frühstücksei, Rührei (ggf. mit Milch und etwas Zwiebeln oder Lauch) oder als Spiegelei zubereiten. Am besten für eine Variante entscheiden, um das Kochteam nicht zu überfordern.\n2. Bacon schön knusprig backen. Dies am Besten erst gegen Ende, weil der Bacon schnell abkühlt.",
     "kind": "breakfast-addon",
-    "title": "Frühstück EXTRA: Rühr- oder Spiegelei mit Bacon"
+    "title": "Rühr- oder Spiegelei mit Bacon"
   },
   {
     "countOnly": false,
@@ -209,7 +209,7 @@
     ],
     "instructions": null,
     "kind": "breakfast-addon",
-    "title": "Frühstück EXTRA: Obstsalat"
+    "title": "Obstsalat"
   },
   {
     "countOnly": false,
@@ -279,7 +279,7 @@
     ],
     "instructions": "1. Die Eier mit dem Zucker cremig aufschlagen, dann mit der Milch verrühren.\n2. Nun Salz, Mehl und Backpulver dazugeben und alles zu einem glatten Teig rühren. \n3. Danach ist es von Vorteil, den Teig etwas ruhen zu lassen, da das Mehl noch ausquillt. \n4. Dann 1 - 2 große Schöpfkellen Teig in eine auf mittlere Hitze erhitzte, beschichtete Pfanne geben.\n5. Nach ca. 2 Minuten bilden sich kleine Bläschen, dann den Pfannkuchen einmal wenden und von der anderen Seite schön goldbraun ausbacken.",
     "kind": "breakfast-main",
-    "title": "Frühstück Spezial: Pfannkuchen"
+    "title": "Pfannkuchen"
   },
   {
     "countOnly": false,
@@ -343,7 +343,7 @@
     ],
     "instructions": "1. Frühlingszwiebeln in dünne Scheiben schneiden.                                                \n2. Thunfisch abtropfen lassen und in eine etwas größere Schüssel geben.                                                \n3. Frühlingszwiebeln und Frischkäse zu dem Thunfisch geben und gut vermengen.                                                \n4. Mit der Sojasauce nach Geschmack würzen.                                                \n5. Oliven und Peperoni abgießen und in Schalen zum Servieren geben. Tomaten waschen und Dritteln.                                                \n6. Käse in kleine Scheiben oder Würfel schneiden und ebenfalls in einer Schüssel servieren.",
     "kind": "snack",
-    "title": "Snack 1: Jause-Teller mit Thunfischcreme"
+    "title": "Jause-Teller mit Thunfischcreme"
   },
   {
     "countOnly": false,
@@ -413,7 +413,7 @@
     ],
     "instructions": "1. Brot, Mozzarella und Tomaten in Streifen schneiden.                                                \n2. Je nach Wunsch Tomaten und Mozzarella separat auf einem Teller mit etwas Öl, Salz Pfeffer und Basilikum garnieren oder direkt auf die Brote als Häppchen auftischen.                                                \n3. Gurken in sehr kleine Würfel hacken.                                                \n4. Knoblauch schälen und ebenfalls klein hacken (oder zerdrücken, falls eine Knoblauchpresse vorhanden ist).                                                \n5. Optional: Zwiebel klein hacken. Gurke, Knoblauch (und Zwiebel) mit dem Joghurt vermischen und nach Geschmack mit Salz und Pfeffer würzen.",
     "kind": "snack",
-    "title": "Snack 2: Tomate-Mozzarella mit Oliven & Tzatziki"
+    "title": "Tomate-Mozzarella mit Oliven & Tzatziki"
   },
   {
     "countOnly": false,
@@ -441,7 +441,7 @@
     ],
     "instructions": "1. Wassermelone würfeln.        \n2. Feta würfeln.        \n3. Optional: Gurke würfeln.        \n4. Alles in einer großen Schale vermengen.",
     "kind": "snack",
-    "title": "Snack 3: Wassermelone mit Feta"
+    "title": "Wassermelone mit Feta"
   },
   {
     "countOnly": false,
@@ -505,7 +505,7 @@
     ],
     "instructions": "1. Zwiebeln, Knoblauch klein hacken.\n2. Tomatenfruchtfleisch entfernen (und ggfs. für das Chili später aufbewahren). Rest der Tomate in kleine Würfel schneiden.\n3. Alles in einer Schüssel zusammenrühren.\n4. 2-3 EL Öl hinzugeben und mit Salz, Pfeffer und Basilikum würzen.\nWer möchte kann auch hier Feta hinzufügen. Wem die Zwiebeln roh zu scharf sind, der kann sie auch vorher anbraten. Lasst sie aber ein wenig abkühlen bevor ihr sie zu den Tomaten gebt.\nDazu das Brot reichen.",
     "kind": "snack",
-    "title": "Snack 4: Bruschetta"
+    "title": "Bruschetta"
   },
   {
     "countOnly": false,
@@ -617,7 +617,7 @@
     ],
     "instructions": "1. 1L Wasser mit 4EL Tomatenmark kurz aufkochen lassen bis sich das Tomatenmark gelöst hat.\n2. Couscous und (Goji-) Beeren hinzufügen und 10 Minuten ohne weitere Hitze und ohne Deckel quellen lassen.\n3. Getrocknete Tomaten und Oliven in Scheiben schneiden und zu dem Couscous geben.\n4. Pinienkerne in einer beschichteten Pfanne kurz goldbraun rösten. Etwas abkühlen lassen und ebenfalls zu dem Gemisch geben.\n5. Paprika und (Frühlings-) Zwiebeln waschen, (schälen) und klein schneiden.\n6. Öl in einer Pfanne erhitzen - Gemüse darin anbraten und mit Salz, Pfeffer und Basilikum/Thymian und einem EL Honig würzen.\n7. Etwas abkühlen lassen und zum Couscousgemisch hinzugeben. Couscous mit Öl & weißem Balsamicoessig, Salz und Pfeffer nach Geschmack würzen.\n8. Feta und Gurke in kleine Würfel schneiden und ebenfalls hinzufügen und gut vermengen.\n\nAvocado passt hier auch super dazu. Nach Geschmack: Etwas Brot und Joghurt dazu servieren.",
     "kind": "snack",
-    "title": "Snack 5: Couscous-Salat"
+    "title": "Couscous-Salat"
   },
   {
     "countOnly": false,
@@ -711,7 +711,7 @@
     ],
     "instructions": "1. Nudeln al dente kochen.\n2. Tomaten, Mozzarella, Rucola und Optionales (z.B. Parmaschinken) in einer großen Schüssel vermengen.\n3. Öl und Essig hinzufügen und mit Salz & Pfeffer würzen.\n4. Dip aus Honig, Senf und Pesto anrühren und über den Salat geben.\n5. Mit Parmesan abrunden",
     "kind": "snack",
-    "title": "Snack 6: Nudelsalat"
+    "title": "Nudelsalat"
   },
   {
     "countOnly": false,
@@ -793,7 +793,7 @@
     ],
     "instructions": "1. Mangos schälen und Fruchtfleisch in kleine Stücke schneiden.\n2. Avocado schälen und in Stücke schneiden.\n3. Zwiebel schälen und würfeln.\n4. Mozzarella abgießen und ebenfalls würfeln.\n5. Alles zusammen in eine Schüssel geben und vermengen.\n6. Aus dem Öl, Balsamicoessig, Salz, Pfeffer und 1 TL Honig eine Sauce zubereiten und über den Salat geben. Für 10 Minuten ziehen lassen.\n7. Wer Rucola hat, diesen waschen und unter mischen.\n8. Brot dazu servieren.",
     "kind": "snack",
-    "title": "Snack 7: Avocado-Mango-Mozzarrella-Salat"
+    "title": "Avocado-Mango-Mozzarrella-Salat"
   },
   {
     "countOnly": false,
@@ -833,7 +833,7 @@
     ],
     "instructions": "1. Milch in einem Topf erhitzen. Achtung- nicht überkochen lassen\n2. Reis in den Topf streuen, eine Prise Salz und nach Belieben etwas Zucker zugeben\n3. Fünf Minuten unter Rühren weiter leicht köcheln lassen\n4. Auf minimaler Flamme mit Deckel ca. 30 Minuten weiter köcheln lassen. Alle 3 Minuten kurz umrühren.\n5. Mit Zimt, Zucker und Kompott servieren. Bei Wind den Zucker zuvor mit dem Zimt mischen.",
     "kind": "snack",
-    "title": "Snack 8: Milchreis mit Zucker und Zimt"
+    "title": "Milchreis mit Zucker und Zimt"
   },
   {
     "countOnly": false,
@@ -861,7 +861,7 @@
     ],
     "instructions": "Die Melone halbieren und mit einem Löffel entkernen. Die erhaltenen Hälften in vier gleichgroße Teile schneiden und schälen. Die Melonenachtel halbieren. Die Melonenstücke in den Schinken einwickeln. Auf einem Teller servieren und mit Minze nach Wunsch dekorieren.",
     "kind": "snack",
-    "title": "Snack 9: Melone mit Parmaschinken"
+    "title": "Melone mit Parmaschinken"
   },
   {
     "countOnly": false,
@@ -943,7 +943,7 @@
     ],
     "instructions": "Das Ciabatta/Baguette/Panini in der Mitte auseinanderschneiden und auf den Bodenteilen je nach Geschmack Pesto und Creme Fraiche verstreichen. Danach den Schinken oder Salami. Als nächstes die Tomaten in Scheiben schneiden und auf das Pesto legen. Danach Schinken, dann Paprikastreifen, den Mozzarella und ganz oben den Rucola verteilen. Den Deckel auflegen und in den Plattengriller legen oder kurz in den vorgeheizten Backofen geben. Die Panini sind fertig, wenn der Käse geschmolzen ist und das Brot etwas Farbe hat.",
     "kind": "snack",
-    "title": "Snack 10: Panini - Belegtes Baguette"
+    "title": "Panini - Belegtes Baguette"
   },
   {
     "countOnly": false,
@@ -995,7 +995,7 @@
     ],
     "instructions": null,
     "kind": "dinner",
-    "title": "Abendessen 1: Spaghetti mit Tomatensauce"
+    "title": "Spaghetti mit Tomatensauce"
   },
   {
     "countOnly": false,
@@ -1029,7 +1029,7 @@
     ],
     "instructions": null,
     "kind": "dinner",
-    "title": "Abendessen 2: Spaghetti Pesto"
+    "title": "Spaghetti Pesto"
   },
   {
     "countOnly": false,
@@ -1123,7 +1123,7 @@
     ],
     "instructions": "1. Alles an Gemüse waschen und klein schneiden. Zucchini und Halloumi in längliche Streifen schneiden. (ggfs. Feta nach Wunsch). Zucchini etwas salzen & pfeffern.\n2. Dosen Mais & Bohnen abtropfen lassen und alles, was nicht gebraten werden muss, in verschiedene Schalen zum Servieren geben.\n3. Ofen auf ca. 60°Grad einstellen und die Wraps darin erwärmen (passt auf, dass sie nicht knusprig werden).\n4. Etwas Öl in eine Pfanne geben und die Zucchinistreifen sowie den Halloumi anbraten.\n(Je nach Wunsch auch die Fleischvarianten.) Wem die Zwiebeln roh zu scharf sind, kann diese auch anbraten.\n5. Löffel in die Salsa und die Creme Fraiche/Schmand/Joghurt und schon kann gegessen werden.\nUm Platz zu sparen, könnt ihr den Tisch unten im Boot als Buffettisch nutzen, so kann jeder selbst entscheiden, was in den Wrap soll und was nicht.",
     "kind": "dinner",
-    "title": "Abendessen 3: Veggie - Wraps"
+    "title": "Veggie - Wraps"
   },
   {
     "countOnly": false,
@@ -1223,7 +1223,7 @@
     ],
     "instructions": "1. Das Gemüse waschen und klein schneiden.\n2. Öl in eine Pfanne geben und erhitzen.\n3. Kichererbsen abgießen und mit dem Gemüse in die Pfanne geben. Alles mit etwas Salz, Pfeffer und Paprikapulver würzen.\n4. Sojasprossen abgießen und zum Gemüse geben. Alles etwa weitere 10 Minuten anbraten.\n5. Mit Wasser ablöschen, Gemüsebrühwürfel hinzugeben und kurz aufkochen lassen.\n6. Kokosmilch hinzugeben und Currypulver (nach belieben) dazugeben.\n7. Curry auf niedriger Hitze weiter köcheln lassen und das Wasser für den Reis aufsetzen.\n8. Sobald es kocht etwas Salz ins Wasser und Reis hinzugeben.\nEtwa 10-15 Minuten kochen, bis der Reis das Wasser aufgenommen hat.\nFür die, die es etwas salziger mögen: Sojasauce auf dem Tisch bereitstellen.",
     "kind": "dinner",
-    "title": "Abendessen 4: Kichererbsen-Curry"
+    "title": "Kichererbsen-Curry"
   },
   {
     "countOnly": false,
@@ -1299,7 +1299,7 @@
     ],
     "instructions": null,
     "kind": "dinner",
-    "title": "Abendessen 5: Ofengemüse mit Halloumi"
+    "title": "Ofengemüse mit Halloumi"
   },
   {
     "countOnly": false,
@@ -1399,7 +1399,7 @@
     ],
     "instructions": "1. Zwiebeln und Knoblauch schälen und klein schneiden.\n2. Öl in einem großen Topf erhitzen und Zwiebeln mit dem Knoblauch hinzugeben und anbraten bis sie glasig werden. Wer eine frische Chili hat, schneidet diese in dünne Scheiben und fügt sie hier auch hinzu.\n3. Linsen in einem Sieb abwaschen und zu den Zwiebeln in den Topf geben. Kurz schwenken, bis alle Linsen von dem Öl benetzt sind.\n4. Nun die Gemüsebrühe in zwei Portionen hinzufügen (2x250ml) und aufkochen und köcheln lassen.\n5. Nach etwa 20 Minuten die Dosentomaten, Kidneybohne sowie den Mais hinzufügen.\n6. Alles gut mit Salz, Pfeffer, Paprika/Chili würzen und nochmal 10 Minuten kochen lassen.\n7. Mit Creme Fraiche/Schmand/Joghurt servieren.\nDas Rezept eignet sich perfekt zur \"Resteverwertung\".\nEntweder vor dem Neueinkauf an Obst & Gemüse während des Törns oder zum Schluss.",
     "kind": "dinner",
-    "title": "Abendessen 6: Chili sin/con Carne"
+    "title": "Chili sin/con Carne"
   },
   {
     "countOnly": false,
@@ -1535,7 +1535,7 @@
     ],
     "instructions": "1. Alles an Gemüse waschen und klein schneiden.\n2. Etwas Öl in eine Pfanne/Topf geben, erhitzen.\n3. Kichererbsen abgießen und in die Pfanne/den Topf geben.\n4. Zucchini, Paprika, Karotten, Brokkoli und Aubergine hinzugeben.\n5. Bereits mit Salz, Pfeffer und Paprika würzen. Etwa 5 Minuten anbraten.\n6. Zwiebeln (und Knoblauch) dazugeben und weitere 7-10 Minuten anbraten.\n7. Mit Weißwein ablöschen, kurz aufkochen lassen. Danach die Sahne, Wasser und Gemüsebrühwürfel dazugeben. Wieder kurz aufkochen lassen.\n8. Dosentomaten hinzufügen und gut mit allen Gewürzen würzen.\n9. Köcheln lassen und währenddessen die Pasta kochen.\n10. Auftischen und gewaschenen Rucola frisch servieren.",
     "kind": "dinner",
-    "title": "Abendessen 7: Pasta nach Ratatouille-Art"
+    "title": "Pasta nach Ratatouille-Art"
   },
   {
     "countOnly": false,
@@ -1599,7 +1599,7 @@
     ],
     "instructions": "1. Quinoa waschen und abtropfen lassen.\n2. Öl in einem Topf  erhitzen und Quinoa kurz darin schwenken und zwei Minuten anrösten.\n3. Mit 1,5 Wasser ablöschen und ca. 20 Minuten lang köcheln lassen.\n4. Zucchini, Möhren, Paprika, Zwiebeln und Knoblauch ggfs. schälen und klein würfeln.\n5. Quinoa abgießen.\n6. Öl in einer Pfanne erhitzen und das Gemüse bis zu 10 Minuten anbraten.\n7. Quinoa dazu geben und weiter anbraten.\n8. Alles mit etwas Sojasauce würzen.\n\nOptional: Halloumi oder Spiegelei dazu servieren:\n-> Halloumi in einer Pfanne gold-braun braten.\n-> Eier nacheinander in der Pfanne braten.",
     "kind": "dinner",
-    "title": "Abendessen 8: Quinoa-Gemüse-Pfanne"
+    "title": "Quinoa-Gemüse-Pfanne"
   },
   {
     "countOnly": false,
@@ -1693,7 +1693,7 @@
     ],
     "instructions": "1. Zwiebeln, Knoblauch und Ingwer klein hacken.\n2. Öl in einer Pfanne erhitzen und alles darin anbraten bis die Zwiebeln glasig sind.\n3. Paprikapulver und Curry hinzufügen und gut verrühren.\n4. Linsen in der Zwischenzeit waschen, damit keine Schalenreste etc. haften bleiben und zu dem Zwiebelgemisch hinzufügen.\n5. Die Gemüsebrühe beigeben und zugedeckt ca 10 Minuten köcheln lassen bis die Linsen den Großteil der Flüssigkeit aufgenommen haben.\n6. Kokosmilch und gehackt Tomaten hinzugeben und weitere 10 Minuten köcheln lassen. (Falls die Sauce zu dickflüssig sein sollte einfach etwas mehr Brühe hinzufügen.)\n7. Mit Salz, Pfeffer und Limettensaft abschmecken. (Nach Wunsch kann hier auch noch ein wenig Honig hinzugefügt werden)\n8. Parallel den Reis kochen.",
     "kind": "dinner",
-    "title": "Abendessen 9: Indisches Dal mit Reis"
+    "title": "Indisches Dal mit Reis"
   },
   {
     "countOnly": false,
@@ -1751,7 +1751,7 @@
     ],
     "instructions": null,
     "kind": "dinner",
-    "title": "Abendessen 10: Spaghetti mit Thunfisch-Sahne-Sauce"
+    "title": "Spaghetti mit Thunfisch-Sahne-Sauce"
   },
   {
     "countOnly": false,
@@ -1821,7 +1821,7 @@
     ],
     "instructions": "Damit die Zwiebeln im Ofen durchgaren, müsst ihr sie sehr fein hacken. Ihr wollt auf Nummer sicher gehen? Dann schwitzt die Zwiebelwürfel einfach kurz in Öl an.\nWenn ihr es leichter mögt, könnt ihr einen Teil der Sahne auch durch Milch ersetzen",
     "kind": "dinner",
-    "title": "Abendessen 11: Nudelauflauf mit Schinken-Sahne-Sauce"
+    "title": "Nudelauflauf mit Schinken-Sahne-Sauce"
   },
   {
     "countOnly": false,
@@ -1879,7 +1879,7 @@
     ],
     "instructions": "1. Tortillas großzügig mit Tomatenmark bestreichen. Mit Oregano bestreuen.\n2. Paprika und Zwiebel fein würfeln. In einer Schüssel mit dem Käse und eventuell weiteren Toppings vermischen.\n3. Eine große Pfanne ohne Fett bei mittlerer Hitze erhitzen. Tortilla hineinlegen und die eine Hälfte mit einem Fünftel der Füllung belegen. Die zweite Hälfte darüber klappen und circa 1 1/2 Minuten garen.\n4. Tortilla wenden und weitere 1 bis 2 Minuten garen, bis der Käse zerlaufen ist.\n5. Für die übrigen Pizzadillas wiederholen.",
     "kind": "dinner",
-    "title": "Abendessen 12: Pizzadillas – die gesunde Tortilla-Pizza"
+    "title": "Pizzadillas – die gesunde Tortilla-Pizza"
   },
   {
     "countOnly": true,
@@ -2174,6 +2174,6 @@
     ],
     "instructions": "1. Gurke waschen und ungeschält in dünne Scheiben oder Stücke schneiden. Paprika waschen, entkernen und in dünne Streifen schneiden. Tomaten waschen, putzen und achteln. Zwiebeln schälen und in feine Ringe schneiden. Schafskäse würfeln und mit Oregano bestreuen.\n2. Oliven abgießen und mit Gurke, Paprika, Tomaten, Zwiebeln und Schafskäse in eine Schüssel geben.\n3. Olivenöl, Zitronensaft, Salz und Pfeffer zu einem Dressing verrühren und über den Salat gießen. Umrühren.",
     "kind": "snack",
-    "title": "Snack 11: Griechischer Bauernsalat"
+    "title": "Griechischer Bauernsalat"
   }
 ]
