@@ -56,24 +56,24 @@ afterEach(() => cleanup());
 describe('steppers', () => {
   it('writes single leaves for breakfast main/basic/add-on, snack and dinner', () => {
     const plan = renderPlanning({ breakfast: { frueh2: 4, frueh4: 3 }, snacks: { snack2: 1 }, dinners: { abend1: 1 }, drinkRounds: {}, beverages: {}, nonFood: {} });
-    const main = screen.getByLabelText('Frühstück 1: Brötchen mit Marmelade und Aufschnitt Anzahl');
+    const main = screen.getByLabelText('Brötchen mit Marmelade und Aufschnitt Anzahl');
     expect(main).toHaveValue(4);
     fireEvent.change(main, { target: { value: '12' } });
     expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh2', 12);
-    expect(screen.getByLabelText('Frühstück EXTRA: Rühr- oder Spiegelei mit Bacon Anzahl')).toHaveValue(3);
-    fireEvent.click(screen.getByRole('button', { name: 'Frühstück EXTRA: Rühr- oder Spiegelei mit Bacon erhöhen' }));
+    expect(screen.getByLabelText('Rühr- oder Spiegelei mit Bacon Anzahl')).toHaveValue(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Rühr- oder Spiegelei mit Bacon erhöhen' }));
     expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh4', 4);
-    fireEvent.change(screen.getByLabelText(/Frühstück Basic.*Anzahl/), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(/Kaffee \(ggf\..*Anzahl/), { target: { value: '2' } });
     expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh1', 2);
-    fireEvent.change(screen.getByLabelText(/Snack 2:.*Anzahl/), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText(/Tomate-Mozzarella.*Anzahl/), { target: { value: '0' } });
     expect(plan.setSelection).toHaveBeenCalledWith('snacks', 'snack2', 0);
-    fireEvent.click(screen.getByRole('button', { name: /Abendessen 1:.*verringern/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Spaghetti mit Tomatensauce.*verringern/ }));
     expect(plan.setSelection).toHaveBeenCalledWith('dinners', 'abend1', 0);
   });
 
   it('clamps to 0..99 and sanitizes empty input to 0', () => {
     const plan = renderPlanning();
-    const input = screen.getByLabelText('Frühstück 2: Müsli mit Früchten Anzahl');
+    const input = screen.getByLabelText('Müsli mit Früchten Anzahl');
     fireEvent.change(input, { target: { value: '150' } });
     expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh3', 99);
     fireEvent.change(input, { target: { value: '' } });
@@ -91,9 +91,9 @@ describe('steppers', () => {
 });
 
 describe('recipe detail', () => {
-  it('shows group-scaled ingredients and emoji nutrition per person (Basic)', () => {
+  it('shows group-scaled ingredients and emoji nutrition per person (Kaffee)', () => {
     renderPlanning();
-    const row = recipeRow('Frühstück Basic');
+    const row = recipeRow('Kaffee');
     expect(within(row).getByText('Kaffee: 81 g')).toBeInTheDocument();
     expect(within(row).getByText('H-Milch: 135 ml')).toBeInTheDocument();
     expect(within(row).getByText('Zutaten für 9 Personen')).toBeInTheDocument();
@@ -101,11 +101,11 @@ describe('recipe detail', () => {
     expect(within(row).queryByText(/Energie pro Person/)).not.toBeInTheDocument();
   });
 
-  it('shows emoji nutrition without boilerplate when nutrition is missing (Abendessen 11)', () => {
+  it('shows emoji nutrition without boilerplate when nutrition is missing (Nudelauflauf)', () => {
     renderPlanning();
-    const row = recipeRow('Abendessen 11');
+    const row = recipeRow('Nudelauflauf mit Schinken-Sahne-Sauce');
     expect(within(row).getByText('Muskat: 11 g')).toBeInTheDocument();
-    expect(within(row).getByText('🔥 3.883 kJ 🥚 40 g 🌾 93 g')).toBeInTheDocument();
+    expect(within(row).getByText('🔥 3.904 kJ 🥚 42 g 🌾 93 g')).toBeInTheDocument();
     expect(within(row).queryByText(/ungefähre Angabe/)).not.toBeInTheDocument();
     expect(within(row).queryByText(/Energie pro Person/)).not.toBeInTheDocument();
   });
@@ -121,9 +121,9 @@ describe('recipe detail', () => {
 
   it('orders detail as hint, nutrition, ingredients, then preparation', () => {
     renderPlanning();
-    const row = recipeRow('Abendessen 11');
+    const row = recipeRow('Nudelauflauf mit Schinken-Sahne-Sauce');
     const hint = within(row).getByText(/1\. Ofen auf 210 Grad/);
-    const nutrition = within(row).getByText(/🔥 3\.883 kJ/);
+    const nutrition = within(row).getByText(/🔥 3\.904 kJ/);
     const ingredients = within(row).getByText(/Zutaten für/);
     const preparation = within(row).getByRole('heading', { name: 'Zubereitung' });
     const follows = Node.DOCUMENT_POSITION_FOLLOWING;

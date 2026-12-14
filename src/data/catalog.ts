@@ -71,7 +71,7 @@ export interface RecipeIngredient {
 export interface Recipe {
   id: string;
   kind: RecipeKind;
-  /** Full card title as in Excel, e.g. "Frühstück 1: Brötchen …". */
+  /** Dish name as shown in the UI, e.g. "Brötchen …" (no meal prefix; the grouping headings provide the category). */
   title: string;
   description: string | null;
   instructions: string | null;

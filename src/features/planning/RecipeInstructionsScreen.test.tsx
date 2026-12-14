@@ -55,7 +55,7 @@ describe('RecipeInstructionsScreen (#9)', () => {
       screen.getByRole('heading', { name: 'Rezept-Anleitungen' }),
     ).toBeInTheDocument();
     // Selected: basic breakfast, restaurant pseudo-item, gin tonic.
-    expect(screen.getByText(/Frühstück Basic/)).toBeInTheDocument();
+    expect(screen.getByText(/Kaffee \(ggf\./)).toBeInTheDocument();
     expect(screen.getByText(/2× geplant/)).toBeInTheDocument();
     expect(screen.getAllByText(/Restaurantbesuch/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Gin Tonic|Gin Ton/)).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe('RecipeInstructionsScreen (#9)', () => {
     expect(screen.getByText(/Zutaten für 4 Personen/)).toBeInTheDocument();
     expect(screen.getByText(/Zutaten für 4 Trinker/)).toBeInTheDocument();
     // Not selected: other catalog recipes must not appear.
-    expect(screen.queryByText(/Frühstück 2/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Müsli mit Früchten/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Cuba Libre/)).not.toBeInTheDocument();
   });
 
@@ -77,7 +77,7 @@ describe('RecipeInstructionsScreen (#9)', () => {
       />,
     );
     const hint = screen.getByText(/1\. Ofen auf 210 Grad/);
-    const nutrition = screen.getByText('🔥 3.883 kJ 🥚 40 g 🌾 93 g');
+    const nutrition = screen.getByText('🔥 3.904 kJ 🥚 42 g 🌾 93 g');
     const ingredients = screen.getByText(/Zutaten für 4 Personen/);
     const preparation = screen.getByRole('heading', { name: 'Zubereitung' });
     const follows = Node.DOCUMENT_POSITION_FOLLOWING;
