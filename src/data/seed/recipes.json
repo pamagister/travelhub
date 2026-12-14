@@ -33,7 +33,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 10,
+        "amountPerPerson": 20,
         "foodId": "butter",
         "foodName": "Butter",
         "unit": "g"
@@ -97,19 +97,19 @@
     "id": "frueh3",
     "ingredients": [
       {
-        "amountPerPerson": 40,
+        "amountPerPerson": 50,
         "foodId": "muesli-div-sorten",
         "foodName": "Müsli, div. Sorten",
         "unit": "g"
       },
       {
-        "amountPerPerson": 30,
+        "amountPerPerson": 25,
         "foodId": "haferflocken",
         "foodName": "Haferflocken",
         "unit": "g"
       },
       {
-        "amountPerPerson": 30,
+        "amountPerPerson": 25,
         "foodId": "cornflakes",
         "foodName": "Cornflakes",
         "unit": "g"
@@ -127,10 +127,22 @@
         "unit": "ml"
       },
       {
-        "amountPerPerson": 100,
-        "foodId": "fruchtsaft",
-        "foodName": "Fruchtsaft",
-        "unit": "ml"
+        "amountPerPerson": 25,
+        "foodId": "aepfel",
+        "foodName": "Äpfel",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 25,
+        "foodId": "weintrauben",
+        "foodName": "Weintrauben",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 25,
+        "foodId": "bananen",
+        "foodName": "Bananen",
+        "unit": "g"
       }
     ],
     "instructions": null,
@@ -247,7 +259,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 7.5,
+        "amountPerPerson": 10,
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
@@ -567,13 +579,13 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 40,
+        "amountPerPerson": 50,
         "foodId": "feta",
         "foodName": "Feta",
         "unit": "g"
       },
       {
-        "amountPerPerson": 10,
+        "amountPerPerson": 5,
         "foodId": "balsamico-essig",
         "foodName": "Balsamico-Essig",
         "unit": "g"
@@ -963,15 +975,15 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 0.25,
+        "amountPerPerson": 0.33,
         "foodId": "tomaten-konserve",
         "foodName": "Tomaten Konserve",
         "unit": "Dosen"
       },
       {
-        "amountPerPerson": 20,
-        "foodId": "kaese-am-stueck",
-        "foodName": "Käse am Stück",
+        "amountPerPerson": 50,
+        "foodId": "kaese-gerieben",
+        "foodName": "Käse gerieben",
         "unit": "g"
       },
       {
@@ -1015,13 +1027,13 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 37.5,
+        "amountPerPerson": 50,
         "foodId": "pesto",
         "foodName": "Pesto",
         "unit": "g"
       },
       {
-        "amountPerPerson": 10,
+        "amountPerPerson": 25,
         "foodId": "parmesan",
         "foodName": "Parmesan",
         "unit": "g"
@@ -1039,11 +1051,11 @@
   },
   {
     "countOnly": false,
-    "description": "Einkaufen, alles zum Boot bringen, Bootseinweisung.... An Tag 01 ist immer viel zu tun.\nDa will man abends nicht mehr lange in der Küche stehen und kochen.\nDie Wraps eignen sich daher super für ein schnell zubereitetes, gemeinsames Abendessen.",
+    "description": "An Tag 1 ist immer viel zu tun.\nDa will man abends nicht mehr lange in der Küche stehen und kochen.\nDie Wraps eignen sich daher super für ein schnell zubereitetes, gemeinsames Abendessen.",
     "id": "abend3",
     "ingredients": [
       {
-        "amountPerPerson": 2.5,
+        "amountPerPerson": 2,
         "foodId": "tortilla-wraps",
         "foodName": "Tortilla Wraps",
         "unit": "Stück"
@@ -1055,7 +1067,7 @@
         "unit": "Stück"
       },
       {
-        "amountPerPerson": 62.5,
+        "amountPerPerson": 75,
         "foodId": "tomaten",
         "foodName": "Tomaten",
         "unit": "g"
@@ -1073,7 +1085,7 @@
         "unit": "Dosen"
       },
       {
-        "amountPerPerson": 75,
+        "amountPerPerson": 50,
         "foodId": "kaese-gerieben",
         "foodName": "Käse gerieben",
         "unit": "g"
@@ -1085,13 +1097,13 @@
         "unit": "Stück"
       },
       {
-        "amountPerPerson": 100,
+        "amountPerPerson": 75,
         "foodId": "feta",
         "foodName": "Feta",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0.625,
+        "amountPerPerson": 0.5,
         "foodId": "avocado",
         "foodName": "Avocado",
         "unit": "Stück"
@@ -1109,7 +1121,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 75,
+        "amountPerPerson": 20,
         "foodId": "salsa-sauce",
         "foodName": "Salsa-Sauce",
         "unit": "ml"
@@ -1121,7 +1133,7 @@
         "unit": "Dosen"
       },
       {
-        "amountPerPerson": 100,
+        "amountPerPerson": 75,
         "foodId": "tzatziki",
         "foodName": "Tzatziki",
         "unit": "g"
@@ -1143,13 +1155,13 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 0.5,
+        "amountPerPerson": 0.375,
         "foodId": "kokosmilch",
         "foodName": "Kokosmilch",
         "unit": "Dosen"
       },
       {
-        "amountPerPerson": 0.25,
+        "amountPerPerson": 0.375,
         "foodId": "kichererbsen-konserve",
         "foodName": "Kichererbsen Konserve",
         "unit": "Dosen"
@@ -1179,13 +1191,19 @@
         "unit": "Stück"
       },
       {
+        "amountPerPerson": 0.25,
+        "foodId": "tomaten-konserve",
+        "foodName": "Tomaten Konserve",
+        "unit": "Dosen"
+      },
+      {
         "amountPerPerson": 50,
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 3,
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
@@ -1215,7 +1233,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 5,
         "foodId": "sojasauce",
         "foodName": "Sojasauce",
         "unit": "ml"
@@ -1255,7 +1273,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 50,
+        "amountPerPerson": 100,
         "foodId": "zucchini",
         "foodName": "Zucchini",
         "unit": "g"
@@ -1297,7 +1315,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 50,
         "foodId": "tzatziki",
         "foodName": "Tzatziki",
         "unit": "g"
@@ -1413,7 +1431,7 @@
     "id": "abend7",
     "ingredients": [
       {
-        "amountPerPerson": 250,
+        "amountPerPerson": 150,
         "foodId": "pasta",
         "foodName": "Pasta",
         "unit": "g"
@@ -1497,7 +1515,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 5,
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
@@ -1579,37 +1597,31 @@
         "unit": "Stück"
       },
       {
-        "amountPerPerson": 1.25,
+        "amountPerPerson": 2,
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 125,
         "foodId": "halloumi",
         "foodName": "Halloumi",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 5,
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
       },
       {
-        "amountPerPerson": 0,
+        "amountPerPerson": 2,
         "foodId": "sojasauce",
         "foodName": "Sojasauce",
         "unit": "ml"
-      },
-      {
-        "amountPerPerson": 80,
-        "foodId": "tofu",
-        "foodName": "Tofu",
-        "unit": "g"
       }
     ],
-    "instructions": "1. Quinoa waschen und abtropfen lassen.\n2. Öl in einem Topf  erhitzen und Quinoa kurz darin schwenken und zwei Minuten anrösten.\n3. Mit 1,5 Wasser ablöschen und ca. 20 Minuten lang köcheln lassen.\n4. Zucchini, Möhren, Paprika, Zwiebeln und Knoblauch ggfs. schälen und klein würfeln.\n5. Quinoa abgießen.\n6. Öl in einer Pfanne erhitzen und das Gemüse bis zu 10 Minuten anbraten.\n7. Tofu würfeln und mit anbraten, Quinoa dazu geben und weiter anbraten.\n8. Alles mit etwas Sojasauce würzen.\n\nOptional: Halloumi oder Spiegelei dazu servieren:\n-> Halloumi in einer Pfanne gold-braun braten.\n-> Eier nacheinander in der Pfanne braten.",
+    "instructions": "1. Quinoa waschen und abtropfen lassen.\n2. Öl in einem Topf  erhitzen und Quinoa kurz darin schwenken und zwei Minuten anrösten.\n3. Mit 1,5 Wasser ablöschen und ca. 20 Minuten lang köcheln lassen.\n4. Zucchini, Möhren, Paprika, Zwiebeln und Knoblauch ggfs. schälen und klein würfeln.\n5. Quinoa abgießen.\n6. Öl in einer Pfanne erhitzen und das Gemüse bis zu 10 Minuten anbraten.\n7. Quinoa dazu geben und weiter anbraten.\n8. Alles mit etwas Sojasauce würzen.\n\nHalloumi (gebraten) oder optional Spiegelei dazu servieren.",
     "kind": "dinner",
     "title": "Quinoa-Gemüse-Pfanne"
   },
@@ -2196,7 +2208,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 31.25,
+        "amountPerPerson": 20,
         "foodId": "olivenoel",
         "foodName": "Olivenöl",
         "unit": "ml"
