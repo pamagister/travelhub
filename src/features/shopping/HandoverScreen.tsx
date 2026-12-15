@@ -93,7 +93,7 @@ export default function HandoverScreen({ repositories, catalog, params, groupNam
       const next = { ...current };
       for (const line of result.lines) {
         if (next[line.itemId] === undefined) {
-          next[line.itemId] = Math.max(0, line.totalBasis - line.vorcrewQty);
+          next[line.itemId] = 0;
         }
       }
       return next;
@@ -105,14 +105,14 @@ export default function HandoverScreen({ repositories, catalog, params, groupNam
     for (const line of result.lines) {
       byId.set(line.itemId, {
         itemId: line.itemId, kind: 'catalog', name: line.name, category: line.category,
-        quantity: quantities[line.itemId] ?? Math.max(0, line.totalBasis - line.vorcrewQty),
+        quantity: quantities[line.itemId] ?? 0,
         unit: line.basis,
       });
     }
     for (const item of Object.values(manualItems)) {
       byId.set(`manual:${item.id}`, {
         itemId: item.id, kind: 'manual', name: item.name, category: item.category || 'Sonstiges',
-        quantity: quantities[`manual:${item.id}`] ?? item.amount, unit: item.unit,
+        quantity: quantities[`manual:${item.id}`] ?? 0, unit: item.unit,
         packSize: item.packSize, note: item.note,
       });
     }
