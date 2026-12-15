@@ -798,3 +798,18 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   .handover-row label { flex-basis: 7rem; }
   .shopping-stock { margin-left: 0; }
 }
+
+
+.handover-category + .handover-category { margin-top: 1.1rem; }
+.handover-category h3 { margin: 0.75rem 0 0.35rem; padding-bottom: 0.35rem; border-bottom: 1px solid #e5e7eb; }
+.handover-row { min-height: 2.8rem; }
+.handover-item strong { font-weight: 500; }
+.handover-unit { color: #687780; font-size: 0.85em; font-weight: 400; white-space: nowrap; }
+.handover-quantity { display: flex; align-items: center; gap: 0.3rem; flex: 0 0 auto; }
+.handover-quantity input { width: 5.2rem; text-align: center; font-variant-numeric: tabular-nums; }
+.handover-step { width: 2rem; min-width: 2rem; height: 2rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; line-height: 1; }
+.handover-step:disabled { opacity: 0.35; cursor: not-allowed; }
+@media (max-width: 520px) {
+  .handover-row { align-items: center; }
+  .handover-quantity input { width: 4.2rem; }
+}
