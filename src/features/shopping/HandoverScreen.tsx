@@ -136,7 +136,7 @@ export default function HandoverScreen({ repositories, catalog, params, groupNam
       const parsed: unknown = JSON.parse(await file.text());
       if (!isHandoverFile(parsed)) throw new Error('Ungültiges oder nicht unterstütztes Übergabeformat.');
       const incoming = new Map<string, number>();
-      for (const item of parsed.items) incoming.set(item.itemId, (incoming.get(item.itemId) ?? 0) + item.quantity);
+      for (const item of parsed.items.filter((entry) => entry.kind === 'catalog')) incoming.set(item.itemId, (incoming.get(item.itemId) ?? 0) + item.quantity);
       const knownIds = new Set(catalog.shoppingItems.map((item) => item.id));
       const catalogItems = parsed.items.filter((item) => item.kind === 'catalog');
       const manualEntries = parsed.items.filter((item) => item.kind === 'manual');
@@ -192,8 +192,8 @@ export default function HandoverScreen({ repositories, catalog, params, groupNam
                 </div>
                 <label>
                   <span>Übriger Bestand</span>
-                  <input type="number" min="0" step="any" value={quantities[item.itemId] ?? 0}
-                    onChange={(event) => setQuantities((current) => ({ ...current, [item.itemId]: Math.max(0, Number(event.target.value) || 0) }))} />
+                  <input type="number" min="0" step="any" value={quantities[item.kind === 'manual' ? `manual:${item.itemId}` : item.itemId] ?? item.quantity}
+                    onChange={(event) => { const key = item.kind === 'manual' ? `manual:${item.itemId}` : item.itemId; setQuantities((current) => ({ ...current, [key]: Math.max(0, Number(event.target.value) || 0) })); }} />
                 </label>
               </div>
             ))}
