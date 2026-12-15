@@ -22,7 +22,7 @@ describe('connectionStatusText', () => {
 
   it('shows the German offline text (queued, never blocking)', () => {
     expect(connectionStatusText(false)).toBe(
-      'Offline – Änderungen werden gespeichert und beim nächsten Verbinden synchronisiert',
+      'Offline – du siehst den zuletzt synchronisierten Stand. Änderungen werden beim nächsten Verbinden synchronisiert',
     );
   });
 

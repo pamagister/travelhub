@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -122,6 +123,23 @@ function stubRepos(options: {
 function subscribeConnected(callback: (connected: boolean) => void): Unsubscribe {
   callback(true);
   return () => {};
+}
+
+/** Controllable connected stub: starts at `initial`, flips via `set`. */
+function controllableConnected(initial: boolean) {
+  let callback: ((connected: boolean) => void) | null = null;
+  return {
+    subscribe: (cb: (connected: boolean) => void): Unsubscribe => {
+      callback = cb;
+      cb(initial);
+      return () => {
+        callback = null;
+      };
+    },
+    set: (connected: boolean) => {
+      act(() => callback?.(connected));
+    },
+  };
 }
 
 beforeEach(() => {
@@ -322,7 +340,7 @@ describe('GroupScreen', () => {
     fireEvent(window, new Event('offline'));
     expect(
       screen.getByText(
-        'Offline – Änderungen werden gespeichert und beim nächsten Verbinden synchronisiert',
+        'Offline – du siehst den zuletzt synchronisierten Stand. Änderungen werden beim nächsten Verbinden synchronisiert',
       ),
     ).toBeInTheDocument();
 
@@ -330,6 +348,78 @@ describe('GroupScreen', () => {
     expect(
       screen.getByText('Online – Änderungen werden synchronisiert'),
     ).toBeInTheDocument();
+  });
+
+  it('renders offline without authUid and defers the handshake until reconnect (P3-W02)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { members, repos } = stubRepos();
+    const connected = controllableConnected(false);
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={connected.subscribe}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    // Screen renders with the locally stored identity while offline…
+    expect(
+      screen.getByRole('heading', { name: 'Ostsee-Törn' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Offline – du siehst den zuletzt synchronisierten Stand. Änderungen werden beim nächsten Verbinden synchronisiert',
+      ),
+    ).toBeInTheDocument();
+    // …but no identity handshake traffic happens.
+    expect(members.findMemberId).not.toHaveBeenCalled();
+    expect(members.registerIdentity).not.toHaveBeenCalled();
+    expect(members.upsertMember).not.toHaveBeenCalled();
+
+    // On reconnect the deferred upsert runs (legacy no-authUid path).
+    connected.set(true);
+    await waitFor(() =>
+      expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID, 'Martina'),
+    );
+    expect(members.findMemberId).not.toHaveBeenCalled();
+    expect(members.registerIdentity).not.toHaveBeenCalled();
+  });
+
+  it('defers findMemberId/registerIdentity while disconnected and runs them on reconnect (P3-W02)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { members, repos } = stubRepos();
+    const connected = controllableConnected(false);
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        authUid="firebase-uid-offline"
+        repositories={repos}
+        subscribeToConnected={connected.subscribe}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Ostsee-Törn' }),
+    ).toBeInTheDocument();
+    expect(members.findMemberId).not.toHaveBeenCalled();
+    expect(members.registerIdentity).not.toHaveBeenCalled();
+    expect(members.upsertMember).not.toHaveBeenCalled();
+
+    connected.set(true);
+    await waitFor(() =>
+      expect(members.registerIdentity).toHaveBeenCalledWith(
+        'firebase-uid-offline',
+        MEMBER_ID,
+      ),
+    );
+    expect(members.findMemberId).toHaveBeenCalledWith('firebase-uid-offline');
+    await waitFor(() =>
+      expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID, 'Martina'),
+    );
   });
 
   it('switches sections via the group menu, showing one at a time (#9)', () => {

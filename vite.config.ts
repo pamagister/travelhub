@@ -9,6 +9,27 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        cleanupOutdatedCaches: true,
+        // Precache the app shell and bundle so an offline reload works
+        // after one online visit.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // Routing is hash-only (`#/g/<id>` lives in the fragment), so
+        // deep links never reach the server with a path; this fallback
+        // only serves the shell for plain navigations.
+        navigateFallback: '/travelhub/index.html',
+        runtimeCaching: [
+          {
+            // Never runtime-cache Firebase/Auth traffic (RTDB, Auth,
+            // Google APIs): those must always hit the network.
+            urlPattern: ({ url }) =>
+              url.hostname.endsWith('firebasedatabase.app') ||
+              url.hostname.endsWith('googleapis.com') ||
+              url.hostname.endsWith('firebaseapp.com'),
+            handler: 'NetworkOnly',
+          },
+        ],
+      },
       manifest: {
         name: 'TravelHub',
         short_name: 'TravelHub',

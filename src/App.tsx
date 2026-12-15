@@ -27,10 +27,18 @@ import {
   parseHash,
   type Route,
 } from './features/group/routing';
-import { subscribeConnected } from './sync/connection';
+import {
+  getBrowserOnline,
+  subscribeBrowserOnline,
+  subscribeConnected,
+} from './sync/connection';
 import { getFirebaseDatabase } from './services/firebase';
 import { ensureAnonymousUser, restoreAccount } from './services/auth';
-import { getOrCreateMemberId } from './storage/memberIdentity';
+import { getLocalGroup } from './storage/groupRegistry';
+import {
+  getOrCreateMemberId,
+  peekStoredMemberId,
+} from './storage/memberIdentity';
 
 function currentRoute(): Route {
   return parseHash(
@@ -42,7 +50,11 @@ export default function App() {
   const [route, setRoute] = useState<Route>(() => currentRoute());
   const [authUid, setAuthUid] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [browserOnline, setBrowserOnline] = useState<boolean>(() =>
+    getBrowserOnline(),
+  );
   const databaseRef = useRef<GroupDatabase | null>(null);
+  const authInFlightRef = useRef(false);
 
   useEffect(() => {
     const onHashChange = () => setRoute(currentRoute());
@@ -57,18 +69,35 @@ export default function App() {
     return databaseRef.current;
   }, []);
 
+  // Track the browser online flag: it drives both the offline hint
+  // below and the auth retry when connectivity returns.
+  useEffect(() => subscribeBrowserOnline(setBrowserOnline), []);
+
+  // Anonymous auth as a background concern (P3-W02): attempt it while
+  // online, and retry automatically when the browser comes back online
+  // and no UID is known yet. Offline, a locally known group can be
+  // opened without waiting for this (see the render gate below).
   useEffect(() => {
+    if (!browserOnline || authUid || authInFlightRef.current) {
+      return;
+    }
     let active = true;
-    void ensureAnonymousUser().then((user) => {
-      if (active) {
-        setAuthUid(user.uid);
-        setAuthError(null);
-      }
-    }).catch(() => {
-      if (active) setAuthError('Die pseudonyme Anmeldung ist fehlgeschlagen. Bitte prüfe die Firebase-Authentifizierung.');
-    });
+    authInFlightRef.current = true;
+    void ensureAnonymousUser()
+      .then((user) => {
+        if (active) {
+          setAuthUid(user.uid);
+          setAuthError(null);
+        }
+      })
+      .catch(() => {
+        if (active) setAuthError('Die pseudonyme Anmeldung ist fehlgeschlagen. Bitte prüfe die Firebase-Authentifizierung.');
+      })
+      .finally(() => {
+        authInFlightRef.current = false;
+      });
     return () => { active = false; };
-  }, []);
+  }, [authUid, browserOnline]);
 
   const navigateToGroup = useCallback((groupId: string) => {
     window.location.hash = buildGroupHash(groupId);
@@ -117,13 +146,28 @@ export default function App() {
     }
   }, [route, getDatabase]);
 
-  if (route.kind === 'group' && groupRepositories && authUid) {
+  // Offline fallback (P3-W02): a group that is in this device's local
+  // registry and an already-stored member ID are enough to open the
+  // group screen while anonymous auth is still pending/offline. The
+  // identity handshake inside GroupScreen defers until connectivity
+  // returns; online behaviour (authUid present) is unchanged.
+  const storedMemberId = peekStoredMemberId();
+  const canOpenLocalGroup =
+    route.kind === 'group' &&
+    storedMemberId !== null &&
+    getLocalGroup(route.groupId) !== undefined;
+
+  if (
+    route.kind === 'group' &&
+    groupRepositories &&
+    (authUid || canOpenLocalGroup)
+  ) {
     return (
       <GroupScreen
         key={route.groupId}
         groupId={route.groupId}
-        memberId={getOrCreateMemberId()}
-        authUid={authUid}
+        memberId={storedMemberId ?? getOrCreateMemberId()}
+        authUid={authUid ?? undefined}
         repositories={groupRepositories}
         subscribeToConnected={handleSubscribeConnected}
         onNavigateHome={navigateHome}
@@ -136,7 +180,9 @@ export default function App() {
     <>
       {route.kind === 'group' && (
         <p className="error" role="alert">
-          {authError ?? (authUid ? 'Die Verbindung zur Gruppe konnte nicht aufgebaut werden.' : 'TravelHub wird sicher angemeldet …')}
+          {!browserOnline && !authUid
+            ? 'Du bist offline und kannst diese Gruppe auf diesem Gerät noch nicht öffnen. Verbinde dich wieder mit dem Internet, um die Gruppe zu laden. Bereits geladene Gruppen stehen auf der Startseite zur Verfügung.'
+            : (authError ?? (authUid ? 'Die Verbindung zur Gruppe konnte nicht aufgebaut werden.' : 'TravelHub wird sicher angemeldet …'))}
         </p>
       )}
       <HomeScreen

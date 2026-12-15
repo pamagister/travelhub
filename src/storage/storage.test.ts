@@ -6,6 +6,7 @@ import {
   createMemoryStorage,
   getOrCreateMemberId,
   getStoredDisplayName,
+  peekStoredMemberId,
   setStoredDisplayName,
 } from './memberIdentity';
 import {
@@ -32,6 +33,21 @@ describe('member identity (jsdom localStorage)', () => {
     );
     expect(getOrCreateMemberId()).toBe(first);
     expect(localStorage.getItem(MEMBER_ID_KEY)).toBe(first);
+  });
+
+  it('peekStoredMemberId returns null when absent and never creates a key', () => {
+    expect(peekStoredMemberId()).toBeNull();
+    expect(localStorage.getItem(MEMBER_ID_KEY)).toBeNull();
+
+    const storage = createMemoryStorage();
+    expect(peekStoredMemberId(storage)).toBeNull();
+    expect(storage.getItem(MEMBER_ID_KEY)).toBeNull();
+
+    const created = getOrCreateMemberId(storage);
+    expect(peekStoredMemberId(storage)).toBe(created);
+    // Peeking is read-only: it does not rotate or rewrite the ID.
+    expect(peekStoredMemberId(storage)).toBe(created);
+    expect(storage.getItem(MEMBER_ID_KEY)).toBe(created);
   });
 
   it('round-trips the display name and clears it when empty', () => {

@@ -39,7 +39,7 @@ export const CONNECTION_STATUS_TEXT = {
   connecting: 'Verbinde…',
   online: 'Online – Änderungen werden synchronisiert',
   offline:
-    'Offline – Änderungen werden gespeichert und beim nächsten Verbinden synchronisiert',
+    'Offline – du siehst den zuletzt synchronisierten Stand. Änderungen werden beim nächsten Verbinden synchronisiert',
 } as const;
 
 /** Map an effective connection state to its German display text. */

@@ -215,6 +215,10 @@ export default function GroupScreen({
   const showNamePrompt =
     identityReady && !storedDisplayName && !promptDismissed && !ownMember && !joinedHandledRef.current;
   const isAdmin = admins[memberId] === true;
+  // RTDB signal refined by the browser flag (same combination as the
+  // connection pill): `false` = explicitly disconnected, `null` = the
+  // RTDB signal has not landed yet (first commit).
+  const effectiveConnected = combineConnectionSignals(connected, browserOnline);
 
   // Register locally, then keep info/params, members and connection in sync.
   useEffect(() => {
@@ -261,8 +265,24 @@ export default function GroupScreen({
   }, [authUid, memberId, repositories]);
 
   // Resolve the stable group member ID for this Firebase identity.
+  // While explicitly disconnected (P3-W02) the handshake
+  // (findMemberId/registerIdentity/upsertMember) is deferred — the
+  // screen renders with the locally stored member ID — and this effect
+  // re-runs when connectivity flips back to true. While the connection
+  // signal is still unknown (`null`, first commit before the RTDB
+  // callback lands) the handshake likewise waits for the signal; the
+  // legacy no-authUid path stays ready immediately via the initial
+  // `identityReady` state (`!authUid`).
   useEffect(() => {
     let active = true;
+    if (effectiveConnected === false) {
+      setIdentityReady(true);
+      return () => { active = false; };
+    }
+    if (effectiveConnected === null) {
+      setIdentityReady(!authUid);
+      return () => { active = false; };
+    }
     setIdentityReady(!authUid);
     void (async () => {
       try {
@@ -293,7 +313,7 @@ export default function GroupScreen({
       }
     })();
     return () => { active = false; };
-  }, [authUid, memberId, ownMember, repositories]);
+  }, [authUid, effectiveConnected, memberId, ownMember, repositories]);
 
   const runSave = async (save: () => Promise<void>): Promise<void> => {
     setError(null);
@@ -448,7 +468,7 @@ export default function GroupScreen({
       <header className="group-header">
         <button className="back-home" type="button" onClick={onNavigateHome} aria-label="Zur Gruppenübersicht">←</button>
         <div><span className="group-kicker">TRAVELHUB / GRUPPE</span><h1>{infoName || 'Gruppe'}</h1></div>
-        <span className="connection-pill" aria-live="polite">{connectionStatusText(combineConnectionSignals(connected, browserOnline))}</span>
+        <span className="connection-pill" aria-live="polite">{connectionStatusText(effectiveConnected)}</span>
       </header>
       {error && (
         <p className="error" role="alert">

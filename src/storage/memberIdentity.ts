@@ -113,6 +113,19 @@ export function getOrCreateMemberId(
   return created;
 }
 
+/**
+ * Return the already-stored member ID without creating one (`null` when
+ * none was stored yet). Read-only counterpart of `getOrCreateMemberId`,
+ * used by the offline auth gate in `App.tsx`, which must not mint a new
+ * identity while offline.
+ */
+export function peekStoredMemberId(
+  storage: StorageLike = defaultStorage() ?? createMemoryStorage(),
+): string | null {
+  const existing = safeGet(storage, MEMBER_ID_KEY)?.trim();
+  return existing ? existing : null;
+}
+
 /** Persist a known stable member ID after account recovery. */
 export function setMemberId(memberId: string): void {
   if (!memberId.trim()) throw new TypeError('Member ID must not be empty');
