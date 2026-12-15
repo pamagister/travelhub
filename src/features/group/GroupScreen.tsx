@@ -518,6 +518,7 @@ export default function GroupScreen({
         <PlanningScreen
           repositories={repositories}
           catalog={catalog}
+          params={group?.params ?? DEFAULT_TRIP_PARAMS}
           onWriteError={handlePlanningWriteError}
         />
       )}
