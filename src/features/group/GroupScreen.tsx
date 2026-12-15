@@ -537,7 +537,6 @@ export default function GroupScreen({
         <HandoverScreen
           repositories={repositories}
           catalog={catalog}
-          params={group?.params ?? DEFAULT_TRIP_PARAMS}
           groupName={infoName}
         />
       )}
