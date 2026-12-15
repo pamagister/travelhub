@@ -74,6 +74,35 @@ describe('CatalogRepository with the bundled seed', () => {
     expect(chips?.beverage?.gramsPerUnit).toBe(200);
   });
 
+  it('pins the Phase 2 pack sizes for H-Milch and Tzatziki', () => {
+    const repo = CatalogRepository.loadBundled();
+
+    const milk = repo.shoppingItems.find((item) => item.name === 'H-Milch');
+    expect(milk).toMatchObject({
+      basis: 'ml',
+      packSize: 1000,
+      packLabel: 'Karton 1000ml',
+      // 1 L carton = previous loose rate of 1 EUR/L, price unchanged.
+      pricePerPack: 1,
+    });
+
+    const tzatziki = repo.shoppingItems.find((item) => item.name === 'Tzatziki');
+    expect(tzatziki).toMatchObject({
+      basis: 'g',
+      packSize: 250,
+      packLabel: 'Becher 250g',
+      // Rate-preserving: 250 g x 3 EUR/kg (previous loose rate).
+      pricePerPack: 0.75,
+    });
+
+    // Maintainer decision: Müsli-Riegel stays loose (packSize null) —
+    // the 100 g handover fallback step applies under uncertainty.
+    const muesliBar = repo.shoppingItems.find(
+      (item) => item.name === 'Müsli-Riegel',
+    );
+    expect(muesliBar?.packSize).toBeNull();
+  });
+
   it('throws a clear error on an unresolved food reference', () => {
     const data = rawBundledData();
     const ingredient = data.recipes[0]!.ingredients[0]!;

@@ -804,8 +804,8 @@
     "foodId": "h-milch",
     "id": "h-milch",
     "name": "H-Milch",
-    "packLabel": "L",
-    "packSize": null,
+    "packLabel": "Karton 1000ml",
+    "packSize": 1000,
     "pricePerPack": 1
   },
   {
@@ -958,9 +958,9 @@
     "foodId": "tzatziki",
     "id": "tzatziki",
     "name": "Tzatziki",
-    "packLabel": "g",
-    "packSize": null,
-    "pricePerPack": 3
+    "packLabel": "Becher 250g",
+    "packSize": 250,
+    "pricePerPack": 0.75
   },
   {
     "basis": "g",

@@ -225,6 +225,65 @@ describe('HandoverScreen persistence', () => {
   });
 });
 
+describe('HandoverScreen steppers (Phase 2)', () => {
+  it('steps Stilles Wasser by its 1500 ml pack and hides the unit-only hint', async () => {
+    const { overrides } = renderScreen();
+    // Seeded at one pack (1500 ml): readable hint, raw input untouched.
+    expect(screen.getByText('(= 1,5 L)')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Stilles Wasser erhöhen' }));
+    await waitFor(() =>
+      expect(overrides.getOverrides()['stilles-wasser']?.vorcrewQty).toBe(3000),
+    );
+  });
+
+  it('steps Pasta by its 500 g pack and disables verringern at 0', async () => {
+    const { overrides } = renderScreen();
+    expect(screen.getByRole('button', { name: 'Pasta verringern' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Pasta erhöhen' }));
+    await waitFor(() =>
+      expect(overrides.getOverrides()['pasta']?.vorcrewQty).toBe(500),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Pasta verringern' }));
+    await waitFor(() =>
+      expect(overrides.getOverrides()['pasta']?.vorcrewQty).toBe(0),
+    );
+  });
+
+  it('stores an exact typed amount (320) instead of snapping to packs', async () => {
+    const { overrides } = renderScreen();
+    const input = screen.getByLabelText('Pasta, übriger Bestand in g');
+    fireEvent.change(input, { target: { value: '320' } });
+    await waitFor(() =>
+      expect(overrides.getOverrides()['pasta']?.vorcrewQty).toBe(320),
+    );
+  });
+
+  it('steps loose manual items (Kaffee, g, no packSize) by the 100 fallback', async () => {
+    const { overrides } = renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: 'Kaffee erhöhen' }));
+    await waitFor(() =>
+      expect(overrides.getOverrides()['manual-abc']?.vorcrewQty).toBe(100),
+    );
+  });
+
+  it('steps count units (Stück, no packSize) by 1', async () => {
+    const { overrides } = renderScreen({
+      catalog: {
+        foods: [],
+        recipes: [],
+        shoppingItems: [
+          ...catalog.shoppingItems,
+          shopItem({ id: 'eier', name: 'Eier', category: 'Sonstiges', basis: 'Stück' }),
+        ],
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Eier erhöhen' }));
+    await waitFor(() =>
+      expect(overrides.getOverrides()['eier']?.vorcrewQty).toBe(1),
+    );
+  });
+});
+
 describe('HandoverScreen copy', () => {
   it('copies a human-readable text with only non-zero rows', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);

@@ -21,6 +21,7 @@ import { parseDecimalInput } from './ManualItemForm';
 import { generateManualItemId, manualShoppingStateKey } from './shoppingKeys';
 import { buildHandoverShareText } from './handoverShareText';
 import { matchHandoverEntry } from './handoverImport';
+import { formatHandoverAmount, handoverStep } from './handoverStep';
 
 export interface Props {
   repositories: Pick<GroupRepositories, 'shoppingOverrides' | 'manualItems'>;
@@ -385,12 +386,20 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
                 <h3><span aria-hidden="true">{CATEGORY_ICONS[category] ?? '🛒'} </span>{category}</h3>
                 {items.map((item) => {
                   const value = item.quantity;
-                  const step = item.unit === 'Stück' ? 0.1 : 1;
+                  const step = handoverStep(item.packSize, item.unit);
+                  const packLabel = item.packLabel?.trim();
+                  const showPackLabel = !!packLabel &&
+                    !['g', 'kg', 'ml', 'L', 'Stück'].includes(packLabel);
+                  const readableAmount = value >= 1000 &&
+                    (item.unit === 'g' || item.unit === 'ml')
+                    ? formatHandoverAmount(value, item.unit)
+                    : null;
                   return (
                     <div className="handover-row" key={overrideKey(item)}>
                       <div className="handover-item">
                         <strong>{item.name} <span className="handover-unit">({item.unit})</span></strong>
-                        {item.packLabel && <small>{item.packLabel}</small>}
+                        {showPackLabel && <small>{item.packLabel}</small>}
+                        {readableAmount && <small>(= {readableAmount})</small>}
                       </div>
                       <HandoverQuantityInput item={item} value={value} step={step} onSave={saveQuantity} />
                     </div>

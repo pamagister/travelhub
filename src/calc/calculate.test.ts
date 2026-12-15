@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food, Recipe, ShoppingItem } from '../data/catalog';
+import { CatalogRepository } from '../data/catalog';
 import { calculateTrip } from './calculate';
 import type { CatalogForCalc, PlanInput } from './types';
 
@@ -515,6 +516,52 @@ describe('display amounts and loose goods', () => {
     expect(line.packLabel).toBeNull();
     // 900 g at/below 999 -> 0.9 kg * 2 EUR/kg
     expect(line.linePrice).toBeCloseTo(1.8);
+  });
+
+  it('prices seed Tzatziki/H-Milch needs by whole packs (Phase 2)', () => {
+    const bundled = CatalogRepository.loadBundled();
+    const tzatzikiItem = bundled.shoppingItems.find(
+      (item) => item.name === 'Tzatziki',
+    )!;
+    const milkItem = bundled.shoppingItems.find(
+      (item) => item.name === 'H-Milch',
+    )!;
+    const catalog: CatalogForCalc = {
+      foods: bundled.foods.filter(
+        (food) => food.id === 'tzatziki' || food.id === 'h-milch',
+      ),
+      recipes: [
+        makeRecipe({
+          id: 'tzatziki-recipe',
+          kind: 'snack',
+          ingredients: [
+            { foodName: 'Tzatziki', foodId: 'tzatziki', amountPerPerson: 50, unit: 'g' },
+          ],
+        }),
+        makeRecipe({
+          id: 'milk-recipe',
+          kind: 'breakfast-main',
+          ingredients: [
+            { foodName: 'H-Milch', foodId: 'h-milch', amountPerPerson: 150, unit: 'ml' },
+          ],
+        }),
+      ],
+      shopping: [tzatzikiItem, milkItem],
+    };
+    // 10 persons: 500 g Tzatziki -> 2 x 250 g packs * 0.75 EUR;
+    // 1500 ml H-Milch -> 2 x 1000 ml cartons * 1 EUR.
+    const result = calculateTrip(
+      makeInput({ snacks: { 'tzatziki-recipe': 1 }, breakfast: { 'milk-recipe': 1 } }),
+      catalog,
+    );
+    const tzatziki = result.lines.find((line) => line.itemId === tzatzikiItem.id)!;
+    expect(tzatziki.totalBasis).toBeCloseTo(500);
+    expect(tzatziki.packs).toBe(2);
+    expect(tzatziki.linePrice).toBeCloseTo(1.5);
+    const milk = result.lines.find((line) => line.itemId === milkItem.id)!;
+    expect(milk.totalBasis).toBeCloseTo(1500);
+    expect(milk.packs).toBe(2);
+    expect(milk.linePrice).toBeCloseTo(2);
   });
 });
 
