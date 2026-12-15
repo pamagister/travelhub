@@ -53,6 +53,7 @@ import PlanningScreen, {
   type PlanningCatalog,
 } from '../planning/PlanningScreen';
 import ShoppingScreen from '../shopping/ShoppingScreen';
+import HandoverScreen from '../shopping/HandoverScreen';
 import BringListScreen from './BringListScreen';
 import ExpensesScreen from '../expenses/ExpensesScreen';
 import RecipeInstructionsScreen from '../planning/RecipeInstructionsScreen';
@@ -93,11 +94,12 @@ type ParamField = keyof typeof PARAM_RANGES;
  * selection/planning screens, the shopping list, the recipe
  * instructions page and settings/members/export/delete.
  */
-type GroupSection = 'auswahl' | 'einkaufsliste' | 'mitbringen' | 'kasse' | 'anleitungen' | 'einstellungen';
+type GroupSection = 'auswahl' | 'einkaufsliste' | 'uebergabe' | 'mitbringen' | 'kasse' | 'anleitungen' | 'einstellungen';
 
 const GROUP_SECTIONS: readonly { id: GroupSection; label: string; icon: string }[] = [
   { id: 'auswahl', label: 'Einkaufsplanung', icon: 'calendar' },
   { id: 'einkaufsliste', label: 'Einkaufsliste', icon: 'shopping' },
+  { id: 'uebergabe', label: 'Übergabe', icon: 'bring' },
   { id: 'mitbringen', label: 'Wer bringt was?', icon: 'bring' },
   { id: 'kasse', label: 'Gruppenkasse', icon: 'wallet' },
   { id: 'anleitungen', label: 'Rezept-Anleitungen', icon: 'book' },
@@ -530,6 +532,15 @@ export default function GroupScreen({
           memberId={memberId}
           displayName={storedDisplayName ?? ownMember?.displayName ?? null}
           onWriteError={handlePlanningWriteError}
+        />
+      )}
+
+      {section === 'uebergabe' && (
+        <HandoverScreen
+          repositories={repositories}
+          catalog={catalog}
+          params={group?.params ?? DEFAULT_TRIP_PARAMS}
+          groupName={infoName}
         />
       )}
 
