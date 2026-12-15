@@ -572,7 +572,7 @@ export default function ShoppingScreen({
           )}
           {line.vorcrewQty > 0 && (
             <span className="shopping-stock" title="Vorhandener Bestand wird vom Einkaufsbedarf abgezogen">
-              {`Bestand: ${formatStockAmount(line.vorcrewQty, line.basis)} · noch ${formatStockAmount(Math.max(0, line.totalBasis - line.vorcrewQty), line.basis)}`}
+              {`${formatStockAmount(line.totalBasis, line.basis)} − ${formatStockAmount(line.vorcrewQty, line.basis)} Bestand = ${formatStockAmount(Math.max(0, line.totalBasis - line.vorcrewQty), line.basis)}`}
             </span>
           )}
           {line.packs !== null && (
