@@ -526,6 +526,7 @@ export default function GroupScreen({
         <ShoppingScreen
           repositories={repositories}
           catalog={catalog}
+          params={group?.params ?? DEFAULT_TRIP_PARAMS}
           groupName={infoName}
           memberId={memberId}
           displayName={storedDisplayName ?? ownMember?.displayName ?? null}
