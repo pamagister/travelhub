@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { calculateTrip } from '../../calc/calculate';
 import { EMPTY_SELECTIONS, type ManualItem, type PlanSelections, type ShoppingOverrides, type TripParams } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
-import { formatNumber } from '../planning/format';
 import { effectiveBeverageValues, type PlanningCatalog } from '../planning/PlanningScreen';
 import { effectiveNonFoodValues } from '../planning/NonFoodSection';
 
