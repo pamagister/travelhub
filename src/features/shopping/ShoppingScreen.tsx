@@ -70,6 +70,13 @@ const FILTERS: readonly { id: ListFilter; label: string }[] = [
 /** Fallback attribution name when the device has no display name. */
 const FALLBACK_MEMBER_NAME = 'Teammitglied';
 
+function formatStockAmount(value: number, basis: string): string {
+  const scaled = basis === 'ml' || basis === 'g';
+  const amount = scaled ? value / 1000 : value;
+  const unit = basis === 'ml' ? 'L' : basis === 'g' ? 'kg' : basis;
+  return `${formatNumber(amount)} ${unit}`;
+}
+
 interface CategoryGroup {
   category: string;
   generated: ShoppingLine[];
@@ -561,6 +568,11 @@ export default function ShoppingScreen({
           {line.totalBasis > 0 && (
             <span className="shopping-amount">
               {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
+            </span>
+          )}
+          {line.vorcrewQty > 0 && (
+            <span className="shopping-stock" title="Vorhandener Bestand wird vom Einkaufsbedarf abgezogen">
+              {`Bestand: ${formatStockAmount(line.vorcrewQty, line.basis)} · noch ${formatStockAmount(Math.max(0, line.totalBasis - line.vorcrewQty), line.basis)}`}
             </span>
           )}
           {line.packs !== null && (
