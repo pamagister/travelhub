@@ -540,6 +540,7 @@ export default function GroupScreen({
           repositories={repositories}
           catalog={catalog}
           groupName={infoName}
+          onWriteError={handlePlanningWriteError}
         />
       )}
 

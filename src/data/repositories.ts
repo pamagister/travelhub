@@ -227,6 +227,13 @@ export interface ShoppingOverridesRepository {
     itemKey: string,
     patch: Partial<ShoppingOverride>,
   ): Promise<void>;
+  /**
+   * Remove the `vorcrewQty` leaf of every override record in one
+   * atomic multi-path update (handover trash reset). `excluded`
+   * flags are preserved. Optional in the interface so existing test
+   * fakes stay valid; callers fall back to per-item writes.
+   */
+  clearAllVorcrewQuantities?(): Promise<void>;
 }
 
 /**

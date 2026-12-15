@@ -55,9 +55,10 @@ export function generatedShareLine(line: ShoppingLine): string {
   return line.totalBasis > 0 ? `- ${line.name}: ${amount}` : `- ${line.name}`;
 }
 
-/** Share line for one manual item. */
-export function manualShareLine(item: ManualItem): string {
-  return `- ${item.name}: ${formatNumber(item.amount)} ${item.unit}`;
+/** Share line for one manual item (amount minus available stock). */
+export function manualShareLine(item: ManualItem, stockQty = 0): string {
+  const remaining = Math.max(0, item.amount - stockQty);
+  return `- ${item.name}: ${formatNumber(remaining)} ${item.unit}`;
 }
 
 /**
@@ -68,6 +69,7 @@ export function buildShareText(
   groupName: string,
   groups: readonly ShareGroup[],
   isCompletedKey: (itemKey: string) => boolean,
+  getManualStock?: (manualItemId: string) => number,
 ): string | null {
   const blocks: string[] = [];
   const header = groupName.trim()
@@ -93,7 +95,11 @@ export function buildShareText(
       if (isCompletedKey(manualShoppingStateKey(item.id))) {
         continue;
       }
-      lines.push(manualShareLine(item));
+      const stockQty = getManualStock?.(item.id) ?? 0;
+      if (item.amount - stockQty <= 0) {
+        continue;
+      }
+      lines.push(manualShareLine(item, stockQty));
     }
     if (lines.length > 0) {
       anyLine = true;

@@ -1,16 +1,33 @@
 /**
- * End-of-trip inventory handover. Exports stable catalog item IDs so the
- * next group can import the JSON and apply the quantities as Vorcrew stock.
+ * End-of-trip inventory handover.
+ *
+ * One list, two uses: at trip start the quantities are the Vorcrew
+ * stock deducted from the shopping list; at trip end they are the
+ * actual leftovers. Every edit writes `vorcrewQty` on the shopping
+ * overrides through the repository immediately, so values survive
+ * navigation/reloads and take effect in the shopping list at once.
+ * Manual items store their handover quantity under the
+ * `manual-{id}` override key. Export writes stable catalog IDs as
+ * JSON; import always adds to the existing stock (clear first with
+ * the trash button to effectively replace). The copy button produces
+ * a messenger-readable text.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ManualItem, ShoppingOverrides } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import type { PlanningCatalog } from '../planning/PlanningScreen';
+import TrashIcon from '../../components/TrashIcon';
+import { parseDecimalInput } from './ManualItemForm';
+import { generateManualItemId, manualShoppingStateKey } from './shoppingKeys';
+import { buildHandoverShareText } from './handoverShareText';
+import { matchHandoverEntry } from './handoverImport';
 
-interface Props {
+export interface Props {
   repositories: Pick<GroupRepositories, 'shoppingOverrides' | 'manualItems'>;
   catalog: PlanningCatalog;
   groupName: string;
+  /** Called when a write fails (German error in parent). */
+  onWriteError?: () => void;
 }
 
 interface HandoverItem {
@@ -21,6 +38,7 @@ interface HandoverItem {
   quantity: number;
   unit: string;
   packSize?: number;
+  packLabel?: string;
   note?: string;
 }
 
@@ -72,12 +90,64 @@ const CATEGORY_ICONS: Record<string, string> = {
   Sonstiges: '🧺',
 };
 
-export default function HandoverScreen({ repositories, catalog, groupName }: Props) {
+/** Override key for one row: raw catalog ID or the manual-item key. */
+function overrideKey(item: Pick<HandoverItem, 'itemId' | 'kind'>): string {
+  return item.kind === 'manual'
+    ? manualShoppingStateKey(item.itemId)
+    : item.itemId;
+}
+
+function roundQty(value: number): number {
+  return Math.max(0, Math.round(value * 1000) / 1000);
+}
+
+/**
+ * Quantity stepper bound to the persisted override: buttons and the
+ * number input save immediately through the repository; a local
+ * draft while focused prevents subscription round-trips from
+ * resetting the field (same pattern as the shopping Vorcrew input).
+ */
+function HandoverQuantityInput({
+  item,
+  value,
+  step,
+  onSave,
+}: {
+  item: HandoverItem;
+  value: number;
+  step: number;
+  onSave: (key: string, quantity: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const key = overrideKey(item);
+  const shown = draft ?? String(value);
+
+  return (
+    <div className="handover-quantity" aria-label={`Bestand für ${item.name}`}>
+      <button type="button" className="handover-step" aria-label={`${item.name} verringern`}
+        onClick={() => onSave(key, roundQty(value - step))} disabled={value <= 0}>−</button>
+      <input type="text" inputMode="decimal" aria-label={`${item.name}, übriger Bestand in ${item.unit}`}
+        value={shown}
+        onFocus={() => setDraft(shown)}
+        onBlur={() => setDraft(null)}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          const parsed = parseDecimalInput(event.target.value);
+          onSave(key, roundQty(parsed ?? 0));
+        }} />
+      <button type="button" className="handover-step" aria-label={`${item.name} erhöhen`}
+        onClick={() => onSave(key, roundQty(value + step))}>+</button>
+    </div>
+  );
+}
+
+export default function HandoverScreen({ repositories, catalog, groupName, onWriteError }: Props) {
   const [overrides, setOverrides] = useState<ShoppingOverrides>({});
   const [manualItems, setManualItems] = useState<Record<string, ManualItem>>({});
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [confirmingTrash, setConfirmingTrash] = useState(false);
+  const [showCopyFallback, setShowCopyFallback] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(
@@ -94,20 +164,23 @@ export default function HandoverScreen({ repositories, catalog, groupName }: Pro
     for (const item of catalog.shoppingItems) {
       byId.set(item.id, {
         itemId: item.id, kind: 'catalog', name: item.name, category: item.category,
-        quantity: quantities[item.id] ?? 0, unit: item.basis,
+        quantity: overrides[item.id]?.vorcrewQty ?? 0, unit: item.basis,
+        packSize: item.packSize ?? undefined,
+        packLabel: item.packLabel ?? undefined,
       });
     }
     for (const item of Object.values(manualItems)) {
-      byId.set(`manual:${item.id}`, {
+      const key = manualShoppingStateKey(item.id);
+      byId.set(key, {
         itemId: item.id, kind: 'manual', name: item.name, category: item.category || 'Sonstiges',
-        quantity: quantities[`manual:${item.id}`] ?? 0, unit: item.unit,
+        quantity: overrides[key]?.vorcrewQty ?? 0, unit: item.unit,
         packSize: item.packSize, note: item.note,
       });
     }
     return [...byId.values()].sort((a, b) =>
       a.category.localeCompare(b.category, 'de') || a.name.localeCompare(b.name, 'de'),
     );
-  }, [catalog.shoppingItems, quantities, manualItems]);
+  }, [catalog.shoppingItems, overrides, manualItems]);
 
   const groupedRows = useMemo(() => {
     const groups = new Map<string, HandoverItem[]>();
@@ -119,12 +192,50 @@ export default function HandoverScreen({ repositories, catalog, groupName }: Pro
     return [...groups.entries()];
   }, [rows]);
 
-  const updateQuantity = (item: HandoverItem, delta: number) => {
-    const key = item.kind === 'manual' ? `manual:${item.itemId}` : item.itemId;
-    setQuantities((current) => ({
-      ...current,
-      [key]: Math.max(0, Math.round(((current[key] ?? 0) + delta) * 1000) / 1000),
-    }));
+  const nonZeroCount = rows.filter((item) => item.quantity > 0).length;
+  const shareText = useMemo(
+    () => buildHandoverShareText(groupName, rows),
+    [groupName, rows],
+  );
+
+  const runWrite = async (write: () => Promise<void>): Promise<boolean> => {
+    try {
+      await write();
+      return true;
+    } catch {
+      if (onWriteError) {
+        onWriteError();
+      } else {
+        setError('Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut.');
+      }
+      return false;
+    }
+  };
+
+  const saveQuantity = (key: string, quantity: number) => {
+    void runWrite(() => repositories.shoppingOverrides.setVorcrewQty(key, quantity));
+  };
+
+  const clearAllQuantities = async () => {
+    const repo = repositories.shoppingOverrides;
+    if (typeof repo.clearAllVorcrewQuantities === 'function') {
+      await repo.clearAllVorcrewQuantities();
+      return;
+    }
+    for (const key of Object.keys(overrides)) {
+      if ((overrides[key]?.vorcrewQty ?? 0) > 0) {
+        await repo.setVorcrewQty(key, 0);
+      }
+    }
+  };
+
+  const handleTrash = async () => {
+    const cleared = await runWrite(clearAllQuantities);
+    setConfirmingTrash(false);
+    if (cleared) {
+      setMessage('Gesamter Bestand auf 0 gesetzt.');
+      setError('');
+    }
   };
 
   const exportFile = () => {
@@ -137,35 +248,84 @@ export default function HandoverScreen({ repositories, catalog, groupName }: Pro
     setError('');
   };
 
+  const handleCopy = async () => {
+    setMessage('');
+    setError('');
+    setShowCopyFallback(false);
+    if (!shareText) {
+      setMessage('Die Liste ist leer – es gibt nichts zu kopieren.');
+      return;
+    }
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('clipboard unavailable');
+      }
+      await navigator.clipboard.writeText(shareText);
+      setMessage('Übergabe in die Zwischenablage kopiert.');
+    } catch {
+      setMessage('Das Kopieren hat nicht geklappt. Bitte kopiere die Liste unten manuell.');
+      setShowCopyFallback(true);
+    }
+  };
+
   const importFile = async (file?: File) => {
     if (!file) return;
     try {
-      const parsed: unknown = JSON.parse(await file.text());
+      // `Blob.text()` is unavailable in some environments (older
+      // jsdom/Safari); fall back to FileReader.
+      const text =
+        typeof file.text === 'function'
+          ? await file.text()
+          : await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result ?? ''));
+              reader.onerror = () => reject(reader.error ?? new Error('read failed'));
+              reader.readAsText(file);
+            });
+      const parsed: unknown = JSON.parse(text);
       if (!isHandoverFile(parsed)) throw new Error('Ungültiges oder nicht unterstütztes Übergabeformat.');
-      const incoming = new Map<string, number>();
-      for (const item of parsed.items.filter((entry) => entry.kind === 'catalog')) {
-        incoming.set(item.itemId, (incoming.get(item.itemId) ?? 0) + item.quantity);
+      const existingManualItems = Object.values(manualItems);
+      // Additive import: sum onto the current stock, tracking locally
+      // because the subscription may not have refreshed between writes.
+      const next = new Map<string, number>();
+      let matchedCount = 0;
+      let newManualCount = 0;
+      for (const entry of parsed.items) {
+        if (!(entry.quantity > 0)) continue;
+        const match = matchHandoverEntry(entry, catalog.shoppingItems, existingManualItems);
+        if (match.type === 'catalog') {
+          const base = next.get(match.itemId) ?? overrides[match.itemId]?.vorcrewQty ?? 0;
+          next.set(match.itemId, base + match.quantity);
+          matchedCount += 1;
+        } else if (match.type === 'existing-manual') {
+          const key = manualShoppingStateKey(match.manualId);
+          const base = next.get(key) ?? overrides[key]?.vorcrewQty ?? 0;
+          next.set(key, base + match.quantity);
+          matchedCount += 1;
+        } else {
+          const id = `handover-${generateManualItemId()}`;
+          const created: ManualItem = {
+            id, name: match.entry.name, amount: match.entry.quantity, unit: match.entry.unit,
+            category: match.entry.category, packSize: match.entry.packSize, note: match.entry.note,
+            createdBy: 'handover-import', createdAt: Date.now(),
+          };
+          await repositories.manualItems.upsertManualItem(created);
+          // The imported quantity is stock, not a purchase need: apply
+          // it to the new item's override so the handover row shows it
+          // and the shopping list deducts it from `amount`.
+          const key = manualShoppingStateKey(id);
+          const base = next.get(key) ?? overrides[key]?.vorcrewQty ?? 0;
+          next.set(key, base + match.entry.quantity);
+          // Track locally so duplicate unmatched entries in the same
+          // file aggregate onto this item instead of creating twins.
+          existingManualItems.push(created);
+          newManualCount += 1;
+        }
       }
-      const knownIds = new Set(catalog.shoppingItems.map((item) => item.id));
-      const catalogItems = parsed.items.filter((item) => item.kind === 'catalog');
-      const manualEntries = parsed.items.filter((item) => item.kind === 'manual');
-      const unknown = catalogItems.filter((item) => !knownIds.has(item.itemId));
-      if (unknown.length) {
-        throw new Error(`${unknown.length} Artikel gehören nicht zum aktuellen Katalog. Bitte Datei mit derselben Travelhub-Katalogversion öffnen.`);
+      for (const [key, quantity] of next) {
+        await repositories.shoppingOverrides.setVorcrewQty(key, quantity);
       }
-      for (const [itemId, quantity] of incoming) {
-        const current = overrides[itemId]?.vorcrewQty ?? 0;
-        await repositories.shoppingOverrides.setVorcrewQty(itemId, current + quantity);
-      }
-      for (const item of manualEntries) {
-        const id = `handover-${crypto.randomUUID()}`;
-        await repositories.manualItems.upsertManualItem({
-          id, name: item.name, amount: item.quantity, unit: item.unit,
-          category: item.category, packSize: item.packSize, note: item.note,
-          createdBy: 'handover-import', createdAt: Date.now(),
-        });
-      }
-      setMessage(`${parsed.items.length} Positionen aus „${parsed.sourceGroup || 'anderer Gruppe'}“ übernommen. Der Bestand wurde vom Einkaufsbedarf abgezogen.`);
+      setMessage(`Import aus „${parsed.sourceGroup || 'anderer Gruppe'}“: ${matchedCount} Positionen auf den Bestand addiert${newManualCount > 0 ? `, ${newManualCount} als neue Position angelegt` : ''}. Der Bestand wird vom Einkaufsbedarf abgezogen.`);
       setError('');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Die Übergabedatei konnte nicht gelesen werden.');
@@ -179,44 +339,60 @@ export default function HandoverScreen({ repositories, catalog, groupName }: Pro
     <div className="screen-content handover-screen">
       <section className="panel">
         <h2>Lebensmittel und Ausrüstung übergeben</h2>
-        <p>Am Ende der Reise den tatsächlich übrigen Bestand eintragen und als JSON weitergeben. Die nächste Gruppe importiert die Datei; vorhandene Mengen werden dann automatisch vom Einkaufsbedarf abgezogen.</p>
+        <p>Die eingegebenen Mengen werden sofort gespeichert und in der Einkaufsliste vom Bedarf abgezogen — zu Reisebeginn als Vorcrew-Bestand, am Ende der Reise als übriger Bestand. Die Liste kann als JSON weitergegeben oder als Text kopiert werden; die nächste Gruppe importiert die Datei und addiert die Mengen zu ihrem Bestand.</p>
         <div className="handover-actions">
           <button type="button" onClick={exportFile}>Übergabe als JSON exportieren</button>
+          <button type="button" className="button-secondary" onClick={() => void handleCopy()}>Liste kopieren</button>
           <button type="button" className="button-secondary" onClick={() => fileRef.current?.click()}>Übergabe importieren</button>
           <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(event) => void importFile(event.target.files?.[0])} />
         </div>
         {message && <p className="success-message" role="status">{message}</p>}
         {error && <p className="error-message" role="alert">{error}</p>}
+        {showCopyFallback && shareText !== null && (
+          <textarea
+            aria-label="Übergabe als Text"
+            readOnly
+            rows={8}
+            value={shareText}
+          />
+        )}
       </section>
       <section className="panel">
         <div className="section-heading">
           <div><h2>Bestand zur Übergabe</h2><p>{rows.length} Artikel aus dem vollständigen Katalog. Mengen bitte an den tatsächlich vorhandenen Bestand anpassen.</p></div>
+          <button
+            type="button"
+            className="button-secondary handover-trash"
+            aria-label="Gesamten Bestand auf 0 setzen"
+            title="Gesamten Bestand auf 0 setzen"
+            disabled={nonZeroCount === 0}
+            onClick={() => setConfirmingTrash(true)}
+          >
+            <TrashIcon />
+          </button>
         </div>
+        {confirmingTrash && (
+          <div role="alertdialog" aria-label="Bestand auf 0 setzen">
+            <p>{`Wirklich alle ${nonZeroCount} Bestandsmengen auf 0 setzen? Die Mengen werden dann nicht mehr von der Einkaufsliste abgezogen. Manuell angelegte Positionen selbst bleiben erhalten.`}</p>
+            <button type="button" onClick={() => void handleTrash()}>Ja, alles auf 0 setzen</button>{' '}
+            <button type="button" className="button-secondary" onClick={() => setConfirmingTrash(false)}>Abbrechen</button>
+          </div>
+        )}
         {rows.length === 0 ? <p>Im Katalog sind keine Artikel enthalten.</p> : (
           <div className="handover-list">
             {groupedRows.map(([category, items]) => (
               <section className="handover-category" key={category}>
                 <h3><span aria-hidden="true">{CATEGORY_ICONS[category] ?? '🛒'} </span>{category}</h3>
                 {items.map((item) => {
-                  const key = item.kind === 'manual' ? `manual:${item.itemId}` : item.itemId;
-                  const value = quantities[key] ?? 0;
+                  const value = item.quantity;
                   const step = item.unit === 'Stück' ? 0.1 : 1;
                   return (
-                    <div className="handover-row" key={key}>
+                    <div className="handover-row" key={overrideKey(item)}>
                       <div className="handover-item">
                         <strong>{item.name} <span className="handover-unit">({item.unit})</span></strong>
+                        {item.packLabel && <small>{item.packLabel}</small>}
                       </div>
-                      <div className="handover-quantity" aria-label={`Bestand für ${item.name}`}>
-                        <button type="button" className="handover-step" aria-label={`${item.name} verringern`}
-                          onClick={() => updateQuantity(item, -step)} disabled={value <= 0}>−</button>
-                        <input type="number" min="0" step={step} inputMode="decimal" aria-label={`${item.name}, übriger Bestand in ${item.unit}`}
-                          value={value}
-                          onChange={(event) => setQuantities((current) => ({
-                            ...current, [key]: Math.max(0, Number(event.target.value) || 0),
-                          }))} />
-                        <button type="button" className="handover-step" aria-label={`${item.name} erhöhen`}
-                          onClick={() => updateQuantity(item, step)}>+</button>
-                      </div>
+                      <HandoverQuantityInput item={item} value={value} step={step} onSave={saveQuantity} />
                     </div>
                   );
                 })}
@@ -227,7 +403,7 @@ export default function HandoverScreen({ repositories, catalog, groupName }: Pro
       </section>
       <section className="panel">
         <h2>Hinweis zum Import</h2>
-        <p>Importierte Mengen werden zu bereits vorhandenem Vorcrew-Bestand addiert. Mehrere Übergaben lassen sich dadurch nacheinander importieren. Artikel werden über ihre stabile Katalog-ID zugeordnet; der Name allein wird bewusst nicht als unsichere Zuordnung verwendet.</p>
+        <p>Importierte Mengen werden zu bereits vorhandenem Vorcrew-Bestand addiert. Mehrere Übergaben lassen sich dadurch nacheinander importieren. Um stattdessen nur den Bestand aus einer Datei zu übernehmen, zuerst mit dem Papierkorb-Button oben alles auf 0 setzen und dann importieren. Artikel werden über ihre stabile Katalog-ID zugeordnet, sonst über den exakt übereinstimmenden Namen (mit einfacher kg/L-Umrechnung) — was nicht zugeordnet werden kann, wird als neue Position angelegt.</p>
         {Object.keys(manualItems).length > 0 && <p>Zusätzliche manuell angelegte Einkaufspositionen ({Object.keys(manualItems).length}) sind ebenfalls in der Übergabeliste enthalten.</p>}
       </section>
     </div>

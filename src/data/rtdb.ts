@@ -1132,6 +1132,21 @@ export class RtdbShoppingOverridesRepository
     );
   }
 
+  async clearAllVorcrewQuantities(): Promise<void> {
+    const current = parseShoppingOverrides(
+      await this.db.once(shoppingOverridesPath(this.groupId)),
+    );
+    const updates: Record<string, unknown> = {};
+    for (const [itemKey, override] of Object.entries(current)) {
+      if (override.vorcrewQty !== undefined && override.vorcrewQty > 0) {
+        updates[`shoppingOverrides/${itemKey}/vorcrewQty`] = null;
+      }
+    }
+    if (Object.keys(updates).length > 0) {
+      await this.db.update(groupPath(this.groupId), updates);
+    }
+  }
+
   async setOverride(
     itemKey: string,
     patch: Partial<ShoppingOverride>,

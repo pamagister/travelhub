@@ -387,8 +387,11 @@ export default function ShoppingScreen({
   );
 
   const shareText = useMemo(
-    () => buildShareText(groupName, shareGroups, isCompletedKey),
-    [groupName, shareGroups, isCompletedKey],
+    () =>
+      buildShareText(groupName, shareGroups, isCompletedKey, (manualId) =>
+        overrides[manualShoppingStateKey(manualId)]?.vorcrewQty ?? 0,
+      ),
+    [groupName, shareGroups, isCompletedKey, overrides],
   );
 
   const visibleLineCount = useMemo(() => {
@@ -646,6 +649,10 @@ export default function ShoppingScreen({
   const renderManualLine = (item: ManualItem) => {
     const itemKey = manualShoppingStateKey(item.id);
     const completed = isCompletedKey(itemKey);
+    // Handover/Vorcrew stock entered for this manual item is deducted
+    // from its purchase amount, exactly like generated lines.
+    const stockQty = overrides[itemKey]?.vorcrewQty ?? 0;
+    const remaining = Math.max(0, item.amount - stockQty);
     return (
       <li key={item.id} className="shopping-line manual-line">
         <div className="shopping-line-head">
@@ -660,9 +667,16 @@ export default function ShoppingScreen({
           />
           <span className="shopping-name">{item.name}</span>
         </label>
-        <span className="shopping-amount">
-          {`${formatNumber(item.amount)} ${item.unit}`}
-        </span>
+        {remaining > 0 && (
+          <span className="shopping-amount">
+            {`${formatNumber(remaining)} ${item.unit}`}
+          </span>
+        )}
+        {stockQty > 0 && (
+          <span className="shopping-stock" title="Vorhandener Bestand wird vom Einkaufsbedarf abgezogen">
+            {`${formatNumber(item.amount)} ${item.unit} − ${formatNumber(stockQty)} Bestand = ${formatNumber(remaining)} ${item.unit}`}
+          </span>
+        )}
         {item.packSize !== undefined && (
           <span className="shopping-packs hint">
             {`Packgröße: ${formatNumber(item.packSize)} ${item.unit}`}

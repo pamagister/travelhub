@@ -543,6 +543,47 @@ describe('manual items, shopping state and overrides', () => {
       value: 500,
     });
   });
+
+  it('clearAllVorcrewQuantities removes every quantity leaf in ONE atomic update', async () => {
+    const { db, repos } = await seededDb();
+    await repos.shoppingOverrides.setVorcrewQty('item-a', 500);
+    await repos.shoppingOverrides.setExcluded('item-a', true);
+    await repos.shoppingOverrides.setVorcrewQty('item-b', 2);
+
+    db.writes.length = 0;
+    await repos.shoppingOverrides.clearAllVorcrewQuantities?.();
+
+    expect(db.writes).toEqual([
+      {
+        op: 'update',
+        path: `groups/${GROUP_ID}`,
+        updates: {
+          'shoppingOverrides/item-a/vorcrewQty': null,
+          'shoppingOverrides/item-b/vorcrewQty': null,
+        },
+      },
+    ]);
+    expect(
+      db.snapshotAt(`groups/${GROUP_ID}/shoppingOverrides/item-a`),
+    ).toEqual({ excluded: true });
+    expect(
+      db.snapshotAt(`groups/${GROUP_ID}/shoppingOverrides/item-b`),
+    ).toBeNull();
+  });
+
+  it('clearAllVorcrewQuantities writes nothing when all quantities are zero', async () => {
+    const { db, repos } = await seededDb();
+    await repos.shoppingOverrides.setExcluded('item-a', true);
+    await repos.shoppingOverrides.setVorcrewQty('item-a', 0);
+
+    db.writes.length = 0;
+    await repos.shoppingOverrides.clearAllVorcrewQuantities?.();
+
+    expect(db.writes).toEqual([]);
+    expect(
+      db.snapshotAt(`groups/${GROUP_ID}/shoppingOverrides/item-a`),
+    ).toEqual({ excluded: true, vorcrewQty: 0 });
+  });
 });
 
 describe('Gruppenkasse repository (expenses + settlements + booking log)', () => {

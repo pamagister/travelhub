@@ -534,6 +534,31 @@ describe('manual extra items (P5-W02)', () => {
     expect(screen.getByText('Oliven')).toBeInTheDocument();
     expect(screen.getByText('2 Stück')).toBeInTheDocument();
   });
+
+  it('deducts manual-item handover stock from the purchase amount', () => {
+    const fake = fakeRepos({
+      selections: SYNTH_SELECTIONS,
+      overrides: {
+        [manualShoppingStateKey('m-seed')]: { vorcrewQty: 50 },
+      },
+      manualItems: {
+        'm-seed': {
+          id: 'm-seed',
+          name: 'Oliven',
+          amount: 200,
+          unit: 'g',
+          category: 'Sonstiges',
+          createdBy: 'member-9',
+          createdAt: 7,
+        },
+      },
+    });
+    renderShopping({ fake });
+    expect(screen.getByText('150 g')).toBeInTheDocument();
+    expect(
+      screen.getByText('200 g − 50 Bestand = 150 g'),
+    ).toBeInTheDocument();
+  });
 });
 
 describe('share-as-text (P5-W04)', () => {
