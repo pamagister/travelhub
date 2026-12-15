@@ -20,10 +20,13 @@ interface Props {
 
 interface HandoverItem {
   itemId: string;
+  kind: 'catalog' | 'manual';
   name: string;
   category: string;
   quantity: number;
   unit: string;
+  packSize?: number;
+  note?: string;
 }
 
 interface HandoverFile {
@@ -39,7 +42,7 @@ function isHandoverFile(value: unknown): value is HandoverFile {
   const file = value as Partial<HandoverFile>;
   return file.format === 'travelhub-handover' && file.version === 1 &&
     Array.isArray(file.items) && file.items.every((item) =>
-      !!item && typeof item.itemId === 'string' && typeof item.name === 'string' &&
+      !!item && typeof item.itemId === 'string' && (item.kind === 'catalog' || item.kind === 'manual') && typeof item.name === 'string' &&
       typeof item.category === 'string' && typeof item.unit === 'string' &&
       typeof item.quantity === 'number' && Number.isFinite(item.quantity) && item.quantity >= 0);
 }
@@ -102,13 +105,20 @@ export default function HandoverScreen({ repositories, catalog, params, groupNam
     const byId = new Map<string, HandoverItem>();
     for (const line of result.lines) {
       byId.set(line.itemId, {
-        itemId: line.itemId, name: line.name, category: line.category,
+        itemId: line.itemId, kind: 'catalog', name: line.name, category: line.category,
         quantity: quantities[line.itemId] ?? Math.max(0, line.totalBasis - line.vorcrewQty),
         unit: line.basis,
       });
     }
+    for (const item of Object.values(manualItems)) {
+      byId.set(`manual:${item.id}`, {
+        itemId: item.id, kind: 'manual', name: item.name, category: item.category || 'Sonstiges',
+        quantity: quantities[`manual:${item.id}`] ?? item.amount, unit: item.unit,
+        packSize: item.packSize, note: item.note,
+      });
+    }
     return [...byId.values()].sort((a, b) => a.category.localeCompare(b.category, 'de') || a.name.localeCompare(b.name, 'de'));
-  }, [result.lines, quantities]);
+  }, [result.lines, quantities, manualItems]);
 
   const exportFile = () => {
     const file: HandoverFile = {
@@ -128,11 +138,22 @@ export default function HandoverScreen({ repositories, catalog, params, groupNam
       const incoming = new Map<string, number>();
       for (const item of parsed.items) incoming.set(item.itemId, (incoming.get(item.itemId) ?? 0) + item.quantity);
       const knownIds = new Set(catalog.shoppingItems.map((item) => item.id));
-      const unknown = [...incoming.keys()].filter((id) => !knownIds.has(id));
+      const catalogItems = parsed.items.filter((item) => item.kind === 'catalog');
+      const manualEntries = parsed.items.filter((item) => item.kind === 'manual');
+      const unknown = catalogItems.filter((item) => !knownIds.has(item.itemId));
       if (unknown.length) throw new Error(`${unknown.length} Artikel gehören nicht zum aktuellen Katalog. Bitte Datei mit derselben Travelhub-Katalogversion öffnen.`);
       for (const [itemId, quantity] of incoming) {
+        if (!knownIds.has(itemId)) continue;
         const current = overrides[itemId]?.vorcrewQty ?? 0;
         await repositories.shoppingOverrides.setVorcrewQty(itemId, current + quantity);
+      }
+      for (const item of manualEntries) {
+        const id = `handover-${crypto.randomUUID()}`;
+        await repositories.manualItems.upsertManualItem({
+          id, name: item.name, amount: item.quantity, unit: item.unit,
+          category: item.category, packSize: item.packSize, note: item.note,
+          createdBy: 'handover-import', createdAt: Date.now(),
+        });
       }
       setMessage(`${parsed.items.length} Positionen aus „${parsed.sourceGroup || 'anderer Gruppe'}“ übernommen. Der Bestand wurde vom Einkaufsbedarf abgezogen.`);
       setError('');
