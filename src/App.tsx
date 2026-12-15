@@ -17,6 +17,11 @@ import {
   RtdbGroupDatabase,
 } from './data/rtdb';
 import { CatalogRepository } from './data/catalog';
+import { LocalFirstGroupDatabase } from './data/localFirst';
+import {
+  createLocalFirstStore,
+  requestPersistentStorage,
+} from './data/localStore';
 import type { GroupDatabase } from './data/repositories';
 import type { CreateGroupInput, Unsubscribe } from './data/models';
 import GroupScreen from './features/group/GroupScreen';
@@ -64,7 +69,24 @@ export default function App() {
 
   const getDatabase = useCallback((): GroupDatabase => {
     if (!databaseRef.current) {
-      databaseRef.current = new RtdbGroupDatabase(getFirebaseDatabase());
+      // Local-first decorator (Phase 4, P4-W04): every repository now
+      // reads from the persistent cache and queues writes offline.
+      // The store falls back to memory when IndexedDB is unavailable.
+      // Flush failures (e.g. genuine rule rejections) are logged, not
+      // surfaced in the UI — the queued entry retries on reconnect.
+      databaseRef.current = new LocalFirstGroupDatabase(
+        new RtdbGroupDatabase(getFirebaseDatabase()),
+        createLocalFirstStore(),
+        {
+          subscribeConnected,
+          onFlushError: (error, entry) => {
+            console.warn(
+              `TravelHub: queued change could not be synced (${entry.op} ${entry.path}); it will retry on reconnect.`,
+              error,
+            );
+          },
+        },
+      );
     }
     return databaseRef.current;
   }, []);
@@ -72,6 +94,15 @@ export default function App() {
   // Track the browser online flag: it drives both the offline hint
   // below and the auth retry when connectivity returns.
   useEffect(() => subscribeBrowserOnline(setBrowserOnline), []);
+
+  // Ask the browser to exempt the local-first cache from eviction
+  // when a group is first opened (P4-W01; fire-and-forget, guarded).
+  const groupRouteId = route.kind === 'group' ? route.groupId : null;
+  useEffect(() => {
+    if (groupRouteId) {
+      requestPersistentStorage();
+    }
+  }, [groupRouteId]);
 
   // Anonymous auth as a background concern (P3-W02): attempt it while
   // online, and retry automatically when the browser comes back online
