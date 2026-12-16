@@ -717,13 +717,18 @@ export default function GroupScreen({
               <li key={memberIdKey} className="member-row">
                 <details className="member-details">
                   <summary className="member-info">
-                    <span>{memberLabel}{memberIdKey === memberId ? ' (du)' : ''}{member.joinedAt > 0 ? ` · Beigetreten am ${new Date(member.joinedAt).toLocaleDateString('de-DE')}` : ''}</span>
+                    <span>{memberLabel}{memberIdKey === memberId ? ' (du)' : ''}</span>
                     {(member.isAlias || admins[memberIdKey]) && (
                       <span className="member-badges">{member.isAlias ? ' · Gast' : ''}{admins[memberIdKey] ? ' · Admin' : ''}</span>
                     )}
                     <DisclosureToggle />
                   </summary>
                   <div className="member-details-content">
+                    {member.joinedAt > 0 && (
+                      <p className="member-joined">
+                        Beigetreten am {new Date(member.joinedAt).toLocaleDateString('de-DE')}
+                      </p>
+                    )}
                     <div className="member-factor-control">
                       <label htmlFor={`member-factor-${memberIdKey}`}>Kostenfaktor</label>
                       {isAdmin ? <input id={`member-factor-${memberIdKey}`} type="number" inputMode="decimal" min={0} max={10} step={0.1}

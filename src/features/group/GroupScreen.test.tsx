@@ -406,7 +406,7 @@ describe('GroupScreen', () => {
     );
   });
 
-  it('shows joined date on the member summary line and no Faktor display there (#25)', () => {
+  it('shows joined date in the expanded member detail and no Faktor display there (#25)', () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem('travelhub:displayName', 'Martina');
     const { repos } = stubRepos({ withOwnMember: true, withOtherMember: true, asAdmin: true });
@@ -420,13 +420,12 @@ describe('GroupScreen', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
-    const joinedSpans = screen.getAllByText(/· Beigetreten am/);
-    expect(joinedSpans).toHaveLength(2);
-    for (const span of joinedSpans) {
-      const summary = span.closest('summary');
-      expect(summary).not.toBeNull();
-      expect(summary?.textContent).not.toContain('Faktor');
-      expect(summary?.closest('details')).not.toHaveAttribute('open');
+    const joinedElements = screen.getAllByText(/Beigetreten am/);
+    expect(joinedElements).toHaveLength(2);
+    for (const element of joinedElements) {
+      expect(element.closest('.member-details-content')).not.toBeNull();
+      expect(element.closest('summary')).toBeNull();
+      expect(element.closest('details')).not.toHaveAttribute('open');
     }
     expect(screen.queryByText(/Faktor 1/)).not.toBeInTheDocument();
     expect(screen.getAllByLabelText('Kostenfaktor')).toHaveLength(2);
