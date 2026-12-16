@@ -169,12 +169,6 @@ export default function BeveragesSection({
           );
         })}
       </details>
-      <p className="hint">
-        Angezeigt werden die gespeicherten Werte oder, falls noch nichts
-        eingetragen ist, die Standardwerte aus dem Planungsblatt. Wein und
-        Prosecco werden in Flaschen à 0,7 L gezählt, Karotten, Äpfel und
-        Bananen in kg. Änderungen werden beim Tippen gespeichert.
-      </p>
     </section>
   );
 }
