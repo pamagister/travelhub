@@ -143,6 +143,8 @@ export default function ExpensesScreen({
   // Inline delete confirmations (one expense / one settlement at a time).
   const [expenseDeleteId, setExpenseDeleteId] = useState<string | null>(null);
   const [settlementDeleteId, setSettlementDeleteId] = useState<string | null>(null);
+  // Confirmation for "Überwiesen" (one suggested transfer at a time).
+  const [confirmingTransfer, setConfirmingTransfer] = useState<string | null>(null);
 
   useEffect(
     () => repositories.expenses.subscribeExpenses(setExpenses),
@@ -489,7 +491,7 @@ export default function ExpensesScreen({
     return true;
   };
 
-  const handleMarkPaid = async (transfer: MoneyTransfer): Promise<void> => {
+  const submitMarkPaid = async (transfer: MoneyTransfer): Promise<void> => {
     if (markingKey !== null) return;
     const key = `${transfer.fromId}->${transfer.toId}`;
     setMarkingKey(key);
@@ -504,6 +506,17 @@ export default function ExpensesScreen({
     } finally {
       setMarkingKey(null);
     }
+  };
+
+  /** Opens the confirmation; nothing is booked until it is accepted. */
+  const requestMarkPaid = (transfer: MoneyTransfer): void => {
+    setConfirmingTransfer(`${transfer.fromId}->${transfer.toId}`);
+    setActionError(null);
+  };
+
+  const confirmMarkPaid = async (transfer: MoneyTransfer): Promise<void> => {
+    setConfirmingTransfer(null);
+    await submitMarkPaid(transfer);
   };
 
   const effectiveManualFrom =
@@ -576,13 +589,17 @@ export default function ExpensesScreen({
     <div className="gruppenkasse">
       <section className="panel" aria-labelledby="gruppenkasse-heading">
         <h2 id="gruppenkasse-heading">Gruppenkasse</h2>
-        <p>Die ganze Gruppe sieht dieselbe Kasse. Beträge in Euro.</p>
-        {expenseList.length > 0 && (
+        <div className="gruppenkasse-summary">
           <p>
             <strong>Gesamt ausgegeben: {formatCents(totalCents)}</strong> in{' '}
             {bookingCountText(expenseList.length)}
           </p>
-        )}
+          <p className="gruppenkasse-note">
+            Die ganze Gruppe sieht dieselbe Kasse. Buchungen können bearbeitet
+            werden, bleiben aber als Log-Eintrag sichtbar. Quittungen am besten
+            aufbewahren.
+          </p>
+        </div>
 
         <form ref={formRef} onSubmit={(event) => void handleExpenseSubmit(event)}>
           <h3>{editingExpense !== null ? 'Ausgabe bearbeiten' : 'Ausgabe buchen'}</h3>
@@ -728,7 +745,11 @@ export default function ExpensesScreen({
       </section>
 
       <section className="panel" aria-labelledby="balances-heading">
-        <h2 id="balances-heading">Wer schuldet wem?</h2>
+        <details className="category-section" open>
+        <summary className="category-summary" aria-label="Wer schuldet wem? ein- oder ausklappen">
+          <h2 id="balances-heading">Wer schuldet wem?</h2>
+          <DisclosureToggle />
+        </summary>
         {actionError !== null && (
           <p className="error" role="alert">
             {actionError}
@@ -782,14 +803,48 @@ export default function ExpensesScreen({
                     <strong>{resolveLabel(transfer.toId)}</strong>:{' '}
                     {formatCents(transfer.amountCents)}
                   </span>{' '}
-                  <button
-                    type="button"
-                    aria-label={`Als bezahlt markieren: ${resolveLabel(transfer.fromId)} an ${resolveLabel(transfer.toId)} ${formatCents(transfer.amountCents)}`}
-                    onClick={() => void handleMarkPaid(transfer)}
-                    disabled={markingKey !== null}
-                  >
-                    {markingKey === key ? 'Wird gespeichert …' : 'Als bezahlt markieren'}
-                  </button>
+                  {confirmingTransfer === key ? (
+                    <span
+                      className="expense-transfer-confirmation"
+                      role="alertdialog"
+                      aria-label={`Ausgleich überweisen bestätigen: ${resolveLabel(transfer.fromId)} an ${resolveLabel(transfer.toId)}`}
+                    >
+                      <span>
+                        Es wird eine Ausgleichszahlung von{' '}
+                        {resolveLabel(transfer.fromId)} an{' '}
+                        {resolveLabel(transfer.toId)} über{' '}
+                        {formatCents(transfer.amountCents)} für heute verbucht.
+                        Die Buchung bleibt im Buchungslog sichtbar und kann später
+                        gelöscht werden.
+                      </span>
+                      <span className="expense-transfer-confirmation-actions">
+                        <button
+                          type="button"
+                          onClick={() => void confirmMarkPaid(transfer)}
+                          disabled={markingKey !== null}
+                        >
+                          {markingKey === key ? 'Wird gespeichert …' : 'Ja, überweisen'}
+                        </button>{' '}
+                        <button
+                          type="button"
+                          className="secondary-action"
+                          onClick={() => setConfirmingTransfer(null)}
+                          disabled={markingKey !== null}
+                        >
+                          Abbrechen
+                        </button>
+                      </span>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-label={`Überweisen: ${resolveLabel(transfer.fromId)} an ${resolveLabel(transfer.toId)} ${formatCents(transfer.amountCents)}`}
+                      onClick={() => requestMarkPaid(transfer)}
+                      disabled={markingKey !== null}
+                    >
+                      {markingKey === key ? 'Wird gespeichert …' : 'Überwiesen'}
+                    </button>
+                  )}
                 </li>
               );
             })}
@@ -915,10 +970,15 @@ export default function ExpensesScreen({
             ))}
           </ul>
         )}
+        </details>
       </section>
 
       <section className="panel" aria-labelledby="expenses-heading">
-        <h2 id="expenses-heading">Ausgaben</h2>
+        <details className="category-section" open>
+        <summary className="category-summary" aria-label="Ausgaben ein- oder ausklappen">
+          <h2 id="expenses-heading">Ausgaben</h2>
+          <DisclosureToggle />
+        </summary>
         {expenseList.length === 0 ? (
           <p>Noch keine Ausgaben gebucht.</p>
         ) : (
@@ -1000,10 +1060,15 @@ export default function ExpensesScreen({
             ))}
           </ul>
         )}
+        </details>
       </section>
 
       <section className="panel" aria-labelledby="evaluation-heading">
-        <h2 id="evaluation-heading">Auswertung</h2>
+        <details className="category-section" open>
+        <summary className="category-summary" aria-label="Auswertung ein- oder ausklappen">
+          <h2 id="evaluation-heading">Auswertung</h2>
+          <DisclosureToggle />
+        </summary>
         {expenseList.length === 0 ? (
           <p>Noch keine Daten.</p>
         ) : (
@@ -1059,10 +1124,15 @@ export default function ExpensesScreen({
             </details>
           </>
         )}
+        </details>
       </section>
 
       <section className="panel" aria-labelledby="booking-log-heading">
-        <h2 id="booking-log-heading">Buchungslog</h2>
+        <details className="category-section" open>
+        <summary className="category-summary" aria-label="Buchungslog ein- oder ausklappen">
+          <h2 id="booking-log-heading">Buchungslog</h2>
+          <DisclosureToggle />
+        </summary>
         <p>Wer hat wann welche Buchung eingetragen, bearbeitet oder gelöscht?</p>
         {logList.length === 0 ? (
           <p>Noch keine Einträge im Log.</p>
@@ -1075,6 +1145,7 @@ export default function ExpensesScreen({
             ))}
           </ul>
         )}
+        </details>
       </section>
     </div>
   );

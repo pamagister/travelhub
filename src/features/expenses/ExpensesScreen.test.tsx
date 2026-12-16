@@ -4,7 +4,7 @@
  * The money assertions check the exact records handed to the
  * repository — including the audit/log fields — not just the DOM.
  */
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
@@ -143,9 +143,25 @@ describe('ExpensesScreen booking', () => {
   it('renders the empty cash desk with all panels', () => {
     renderScreen();
     expect(screen.getByRole('heading', { name: 'Gruppenkasse' })).toBeTruthy();
+    expect(screen.getByText(/Gesamt ausgegeben: 0,00 €/)).toBeTruthy();
+    expect(screen.getByText(/in 0 Buchungen/)).toBeTruthy();
+    expect(
+      screen.getByText(/Buchungen können bearbeitet werden, bleiben aber als Log-Eintrag sichtbar\./),
+    ).toBeTruthy();
     expect(screen.getByText('Noch keine Ausgaben gebucht.')).toBeTruthy();
     expect(screen.getByText('Alle Salden sind ausgeglichen.')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Buchungslog' })).toBeTruthy();
+  });
+
+  it('renders the individual sections as collapsible details', () => {
+    renderScreen();
+
+    for (const label of ['Wer schuldet wem?', 'Ausgaben', 'Auswertung', 'Buchungslog']) {
+      const summary = screen.getByText(label).closest('summary');
+      expect(summary).not.toBeNull();
+      expect(summary?.parentElement?.tagName).toBe('DETAILS');
+      expect(summary?.parentElement).toHaveAttribute('open');
+    }
   });
 
   it('books an expense split equally over all checked members by default', async () => {
@@ -301,7 +317,7 @@ describe('ExpensesScreen edit/delete', () => {
 });
 
 describe('ExpensesScreen settlements', () => {
-  it('marks a suggested transfer as paid and zeroes the balance', async () => {
+  it('asks for confirmation before marking a suggested transfer as transferred', async () => {
     const repo = new FakeExpensesRepository({ expenses: { 'exp-1': seededExpense() } });
     renderScreen(repo);
 
@@ -310,9 +326,27 @@ describe('ExpensesScreen settlements', () => {
         element?.tagName === 'LI' && ((element.textContent ?? '').replace(/\s+/g, ' ')).includes('Ben — schuldet 15,00 €'),
       ),
     ).toBeTruthy();
-    fireEvent.click(
-      screen.getByRole('button', { name: /Als bezahlt markieren: Ben an Anna/ }),
-    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Überweisen: Ben an Anna/ }));
+
+    const dialog = screen.getByRole('alertdialog');
+    expect(
+      within(dialog).getByText(/Es wird eine Ausgleichszahlung von Ben an Anna über 15,00 € für heute verbucht\./),
+    ).toBeTruthy();
+    expect(repo.saveSettlement).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+    expect(repo.saveSettlement).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByRole('button', { name: /Überweisen: Ben an Anna/ })).toBeTruthy();
+  });
+
+  it('marks a suggested transfer as paid after confirmation and zeroes the balance', async () => {
+    const repo = new FakeExpensesRepository({ expenses: { 'exp-1': seededExpense() } });
+    renderScreen(repo);
+
+    fireEvent.click(screen.getByRole('button', { name: /Überweisen: Ben an Anna/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ja, überweisen' }));
 
     await waitFor(() => expect(repo.saveSettlement).toHaveBeenCalledTimes(1));
     const [settlement, log] = repo.saveSettlement.mock.calls[0]!;

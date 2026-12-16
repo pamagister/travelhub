@@ -918,6 +918,14 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .expense-log-line { color: #687780; font-size: 0.82rem; }
 .expense-summary-list li { display: flex; justify-content: space-between; gap: 0.75rem; border-top: 1px solid #e5e7eb; padding-top: 0.4rem; }
 .expense-log-list li { border-top: 1px solid #e5e7eb; padding-top: 0.4rem; }
+.gruppenkasse-summary { display: flex; flex-direction: column; gap: 0.25rem; margin: 0.5rem 0 0.75rem; }
+.gruppenkasse-summary > p { margin: 0; }
+.gruppenkasse-note { color: #687780; font-size: 0.82rem; line-height: 1.4; }
+.expense-item-actions { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; }
+.expense-item-actions .secondary-action { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 0.75rem; }
+.expense-settlement-list .trash-button { margin-left: auto; }
+.expense-transfer-confirmation { display: flex; flex: 1 1 100%; flex-direction: column; align-items: stretch; gap: 0.4rem; }
+.expense-transfer-confirmation-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 @media (max-width: 520px) { .expense-form-grid { grid-template-columns: 1fr 1fr; } }
 
 
