@@ -189,6 +189,7 @@ export default function GroupScreen({
   const [browserOnline, setBrowserOnline] = useState<boolean>(() =>
     getBrowserOnline(),
   );
+  const [connectionDetailsOpen, setConnectionDetailsOpen] = useState(false);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resetNonce, setResetNonce] = useState(0);
@@ -485,14 +486,40 @@ export default function GroupScreen({
   return (
     <main className="group-shell">
       <header className="group-header">
-        <button className="brand-mark" type="button" onClick={onNavigateHome} aria-label="TravelHub Startseite">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" /></svg>
-        </button>
-        <div className="group-heading">
-          <h1>{infoName || 'Gruppe'}</h1>
-          {infoDescription && <p className="group-description">{infoDescription}</p>}
+        <div className="group-header-row">
+          <button className="brand-mark" type="button" onClick={onNavigateHome} aria-label="TravelHub Startseite">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" /></svg>
+          </button>
+          <div className="group-heading">
+            <h1>{infoName || 'Gruppe'}</h1>
+          </div>
+          <button
+            type="button"
+            className={`connection-pill is-${effectiveConnected === true ? 'online' : effectiveConnected === false ? 'offline' : 'connecting'}`}
+            onClick={() => setConnectionDetailsOpen((open) => !open)}
+            aria-expanded={connectionDetailsOpen}
+            aria-controls="connection-details"
+            aria-label={`Verbindungsstatus: ${connectionStatusText(effectiveConnected)}`}
+          >
+            <span className="connection-dot" aria-hidden="true" />
+            <span>{connectionStatusText(effectiveConnected)}</span>
+          </button>
         </div>
-        <span className="connection-pill" aria-live="polite">{connectionStatusText(effectiveConnected)}</span>
+        {infoDescription && <p className="group-description">{infoDescription}</p>}
+        {connectionDetailsOpen && (
+          <div className="connection-details" id="connection-details" role="group" aria-label="Verbindungsdetails">
+            <p><strong>Browser:</strong> {browserOnline ? 'online' : 'offline'}</p>
+            <p><strong>Firebase:</strong> {connected === true ? 'verbunden' : connected === false ? 'getrennt' : 'wird ermittelt …'}</p>
+            <p>
+              <strong>Effektiver Status:</strong>{' '}
+              {effectiveConnected === true
+                ? 'Änderungen werden sofort synchronisiert.'
+                : effectiveConnected === false
+                  ? 'Du siehst den zuletzt synchronisierten Stand. Änderungen werden lokal gesammelt und beim nächsten Verbinden übermittelt.'
+                  : 'Die Verbindung wird noch ermittelt …'}
+            </p>
+          </div>
+        )}
       </header>
       {error && (
         <p className="error" role="alert">

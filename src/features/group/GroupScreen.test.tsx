@@ -351,6 +351,39 @@ describe('GroupScreen', () => {
     expect(screen.queryByText(/Zwei Tage/)).not.toBeInTheDocument();
   });
 
+  it('shows precise connection details when the badge is clicked and hides them on the second click', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    const badge = screen.getByRole('button', { name: /Verbindungsstatus: Online/ });
+    expect(screen.queryByRole('group', { name: 'Verbindungsdetails' })).not.toBeInTheDocument();
+    fireEvent.click(badge);
+
+    const details = screen.getByRole('group', { name: 'Verbindungsdetails' });
+    expect(details).toHaveTextContent('Browser: online');
+    expect(details).toHaveTextContent('Firebase: verbunden');
+    expect(details).toHaveTextContent('Änderungen werden sofort synchronisiert.');
+
+    // Browser-offline while the RTDB signal still says "connected":
+    // the details show both signals instead of only the effective state.
+    fireEvent(window, new Event('offline'));
+    expect(details).toHaveTextContent('Browser: offline');
+    expect(details).toHaveTextContent('Firebase: verbunden');
+    expect(details).toHaveTextContent('lokal gesammelt');
+
+    fireEvent.click(screen.getByRole('button', { name: /Verbindungsstatus: Offline/ }));
+    expect(screen.queryByRole('group', { name: 'Verbindungsdetails' })).not.toBeInTheDocument();
+  });
+
   it('saves the edited group description from settings', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem('travelhub:displayName', 'Martina');
