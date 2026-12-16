@@ -2,11 +2,10 @@
 # Mandatory local gate (see AGENTS.md): run the full test suite before
 # every commit and block the commit if any test fails.
 # One-time setup per clone: git config core.hooksPath .githooks
-# --maxWorkers=1: with parallel workers the main process can starve under
-# local load and abort with '[vitest-worker]: Timeout calling
-# "onTaskUpdate"' even though all tests pass (still reproducible with 2
-# workers; the long PlanningScreen suite saturates the machine). A single
-# worker avoids the RPC timeout, at the cost of a longer sequential run.
+# --pool=threads --maxWorkers=1: the fork pool intermittently aborts a
+# green run with '[vitest-worker]: Timeout calling "onTaskUpdate"'
+# (the long PlanningScreen suite saturates the machine). Threads with a
+# single worker complete reliably, at the cost of a sequential run.
 set -e
 
-npx vitest run --pool=forks --maxWorkers=1
+npx vitest run --pool=threads --maxWorkers=1
