@@ -159,7 +159,7 @@ export default function StatsPanel({
         className="category-summary"
         aria-label="Statistik ein- oder ausklappen"
       >
-        <h2 id="stats-heading">Statistik</h2>
+        <h2 id="stats-heading">📊 Statistik</h2>
         <DisclosureToggle />
       </summary>
       <p>

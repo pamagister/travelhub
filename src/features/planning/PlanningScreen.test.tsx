@@ -217,7 +217,7 @@ describe('beverages', () => {
 describe('statistics at the bottom', () => {
   it('renders Statistik last, after the Drinks section', () => {
     renderPlanning({ breakfast: { frueh3: 1 }, snacks: {}, dinners: {}, drinkRounds: {}, beverages: {}, nonFood: {} });
-    const statsHeading = screen.getByRole('heading', { name: 'Statistik' });
+    const statsHeading = screen.getByRole('heading', { name: '📊 Statistik' });
     const drinksHeading = screen.getByRole('heading', { name: 'Drinks' });
     const follows = Node.DOCUMENT_POSITION_FOLLOWING;
     expect(drinksHeading.compareDocumentPosition(statsHeading) & follows).toBeTruthy();
