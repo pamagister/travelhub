@@ -8,6 +8,7 @@
  * anything — with no warnings the panel shows a success message.
  */
 
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 import type { CalcWarning, CalcWarningCode } from '../../calc/types';
 import { formatNumber } from './format';
 
@@ -42,8 +43,14 @@ export interface ChecksPanelProps {
 
 export default function ChecksPanel({ warnings }: ChecksPanelProps) {
   return (
-    <section className="panel checks-panel" aria-labelledby="checks-heading">
-      <h2 id="checks-heading">Plausibilitätsprüfung</h2>
+    <details className="panel checks-panel">
+      <summary
+        className="category-summary"
+        aria-label="Plausibilitätsprüfung ein- oder ausklappen"
+      >
+        <h2 id="checks-heading">Plausibilitätsprüfung</h2>
+        <DisclosureToggle />
+      </summary>
       {warnings.length === 0 ? (
         <>
           <p className="checks-ok">Alles plausibel.</p>
@@ -56,6 +63,6 @@ export default function ChecksPanel({ warnings }: ChecksPanelProps) {
           ))}
         </ul>
       )}
-    </section>
+    </details>
   );
 }

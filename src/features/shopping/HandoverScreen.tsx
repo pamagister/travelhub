@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ManualItem, ShoppingOverrides } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import type { PlanningCatalog } from '../planning/PlanningScreen';
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashIcon from '../../components/TrashIcon';
 import { parseDecimalInput } from './ManualItemForm';
 import { generateManualItemId, manualShoppingStateKey } from './shoppingKeys';
@@ -382,8 +383,14 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
         {rows.length === 0 ? <p>Im Katalog sind keine Artikel enthalten.</p> : (
           <div className="handover-list">
             {groupedRows.map(([category, items]) => (
-              <section className="handover-category" key={category}>
-                <h3><span aria-hidden="true">{CATEGORY_ICONS[category] ?? '🛒'} </span>{category}</h3>
+              <details className="handover-category category-section" key={category} open>
+                <summary
+                  className="category-summary"
+                  aria-label={`${category} ein- oder ausklappen`}
+                >
+                  <h3><span aria-hidden="true">{CATEGORY_ICONS[category] ?? '🛒'} </span>{category}</h3>
+                  <DisclosureToggle />
+                </summary>
                 {items.map((item) => {
                   const value = item.quantity;
                   const step = handoverStep(item.packSize, item.unit);
@@ -405,7 +412,7 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
                     </div>
                   );
                 })}
-              </section>
+              </details>
             ))}
           </div>
         )}

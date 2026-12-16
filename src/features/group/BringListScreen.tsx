@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { BringItem, Member } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import ValueStepper from '../planning/ValueStepper';
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashIcon from '../../components/TrashIcon';
 
 interface Props {
@@ -114,7 +115,7 @@ export default function BringListScreen({ repositories, members, memberId, onWri
         </div>
       </article>;
     })}
-    {inactiveItems.length > 0 && <details><summary>Ausgeblendete Einträge ({inactiveItems.length})</summary>
+    {inactiveItems.length > 0 && <details><summary className="disclosure-summary"><span>Ausgeblendete Einträge ({inactiveItems.length})</span><DisclosureToggle /></summary>
       {inactiveItems.map(item => <p key={item.id}>{item.name} <button type="button" onClick={() => void repositories.bringItems.setBringItemActive(item.id, true).catch(onWriteError)}>Wiederherstellen</button></p>)}
     </details>}
   </section>;

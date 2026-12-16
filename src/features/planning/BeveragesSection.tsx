@@ -15,6 +15,7 @@
  * Karotten/Äpfel/Bananen in kg (stored value stays grams).
  */
 
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 import type { BeverageDefinition, BeverageKind, ShoppingItem } from '../../data/catalog';
 import ValueStepper from './ValueStepper';
 
@@ -137,8 +138,14 @@ export default function BeveragesSection({
           return null;
         }
         return (
-          <div key={section.kind} className="beverage-group">
-            <h3>{section.heading}</h3>
+          <details key={section.kind} className="beverage-group category-section" open>
+            <summary
+              className="category-summary"
+              aria-label={`${section.heading} ein- oder ausklappen`}
+            >
+              <h3>{section.heading}</h3>
+              <DisclosureToggle />
+            </summary>
             {groupItems.map((item) => {
               const beverage = item.beverage as BeverageDefinition;
               const effective = values[item.id] ?? beverage.defaultValue;
@@ -151,7 +158,7 @@ export default function BeveragesSection({
                 />
               );
             })}
-          </div>
+          </details>
         );
       })}
       <p className="hint">

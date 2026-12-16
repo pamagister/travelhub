@@ -419,10 +419,10 @@ describe('overrides (P5-W03, D9)', () => {
     fireEvent.click(screen.getByLabelText('Bergkäse nicht kaufen'));
     expect(fake.setExcluded).toHaveBeenCalledWith('kaese-synth', true);
     await waitFor(() =>
-      expect(screen.queryByText('Bergkäse')).not.toBeInTheDocument(),
+      expect(screen.getByText('Ausgeschlossen (1)')).toBeInTheDocument(),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Ausgeschlossene anzeigen \(1\)/ }));
+    fireEvent.click(screen.getByText('Ausgeschlossen (1)').closest('summary')!);
     expect(screen.getByText('Bergkäse')).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Bergkäse nicht kaufen'));
     expect(fake.setExcluded).toHaveBeenCalledWith('kaese-synth', false);

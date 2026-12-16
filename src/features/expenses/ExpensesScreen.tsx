@@ -43,6 +43,7 @@ import type {
   ExpenseSettlement,
   Member,
 } from '../../data/models';
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashIcon from '../../components/TrashIcon';
 import type { GroupRepositories } from '../../data/repositories';
 
@@ -796,7 +797,10 @@ export default function ExpensesScreen({
         )}
 
         <details>
-          <summary>Ausgleich manuell verbuchen</summary>
+          <summary className="disclosure-summary">
+            <span>Ausgleich manuell verbuchen</span>
+            <DisclosureToggle />
+          </summary>
           <form onSubmit={(event) => void handleManualSettlement(event)}>
             <label htmlFor="settlement-from">Von</label>
             <select
@@ -1004,40 +1008,55 @@ export default function ExpensesScreen({
           <p>Noch keine Daten.</p>
         ) : (
           <>
-            <h3>Nach Kategorie</h3>
-            <ul className="expense-summary-list">
-              {categorySummaries.map((summary) => (
-                <li key={summary.category}>
-                  <span>{summary.category}</span>
-                  <span>
-                    {formatCents(summary.totalCents)} ({bookingCountText(summary.count)})
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <h3>Nach Tag</h3>
-            <ul className="expense-summary-list">
-              {daySummaries.map((summary) => (
-                <li key={summary.date}>
-                  <span>{formatDateKeyDE(summary.date)}</span>
-                  <span>
-                    {formatCents(summary.totalCents)} ({bookingCountText(summary.count)})
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <h3>Nach Person</h3>
-            <ul className="expense-summary-list">
-              {personSummaries.map((summary) => (
-                <li key={summary.personId}>
-                  <span>{resolveLabel(summary.personId)}</span>
-                  <span>
-                    bezahlt {formatCents(summary.paidCents)} · Anteil{' '}
-                    {formatCents(summary.shareCents)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <details className="category-section" open>
+              <summary className="category-summary" aria-label="Nach Kategorie ein- oder ausklappen">
+                <h3>Nach Kategorie</h3>
+                <DisclosureToggle />
+              </summary>
+              <ul className="expense-summary-list">
+                {categorySummaries.map((summary) => (
+                  <li key={summary.category}>
+                    <span>{summary.category}</span>
+                    <span>
+                      {formatCents(summary.totalCents)} ({bookingCountText(summary.count)})
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <details className="category-section" open>
+              <summary className="category-summary" aria-label="Nach Tag ein- oder ausklappen">
+                <h3>Nach Tag</h3>
+                <DisclosureToggle />
+              </summary>
+              <ul className="expense-summary-list">
+                {daySummaries.map((summary) => (
+                  <li key={summary.date}>
+                    <span>{formatDateKeyDE(summary.date)}</span>
+                    <span>
+                      {formatCents(summary.totalCents)} ({bookingCountText(summary.count)})
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <details className="category-section" open>
+              <summary className="category-summary" aria-label="Nach Person ein- oder ausklappen">
+                <h3>Nach Person</h3>
+                <DisclosureToggle />
+              </summary>
+              <ul className="expense-summary-list">
+                {personSummaries.map((summary) => (
+                  <li key={summary.personId}>
+                    <span>{resolveLabel(summary.personId)}</span>
+                    <span>
+                      bezahlt {formatCents(summary.paidCents)} · Anteil{' '}
+                      {formatCents(summary.shareCents)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </>
         )}
       </section>

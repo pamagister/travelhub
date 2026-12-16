@@ -39,6 +39,7 @@ import {
   type PlanningCatalog,
 } from '../planning/PlanningScreen';
 import { effectiveNonFoodValues } from '../planning/NonFoodSection';
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashIcon from '../../components/TrashIcon';
 import ManualItemForm, { parseDecimalInput } from './ManualItemForm';
 import { buildShareText, type ShareGroup } from './shareText';
@@ -192,7 +193,6 @@ export default function ShoppingScreen({
     Record<string, ManualItem>
   >({});
   const [filter, setFilter] = useState<ListFilter>('alle');
-  const [showExcluded, setShowExcluded] = useState(false);
   const [editingManualId, setEditingManualId] = useState<string | null>(null);
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(
     null,
@@ -790,44 +790,45 @@ export default function ShoppingScreen({
               return null;
             }
             return (
-              <section
+              <details
                 key={group.category}
-                className="shopping-category"
-                aria-labelledby={`shopping-category-${groupIndex}`}
+                className="shopping-category category-section"
+                open
               >
-                <h3 id={`shopping-category-${groupIndex}`}>
-                  <span aria-hidden="true">{CATEGORY_ICONS[group.category] ?? '🛒'} </span>
-                  {group.category}
-                </h3>
+                <summary
+                  className="category-summary"
+                  aria-label={`${group.category} ein- oder ausklappen`}
+                >
+                  <h3 id={`shopping-category-${groupIndex}`}>
+                    <span aria-hidden="true">{CATEGORY_ICONS[group.category] ?? '🛒'} </span>
+                    {group.category}
+                  </h3>
+                  <DisclosureToggle />
+                </summary>
                 <ul className="shopping-list">
                   {generated.map(renderGeneratedLine)}
                   {manual.map(renderManualLine)}
                 </ul>
-              </section>
+              </details>
             );
           })
         )}
 
         {excludedLines.length > 0 && (
-          <div className="excluded-items">
-            <button
-              type="button"
-              aria-pressed={showExcluded}
-              onClick={() => setShowExcluded((current) => !current)}
+          <details className="excluded-items category-section">
+            <summary
+              className="category-summary"
+              aria-label="Ausgeschlossene ein- oder ausklappen"
             >
-              {showExcluded
-                ? 'Ausgeschlossene ausblenden'
-                : `Ausgeschlossene anzeigen (${excludedLines.length})`}
-            </button>
-            {showExcluded && (
-              <section aria-labelledby="excluded-heading">
-                <h3 id="excluded-heading">Ausgeschlossen</h3>
-                <ul className="shopping-list">
-                  {excludedLines.map(renderGeneratedLine)}
-                </ul>
-              </section>
-            )}
-          </div>
+              <h3 id="excluded-heading">
+                {`Ausgeschlossen (${excludedLines.length})`}
+              </h3>
+              <DisclosureToggle />
+            </summary>
+            <ul className="shopping-list">
+              {excludedLines.map(renderGeneratedLine)}
+            </ul>
+          </details>
         )}
       </section>
 

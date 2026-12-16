@@ -44,20 +44,20 @@
 - [x] **P1-W02** Fix the WIP token block: add `--color-danger`/`--color-warning`, replace invalid `var(--color-primary)NN` alpha suffixes with `color-mix`, restore base `.mobile-menu-toggle { display: none; }`, restore `--color-text` on the four headings, sweep remaining legacy blues (`#1c4b9a` hover, `#2760b9`/`#3670bb`/`#4a78bc` in nav rules).
 - [x] **P1-W03** Add `.trash-button` (38×38, square, red). Migrate member-delete (GroupScreen), bring-item-delete, handover-trash; remove `!important`. Add `:disabled` styling.
 - [x] **P1-W04** Shopping manual-item "Löschen" and Expenses "Löschen" row buttons become icon-only `.trash-button` + `TrashIcon` (aria-labels kept); confirmation dialog text buttons unchanged.
-- [ ] **P1-W05** Update affected tests; full suite + build green (pre-commit hook gates each commit).
+- [x] **P1-W05** Update affected tests; full suite + build green (pre-commit hook gates each commit).
 
 **Acceptance criteria:** No undefined CSS variables, no invalid values, mobile toggle hidden on desktop, no legacy brand blues in CSS. All trash buttons visually identical. Tests green.
 
 **Phase gate:** CI green on push before Phase 2.
 
 ### Phase 2: Disclosure pattern & category sections
-- [ ] **P2-W01** Rewrite `DisclosureToggle.tsx` as a purely visual square plus/minus component (CSS class `.disclosure-toggle`, no inline styles, `aria-hidden`).
-- [ ] **P2-W02** `ShoppingScreen.tsx`: each `.shopping-category` becomes `<details class="category-section" open>` with summary (emoji icon + title + square); "Ausgeschlossen" section becomes a closed-by-default disclosure header.
-- [ ] **P2-W03** `HandoverScreen.tsx`: each `.handover-category` becomes `<details open>` with square summary.
-- [ ] **P2-W04** `PlanningScreen.tsx` subgroups (Basic/Hauptfrühstücke/Extras) and `BeveragesSection.tsx` kind groups become `<details open>` with square summaries. Recipe rows keep native details (closed by default).
-- [ ] **P2-W05** `ChecksPanel.tsx` + `StatsPanel.tsx`: square-pattern disclosures, default closed, positions unchanged.
-- [ ] **P2-W06** `ExpensesScreen.tsx`: evaluation groups (Nach Kategorie/Tag/Person) become `<details open>` disclosures; "Ausgleich manuell verbuchen" gains the square visual.
-- [ ] **P2-W07** Square visual on remaining details: HomeScreen utility cards (replace `.utility-chevron` "+"), BringList inactive entries, GroupScreen member details.
+- [x] **P2-W01** Rewrite `DisclosureToggle.tsx` as a purely visual square plus/minus component (CSS class `.disclosure-toggle`, no inline styles, `aria-hidden`).
+- [x] **P2-W02** `ShoppingScreen.tsx`: each `.shopping-category` becomes `<details class="category-section" open>` with summary (emoji icon + title + square); "Ausgeschlossen" section becomes a closed-by-default disclosure header.
+- [x] **P2-W03** `HandoverScreen.tsx`: each `.handover-category` becomes `<details open>` with square summary.
+- [x] **P2-W04** `PlanningScreen.tsx` subgroups (Basic/Hauptfrühstücke/Extras) and `BeveragesSection.tsx` kind groups become `<details open>` with square summaries. Recipe rows keep native details (closed by default).
+- [x] **P2-W05** `ChecksPanel.tsx` + `StatsPanel.tsx`: square-pattern disclosures, default closed, positions unchanged.
+- [x] **P2-W06** `ExpensesScreen.tsx`: evaluation groups (Nach Kategorie/Tag/Person) become `<details open>` disclosures; "Ausgleich manuell verbuchen" gains the square visual.
+- [x] **P2-W07** Square visual on remaining details: HomeScreen utility cards (replace `.utility-chevron` "+"), BringList inactive entries, GroupScreen member details.
 
 **Acceptance criteria:** Every listed category/section has the square plus/minus affordance, whole header clickable, keyboard operable. Defaults: categories open; checks/stats panels, recipe details, utility/member/manual-settlement/inactive/Ausgeschlossen closed. Tests updated and green.
 
@@ -106,9 +106,9 @@
 - **Mode:** autopilot
 - **Plan:** `docs/plans/2026-12-16-ui-restyle.md`
 - **Phase issues:** P1 #42, P2 #44, P3 #40, P4 #43, P5 #41 (all created 2026-12-16)
-- **Completed:** P1-W01, P1-W02, P1-W03, P1-W04
-- **Active:** P1-W05 `[-]` (verification via pre-commit hook on commit)
-- **Next:** P2-W01
+- **Completed:** P1 (W01–W05, commit 6fe969b, hook suite 303 green), P2-W01–W07
+- **Active:** P2 verification via pre-commit hook on commit `[-]`
+- **Next:** P3-W01
 - **Relevant files:**
   - `src/index.css` (843 lines; token block L1–29, second `:root` L633–639, `.mobile-menu-toggle` L708, legacy blues L659/L714/L796)
   - `src/components/DisclosureToggle.tsx` (untracked WIP, to be rewritten in P2-W01)

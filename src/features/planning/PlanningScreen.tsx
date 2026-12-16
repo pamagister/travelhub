@@ -22,6 +22,7 @@ import {
   type TripParams,
 } from '../../data/models';
 import type { SelectionBucket } from '../../data/paths';
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 import type { GroupRepositories } from '../../data/repositories';
 import StatsPanel from '../shopping/StatsPanel';
 import BeveragesSection from './BeveragesSection';
@@ -204,12 +205,27 @@ function PlanningScreen({
 
       <section className="panel" aria-labelledby="breakfast-heading">
         <h2 id="breakfast-heading">Frühstück</h2>
-        <h3>Basic</h3>
-        {renderRecipes('breakfast', byKind('breakfast-basic'), handleBreakfastCount)}
-        <h3>Hauptfrühstücke</h3>
-        {renderRecipes('breakfast', byKind('breakfast-main'), handleBreakfastCount)}
-        <h3>Extras</h3>
-        {renderRecipes('breakfast', byKind('breakfast-addon'), handleBreakfastCount)}
+        <details className="category-section" open>
+          <summary className="category-summary" aria-label="Basic ein- oder ausklappen">
+            <h3>Basic</h3>
+            <DisclosureToggle />
+          </summary>
+          {renderRecipes('breakfast', byKind('breakfast-basic'), handleBreakfastCount)}
+        </details>
+        <details className="category-section" open>
+          <summary className="category-summary" aria-label="Hauptfrühstücke ein- oder ausklappen">
+            <h3>Hauptfrühstücke</h3>
+            <DisclosureToggle />
+          </summary>
+          {renderRecipes('breakfast', byKind('breakfast-main'), handleBreakfastCount)}
+        </details>
+        <details className="category-section" open>
+          <summary className="category-summary" aria-label="Extras ein- oder ausklappen">
+            <h3>Extras</h3>
+            <DisclosureToggle />
+          </summary>
+          {renderRecipes('breakfast', byKind('breakfast-addon'), handleBreakfastCount)}
+        </details>
       </section>
 
       <section className="panel" aria-labelledby="snacks-heading">

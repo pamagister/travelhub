@@ -58,6 +58,7 @@ import BringListScreen from './BringListScreen';
 import ExpensesScreen from '../expenses/ExpensesScreen';
 import RecipeInstructionsScreen from '../planning/RecipeInstructionsScreen';
 import AccountSecurityPanel from './AccountSecurityPanel';
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashIcon from '../../components/TrashIcon';
 import { buildGroupLink } from './routing';
 
@@ -662,6 +663,7 @@ export default function GroupScreen({
                     {(member.isAlias || admins[memberIdKey]) && (
                       <span className="member-badges">{member.isAlias ? ' · Gast' : ''}{admins[memberIdKey] ? ' · Admin' : ''}</span>
                     )}
+                    <DisclosureToggle />
                   </summary>
                   <div className="member-details-content">
                     <div className="member-factor-control">

@@ -17,6 +17,7 @@
  * The panel is rendered at the bottom of the planning screen.
  */
 
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 import type { TripTotals } from '../../calc/types';
 import { formatNumber } from '../planning/format';
 
@@ -148,8 +149,14 @@ export default function StatsPanel({
   ];
 
   return (
-    <section className="panel stats-panel" aria-labelledby="stats-heading">
-      <h2 id="stats-heading">Statistik</h2>
+    <details className="panel stats-panel">
+      <summary
+        className="category-summary"
+        aria-label="Statistik ein- oder ausklappen"
+      >
+        <h2 id="stats-heading">Statistik</h2>
+        <DisclosureToggle />
+      </summary>
       <p>
         Gesamtpreis:{' '}
         <strong>{EUR_FORMATTER.format(totals.totalPrice)}</strong>
@@ -194,6 +201,6 @@ export default function StatsPanel({
         segments={costSegments}
         formatValue={(value) => EUR_FORMATTER.format(value)}
       />
-    </section>
+    </details>
   );
 }

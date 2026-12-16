@@ -6,6 +6,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode }
 import { parseGroupIdInput } from '../../data/groupId';
 import type { CreateGroupInput } from '../../data/models';
 import type { ImportGroupResult } from '../../data/exportImport';
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 import { listLocalGroups, registerLocalGroup, type LocalGroupRecord } from '../../storage/groupRegistry';
 
 export interface HomeScreenProps {
@@ -196,7 +197,7 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
 
       <section className="home-secondary" aria-label="Weitere Möglichkeiten">
         <details className="utility-card">
-          <summary><span className="utility-icon"><Icon name="users" /></span><span><strong>Gruppe beitreten</strong><small>Mit Einladungslink oder Gruppen-ID</small></span><span className="utility-chevron">+</span></summary>
+          <summary><span className="utility-icon"><Icon name="users" /></span><span><strong>Gruppe beitreten</strong><small>Mit Einladungslink oder Gruppen-ID</small></span><DisclosureToggle /></summary>
           <form onSubmit={handleJoin} noValidate>
             <label htmlFor="join-input">Einladungslink oder Gruppen-ID</label>
             <div className="inline-form"><input id="join-input" value={joinInput} onChange={(event) => setJoinInput(event.target.value)} placeholder="Link oder ID einfügen" /><button type="submit">Beitreten</button></div>
@@ -204,11 +205,11 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
           </form>
         </details>
         {importGroup && <details className="utility-card">
-          <summary><span className="utility-icon"><Icon name="upload" /></span><span><strong>Gruppe importieren</strong><small>Eine vorhandene TravelHub-Sicherung laden</small></span><span className="utility-chevron">+</span></summary>
+          <summary><span className="utility-icon"><Icon name="upload" /></span><span><strong>Gruppe importieren</strong><small>Eine vorhandene TravelHub-Sicherung laden</small></span><DisclosureToggle /></summary>
           <div className="utility-content"><label htmlFor="import-file">TravelHub-JSON-Datei</label><input id="import-file" type="file" accept=".json,application/json" disabled={importBusy} onChange={(event) => void handleImportFile(event)} />{importError && <p className="error" role="alert">{importError}</p>}</div>
         </details>}
         {restoreAccount && <details className="utility-card">
-          <summary><span className="utility-icon"><Icon name="users" /></span><span><strong>Abgesicherten Zugang wiederherstellen</strong><small>Nach Gerätewechsel oder gelöschten Browserdaten</small></span><span className="utility-chevron">+</span></summary>
+          <summary><span className="utility-icon"><Icon name="users" /></span><span><strong>Abgesicherten Zugang wiederherstellen</strong><small>Nach Gerätewechsel oder gelöschten Browserdaten</small></span><DisclosureToggle /></summary>
           <form onSubmit={(event) => void handleRestore(event)}>
             <div className="utility-content">
               <strong>Deine Geräte-ID für den Gruppenadmin</strong>
