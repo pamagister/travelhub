@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#2060e3"/>
-  <text x="50%" y="58%" font-family="system-ui, sans-serif" font-size="280" font-weight="700" fill="#ffffff" text-anchor="middle">T</text>
+  <rect width="512" height="512" rx="96" fill="#2A2A7A"/>
+  <g transform="translate(71.68 71.68) scale(15.36)" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>
+  </g>
 </svg>

@@ -3,45 +3,71 @@
 
 Writes ``public/icon-192.png`` (192x192), ``public/icon-512.png``
 (512x512) and ``public/icon-maskable-512.png`` (512x512, glyph inside
-the maskable safe zone). Design: solid blue #2060e3 background (the
-app theme color) with a simple white T-shaped glyph drawn pixel-wise
-as rectangles — matching the ``T`` in ``public/icon.svg``, no text
-rendering. The PNG encoder is a minimal stdlib writer (IHDR/IDAT/IEND,
-filter 0, fixed zlib level, no timestamp chunks), so rerunning this
-script produces byte-identical files.
+the maskable safe zone). Design: solid deep blue #2A2A7A background
+(the app primary color) with a white paper-plane outline — the same
+glyph as ``public/icon.svg`` and the HomeScreen ``plane`` icon
+(24x24 path ``m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13``, stroke 1.7,
+round caps/joins). The outline is drawn pixel-wise by distance to
+the five stroke segments (no text rendering, no anti-aliasing). The
+PNG encoder is a minimal stdlib writer (IHDR/IDAT/IEND, filter 0,
+fixed zlib level, no timestamp chunks), so rerunning this script
+produces byte-identical files.
 """
 
 import struct
 import zlib
 from pathlib import Path
 
-BLUE = (0x20, 0x60, 0xE3)
+BLUE = (0x2A, 0x2A, 0x7A)
 WHITE = (0xFF, 0xFF, 0xFF)
+
+# Plane outline in the 24x24 glyph space (mirrors public/icon.svg):
+# (22,2) -> (15,22) -> (11,13) -> (2,9) -> back to (22,2), plus the
+# inner fold (22,2) -> (11,13).
+SEGMENTS = (
+    ((22.0, 2.0), (15.0, 22.0)),
+    ((15.0, 22.0), (11.0, 13.0)),
+    ((11.0, 13.0), (2.0, 9.0)),
+    ((2.0, 9.0), (22.0, 2.0)),
+    ((22.0, 2.0), (11.0, 13.0)),
+)
+STROKE_WIDTH = 1.7  # in 24-unit glyph space, like the HomeScreen icon
 
 
 def render_glyph(size, inset_fraction):
-    """Pixel grid (rows of RGB tuples) with a white T glyph.
+    """Pixel grid (rows of RGB tuples) with a white plane outline.
 
     The glyph occupies the central ``1 - 2*inset`` fraction of the
     canvas; maskable icons use a larger inset so the glyph stays
-    inside the circular safe zone.
+    inside the circular safe zone. A pixel is white when its center,
+    mapped into 24x24 glyph space, lies within half the stroke width
+    of any outline segment (round caps/joins fall out naturally).
     """
     inner = 1.0 - 2.0 * inset_fraction
-    left = inset_fraction * size
-    right = (inset_fraction + inner) * size
-    top = inset_fraction * size
-    bottom = (inset_fraction + inner) * size
-    bar_bottom = top + 0.28 * (bottom - top)
-    stem_left = left + 0.38 * (right - left)
-    stem_right = right - 0.38 * (right - left)
-
+    box = inner * size
+    limit = STROKE_WIDTH / 2.0
+    # Precompute squared segment data for speed.
+    segs = []
+    for (ax, ay), (bx, by) in SEGMENTS:
+        dx = bx - ax
+        dy = by - ay
+        segs.append((ax, ay, dx, dy, dx * dx + dy * dy))
     rows = []
     for y in range(size):
+        gy = ((y + 0.5) - inset_fraction * size) / box * 24.0
         row = []
         for x in range(size):
-            in_bar = left <= x < right and top <= y < bar_bottom
-            in_stem = stem_left <= x < stem_right and top <= y < bottom
-            row.append(WHITE if (in_bar or in_stem) else BLUE)
+            gx = ((x + 0.5) - inset_fraction * size) / box * 24.0
+            on_stroke = False
+            for ax, ay, dx, dy, len_sq in segs:
+                t = ((gx - ax) * dx + (gy - ay) * dy) / len_sq
+                t = max(0.0, min(1.0, t))
+                ex = gx - (ax + t * dx)
+                ey = gy - (ay + t * dy)
+                if ex * ex + ey * ey <= limit * limit:
+                    on_stroke = True
+                    break
+            row.append(WHITE if on_stroke else BLUE)
         rows.append(row)
     return rows
 
@@ -70,7 +96,8 @@ def main():
     targets = [
         ("icon-192.png", 192, 0.14),
         ("icon-512.png", 512, 0.14),
-        # Maskable: glyph shrunk to the central safe zone (~60% of canvas).
+        # Maskable: glyph shrunk toward the center, well inside the
+        # circular safe zone.
         ("icon-maskable-512.png", 512, 0.30),
     ]
     for name, size, inset in targets:
