@@ -524,7 +524,14 @@ export default function ShoppingScreen({
       return null;
     }
     const name = entry.completedByName?.trim() || FALLBACK_MEMBER_NAME;
-    return <span className="hint">{`Erledigt von ${name}`}</span>;
+    return (
+      <span
+        className="shopping-completed-by"
+        aria-label={`Erledigt von ${name}`}
+      >
+        🛒 {name}
+      </span>
+    );
   };
 
   const toggleOptions = (itemId: string): void => {
@@ -543,6 +550,8 @@ export default function ShoppingScreen({
     const completed = isCompletedKey(line.itemId);
     const override = overrides[line.itemId];
     const expanded = expandedItemIds.has(line.itemId);
+    const completedBy = renderCompletedBy(line.itemId);
+    const hasAmount = line.vorcrewQty > 0 || line.totalBasis > 0;
     return (
       <li key={line.itemId} className="shopping-line">
         <div className="shopping-line-head">
@@ -573,20 +582,22 @@ export default function ShoppingScreen({
             )}
           </button>
         </div>
-        {(line.vorcrewQty > 0 || line.totalBasis > 0) && (
+        {(hasAmount || completedBy) && (
           <div className="shopping-line-amount">
-            {line.vorcrewQty > 0 ? (
-              <span className="shopping-stock" title="Vorhandener Bestand wird vom Einkaufsbedarf abgezogen">
-                {`${formatStockAmount(line.totalBasis, line.basis)} − ${formatStockAmount(line.vorcrewQty, line.basis)} Bestand = ${formatStockAmount(Math.max(0, line.totalBasis - line.vorcrewQty), line.basis)}`}
-              </span>
-            ) : (
-              <span className="shopping-amount">
-                {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
-              </span>
-            )}
+            {hasAmount ? (
+              line.vorcrewQty > 0 ? (
+                <span className="shopping-stock" title="Vorhandener Bestand wird vom Einkaufsbedarf abgezogen">
+                  {`${formatStockAmount(line.totalBasis, line.basis)} − ${formatStockAmount(line.vorcrewQty, line.basis)} Bestand = ${formatStockAmount(Math.max(0, line.totalBasis - line.vorcrewQty), line.basis)}`}
+                </span>
+              ) : (
+                <span className="shopping-amount">
+                  {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
+                </span>
+              )
+            ) : null}
+            {completedBy}
           </div>
         )}
-        {renderCompletedBy(line.itemId)}
         {expanded && (
           <div className="line-options-body">
             <label className="line-vorcrew">
@@ -649,52 +660,60 @@ export default function ShoppingScreen({
     return (
       <li key={item.id} className="shopping-line manual-line">
         <div className="shopping-line-head">
-        <label className="shopping-check">
-          <input
-            type="checkbox"
-            aria-label={`${item.name} erledigt`}
-            checked={completed}
-            onChange={(event) =>
-              handleToggleCompleted(itemKey, event.target.checked)
-            }
-          />
-          <span className="shopping-name">{item.name}</span>
-        </label>
-        {remaining > 0 && (
-          <span className="shopping-amount">
-            {`${formatNumber(remaining)} ${item.unit}`}
+          <label className="shopping-check">
+            <input
+              type="checkbox"
+              aria-label={`${item.name} erledigt`}
+              checked={completed}
+              onChange={(event) =>
+                handleToggleCompleted(itemKey, event.target.checked)
+              }
+            />
+            <span className="shopping-name">{item.name}</span>
+          </label>
+          <span className="manual-line-actions">
+            <button
+              type="button"
+              onClick={() => setEditingManualId(item.id)}
+            >
+              Bearbeiten
+            </button>{' '}
+            <button
+              type="button"
+              className="trash-button"
+              aria-label={`${item.name} löschen`}
+              title="Löschen"
+              onClick={() => setConfirmingDeleteId(item.id)}
+            >
+              <TrashIcon />
+            </button>
           </span>
-        )}
-        {stockQty > 0 && (
-          <span className="shopping-stock" title="Vorhandener Bestand wird vom Einkaufsbedarf abgezogen">
-            {`${formatNumber(item.amount)} ${item.unit} − ${formatNumber(stockQty)} Bestand = ${formatNumber(remaining)} ${item.unit}`}
-          </span>
-        )}
-        {item.packSize !== undefined && (
-          <span className="shopping-packs hint">
-            {`Packgröße: ${formatNumber(item.packSize)} ${item.unit}`}
-          </span>
-        )}
-        {item.note && <span className="hint">{item.note}</span>}
-        {renderCompletedBy(itemKey)}
-        <span className="manual-line-actions">
-          <button
-            type="button"
-            onClick={() => setEditingManualId(item.id)}
-          >
-            Bearbeiten
-          </button>{' '}
-          <button
-            type="button"
-            className="trash-button"
-            aria-label={`${item.name} löschen`}
-            title="Löschen"
-            onClick={() => setConfirmingDeleteId(item.id)}
-          >
-            <TrashIcon />
-          </button>
-        </span>
         </div>
+        {(remaining > 0 ||
+          stockQty > 0 ||
+          item.packSize !== undefined ||
+          Boolean(item.note) ||
+          completed) && (
+          <div className="shopping-line-amount">
+            {remaining > 0 && (
+              <span className="shopping-amount">
+                {`${formatNumber(remaining)} ${item.unit}`}
+              </span>
+            )}
+            {stockQty > 0 && (
+              <span className="shopping-stock" title="Vorhandener Bestand wird vom Einkaufsbedarf abgezogen">
+                {`${formatNumber(item.amount)} ${item.unit} − ${formatNumber(stockQty)} Bestand = ${formatNumber(remaining)} ${item.unit}`}
+              </span>
+            )}
+            {item.packSize !== undefined && (
+              <span className="shopping-packs hint">
+                {`Packgröße: ${formatNumber(item.packSize)} ${item.unit}`}
+              </span>
+            )}
+            {item.note && <span className="hint">{item.note}</span>}
+            {renderCompletedBy(itemKey)}
+          </div>
+        )}
         {confirmingDeleteId === item.id && (
           <div role="alertdialog" aria-label={`${item.name} löschen`}>
             <p>{`„${item.name}“ wirklich löschen?`}</p>
@@ -767,23 +786,30 @@ export default function ShoppingScreen({
             />
           )}
         </div>
+      </section>
 
-        {visibleLineCount === 0 ? (
+      {visibleLineCount === 0 ? (
+        <section className="panel">
           <p>Keine Einträge für diesen Filter.</p>
-        ) : (
-          groups.map((group, groupIndex) => {
-            const generated = group.generated.filter((line) =>
-              matchesFilter(line.itemId),
-            );
-            const manual = group.manual.filter((item) =>
-              matchesFilter(manualShoppingStateKey(item.id)),
-            );
-            if (generated.length === 0 && manual.length === 0) {
-              return null;
-            }
-            return (
+        </section>
+      ) : (
+        groups.map((group, groupIndex) => {
+          const generated = group.generated.filter((line) =>
+            matchesFilter(line.itemId),
+          );
+          const manual = group.manual.filter((item) =>
+            matchesFilter(manualShoppingStateKey(item.id)),
+          );
+          if (generated.length === 0 && manual.length === 0) {
+            return null;
+          }
+          return (
+            <section
+              key={group.category}
+              className="panel"
+              aria-labelledby={`shopping-category-${groupIndex}`}
+            >
               <details
-                key={group.category}
                 className="shopping-category category-section"
                 open
               >
@@ -802,11 +828,13 @@ export default function ShoppingScreen({
                   {manual.map(renderManualLine)}
                 </ul>
               </details>
-            );
-          })
-        )}
+            </section>
+          );
+        })
+      )}
 
-        {excludedLines.length > 0 && (
+      {excludedLines.length > 0 && (
+        <section className="panel" aria-labelledby="excluded-heading">
           <details className="excluded-items category-section">
             <summary
               className="category-summary"
@@ -821,8 +849,8 @@ export default function ShoppingScreen({
               {excludedLines.map(renderGeneratedLine)}
             </ul>
           </details>
-        )}
-      </section>
+        </section>
+      )}
 
       <section className="panel" aria-labelledby="manual-items-heading">
         <h2 id="manual-items-heading">Eigene Wünsche</h2>

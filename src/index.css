@@ -522,7 +522,24 @@ details[open] .disclosure-toggle .disclosure-icon-plus {
 
 /* Checkbox on the left on the same line as name/amount/packs (#10).
    The generic `.panel input { width: 100% }` must not stretch
-   checkboxes — that detached them to their own row. */
+   checkboxes — that detached them to their own row. The completion
+   checkbox is 2rem wide so it matches the +/- stepper buttons. */
+.shopping-line-head > input[type="checkbox"],
+.shopping-check input[type="checkbox"] {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.panel input[type="checkbox"],
+.line-exclude input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  margin: 0;
+}
+
 .shopping-line-head {
   display: flex;
   align-items: center;
@@ -536,15 +553,6 @@ details[open] .disclosure-toggle .disclosure-icon-plus {
   gap: 0.5rem;
   font-weight: 600;
   cursor: pointer;
-}
-
-.panel input[type="checkbox"],
-.shopping-check input[type="checkbox"],
-.line-exclude input[type="checkbox"] {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex-shrink: 0;
-  margin: 0;
 }
 
 .shopping-packs {
@@ -573,15 +581,31 @@ button.shopping-line-trigger:hover {
   text-decoration: underline;
 }
 
-/* Second line of a generated shopping item: concrete amount or the
-   stock calculation. Indented to sit under the item name. */
-.shopping-line-amount {
-  margin-left: 2rem;
+/* Second line of a shopping item: the plain amount and the stock
+   calculation share the same small green calculation style. The
+   completed-by attribution sits right-aligned on this row. */
+.shopping-amount,
+.shopping-stock {
+  color: #28704b;
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
-.shopping-line-amount .shopping-stock {
-  flex-basis: auto;
-  margin-left: 0;
+.shopping-line-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  margin-left: 2.5rem;
+  min-width: 0;
+}
+
+.shopping-completed-by {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Expanded options stay on one compact row (#10): Vorcrew input and
@@ -930,7 +954,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 
 
 /* End-of-trip inventory handover and visible stock deduction. */
-.shopping-stock { flex-basis: 100%; margin-left: 2rem; color: #28704b; font-size: 0.78rem; font-weight: 600; }
 .handover-screen { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
 .handover-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .handover-list { display: flex; flex-direction: column; gap: 0.25rem; }
@@ -944,8 +967,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 @media (max-width: 520px) {
   .handover-row { align-items: flex-start; }
   .handover-row label { flex-basis: 7rem; }
-  .shopping-stock { margin-left: 0; }
-  .shopping-line-amount { margin-left: 1.75rem; }
+  .shopping-line-amount { margin-left: 2.25rem; }
 }
 
 

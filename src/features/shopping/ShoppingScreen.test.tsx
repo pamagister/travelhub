@@ -318,14 +318,14 @@ describe('checkoff with attribution and filters (P5-W01)', () => {
       }),
     );
     await waitFor(() =>
-      expect(screen.getByText('Erledigt von Martina')).toBeInTheDocument(),
+      expect(screen.getByText('🛒 Martina')).toBeInTheDocument(),
     );
     expect(screen.getByLabelText('Bergkäse erledigt')).toBeChecked();
 
     fireEvent.click(screen.getByLabelText('Bergkäse erledigt'));
     expect(fake.setShoppingState).toHaveBeenCalledWith('kaese-synth', null);
     await waitFor(() =>
-      expect(screen.queryByText('Erledigt von Martina')).not.toBeInTheDocument(),
+      expect(screen.queryByText('🛒 Martina')).not.toBeInTheDocument(),
     );
   });
 
@@ -352,7 +352,7 @@ describe('checkoff with attribution and filters (P5-W01)', () => {
     });
     renderShopping({ fake });
 
-    expect(screen.getByText('Erledigt von Anna')).toBeInTheDocument();
+    expect(screen.getByText('🛒 Anna')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Offen' }));
     expect(screen.queryByText('Frische Milch')).not.toBeInTheDocument();
     expect(screen.getByText('Bergkäse')).toBeInTheDocument();
@@ -364,6 +364,49 @@ describe('checkoff with attribution and filters (P5-W01)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Alle' }));
     expect(screen.getByText('Bergkäse')).toBeInTheDocument();
     expect(screen.getByText('Frische Milch')).toBeInTheDocument();
+  });
+});
+
+describe('shopping list layout (UI pass)', () => {
+  it('puts each category in its own panel container', () => {
+    renderShopping();
+    const milkPanel = screen
+      .getByRole('heading', { name: 'Molkereiprodukte' })
+      .closest('section.panel');
+    const salamiPanel = screen
+      .getByRole('heading', { name: 'Fleisch- und Wurstwaren' })
+      .closest('section.panel');
+    expect(milkPanel).not.toBeNull();
+    expect(salamiPanel).not.toBeNull();
+    expect(milkPanel).not.toBe(salamiPanel);
+  });
+
+  it('shows the completed-by emoji on the amount row', () => {
+    renderShopping();
+    fireEvent.click(screen.getByLabelText('Bergkäse erledigt'));
+    const amountRow = screen
+      .getByText('400 g')
+      .closest('.shopping-line-amount');
+    expect(amountRow).not.toBeNull();
+    expect(
+      within(amountRow as HTMLElement).getByText('🛒 Martina'),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the stock calculation and completed-by on one row', () => {
+    const fake = fakeRepos({
+      selections: SYNTH_SELECTIONS,
+      overrides: { 'kaese-synth': { vorcrewQty: 201 } },
+    });
+    renderShopping({ fake });
+    fireEvent.click(screen.getByLabelText('Bergkäse erledigt'));
+    const amountRow = screen
+      .getByText(/0,4 kg − 0,2 kg Bestand = 0,2 kg/)
+      .closest('.shopping-line-amount');
+    expect(amountRow).not.toBeNull();
+    expect(
+      within(amountRow as HTMLElement).getByText('🛒 Martina'),
+    ).toBeInTheDocument();
   });
 });
 
