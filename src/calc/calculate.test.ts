@@ -938,16 +938,22 @@ describe('restaurant visits and source breakdowns', () => {
     expect(energy.grundnahrungsmittel).toBeCloseTo(7000);
     expect(energy.obst).toBeCloseTo(1000);
     expect(energy.gemuese).toBeCloseTo(500);
-    expect(energy.uebrigeLebensmittel).toBeCloseTo(2000);
+    expect(energy.molkerei).toBeCloseTo(2000);
+    expect(energy.fleisch).toBeCloseTo(0);
+    expect(energy.uebrigeLebensmittel).toBeCloseTo(0);
     expect(energy.snacks).toBeCloseTo(10000);
-    expect(energy.getraenke).toBeCloseTo(4500);
+    expect(energy.alkoholfrei).toBeCloseTo(0);
+    expect(energy.alkoholisch).toBeCloseTo(4500);
     expect(
       energy.grundnahrungsmittel +
         energy.obst +
         energy.gemuese +
+        energy.molkerei +
+        energy.fleisch +
         energy.uebrigeLebensmittel +
         energy.snacks +
-        energy.getraenke +
+        energy.alkoholfrei +
+        energy.alkoholisch +
         energy.restaurant,
     ).toBeCloseTo(result.totals.totalKj);
 
@@ -955,7 +961,9 @@ describe('restaurant visits and source breakdowns', () => {
     expect(costs.grundnahrungsmittel).toBeCloseTo(2);
     expect(costs.obst).toBeCloseTo(6);
     expect(costs.gemuese).toBeCloseTo(7);
-    expect(costs.uebrigeLebensmittel).toBeCloseTo(8);
+    expect(costs.molkerei).toBeCloseTo(8);
+    expect(costs.fleisch).toBeCloseTo(0);
+    expect(costs.uebrigeLebensmittel).toBeCloseTo(0);
     expect(costs.snacks).toBeCloseTo(30);
     expect(costs.alkoholfrei).toBeCloseTo(20); // cola
     expect(costs.alkoholisch).toBeCloseTo(40); // gin + bier
@@ -964,6 +972,8 @@ describe('restaurant visits and source breakdowns', () => {
       costs.grundnahrungsmittel +
         costs.obst +
         costs.gemuese +
+        costs.molkerei +
+        costs.fleisch +
         costs.uebrigeLebensmittel +
         costs.snacks +
         costs.alkoholfrei +

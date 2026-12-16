@@ -15,17 +15,22 @@ const TOTALS: TripTotals = {
     grundnahrungsmittel: 4000,
     obst: 1000,
     gemuese: 500,
-    uebrigeLebensmittel: 1500,
+    molkerei: 1000,
+    fleisch: 1000,
+    uebrigeLebensmittel: 500,
     snacks: 1000,
-    getraenke: 1000,
+    alkoholfrei: 500,
+    alkoholisch: 500,
     restaurant: 1000,
   },
   costBreakdown: {
     grundnahrungsmittel: 20,
     obst: 5,
     gemuese: 5,
-    uebrigeLebensmittel: 10,
-    snacks: 10,
+    molkerei: 10,
+    fleisch: 10,
+    uebrigeLebensmittel: 0,
+    snacks: 0,
     alkoholfrei: 10,
     alkoholisch: 40,
     nonFood: 0,
@@ -47,17 +52,21 @@ describe('StatsPanel breakdown bars', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Kosten nach Quelle' })).toBeInTheDocument();
 
-    // Energy per person per day: 4000/50=80 kJ (40 %), Obst/Gemüse separate.
-    expect(screen.getByText('80 kJ (40 %)')).toBeInTheDocument();
-    // Obst, Snacks, Getränke and Restaurantbesuche each give 20 kJ (10 %).
-    expect(screen.getAllByText('20 kJ (10 %)')).toHaveLength(4);
-    expect(screen.getByText('10 kJ (5 %)')).toBeInTheDocument();
+    // Energy per person per day: 80 kJ (36 %); five segments
+    // give 20 kJ (9 %) and four give 10 kJ (5 %).
+    expect(screen.getByText('80 kJ (36 %)')).toBeInTheDocument();
+    expect(screen.getAllByText('20 kJ (9 %)')).toHaveLength(5);
+    expect(screen.getAllByText('10 kJ (5 %)')).toHaveLength(4);
     expect(screen.getByText('Restaurantbesuche')).toBeInTheDocument();
+    expect(screen.getAllByText('Molkereiprodukte')).toHaveLength(2);
+    expect(screen.getAllByText('Fleisch & Wurst')).toHaveLength(2);
 
     // Cost segments, drinks split by alcohol; zero Non-Food omitted.
-    expect(screen.getByText('Alkoholische Getränke')).toBeInTheDocument();
+    expect(screen.getAllByText('Alkoholische Getränke')).toHaveLength(2);
     expect(screen.getByText('40,00 € (40 %)')).toBeInTheDocument();
-    expect(screen.getByText('Alkoholfreie Getränke')).toBeInTheDocument();
+    expect(screen.getAllByText('Alkoholfreie Getränke')).toHaveLength(2);
+    expect(screen.getAllByText('Molkereiprodukte')).toHaveLength(2);
+    expect(screen.getAllByText('Fleisch & Wurst')).toHaveLength(2);
     expect(screen.queryByText('Non-Food')).not.toBeInTheDocument();
 
     // Grundnahrungsmittel, Obst and Gemüse appear in both breakdowns.
@@ -77,15 +86,20 @@ describe('StatsPanel breakdown bars', () => {
         grundnahrungsmittel: 0,
         obst: 0,
         gemuese: 0,
+        molkerei: 0,
+        fleisch: 0,
         uebrigeLebensmittel: 0,
         snacks: 0,
-        getraenke: 0,
+        alkoholfrei: 0,
+        alkoholisch: 0,
         restaurant: 0,
       },
       costBreakdown: {
         grundnahrungsmittel: 0,
         obst: 0,
         gemuese: 0,
+        molkerei: 0,
+        fleisch: 0,
         uebrigeLebensmittel: 0,
         snacks: 0,
         alkoholfrei: 0,

@@ -39,6 +39,7 @@ import {
   type PlanningCatalog,
 } from '../planning/PlanningScreen';
 import { effectiveNonFoodValues } from '../planning/NonFoodSection';
+import { CATEGORY_ICONS } from '../planning/categoryIcons';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashIcon from '../../components/TrashIcon';
 import ManualItemForm, { parseDecimalInput } from './ManualItemForm';
@@ -84,21 +85,6 @@ interface CategoryGroup {
   generated: ShoppingLine[];
   manual: ManualItem[];
 }
-
-const CATEGORY_ICONS: Record<string, string> = {
-  Getränke: '🥤',
-  Grundnahrungsmittel: '🌾',
-  Snacks: '🍿',
-  Konserven: '🥫',
-  Molkereiprodukte: '🧀',
-  'Fleisch- und Wurstwaren': '🥩',
-  Gemüse: '🥕',
-  Obst: '🍎',
-  'Öl und Saucen': '🫒',
-  Gewürze: '🧂',
-  'Non-Food': '🧻',
-  Sonstiges: '🧺',
-};
 
 /** Parse a Vorcrew input (German decimals allowed); empty/invalid → 0. */
 function parseVorcrewInput(raw: string): number {
@@ -155,8 +141,8 @@ function VorcrewInput({
 /**
  * Compact one-line summary under the "Einkaufsliste" heading, e.g.
  * "🔥 8.430 kJ  💵 322 € ⚖️ 90 kg" (all values rounded to whole
- * numbers). The kJ value is energy per person per day without
- * Getränke (total minus the Getränke breakdown segment); without a
+ * numbers). The kJ value is energy per person per day without Getränke
+ * (total minus the alcoholic/non-alcoholic drink segments); without a
  * per-day divisor it shows `—`.
  */
 export function shoppingTitleSummary(
@@ -165,9 +151,11 @@ export function shoppingTitleSummary(
   tage: number,
 ): string {
   const perDayDivisor = personen * tage;
+  const drinkKj =
+    totals.energyBreakdown.alkoholfrei + totals.energyBreakdown.alkoholisch;
   const kjPerPersonDay =
     perDayDivisor > 0
-      ? (totals.totalKj - totals.energyBreakdown.getraenke) / perDayDivisor
+      ? (totals.totalKj - drinkKj) / perDayDivisor
       : null;
   const whole = (value: number) => formatNumber(Math.round(value), 0);
   return [

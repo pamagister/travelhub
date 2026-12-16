@@ -9,7 +9,9 @@
  */
 
 import type { ShoppingItem } from '../../data/catalog';
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 import ValueStepper from './ValueStepper';
+import { CATEGORY_ICONS } from './categoryIcons';
 
 export interface NonFoodSectionProps {
   /** Shopping items of category `Non-Food`, in seed order. */
@@ -49,25 +51,36 @@ export default function NonFoodSection({
   }
   return (
     <section className="panel" aria-labelledby="nonfood-heading">
-      <h2 id="nonfood-heading">Non-Food</h2>
-      <p className="hint">
-        Die Mengen starten bei 0. Toilettenpapier wird mit einer Rolle je
-        sieben Personentage vorgeschlagen; alle Werte lassen sich anpassen.
-      </p>
-      {items.map((item) => {
-        const label = `${item.name} (${item.basis})`;
-        return (
-          <div key={item.id} className="beverage-row">
-            <span>{label}</span>
-            <ValueStepper
-              label={label}
-              value={values[item.id] ?? 0}
-              step={1}
-              onChange={(value) => onValueChange(item.id, value)}
-            />
-          </div>
-        );
-      })}
+      <details className="category-section" open>
+        <summary
+          className="category-summary"
+          aria-label="Non-Food ein- oder ausklappen"
+        >
+          <h2 id="nonfood-heading">
+            <span aria-hidden="true">{CATEGORY_ICONS['Non-Food']} </span>
+            Non-Food
+          </h2>
+          <DisclosureToggle />
+        </summary>
+        <p className="hint">
+          Die Mengen starten bei 0. Toilettenpapier wird mit einer Rolle je
+          sieben Personentage vorgeschlagen; alle Werte lassen sich anpassen.
+        </p>
+        {items.map((item) => {
+          const label = `${item.name} (${item.basis})`;
+          return (
+            <div key={item.id} className="beverage-row">
+              <span>{label}</span>
+              <ValueStepper
+                label={label}
+                value={values[item.id] ?? 0}
+                step={1}
+                onChange={(value) => onValueChange(item.id, value)}
+              />
+            </div>
+          );
+        })}
+      </details>
     </section>
   );
 }

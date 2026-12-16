@@ -9,11 +9,11 @@
  * (`calc/` already guards the division).
  *
  * Two compact horizontal stacked bars show where the energy and the
- * cost come from: Grundnahrungsmittel, Obst, Gemüse, all other solid
- * food except Snacks, Snacks, drinks (costs split into
- * alcoholic/non-alcoholic), plus Restaurantbesuche (energy) /
- * Non-Food (costs) when present so the segments always sum to the
- * displayed total. Energy is shown per person per day (whole kJ).
+ * cost come from: Grundnahrungsmittel, Obst, Gemüse, Molkereiprodukte,
+ * Fleisch & Wurst, all other solid food except Snacks, Snacks (purple),
+ * non-alcoholic/alcoholic drinks (energy and costs) and Restaurantbesuche
+ * (energy) / Non-Food (costs) when present so the segments always sum to
+ * the displayed total. Energy is shown per person per day (whole kJ).
  * The panel is rendered at the bottom of the planning screen.
  */
 
@@ -132,17 +132,22 @@ export default function StatsPanel({
     { key: 'grund', label: 'Grundnahrungsmittel', value: perDay(energy.grundnahrungsmittel), color: '#2f6fed' },
     { key: 'obst', label: 'Obst', value: perDay(energy.obst), color: '#65a30d' },
     { key: 'gemuese', label: 'Gemüse', value: perDay(energy.gemuese), color: '#059669' },
+    { key: 'molkerei', label: 'Molkereiprodukte', value: perDay(energy.molkerei), color: '#facc15' },
+    { key: 'fleisch', label: 'Fleisch & Wurst', value: perDay(energy.fleisch), color: '#f97316' },
     { key: 'uebrige', label: 'Übrige feste Lebensmittel', value: perDay(energy.uebrigeLebensmittel), color: '#7c8da6' },
-    { key: 'snacks', label: 'Snacks', value: perDay(energy.snacks), color: '#f59e0b' },
-    { key: 'getraenke', label: 'Getränke', value: perDay(energy.getraenke), color: '#0ea5e9' },
-    { key: 'restaurant', label: 'Restaurantbesuche', value: perDay(energy.restaurant), color: '#8b5cf6' },
+    { key: 'snacks', label: 'Snacks', value: perDay(energy.snacks), color: '#8b5cf6' },
+    { key: 'alkoholfrei', label: 'Alkoholfreie Getränke', value: perDay(energy.alkoholfrei), color: '#38bdf8' },
+    { key: 'alkoholisch', label: 'Alkoholische Getränke', value: perDay(energy.alkoholisch), color: '#e11d48' },
+    { key: 'restaurant', label: 'Restaurantbesuche', value: perDay(energy.restaurant), color: '#64748b' },
   ];
   const costSegments: BreakdownSegment[] = [
     { key: 'grund', label: 'Grundnahrungsmittel', value: costs.grundnahrungsmittel, color: '#2f6fed' },
     { key: 'obst', label: 'Obst', value: costs.obst, color: '#65a30d' },
     { key: 'gemuese', label: 'Gemüse', value: costs.gemuese, color: '#059669' },
+    { key: 'molkerei', label: 'Molkereiprodukte', value: costs.molkerei, color: '#facc15' },
+    { key: 'fleisch', label: 'Fleisch & Wurst', value: costs.fleisch, color: '#f97316' },
     { key: 'uebrige', label: 'Übrige feste Lebensmittel', value: costs.uebrigeLebensmittel, color: '#7c8da6' },
-    { key: 'snacks', label: 'Snacks', value: costs.snacks, color: '#f59e0b' },
+    { key: 'snacks', label: 'Snacks', value: costs.snacks, color: '#8b5cf6' },
     { key: 'alkoholfrei', label: 'Alkoholfreie Getränke', value: costs.alkoholfrei, color: '#38bdf8' },
     { key: 'alkoholisch', label: 'Alkoholische Getränke', value: costs.alkoholisch, color: '#e11d48' },
     { key: 'nonfood', label: 'Non-Food', value: costs.nonFood, color: '#9ca3af' },

@@ -150,6 +150,11 @@ export interface ShoppingLine {
  * Energy composition of a trip, by shopping-list category group (kJ).
  * The segments sum to `TripTotals.totalKj`; `restaurant` is the booked
  * restaurant-visit energy (no shopping line), included so the bars add up.
+ *
+ * `molkerei` and `fleisch` are the two subcategories of the former
+ * `uebrigeLebensmittel` bucket; `uebrigeLebensmittel` keeps the remaining
+ * solid-food categories (Konserven, Öl und Saucen, Gewürze, Sonstiges).
+ * Drinks are split into alcoholic and non-alcoholic so both show energy.
  */
 export interface EnergyBreakdown {
   /** Lines in the `Grundnahrungsmittel` category. */
@@ -158,22 +163,30 @@ export interface EnergyBreakdown {
   obst: number;
   /** Lines in the `Gemüse` category. */
   gemuese: number;
-  /** All other solid-food lines except `Obst`/`Gemüse`/`Snacks`/`Getränke`/`Non-Food`. */
+  /** Lines in the `Molkereiprodukte` category. */
+  molkerei: number;
+  /** Lines in the `Fleisch- und Wurstwaren` category. */
+  fleisch: number;
+  /** All other solid-food lines except the categories above, Snacks,
+   * Getränke and Non-Food (Konserven, Öl und Saucen, Gewürze, …). */
   uebrigeLebensmittel: number;
   /** Lines in the `Snacks` category. */
   snacks: number;
-  /** Lines in the `Getränke` category (beverages + drink-round spirits etc.). */
-  getraenke: number;
+  /** `Getränke` lines that are not alcoholic (water, juices, soft drinks, 0.0 beer…). */
+  alkoholfrei: number;
+  /** `Getränke` lines that are alcoholic (beer, wine, prosecco, spirits, aperol…). */
+  alkoholisch: number;
   /** Booked restaurant-visit energy (3000 kcal per person per visit). */
   restaurant: number;
 }
 
 /**
- * Cost composition of a trip (EUR), mirroring `EnergyBreakdown` but with
- * drinks split into alcoholic/non-alcoholic. The segments sum to
- * `TripTotals.totalPrice` (lines without a price contribute 0 and are
- * listed in `missingPriceItems`). `Non-Food` is kept separate so the
- * food segments stay honest.
+ * Cost composition of a trip (EUR), mirroring `EnergyBreakdown` with the
+ * same Molkereiprodukte/Fleisch & Wurst split and drinks divided into
+ * alcoholic/non-alcoholic. The segments sum to `TripTotals.totalPrice`
+ * (lines without a price contribute 0 and are listed in
+ * `missingPriceItems`). `Non-Food` is kept separate so the food segments
+ * stay honest.
  */
 export interface CostBreakdown {
   grundnahrungsmittel: number;
@@ -181,6 +194,12 @@ export interface CostBreakdown {
   obst: number;
   /** Lines in the `Gemüse` category. */
   gemuese: number;
+  /** Lines in the `Molkereiprodukte` category. */
+  molkerei: number;
+  /** Lines in the `Fleisch- und Wurstwaren` category. */
+  fleisch: number;
+  /** All other solid-food lines except the categories above, Snacks and
+   * Getränke (Konserven, Öl und Saucen, Gewürze, …). */
   uebrigeLebensmittel: number;
   snacks: number;
   /** `Getränke` lines that are not alcoholic (water, juices, soft drinks, 0.0 beer…). */

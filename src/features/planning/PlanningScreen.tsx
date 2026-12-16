@@ -26,8 +26,10 @@ import { DisclosureToggle } from '../../components/DisclosureToggle';
 import type { GroupRepositories } from '../../data/repositories';
 import StatsPanel from '../shopping/StatsPanel';
 import BeveragesSection from './BeveragesSection';
+import SnackBeveragesSection from './SnackBeveragesSection';
 import NonFoodSection, { effectiveNonFoodValues } from './NonFoodSection';
 import ChecksPanel from './ChecksPanel';
+import { CATEGORY_ICONS } from './categoryIcons';
 import { sanitizeCount } from './format';
 import RecipeRow from './RecipeRow';
 
@@ -204,41 +206,65 @@ function PlanningScreen({
       <ChecksPanel warnings={warnings} />
 
       <section className="panel" aria-labelledby="breakfast-heading">
-        <h2 id="breakfast-heading">Frühstück</h2>
         <details className="category-section" open>
-          <summary className="category-summary" aria-label="Basic ein- oder ausklappen">
-            <h3>Basic</h3>
+          <summary
+            className="category-summary"
+            aria-label="Frühstück ein- oder ausklappen"
+          >
+            <h2 id="breakfast-heading">
+              <span aria-hidden="true">{CATEGORY_ICONS.Frühstück} </span>
+              Frühstück
+            </h2>
             <DisclosureToggle />
           </summary>
+          <h3>Basic</h3>
           {renderRecipes('breakfast', byKind('breakfast-basic'), handleBreakfastCount)}
-        </details>
-        <details className="category-section" open>
-          <summary className="category-summary" aria-label="Hauptfrühstücke ein- oder ausklappen">
-            <h3>Hauptfrühstücke</h3>
-            <DisclosureToggle />
-          </summary>
+          <h3>Hauptfrühstücke</h3>
           {renderRecipes('breakfast', byKind('breakfast-main'), handleBreakfastCount)}
-        </details>
-        <details className="category-section" open>
-          <summary className="category-summary" aria-label="Extras ein- oder ausklappen">
-            <h3>Extras</h3>
-            <DisclosureToggle />
-          </summary>
+          <h3>Extras</h3>
           {renderRecipes('breakfast', byKind('breakfast-addon'), handleBreakfastCount)}
         </details>
       </section>
 
       <section className="panel" aria-labelledby="snacks-heading">
-        <h2 id="snacks-heading">Snacks</h2>
-        {renderRecipes('snacks', byKind('snack'), handleSnackCount)}
+        <details className="category-section" open>
+          <summary
+            className="category-summary"
+            aria-label="Snacks ein- oder ausklappen"
+          >
+            <h2 id="snacks-heading">
+              <span aria-hidden="true">{CATEGORY_ICONS.Snacks} </span>
+              Snacks
+            </h2>
+            <DisclosureToggle />
+          </summary>
+          {renderRecipes('snacks', byKind('snack'), handleSnackCount)}
+        </details>
       </section>
 
       <section className="panel" aria-labelledby="dinners-heading">
-        <h2 id="dinners-heading">Abendessen</h2>
-        {renderRecipes('dinners', byKind('dinner'), handleDinnerCount)}
+        <details className="category-section" open>
+          <summary
+            className="category-summary"
+            aria-label="Abendessen ein- oder ausklappen"
+          >
+            <h2 id="dinners-heading">
+              <span aria-hidden="true">{CATEGORY_ICONS.Abendessen} </span>
+              Abendessen
+            </h2>
+            <DisclosureToggle />
+          </summary>
+          {renderRecipes('dinners', byKind('dinner'), handleDinnerCount)}
+        </details>
       </section>
 
       <BeveragesSection
+        items={beverageItems}
+        values={selections.beverages}
+        onValueChange={setBeverageValue}
+      />
+
+      <SnackBeveragesSection
         items={beverageItems}
         values={selections.beverages}
         onValueChange={setBeverageValue}
@@ -251,9 +277,20 @@ function PlanningScreen({
       />
 
       <section className="panel" aria-labelledby="drinks-heading">
-        <h2 id="drinks-heading">Drinks</h2>
-        <p>Eine Runde versorgt alle Trinker einmal.</p>
-        {renderRecipes('drinkRounds', byKind('drink'), handleDrinkRounds)}
+        <details className="category-section" open>
+          <summary
+            className="category-summary"
+            aria-label="Drinks ein- oder ausklappen"
+          >
+            <h2 id="drinks-heading">
+              <span aria-hidden="true">{CATEGORY_ICONS.Drinks} </span>
+              Drinks
+            </h2>
+            <DisclosureToggle />
+          </summary>
+          <p>Eine Runde versorgt alle Trinker einmal.</p>
+          {renderRecipes('drinkRounds', byKind('drink'), handleDrinkRounds)}
+        </details>
       </section>
 
       <StatsPanel

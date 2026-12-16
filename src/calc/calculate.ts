@@ -440,15 +440,20 @@ export function calculateTrip(
     grundnahrungsmittel: 0,
     obst: 0,
     gemuese: 0,
+    molkerei: 0,
+    fleisch: 0,
     uebrigeLebensmittel: 0,
     snacks: 0,
-    getraenke: 0,
+    alkoholfrei: 0,
+    alkoholisch: 0,
     restaurant: restaurantKj,
   };
   const costBreakdown: CostBreakdown = {
     grundnahrungsmittel: 0,
     obst: 0,
     gemuese: 0,
+    molkerei: 0,
+    fleisch: 0,
     uebrigeLebensmittel: 0,
     snacks: 0,
     alkoholfrei: 0,
@@ -464,10 +469,18 @@ export function calculateTrip(
       energyBreakdown.obst += line.lineKj;
     } else if (line.category === 'Gemüse') {
       energyBreakdown.gemuese += line.lineKj;
+    } else if (line.category === 'Molkereiprodukte') {
+      energyBreakdown.molkerei += line.lineKj;
+    } else if (line.category === 'Fleisch- und Wurstwaren') {
+      energyBreakdown.fleisch += line.lineKj;
     } else if (line.category === 'Snacks') {
       energyBreakdown.snacks += line.lineKj;
     } else if (line.category === 'Getränke') {
-      energyBreakdown.getraenke += line.lineKj;
+      if (isAlcoholicShoppingItem(line.itemId)) {
+        energyBreakdown.alkoholisch += line.lineKj;
+      } else {
+        energyBreakdown.alkoholfrei += line.lineKj;
+      }
     } else if (line.category !== 'Non-Food') {
       energyBreakdown.uebrigeLebensmittel += line.lineKj;
     }
@@ -481,6 +494,10 @@ export function calculateTrip(
         costBreakdown.obst += line.linePrice;
       } else if (line.category === 'Gemüse') {
         costBreakdown.gemuese += line.linePrice;
+      } else if (line.category === 'Molkereiprodukte') {
+        costBreakdown.molkerei += line.linePrice;
+      } else if (line.category === 'Fleisch- und Wurstwaren') {
+        costBreakdown.fleisch += line.linePrice;
       } else if (line.category === 'Snacks') {
         costBreakdown.snacks += line.linePrice;
       } else if (line.category === 'Getränke') {

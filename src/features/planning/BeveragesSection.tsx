@@ -2,7 +2,10 @@
  * Beverages screen: the 24 `Getränke` lines (Phase 4, P4-W03; §7/§9).
  *
  * Lines are grouped by their seed beverage kind with German headings
- * and unit labels. The effective value is the stored selection or,
+ * and unit labels. The `absoluteUnits` kind (bags/boxes of snacks and
+ * fingerfood plus kg-priced produce) is not a drink screen and is
+ * rendered by `SnackBeveragesSection` instead; this component covers the
+ * three drink kinds only. The effective value is the stored selection or,
  * when unset, the seed `defaultValue` — defaults are only displayed,
  * never written to RTDB on load; a leaf is written solely on a user
  * edit (single-leaf write via the plan repository).
@@ -18,6 +21,7 @@
 import { DisclosureToggle } from '../../components/DisclosureToggle';
 import type { BeverageDefinition, BeverageKind, ShoppingItem } from '../../data/catalog';
 import ValueStepper from './ValueStepper';
+import { CATEGORY_ICONS } from './categoryIcons';
 
 export interface BeveragesSectionProps {
   /** Shopping items carrying a beverage definition, in seed order. */
@@ -46,7 +50,7 @@ const KG_ITEM_IDS: ReadonlySet<string> = new Set([
   'bananen',
 ]);
 
-function displayConfig(item: ShoppingItem, beverage: BeverageDefinition): DisplayConfig {
+export function displayConfig(item: ShoppingItem, beverage: BeverageDefinition): DisplayConfig {
   if (BOTTLE_ITEM_IDS.has(item.id)) {
     return {
       unitLabel: 'Flaschen à 0,7 L',
@@ -89,7 +93,6 @@ const KIND_SECTIONS: readonly KindSection[] = [
   { kind: 'basicPerPersonDay', heading: 'Grundversorgung pro Person und Tag' },
   { kind: 'basicPerDrinkerDay', heading: 'Grundversorgung pro Trinker und Tag' },
   { kind: 'absoluteLitres', heading: 'Getränke gesamt' },
-  { kind: 'absoluteUnits', heading: 'Snacks und Kleinkram gesamt' },
 ];
 
 function BeverageRow({
@@ -129,38 +132,43 @@ export default function BeveragesSection({
 }: BeveragesSectionProps) {
   return (
     <section className="panel" aria-labelledby="beverages-heading">
-      <h2 id="beverages-heading">Getränke</h2>
-      {KIND_SECTIONS.map((section) => {
-        const groupItems = items.filter(
-          (item) => item.beverage?.kind === section.kind,
-        );
-        if (groupItems.length === 0) {
-          return null;
-        }
-        return (
-          <details key={section.kind} className="beverage-group category-section" open>
-            <summary
-              className="category-summary"
-              aria-label={`${section.heading} ein- oder ausklappen`}
-            >
+      <details className="category-section" open>
+        <summary
+          className="category-summary"
+          aria-label="Getränke ein- oder ausklappen"
+        >
+          <h2 id="beverages-heading">
+            <span aria-hidden="true">{CATEGORY_ICONS.Getränke} </span>
+            Getränke
+          </h2>
+          <DisclosureToggle />
+        </summary>
+        {KIND_SECTIONS.map((section) => {
+          const groupItems = items.filter(
+            (item) => item.beverage?.kind === section.kind,
+          );
+          if (groupItems.length === 0) {
+            return null;
+          }
+          return (
+            <div key={section.kind} className="beverage-group">
               <h3>{section.heading}</h3>
-              <DisclosureToggle />
-            </summary>
-            {groupItems.map((item) => {
-              const beverage = item.beverage as BeverageDefinition;
-              const effective = values[item.id] ?? beverage.defaultValue;
-              return (
-                <BeverageRow
-                  key={item.id}
-                  item={item}
-                  value={effective}
-                  onValueChange={onValueChange}
-                />
-              );
-            })}
-          </details>
-        );
-      })}
+              {groupItems.map((item) => {
+                const beverage = item.beverage as BeverageDefinition;
+                const effective = values[item.id] ?? beverage.defaultValue;
+                return (
+                  <BeverageRow
+                    key={item.id}
+                    item={item}
+                    value={effective}
+                    onValueChange={onValueChange}
+                  />
+                );
+              })}
+            </div>
+          );
+        })}
+      </details>
       <p className="hint">
         Angezeigt werden die gespeicherten Werte oder, falls noch nichts
         eingetragen ist, die Standardwerte aus dem Planungsblatt. Wein und

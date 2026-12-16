@@ -5,7 +5,8 @@
  * result.warnings) with German texts showing expected vs. actual
  * numbers. Calc warning codes stay English in `calc/`; the mapping
  * to German lives here in the UI layer (D12). Warnings never block
- * anything — with no warnings the panel shows a success message.
+ * anything — with no warnings the panel shows a success message and a
+ * green check in the heading; otherwise an exclamation marker appears.
  */
 
 import { DisclosureToggle } from '../../components/DisclosureToggle';
@@ -48,7 +49,12 @@ export default function ChecksPanel({ warnings }: ChecksPanelProps) {
         className="category-summary"
         aria-label="Plausibilitätsprüfung ein- oder ausklappen"
       >
-        <h2 id="checks-heading">Plausibilitätsprüfung</h2>
+        <h2 id="checks-heading">
+          <span className="checks-status" aria-hidden="true">
+            {warnings.length === 0 ? '✅' : '⚠️'}
+          </span>{' '}
+          Plausibilitätsprüfung
+        </h2>
         <DisclosureToggle />
       </summary>
       {warnings.length === 0 ? (

@@ -243,7 +243,9 @@ describe('checks panel', () => {
 
   it('shows German snack/dinner/water warnings for the fixture-like state', () => {
     renderPlanning(fixtureLike);
-    expect(screen.getByRole('heading', { name: 'Plausibilitätsprüfung' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Plausibilitätsprüfung' }),
+    ).toHaveTextContent('⚠️');
     expect(screen.getByText(/Snacks: geplant 6, erwartet 7\./)).toBeInTheDocument();
     expect(screen.getByText(/Abendessen: geplant 5, erwartet 7\./)).toBeInTheDocument();
     expect(screen.queryByText(/Alles plausibel/)).not.toBeInTheDocument();
@@ -259,6 +261,30 @@ describe('checks panel', () => {
       beverages: { 'stilles-wasser': 1.1, sprudelwasser: 0.5 },
     });
     expect(screen.getByText(/Alles plausibel/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Plausibilitätsprüfung' }),
+    ).toHaveTextContent('✅');
     expect(screen.queryByText(/Snacks: geplant/)).not.toBeInTheDocument();
+  });
+
+  it('puts the disclosure on main categories and keeps subgroups plain', () => {
+    renderPlanning();
+    const breakfast = screen.getByRole('heading', { name: 'Frühstück' }).closest('section');
+    if (!breakfast) throw new Error('breakfast section missing');
+    expect(breakfast.querySelector('details')).toHaveAttribute('open');
+    expect(breakfast.querySelectorAll('.disclosure-toggle')).toHaveLength(1);
+    expect(within(breakfast).getByRole('heading', { name: 'Basic' })).toBeInTheDocument();
+    expect(within(breakfast).getByRole('heading', { name: 'Hauptfrühstücke' })).toBeInTheDocument();
+    expect(within(breakfast).getByRole('heading', { name: 'Extras' })).toBeInTheDocument();
+
+    const snacks = screen.getByRole('heading', { name: 'Snacks' }).closest('section');
+    expect(snacks?.querySelector('details')).toHaveAttribute('open');
+    expect(snacks?.querySelectorAll('.disclosure-toggle')).toHaveLength(1);
+
+    const snackItems = screen
+      .getByRole('heading', { name: 'Snacks und Fingerfood' })
+      .closest('section');
+    expect(snackItems?.querySelector('details')).toHaveAttribute('open');
+    expect(screen.queryByText(/Snacks und Kleinkram/)).not.toBeInTheDocument();
   });
 });

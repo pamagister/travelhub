@@ -373,6 +373,10 @@ button.trash-button svg {
   color: var(--color-success);
 }
 
+.checks-status {
+  margin-right: 0.15rem;
+}
+
 .checks-list {
   margin: 0;
   padding-left: 1.25rem;

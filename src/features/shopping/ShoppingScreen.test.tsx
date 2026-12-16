@@ -660,15 +660,20 @@ describe('compact title summary (#35)', () => {
           grundnahrungsmittel: 0,
           obst: 0,
           gemuese: 0,
+          molkerei: 0,
+          fleisch: 0,
           uebrigeLebensmittel: 0,
           snacks: 0,
-          getraenke: 2000,
+          alkoholfrei: 1200,
+          alkoholisch: 800,
           restaurant: 0,
         },
         costBreakdown: {
           grundnahrungsmittel: 0,
           obst: 0,
           gemuese: 0,
+          molkerei: 0,
+          fleisch: 0,
           uebrigeLebensmittel: 0,
           snacks: 0,
           alkoholfrei: 0,
@@ -683,7 +688,7 @@ describe('compact title summary (#35)', () => {
       2,
       2,
     );
-    // (10000 - 2000) / 4 = 2000 kJ/person/day without Getränke.
+    // (10000 - (1200 + 800)) / 4 = 2000 kJ/person/day without Getränke.
     expect(summary).toBe('🔥 2.000 kJ  💵 322 €  ⚖️ 90 kg');
   });
 });
