@@ -24,6 +24,7 @@ export const SCHEMA_VERSION = 1;
 /** Field limits mirroring `database.rules.json` `.validate` rules. */
 export const LIMITS = {
   groupNameMaxLength: 100,
+  groupDescriptionMaxLength: 100,
   displayNameMaxLength: 50,
   personen: { min: 1, max: 200 },
   tage: { min: 1, max: 365 },
@@ -46,6 +47,11 @@ export const LIMITS = {
 /** `groups/{groupId}/info/` (§8). */
 export interface GroupInfo {
   name: string;
+  /**
+   * Optional short group description (max 100 chars; D3): set when the
+   * group is created or edited in the group settings. Missing = none.
+   */
+  description?: string;
   schemaVersion: number;
   createdAt: number;
   updatedAt: number;
@@ -268,6 +274,8 @@ export interface BookingLogEntry {
 /** Input for creating a group (P3-W02): name plus the trip parameters. */
 export interface CreateGroupInput {
   name: string;
+  /** Optional group description (max 100 chars); omitted/empty means none. */
+  description?: string;
   personen: number;
   tage: number;
   antialkoholiker: number;

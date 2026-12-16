@@ -50,6 +50,25 @@ describe('HomeScreen', () => {
     expect(createGroup).toHaveBeenCalledWith({ name: 'Ostsee-Törn', personen: 9, tage: 7, antialkoholiker: 0 });
   });
 
+  it('sends an optional trimmed group description when creating a group', async () => {
+    const createGroup = vi.fn(async () => VALID_ID);
+    const onOpenGroup = vi.fn();
+    render(<HomeScreen createGroup={createGroup} onOpenGroup={onOpenGroup} />);
+    fireEvent.click(screen.getByRole('button', { name: /Neue Gruppe erstellen/ }));
+    fireEvent.change(screen.getByLabelText('Gruppenname'), { target: { value: 'Ostsee-Törn' } });
+    fireEvent.change(screen.getByLabelText('Personen'), { target: { value: '9' } });
+    fireEvent.change(screen.getByLabelText('Gruppenbeschreibung (optional)'), { target: { value: '  Zwei Tage an der Ostsee  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gruppe erstellen' }));
+    await waitFor(() => expect(onOpenGroup).toHaveBeenCalledWith(VALID_ID));
+    expect(createGroup).toHaveBeenCalledWith({
+      name: 'Ostsee-Törn',
+      description: 'Zwei Tage an der Ostsee',
+      personen: 9,
+      tage: 7,
+      antialkoholiker: 0,
+    });
+  });
+
   it('joins via a full link from the expandable join area', () => {
     const onOpenGroup = vi.fn();
     render(<HomeScreen createGroup={vi.fn()} onOpenGroup={onOpenGroup} />);

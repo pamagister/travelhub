@@ -57,6 +57,7 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
   useEffect(() => setDisplayedDeviceId(deviceId), [deviceId]);
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
   const [personen, setPersonen] = useState('4');
   const [tage, setTage] = useState('7');
   const [antialkoholiker, setAntialkoholiker] = useState('0');
@@ -88,7 +89,17 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
     }
     setBusy(true);
     try {
-      const groupId = await createGroup({ name: trimmedName, personen: personenValue, tage: tageValue, antialkoholiker: antialkoholikerValue });
+      const input: CreateGroupInput = {
+        name: trimmedName,
+        personen: personenValue,
+        tage: tageValue,
+        antialkoholiker: antialkoholikerValue,
+      };
+      const trimmedDescription = description.trim();
+      if (trimmedDescription) {
+        input.description = trimmedDescription;
+      }
+      const groupId = await createGroup(input);
       registerLocalGroup(groupId, { name: trimmedName });
       setLocalGroups(listLocalGroups());
       onOpenGroup(groupId);
@@ -249,6 +260,7 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
           <p>Gib deiner Reise einen Namen und leg die wichtigsten Eckdaten fest.</p>
           <form onSubmit={handleCreate} noValidate>
             <label htmlFor="group-name">Gruppenname</label><input autoFocus id="group-name" type="text" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} placeholder="z. B. Segeltörn Ostsee" />
+            <label htmlFor="group-description">Gruppenbeschreibung (optional)</label><input id="group-description" type="text" value={description} maxLength={100} onChange={(event) => setDescription(event.target.value)} placeholder="z. B. Zwei Tage an der Ostsee" />
             <div className="form-grid">
               <div><label htmlFor="group-personen">Personen</label><input id="group-personen" type="number" inputMode="numeric" min={1} max={200} value={personen} onChange={(event) => setPersonen(event.target.value)} /></div>
               <div><label htmlFor="group-tage">Tage</label><input id="group-tage" type="number" inputMode="numeric" min={1} max={365} value={tage} onChange={(event) => setTage(event.target.value)} /></div>

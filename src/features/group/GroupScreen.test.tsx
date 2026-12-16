@@ -23,6 +23,7 @@ interface StubRepos {
   group: {
     subscribeGroup: GroupRepositories['group']['subscribeGroup'];
     setName: ReturnType<typeof vi.fn>;
+    setGroupDescription: ReturnType<typeof vi.fn>;
     setPersonen: ReturnType<typeof vi.fn>;
     setTage: ReturnType<typeof vi.fn>;
     setAntialkoholiker: ReturnType<typeof vi.fn>;
@@ -54,6 +55,7 @@ function stubRepos(options: {
         groupId: GROUP_ID,
         info: {
           name: 'Ostsee-Törn',
+          description: 'Zwei Tage an der Ostsee',
           schemaVersion: 1,
           createdAt: 1,
           updatedAt: 1,
@@ -63,6 +65,7 @@ function stubRepos(options: {
       return () => {};
     },
     setName: vi.fn(async () => {}),
+    setGroupDescription: vi.fn(async () => {}),
     setPersonen: vi.fn(async () => {}),
     setTage: vi.fn(async () => {}),
     setAntialkoholiker: vi.fn(async () => {}),
@@ -293,6 +296,81 @@ describe('GroupScreen', () => {
     fireEvent.change(nameInput, { target: { value: 'Ron' } });
     fireEvent.click(screen.getByRole('button', { name: 'Unwiderruflich löschen' }));
     await waitFor(() => expect(members.deleteMember).toHaveBeenCalledWith('member-2', MEMBER_ID));
+  });
+
+  it('shows the group name and its description in the header, with the TravelHub mark as home link', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true });
+    const onNavigateHome = vi.fn();
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={onNavigateHome}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Ostsee-Törn' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Zwei Tage an der Ostsee')).toBeInTheDocument();
+    expect(screen.queryByText('TRAVELHUB / GRUPPE')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'TravelHub Startseite' }));
+    expect(onNavigateHome).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the description block when the group has none', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true });
+    repos.group.subscribeGroup = ((callback: (group: Group) => void) => {
+      callback({
+        groupId: GROUP_ID,
+        info: {
+          name: 'Ohne Beschreibung',
+          schemaVersion: 1,
+          createdAt: 1,
+          updatedAt: 1,
+        },
+        params: { personen: 4, tage: 1, antialkoholiker: 0 },
+      });
+      return () => {};
+    }) as GroupRepositories['group']['subscribeGroup'];
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Ohne Beschreibung' })).toBeInTheDocument();
+    expect(screen.queryByText(/Zwei Tage/)).not.toBeInTheDocument();
+  });
+
+  it('saves the edited group description from settings', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { group, repos } = stubRepos({ withOwnMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    const descriptionInput = screen.getByLabelText('Gruppenbeschreibung (optional)');
+    fireEvent.change(descriptionInput, { target: { value: 'Eine Woche Kroatien' } });
+    fireEvent.blur(descriptionInput);
+    await waitFor(() =>
+      expect(group.setGroupDescription).toHaveBeenCalledWith('Eine Woche Kroatien'),
+    );
   });
 
   it('shows joined date on the member summary line and no Faktor display there (#25)', () => {

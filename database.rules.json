@@ -12,6 +12,9 @@
           "name": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
           },
+          "description": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
           "schemaVersion": {
             ".validate": "newData.isNumber() && newData.val() === 1"
           },

@@ -300,6 +300,21 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
     }
   });
 
+  it('preserves the optional group description through sanitize/import', () => {
+    const withDescription = {
+      ...validGroup(),
+      info: { ...(validGroup().info as Record<string, unknown>), description: '  Zwei Tage Ostsee  ' },
+    };
+    const sanitized = sanitizeGroupExport(createGroupExportEnvelope(withDescription), 5555);
+    expect(sanitized.info).toEqual({
+      name: 'Ostsee-Törn',
+      description: 'Zwei Tage Ostsee',
+      schemaVersion: 1,
+      createdAt: 1000,
+      updatedAt: 5555,
+    });
+  });
+
   it('keeps Gruppenkasse records + booking log and alias flags; drops corrupt expenses', () => {
     const expense = {
       amountCents: 2450,

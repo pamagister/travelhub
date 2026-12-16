@@ -282,6 +282,7 @@ export function sanitizeGroupSubtree(
       schemaVersion: SCHEMA_VERSION,
       createdAt: info.createdAt,
       updatedAt: now,
+      ...(info.description !== undefined ? { description: info.description } : {}),
     },
     params: parseTripParams(group.params),
   };

@@ -78,6 +78,8 @@ export interface GroupRepository {
   subscribeGroup(callback: (group: Group) => void): Unsubscribe;
   /** Write `info/name` (+ `info/updatedAt`) only. */
   setName(name: string): Promise<void>;
+  /** Write `info/description` (+ `info/updatedAt`) only; empty removes the leaf. */
+  setGroupDescription(description: string): Promise<void>;
   /** Write only the `params/personen` leaf. */
   setPersonen(personen: number): Promise<void>;
   /** Write only the `params/tage` leaf. */

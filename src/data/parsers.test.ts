@@ -45,6 +45,31 @@ describe('parseGroupInfo', () => {
     });
   });
 
+  it('parses an optional trimmed, capped description and treats empty as unset', () => {
+    expect(
+      parseGroupInfo({
+        name: 'Ostsee',
+        description: '  Zwei Tage an der Ostsee  ',
+        schemaVersion: 1,
+        createdAt: 10,
+        updatedAt: 20,
+      }),
+    ).toEqual({
+      name: 'Ostsee',
+      description: 'Zwei Tage an der Ostsee',
+      schemaVersion: 1,
+      createdAt: 10,
+      updatedAt: 20,
+    });
+    expect(
+      parseGroupInfo({ name: 'X', description: '   ', schemaVersion: 1, createdAt: 1, updatedAt: 2 }),
+    ).toEqual({ name: 'X', schemaVersion: 1, createdAt: 1, updatedAt: 2 });
+    const long = 'a'.repeat(150);
+    expect(
+      parseGroupInfo({ name: 'X', description: long, schemaVersion: 1, createdAt: 1, updatedAt: 2 })?.description,
+    ).toBe('a'.repeat(100));
+  });
+
   it('coerces malformed fields to safe defaults', () => {
     expect(
       parseGroupInfo({ name: 42, schemaVersion: 'x', createdAt: -5 }),

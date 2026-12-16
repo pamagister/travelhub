@@ -66,6 +66,22 @@ describe('createGroupWith', () => {
     });
   });
 
+  it('writes an optional description when creating a group', async () => {
+    const db = new FakeGroupDatabase();
+    await createGroupWith(
+      db,
+      {
+        name: 'Mit Beschreibung',
+        description: '  Zwei Tage Ostsee  ',
+        personen: 4,
+        tage: 2,
+        antialkoholiker: 0,
+      },
+      { groupId: GROUP_ID, now: 1000 },
+    );
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info/description`)).toBe('Zwei Tage Ostsee');
+  });
+
   it('generates a valid ID by default and rejects an empty name', async () => {
     const db = new FakeGroupDatabase();
     const groupId = await createGroupWith(db, {
@@ -112,6 +128,22 @@ describe('group repository leaf writes', () => {
       tage: 7,
       antialkoholiker: 2,
     });
+  });
+
+  it('setGroupDescription writes only the description leaf and clears it when empty', async () => {
+    const { db, repos } = await seededDb();
+    await repos.group.setGroupDescription('  Zwei Tage  ');
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info/description`)).toBe('Zwei Tage');
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info/name`)).toBe('Testgruppe');
+    expect(db.snapshotAt(`groups/${GROUP_ID}/params`)).toEqual({
+      personen: 9,
+      tage: 7,
+      antialkoholiker: 2,
+    });
+
+    await repos.group.setGroupDescription('   ');
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info/description`)).toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info/name`)).toBe('Testgruppe');
   });
 
   it('deleteGroup removes only this group subtree', async () => {

@@ -23,6 +23,7 @@ import {
 import { CatalogRepository } from '../../data/catalog';
 import {
   DEFAULT_TRIP_PARAMS,
+  LIMITS,
   type Group,
   type Member,
   type Unsubscribe,
@@ -368,6 +369,22 @@ export default function GroupScreen({
     });
   };
 
+  const handleDescriptionBlur = (event: FocusEvent<HTMLInputElement>) => {
+    const next = event.currentTarget.value.trim();
+    const current = group?.info?.description ?? '';
+    if (next === current) {
+      return;
+    }
+    if (next.length > LIMITS.groupDescriptionMaxLength) {
+      setResetNonce((nonce) => nonce + 1);
+      setError(
+        `Bitte gib eine Gruppenbeschreibung mit höchstens ${LIMITS.groupDescriptionMaxLength} Zeichen ein.`,
+      );
+      return;
+    }
+    void runSave(() => repositories.group.setGroupDescription(next));
+  };
+
   const handlePromptSave = async (): Promise<void> => {
     const stored = setStoredDisplayName(promptDraft || null);
     setStoredDisplayNameState(stored);
@@ -449,6 +466,7 @@ export default function GroupScreen({
   );
 
   const infoName = group?.info?.name ?? '';
+  const infoDescription = group?.info?.description ?? '';
   const pendingDeleteMember = memberDeleteId ? members[memberDeleteId] : null;
   const pendingDeleteLabel = pendingDeleteMember?.displayName || (memberDeleteId ? `Ohne Namen (${memberDeleteId.slice(0, 8)})` : 'Ohne Namen');
 
@@ -467,8 +485,13 @@ export default function GroupScreen({
   return (
     <main className="group-shell">
       <header className="group-header">
-        <button className="back-home" type="button" onClick={onNavigateHome} aria-label="Zur Gruppenübersicht">←</button>
-        <div><span className="group-kicker">TRAVELHUB / GRUPPE</span><h1>{infoName || 'Gruppe'}</h1></div>
+        <button className="brand-mark" type="button" onClick={onNavigateHome} aria-label="TravelHub Startseite">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" /></svg>
+        </button>
+        <div className="group-heading">
+          <h1>{infoName || 'Gruppe'}</h1>
+          {infoDescription && <p className="group-description">{infoDescription}</p>}
+        </div>
         <span className="connection-pill" aria-live="polite">{connectionStatusText(effectiveConnected)}</span>
       </header>
       {error && (
@@ -595,6 +618,15 @@ export default function GroupScreen({
           maxLength={100}
           defaultValue={infoName}
           onBlur={handleNameBlur}
+        />
+        <label htmlFor="group-description">Gruppenbeschreibung (optional)</label>
+        <input
+          key={`description-${infoDescription}-${resetNonce}`}
+          id="group-description"
+          type="text"
+          maxLength={100}
+          defaultValue={infoDescription}
+          onBlur={handleDescriptionBlur}
         />
         <label htmlFor="param-personen">Personen</label>
         <input

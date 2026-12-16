@@ -72,16 +72,31 @@ function clampToRange(value: number, range: { min: number; max: number }): numbe
 }
 
 /**
+ * Trim + cap a group description; empty means "not set" (`undefined`).
+ */
+function parseGroupDescription(value: unknown): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+  const trimmed = value.trim().slice(0, LIMITS.groupDescriptionMaxLength);
+  return trimmed ? trimmed : undefined;
+}
+
+/**
  * Parse the `info/` node. Returns `null` when the node is missing or not
  * an object (group does not exist); individual malformed fields fall
  * back to safe defaults (`''` name, current schema version, 0 times).
+ * `description` is optional and omitted when empty/malformed (backwards
+ * compatible with groups written before the description field).
  */
 export function parseGroupInfo(value: unknown): GroupInfo | null {
   if (!isRecord(value)) {
     return null;
   }
+  const description = parseGroupDescription(value.description);
   return {
     name: toBoundedString(value.name, '', LIMITS.groupNameMaxLength),
+    ...(description !== undefined ? { description } : {}),
     schemaVersion: toBoundedNumber(value.schemaVersion, SCHEMA_VERSION, 1),
     createdAt: toBoundedNumber(value.createdAt, 0, 0),
     updatedAt: toBoundedNumber(value.updatedAt, 0, 0),

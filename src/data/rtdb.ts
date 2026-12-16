@@ -151,6 +151,12 @@ function sanitizeGroupName(name: string): string {
   return trimmed;
 }
 
+/** Trim + cap a group description; empty means "no description" (`null`). */
+function sanitizeGroupDescription(description: string): string | null {
+  const trimmed = description.trim().slice(0, LIMITS.groupDescriptionMaxLength);
+  return trimmed ? trimmed : null;
+}
+
 /** Trim + cap a display name; empty result means "no name" (`null`). */
 function sanitizeDisplayName(name: string): string | null {
   const trimmed = name.trim().slice(0, LIMITS.displayNameMaxLength);
@@ -429,7 +435,8 @@ export interface CreateGroupOptions {
  *
  * ```
  * groups/{groupId}            <- update() here, exactly once
- *   info/name, info/schemaVersion, info/createdAt, info/updatedAt
+ *   info/name, info/description (optional), info/schemaVersion,
+ *   info/createdAt, info/updatedAt
  *   params/personen, params/tage, params/antialkoholiker
  * ```
  *
@@ -443,13 +450,17 @@ export async function createGroupWith(
   options: CreateGroupOptions = {},
 ): Promise<string> {
   const name = sanitizeGroupName(input.name);
+  const description =
+    input.description === undefined
+      ? null
+      : sanitizeGroupDescription(input.description);
   const params = sanitizeParams(input);
   const groupId = options.groupId ?? options.generateId?.() ?? generateGroupId();
   if (!isValidGroupId(groupId)) {
     throw new TypeError(`Invalid group ID: ${JSON.stringify(groupId)}`);
   }
   const now = options.now ?? Date.now();
-  await db.update(groupPath(groupId), {
+  const updates: Record<string, unknown> = {
     'info/name': name,
     'info/schemaVersion': SCHEMA_VERSION,
     'info/createdAt': now,
@@ -457,13 +468,18 @@ export async function createGroupWith(
     'params/personen': params.personen,
     'params/tage': params.tage,
     'params/antialkoholiker': params.antialkoholiker,
-    ...(options.ownerUid ? {
-      [`members/${options.ownerMemberId ?? options.ownerUid}/joinedAt`]: now,
-      [`uidMembers/${options.ownerUid}`]: options.ownerMemberId ?? options.ownerUid,
-      [`admins/${options.ownerMemberId ?? options.ownerUid}`]: true,
-      'admins/_count': 1,
-    } : {}),
-  });
+  };
+  if (description !== null) {
+    updates['info/description'] = description;
+  }
+  if (options.ownerUid) {
+    const ownerMemberId = options.ownerMemberId ?? options.ownerUid;
+    updates[`members/${ownerMemberId}/joinedAt`] = now;
+    updates[`uidMembers/${options.ownerUid}`] = ownerMemberId;
+    updates[`admins/${ownerMemberId}`] = true;
+    updates['admins/_count'] = 1;
+  }
+  await db.update(groupPath(groupId), updates);
   return groupId;
 }
 
@@ -595,6 +611,22 @@ export class RtdbGroupRepository implements GroupRepository {
     const clean = sanitizeGroupName(name);
     await this.db.update(groupInfoPath(this.groupId), {
       name: clean,
+      updatedAt: Date.now(),
+    });
+  }
+
+  /**
+   * Write only `info/description` (+ `info/updatedAt`); an empty value
+   * removes the optional leaf again (groups may have no description).
+   */
+  async setGroupDescription(description: string): Promise<void> {
+    const clean = sanitizeGroupDescription(description);
+    if (clean === null) {
+      await this.db.remove(`${groupInfoPath(this.groupId)}/description`);
+      return;
+    }
+    await this.db.update(groupInfoPath(this.groupId), {
+      description: clean,
       updatedAt: Date.now(),
     });
   }
