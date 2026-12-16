@@ -363,7 +363,7 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
           <div><h2>Bestand zur Übergabe</h2><p>{rows.length} Artikel aus dem vollständigen Katalog. Mengen bitte an den tatsächlich vorhandenen Bestand anpassen.</p></div>
           <button
             type="button"
-            className="button-secondary handover-trash"
+            className="trash-button"
             aria-label="Gesamten Bestand auf 0 setzen"
             title="Gesamten Bestand auf 0 setzen"
             disabled={nonZeroCount === 0}

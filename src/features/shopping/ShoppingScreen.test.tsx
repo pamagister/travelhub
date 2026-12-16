@@ -505,7 +505,7 @@ describe('manual extra items (P5-W02)', () => {
 
     // Delete requires the inline confirmation.
     const editedRow = screen.getByText('Extra Gouda').closest('li')!;
-    fireEvent.click(within(editedRow).getByRole('button', { name: 'Löschen' }));
+    fireEvent.click(within(editedRow).getByRole('button', { name: /löschen/i }));
     expect(fake.deleteManualItem).not.toHaveBeenCalled();
     fireEvent.click(within(editedRow).getByRole('button', { name: 'Ja, löschen' }));
     expect(fake.deleteManualItem).toHaveBeenCalledWith(created.id);

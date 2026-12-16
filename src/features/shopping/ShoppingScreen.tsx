@@ -39,6 +39,7 @@ import {
   type PlanningCatalog,
 } from '../planning/PlanningScreen';
 import { effectiveNonFoodValues } from '../planning/NonFoodSection';
+import TrashIcon from '../../components/TrashIcon';
 import ManualItemForm, { parseDecimalInput } from './ManualItemForm';
 import { buildShareText, type ShareGroup } from './shareText';
 import { manualShoppingStateKey } from './shoppingKeys';
@@ -693,9 +694,12 @@ export default function ShoppingScreen({
           </button>{' '}
           <button
             type="button"
+            className="trash-button"
+            aria-label={`${item.name} löschen`}
+            title="Löschen"
             onClick={() => setConfirmingDeleteId(item.id)}
           >
-            Löschen
+            <TrashIcon />
           </button>
         </span>
         </div>

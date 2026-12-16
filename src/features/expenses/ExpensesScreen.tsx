@@ -43,6 +43,7 @@ import type {
   ExpenseSettlement,
   Member,
 } from '../../data/models';
+import TrashIcon from '../../components/TrashIcon';
 import type { GroupRepositories } from '../../data/repositories';
 
 export interface ExpensesScreenProps {
@@ -895,14 +896,15 @@ export default function ExpensesScreen({
                 ) : (
                   <button
                     type="button"
-                    className="secondary-action"
+                    className="trash-button"
                     aria-label={`Ausgleich ${settlement.fromName} an ${settlement.toName} löschen`}
+                    title="Löschen"
                     onClick={() => {
                       setSettlementDeleteId(settlement.id);
                       setExpenseDeleteId(null);
                     }}
                   >
-                    Löschen
+                    <TrashIcon />
                   </button>
                 )}
               </li>
@@ -978,14 +980,15 @@ export default function ExpensesScreen({
                     </button>{' '}
                     <button
                       type="button"
-                      className="secondary-action"
+                      className="trash-button"
                       aria-label={`Ausgabe ${formatCents(expense.amountCents)} (${expense.category}) löschen`}
+                      title="Löschen"
                       onClick={() => {
                         setExpenseDeleteId(expense.id);
                         setSettlementDeleteId(null);
                       }}
                     >
-                      Löschen
+                      <TrashIcon />
                     </button>
                   </div>
                 )}

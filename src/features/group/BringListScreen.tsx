@@ -97,7 +97,7 @@ export default function BringListScreen({ repositories, members, memberId, onWri
             </p>
           </div>
           <button
-            className="bring-item-delete"
+            className="trash-button"
             type="button"
             aria-label={`${item.name} ausblenden`}
             title="Eintrag ausblenden"

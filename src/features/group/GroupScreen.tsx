@@ -678,7 +678,7 @@ export default function GroupScreen({
                     </div>
                     {isAdmin && memberIdKey !== memberId && <span className="member-actions">
                       <button type="button" onClick={() => void runSave(() => repositories.members.setAdmin(memberIdKey, !admins[memberIdKey]))}>{admins[memberIdKey] ? 'Admin entfernen' : 'Zum Admin machen'}</button>
-                      <button type="button" className="member-delete-button" aria-label={`${memberLabel} löschen`} title={`${memberLabel} löschen`}
+                      <button type="button" className="trash-button" aria-label={`${memberLabel} löschen`} title={`${memberLabel} löschen`}
                         onClick={() => { setMemberDeleteId(memberIdKey); setMemberDeleteStage(1); setMemberDeleteName(''); }}><TrashIcon /></button>
                     </span>}
                   </div>
