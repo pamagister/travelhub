@@ -515,15 +515,14 @@ export default function GroupScreen({
           type="button"
           aria-expanded={mobileMenuOpen}
           aria-controls="group-navigation"
+          aria-label={`Navigation, aktuell: ${GROUP_SECTIONS.find((item) => item.id === section)?.label ?? ''}`}
           onClick={() => setMobileMenuOpen((open) => !open)}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             {mobileMenuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
           </svg>
-          <span>Menü</span>
-          <span className="mobile-menu-current">{GROUP_SECTIONS.find((item) => item.id === section)?.label}</span>
+          <span>{GROUP_SECTIONS.find((item) => item.id === section)?.label}</span>
         </button>
-        <div className="sidebar-label">MENÜ</div>
         <nav id="group-navigation" className="group-nav" aria-label="Gruppenmenü">
           {GROUP_SECTIONS.map((item) => (
             <button key={item.id} type="button" aria-current={section === item.id ? 'page' : undefined} onClick={() => { setSection(item.id); setMobileMenuOpen(false); }}>

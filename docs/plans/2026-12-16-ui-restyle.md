@@ -64,9 +64,9 @@
 **Phase gate:** CI green on push before Phase 3.
 
 ### Phase 3: Navigation / menu restyle
-- [ ] **P3-W01** `GroupScreen.tsx` mobile toggle: remove "Menü" span and the gray current-page span; render only the active section label. Deep-blue bar, white text/icon; opened state `#324787`.
-- [ ] **P3-W02** CSS: mobile toggle bar styling (base rule stays `display:none`, media query shows the bar); remove `.mobile-menu-current` styles.
-- [ ] **P3-W03** Desktop sidebar: remove "MENÜ" label; active item `--color-primary` background with white text/icon (single consolidated `[aria-current="page"]` rule); hover subtle light tint with primary text.
+- [x] **P3-W01** `GroupScreen.tsx` mobile toggle: remove "Menü" span and the gray current-page span; render only the active section label. Deep-blue bar, white text/icon; opened state `#324787`.
+- [x] **P3-W02** CSS: mobile toggle bar styling (base rule stays `display:none`, media query shows the bar); remove `.mobile-menu-current` styles.
+- [x] **P3-W03** Desktop sidebar: remove "MENÜ" label; active item `--color-primary` background with white text/icon (single consolidated `[aria-current="page"]` rule); hover subtle light tint with primary text.
 
 **Acceptance criteria:** Mobile button reads only e.g. "Einkaufsliste" in white on `#2A2A7A` (opened: `#324787`); desktop active item deep blue/white; no visible "Menü"/"MENÜ" strings. Tests green.
 
@@ -107,8 +107,8 @@
 - **Plan:** `docs/plans/2026-12-16-ui-restyle.md`
 - **Phase issues:** P1 #42, P2 #44, P3 #40, P4 #43, P5 #41 (all created 2026-12-16)
 - **Completed:** P1 (W01–W05, commit 6fe969b, hook suite 303 green), P2-W01–W07
-- **Active:** P2 verification via pre-commit hook on commit `[-]`
-- **Next:** P3-W01
+- **Active:** P3 verification via pre-commit hook on commit `[-]`
+- **Next:** P4-W01
 - **Relevant files:**
   - `src/index.css` (843 lines; token block L1–29, second `:root` L633–639, `.mobile-menu-toggle` L708, legacy blues L659/L714/L796)
   - `src/components/DisclosureToggle.tsx` (untracked WIP, to be rewritten in P2-W01)
@@ -124,5 +124,5 @@
   - `public/icon.svg`, `public/icon-*.png`, `scripts/generate-icons.py`, `index.html`, `vite.config.ts`
 - **Decisions:** Grilling rounds 1–2 (Q1–Q11, R2-Q1–Q9) all accepted as recommended, Q9 amended: amount always in line 2. See Architecture table.
 - **Blockers:** None.
-- **Last verified:** — (CSS audit + icon feasibility via subagents, 2026-12-16)
+- **Last verified:** 2026-12-16, P1 6fe969b + P2 c50880c pushed, CI run 49872431056 green (test+build+deploy), issues #42/#44 closed completed
 - **Context status:** clean
