@@ -547,10 +547,37 @@ details[open] .disclosure-toggle .disclosure-icon-plus {
   font-weight: 600;
 }
 
-.line-options-toggle {
-  margin-left: auto;
-  padding: 0.15rem 0.5rem;
-  line-height: 1;
+/* Line trigger styled as plain black text (link-like), no button box.
+   `button.` prefix ties the generic `.panel button` specificity and,
+   being later in the file, wins without !important. */
+button.shopping-line-trigger {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.shopping-line-trigger:hover {
+  text-decoration: underline;
+}
+
+/* Second line of a generated shopping item: concrete amount or the
+   stock calculation. Indented to sit under the item name. */
+.shopping-line-amount {
+  margin-left: 2rem;
+}
+
+.shopping-line-amount .shopping-stock {
+  flex-basis: auto;
+  margin-left: 0;
 }
 
 /* Expanded options stay on one compact row (#10): Vorcrew input and
@@ -895,6 +922,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   .handover-row { align-items: flex-start; }
   .handover-row label { flex-basis: 7rem; }
   .shopping-stock { margin-left: 0; }
+  .shopping-line-amount { margin-left: 1.75rem; }
 }
 
 

@@ -558,42 +558,46 @@ export default function ShoppingScreen({
     return (
       <li key={line.itemId} className="shopping-line">
         <div className="shopping-line-head">
-          <label className="shopping-check">
-            <input
-              type="checkbox"
-              aria-label={`${line.name} erledigt`}
-              checked={completed}
-              onChange={(event) =>
-                handleToggleCompleted(line.itemId, event.target.checked)
-              }
-            />
-            <span className="shopping-name">{line.name}</span>
-          </label>
-          {line.totalBasis > 0 && (
-            <span className="shopping-amount">
-              {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
-            </span>
-          )}
-          {line.vorcrewQty > 0 && (
-            <span className="shopping-stock" title="Vorhandener Bestand wird vom Einkaufsbedarf abgezogen">
-              {`${formatStockAmount(line.totalBasis, line.basis)} − ${formatStockAmount(line.vorcrewQty, line.basis)} Bestand = ${formatStockAmount(Math.max(0, line.totalBasis - line.vorcrewQty), line.basis)}`}
-            </span>
-          )}
-          {line.packs !== null && (
-            <span className="shopping-packs">
-              {`${formatNumber(line.packs, 0)}× ${line.packLabel ?? line.name}`}
-            </span>
-          )}
+          <input
+            type="checkbox"
+            aria-label={`${line.name} erledigt`}
+            checked={completed}
+            onChange={(event) =>
+              handleToggleCompleted(line.itemId, event.target.checked)
+            }
+          />
           <button
             type="button"
-            className="line-options-toggle"
+            className="shopping-line-trigger"
             aria-expanded={expanded}
             aria-label={`Optionen für ${line.name} ${expanded ? 'ausblenden' : 'anzeigen'}`}
             onClick={() => toggleOptions(line.itemId)}
           >
             <span aria-hidden="true">{expanded ? '▼' : '▶'}</span>
+            <span className="shopping-name">{line.name}</span>
+            {line.packs !== null && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="shopping-packs">
+                  {`${formatNumber(line.packs, 0)}× ${line.packLabel ?? line.name}`}
+                </span>
+              </>
+            )}
           </button>
         </div>
+        {(line.vorcrewQty > 0 || line.totalBasis > 0) && (
+          <div className="shopping-line-amount">
+            {line.vorcrewQty > 0 ? (
+              <span className="shopping-stock" title="Vorhandener Bestand wird vom Einkaufsbedarf abgezogen">
+                {`${formatStockAmount(line.totalBasis, line.basis)} − ${formatStockAmount(line.vorcrewQty, line.basis)} Bestand = ${formatStockAmount(Math.max(0, line.totalBasis - line.vorcrewQty), line.basis)}`}
+              </span>
+            ) : (
+              <span className="shopping-amount">
+                {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
+              </span>
+            )}
+          </div>
+        )}
         {renderCompletedBy(line.itemId)}
         {expanded && (
           <div className="line-options-body">

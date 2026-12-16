@@ -73,8 +73,8 @@
 **Phase gate:** CI green on push before Phase 4.
 
 ### Phase 4: Shopping list line redesign
-- [ ] **P4-W01** `renderGeneratedLine`: line 1 = checkbox + text-button trigger (triangle ▶/▼ + name + pack info); line 2 = display amount, or stock calculation (`totalBasis`-based) when `vorcrewQty > 0`; no amount line for `quantityUnknown` with `totalBasis = 0`. Remove the separate round toggle button and `.line-options-toggle` styles; add link-style trigger CSS.
-- [ ] **P4-W02** Manual lines: keep layout; "Löschen" already icon-only from P1-W04 — verify alignment only.
+- [x] **P4-W01** `renderGeneratedLine`: line 1 = checkbox + text-button trigger (triangle ▶/▼ + name + pack info); line 2 = display amount, or stock calculation (`totalBasis`-based) when `vorcrewQty > 0`; no amount line for `quantityUnknown` with `totalBasis = 0`. Remove the separate round toggle button and `.line-options-toggle` styles; add link-style trigger CSS.
+- [x] **P4-W02** Manual lines: keep layout; "Löschen" already icon-only from P1-W04 — verify alignment only.
 
 **Acceptance criteria:** Generated lines show at most two lines before expansion; Vorcrew/"Nicht kaufen"/sources only when expanded; checkbox interactions never toggle expansion; screen-reader labels preserved. Tests green.
 
@@ -107,8 +107,8 @@
 - **Plan:** `docs/plans/2026-12-16-ui-restyle.md`
 - **Phase issues:** P1 #42, P2 #44, P3 #40, P4 #43, P5 #41 (all created 2026-12-16)
 - **Completed:** P1 (W01–W05, commit 6fe969b, hook suite 303 green), P2-W01–W07
-- **Active:** P3 verification via pre-commit hook on commit `[-]`
-- **Next:** P4-W01
+- **Active:** P4 verification via pre-commit hook on commit `[-]`
+- **Next:** P5-W01
 - **Relevant files:**
   - `src/index.css` (843 lines; token block L1–29, second `:root` L633–639, `.mobile-menu-toggle` L708, legacy blues L659/L714/L796)
   - `src/components/DisclosureToggle.tsx` (untracked WIP, to be rewritten in P2-W01)
