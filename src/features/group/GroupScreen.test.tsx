@@ -179,7 +179,9 @@ describe('GroupScreen', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Einstellungen' }),
     );
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
     expect(screen.getByText(/Martina \(du\)/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('🧭 Gruppe und Reise'));
 
     const personenInput = screen.getByLabelText('Personen');
     fireEvent.change(personenInput, { target: { value: '12' } });
@@ -384,6 +386,7 @@ describe('GroupScreen', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
     fireEvent.click(screen.getByRole('button', { name: 'Ron löschen' }));
     expect(screen.getByText(/Mitglied wirklich löschen\?/)).toBeInTheDocument();
     expect(members.deleteMember).not.toHaveBeenCalled();
@@ -497,6 +500,7 @@ describe('GroupScreen', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByText('🧭 Gruppe und Reise'));
     const descriptionInput = screen.getByLabelText('Gruppenbeschreibung (optional)');
     fireEvent.change(descriptionInput, { target: { value: 'Eine Woche Kroatien' } });
     fireEvent.blur(descriptionInput);
@@ -519,6 +523,7 @@ describe('GroupScreen', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
     const joinedElements = screen.getAllByText(/Beigetreten am/);
     expect(joinedElements).toHaveLength(2);
     for (const element of joinedElements) {
@@ -742,10 +747,10 @@ describe('GroupScreen', () => {
       screen.getByRole('button', { name: 'Einstellungen' }),
     );
     expect(
-      screen.getByRole('heading', { name: 'Gruppe und Reise' }),
+      screen.getByRole('heading', { name: /Gruppe und Reise/ }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Mitglieder' }),
+      screen.getByRole('heading', { name: /Mitglieder/ }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Rezept-Anleitungen' }),
@@ -779,6 +784,7 @@ describe('GroupScreen', () => {
       fireEvent.click(
         screen.getByRole('button', { name: 'Einstellungen' }),
       );
+      fireEvent.click(screen.getByText('💾 Sicherung'));
       fireEvent.click(
         screen.getByRole('button', { name: 'Gruppe exportieren (JSON)' }),
       );
@@ -813,6 +819,7 @@ describe('GroupScreen', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Einstellungen' }),
     );
+    fireEvent.click(screen.getByText('💾 Sicherung'));
     fireEvent.click(
       screen.getByRole('button', { name: 'Gruppe exportieren (JSON)' }),
     );
