@@ -17,7 +17,7 @@ their **personal** preferences and votes:
 - At the very top a **compact statistics panel, collapsed by default**,
   showing **anonymous aggregates only** (counts, no names).
 
-**Status:** implemented locally (Phases 1–3); full local suite + build green, CI/manual polish pending.
+**Status:** implemented; local suite/build/typecheck green; CI green for `dd28302` (run 50151266630, incl. deploy); manual Phase 4 pass remaining.
 
 **Scope & non-goals**
 
@@ -212,11 +212,11 @@ the plan can run as written)**
 
 ## Progress / Handoff
 
-- **Mode:** feature implementation (Phases 1–3 complete; Phase 4 manual/CI verification)
+- **Mode:** feature implementation (Phases 1–3 complete; CI green; Phase 4 manual verification remaining)
 - **Plan:** `docs/plans/plan-survey.md`
-- **Completed:** all six maintainer decisions incorporated; Phases 1–3 implemented (data layer, pure helpers/stats, screen/stats panel/nav/CSS/tests/README); full local suite 371 tests + build + typecheck green
-- **Active:** push + CI monitoring, then Phase 4 manual pass (desktop/mobile, offline check, visual spot-check)
-- **Next:** push and watch CI, then manual Phase 4 pass
+- **Completed:** all six maintainer decisions incorporated; Phases 1–3 implemented (data layer, pure helpers/stats, screen/stats panel/nav/CSS/tests/README); full local suite 371 tests + build + typecheck green; CI run 50151266630 green (test/build/deploy)
+- **Active:** Phase 4 manual pass (desktop/mobile, offline check, visual spot-check)
+- **Next:** manual Phase 4 pass
 - **Relevant files:**
   - `src/features/group/GroupScreen.tsx` (`GroupSection` L99, `GROUP_SECTIONS` L101–109, `NavIcon` L111–121, gated renders L655–701, member-delete copy L829)
   - `src/features/group/BringListScreen.tsx` (screen/prop pattern to mirror)
