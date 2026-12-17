@@ -133,13 +133,13 @@ für Scope, Entscheidungen, Akzeptanzkriterien und Fortschritt.
 
 ### WP5 — App Check aktivieren + Betreiber-Runbook
 
-- [-] CI (`.github/workflows/ci.yml`, Build-Job): `VITE_RECAPTCHA_SITE_KEY`
+- [x] CI (`.github/workflows/ci.yml`, Build-Job): `VITE_RECAPTCHA_SITE_KEY`
   aus `vars` mit Fallback auf `secrets` lesen, damit der hinterlegte Secret
   auch als Variable wirkt; `RECAPTCHA_SECRET_KEY` **nicht** in den Build
   geben (Bundle-Leak). PR-Builds bekommen ihn nicht erzwungen (Forks).
-- [ ] Prüfen: `initializeAppCheckOnce()` mit gesetztem Key läuft fehlerfrei
+- [x] Prüfen: `initializeAppCheckOnce()` mit gesetztem Key läuft fehlerfrei
   (kein Throw, Token auto-refresh an); ohne Key bleibt App Check aus.
-- [ ] Abschnitt „Manuelle Schritte (Betreiber)“ in dieser Datei (s. u.)
+- [x] Abschnitt „Manuelle Schritte (Betreiber)“ in dieser Datei (s. u.)
   vollständig und nummeriert; Rollout-Reihenfolge RTDB → Auth mit
   Beobachtungsfenster dokumentiert.
 - Akzeptanz: Gebaute App enthält Site-Key (bzw. CI-Build grün mit gesetzter
@@ -185,7 +185,10 @@ Firebase-MCP durch den Agenten, nach grüner CI des Clients).
   (inkl. `setOverride`-Patch) bleiben sofort — Reviewer-Entscheidung.
   `flushOutbox()` bypasst das Fenster weiterhin (Reconnect/Konstruktion).
   WP4 umgesetzt (Copy in beiden Zuständen + Home-Restore-Kurzform).
-- Next: WP5 (CI-Fallback + Runbook-Prüfung), danach Betreiber-Schritte 1–7.
+  WP5 Code/Runbook fertig (CI-Fallback vars||secrets; Variable existiert
+  laut Betreiber, App Check initialisiert in Prod-Builds bereits).
+- Next: Betreiber-Schritte 1–7 unten (v. a. Enforcement RTDB → Auth).
+  Issue #8 bleibt dafür offen (vorbestehend, wird nicht geschlossen).
 - Relevant files: `database.rules.json`, `src/services/auth.ts`,
   `src/services/firebase.ts`, `src/data/localFirst.ts`,
   `src/features/group/GroupScreen.tsx` (Handshake),
