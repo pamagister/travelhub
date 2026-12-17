@@ -174,28 +174,25 @@ Firebase-MCP durch den Agenten, nach grüner CI des Clients).
 
 ## Progress / Handoff
 
-- Completed: Grilling Q1–Q17 (2026-12-17), Plan erstellt. Issues: WP1 #50,
-  WP2 #47, WP3 #48, WP4 #49, WP5 #8 (vorbestehend, wiederverwendet).
-- Active: WP1 komplett (Commit c42313b, CI 49937916090 grün, Rules per MCP
-  deployed, Job 1797466038971 success; `firebase_get_security_rules` wirft
-  intern „Invalid URL“, Live-Readback daher nicht möglich). WP2 umgesetzt
-  (Reset in beiden Flows, neutrale Texte, neue Tests). WP3 umgesetzt:
-  fixes 10s-Fenster, Coalescing nur für Leaf-`set`/`remove` unter
-  selections/shoppingState/shoppingOverrides; alle `update()`-Ops
-  (inkl. `setOverride`-Patch) bleiben sofort — Reviewer-Entscheidung.
-  `flushOutbox()` bypasst das Fenster weiterhin (Reconnect/Konstruktion).
-  WP4 umgesetzt (Copy in beiden Zuständen + Home-Restore-Kurzform).
-  WP5 Code/Runbook fertig (CI-Fallback vars||secrets; Variable existiert
-  laut Betreiber, App Check initialisiert in Prod-Builds bereits).
+- Completed: Grilling Q1–Q17 (2026-12-17); WP1 (c42313b, #50 geschlossen,
+  Rules per MCP deployed Job 1797466038971 — `firebase_get_security_rules`
+  wirft intern „Invalid URL“, kein Live-Readback möglich), WP2 (881a933,
+  #47), WP3 (3ea8df1, #48; fixes 10s-Fenster, Coalescing nur für
+  Leaf-`set`/`remove` unter selections/shoppingState/shoppingOverrides,
+  alle `update()`-Ops sofort; `flushOutbox()` bypasst weiterhin), WP4
+  (54a55f1, #49), WP5 Code/Runbook (d4969e9, #8 vorbestehend/offen).
+- Active: nichts — alle WPs umgesetzt. Offen nur Betreiber-Schritte 1–7.
 - Next: Betreiber-Schritte 1–7 unten (v. a. Enforcement RTDB → Auth).
   Issue #8 bleibt dafür offen (vorbestehend, wird nicht geschlossen).
 - Relevant files: `database.rules.json`, `src/services/auth.ts`,
   `src/services/firebase.ts`, `src/data/localFirst.ts`,
   `src/features/group/GroupScreen.tsx` (Handshake),
   `src/features/group/AccountSecurityPanel.tsx`,
-  `src/features/home/HomeScreen.tsx`, `.github/workflows/ci.yml`.
+  `src/features/group/HomeScreen.tsx`, `.github/workflows/ci.yml`.
 - Decisions: siehe Settled Decisions oben. Q14 verschärft: kein Sign-out,
   auch nicht in v2.
 - Blockers: App-Check-Enforcement erst nach Betreiber-Schritten 1–4.
-- Last verification: — (Plan-Phase)
+- Last verification: Pre-Commit-Hook je Commit (346 Tests, Stand WP5);
+  CI 49937916090 / 49938839705 / 49940028230 / 49941341397 alle success
+  (test+build+Pages-deploy).
 - Context status: fresh — Ausführung je WP in eigener Session.
