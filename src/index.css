@@ -1047,3 +1047,46 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   .handover-row { align-items: center; }
   .handover-quantity input { width: 4.2rem; }
 }
+
+
+/* Shared disclosure controls and compact card rhythm. */
+.global-disclosure-toggle {
+  width: 100%;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 9px;
+  color: var(--color-text-muted);
+  background: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.global-disclosure-toggle:hover { border-color: var(--color-border); background: #f8fafb; }
+.global-disclosure-toggle svg { width: 17px; height: 17px; flex: 0 0 17px; }
+@media (min-width: 761px) {
+  .global-disclosure-toggle { width: 100%; }
+}
+.recipe-instructions { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.recipe-instructions .panel { width: 100%; box-sizing: border-box; }
+.recipe-instructions .instructions-category .category-summary { min-height: 44px; }
+.recipe-instructions .instructions-category .recipe-list { margin-top: 0.5rem; }
+.recipe-instructions .instructions-overview p { margin: 0.5rem 0 0; }
+.handover-overview .category-summary h2 { margin: 0; }
+.handover-action-panel .handover-actions { margin-top: 0; }
+.handover-clear-action { margin-top: 0; justify-content: flex-end; }
+.gruppenkasse .expense-booking-panel { gap: 0.5rem; }
+.gruppenkasse .expense-booking-panel > form { display: flex; flex-direction: column; gap: 0.5rem; }
+.gruppenkasse .category-section > summary { border: 0; }
+.gruppenkasse .category-section { border-top: 0; padding-top: 0; }
+.gruppenkasse .category-section > summary h2,
+.gruppenkasse .category-section > summary h3 { margin: 0; }
+.global-disclosure-exempt { }
+@media (max-width: 760px) {
+  .global-disclosure-toggle { min-height: 44px; }
+}
