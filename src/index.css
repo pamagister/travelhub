@@ -1090,3 +1090,14 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 @media (max-width: 760px) {
   .global-disclosure-toggle { min-height: 44px; }
 }
+
+/* Align every group screen in the content column. */
+.group-shell > .recipe-instructions,
+.group-shell > .handover-screen,
+.group-shell > .gruppenkasse { grid-column: 2; min-width: 0; }
+.handover-trash-button { margin-left: auto; }
+@media (max-width: 760px) {
+  .group-shell > .recipe-instructions,
+  .group-shell > .handover-screen,
+  .group-shell > .gruppenkasse { width: 100%; }
+}
