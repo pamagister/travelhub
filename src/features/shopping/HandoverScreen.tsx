@@ -328,7 +328,7 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
       <section className="panel handover-overview">
         <details className="category-section global-disclosure-exempt">
         <summary className="category-summary"><h2>Übergabe</h2><DisclosureToggle /></summary>
-        <p>Bestand erfassen, exportieren und an eine andere Gruppe übergeben. Die Mengen werden sofort gespeichert und vom Einkaufsbedarf abgezogen.</p>
+        <p>Bestand zur Übergabe: {rows.length} Artikel. Mengen an den tatsächlichen Bestand anpassen; Änderungen werden sofort gespeichert und vom Einkaufsbedarf abgezogen.</p>{rows.length === 0 && <p>Im Katalog sind keine Artikel enthalten.</p>}
         </details>
       </section>
       <section className="panel handover-action-panel">
@@ -346,6 +346,13 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
           <button type="button" className="trash-button handover-trash-button" aria-label="Gesamten Bestand auf 0 setzen" title="Gesamten Bestand auf 0 setzen" disabled={nonZeroCount === 0} onClick={() => setConfirmingTrash(true)}><TrashIcon /></button>
           <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(event) => void importFile(event.target.files?.[0])} />
         </div>
+        {confirmingTrash && (
+          <div role="alertdialog" aria-label="Bestand auf 0 setzen">
+            <p>{`Wirklich alle ${nonZeroCount} Bestandsmengen auf 0 setzen? Die Mengen werden dann nicht mehr von der Einkaufsliste abgezogen. Manuell angelegte Positionen selbst bleiben erhalten.`}</p>
+            <button type="button" onClick={() => void handleTrash()}>Ja, alles auf 0 setzen</button>{' '}
+            <button type="button" className="button-secondary" onClick={() => setConfirmingTrash(false)}>Abbrechen</button>
+          </div>
+        )}
         {message && <p className="success-message" role="status">{message}</p>}
         {error && <p className="error-message" role="alert">{error}</p>}
         {showCopyFallback && shareText !== null && (
@@ -356,19 +363,6 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
             value={shareText}
           />
         )}
-      </section>
-      <section className="panel handover-inventory-overview">
-        <div className="section-heading">
-          <div><h2>Bestand zur Übergabe</h2><p>{rows.length} Artikel aus dem vollständigen Katalog. Mengen bitte an den tatsächlich vorhandenen Bestand anpassen.</p></div>
-        </div>
-        {confirmingTrash && (
-          <div role="alertdialog" aria-label="Bestand auf 0 setzen">
-            <p>{`Wirklich alle ${nonZeroCount} Bestandsmengen auf 0 setzen? Die Mengen werden dann nicht mehr von der Einkaufsliste abgezogen. Manuell angelegte Positionen selbst bleiben erhalten.`}</p>
-            <button type="button" onClick={() => void handleTrash()}>Ja, alles auf 0 setzen</button>{' '}
-            <button type="button" className="button-secondary" onClick={() => setConfirmingTrash(false)}>Abbrechen</button>
-          </div>
-        )}
-        {rows.length === 0 && <p>Im Katalog sind keine Artikel enthalten.</p>}
       </section>
       {groupedRows.map(([category, items]) => (
         <section className="panel handover-category-panel" key={category}>
