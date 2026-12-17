@@ -21,7 +21,40 @@
     "saure gurke": { "foodId": "saure-gurken" },
     "saure gurken": { "foodId": "saure-gurken" },
     "gewürzgurke": { "foodId": "saure-gurken" },
-    "gewürzgurken": { "foodId": "saure-gurken" }
+    "gewürzgurken": { "foodId": "saure-gurken" },
+    "doppelrahmfrischkäse": { "foodId": "frischkaese" },
+    "schmand": { "foodId": "saure-sahne" },
+    "harissa": { "foodId": "chilipulver" },
+    "etwas Milch": { "foodId": "h-milch" },
+    "grosse Weizentortilla": { "foodId": "tortilla-wraps" },
+    "n. b. wasser": { "foodId": "stilles-wasser" },
+    "Käse geriebener": { "foodId": "kaese-gerieben" },
+    "Möhre": { "foodId": "karotten" },
+    "Möhren": { "foodId": "karotten" },
+    "Kreuzkümmel": { "foodId": "kreuzkuemmel" },
+    "Kurkuma": { "foodId": "kurkuma" },
+    "Kleine Chilischote": { "foodId": "kleine-chilischote" },
+    "hahnchenbrustfilet (oder putenbrust)": { "foodId": "haehnchen" },
+    "etwas öl": { "foodId": "sonnenblumenoel" },
+    "ananasstücke": { "foodId": "ananas" },
+    "sahneschmelzkase": { "foodId": "sahneschmelzkase" },
+    "huhnerbruhepulver": { "foodId": "gemuesebruehe" },
+    "vollmilch": { "foodId": "h-milch" },
+    "kräutersalz": { "foodId": "salz" },
+    "n. b. butterflöckchen": { "foodId": "butter" },
+    "öl": { "foodId": "sonnenblumenoel" },
+    "becher schmand": { "foodId": "saure-sahne" },
+    "becher crème double": { "foodId": "creme-fraiche" },
+    "speckwürfel": { "foodId": "bacon" },
+    "schnittlauchröllchen": { "foodId": "schnittlauch" },
+    "Tasse/n Gemüsebrühe": { "foodId": "gemuesebruehe" },
+    "Handvoll Kräuter, gemischte": { "foodId": "basilikum" },
+    "kritharaki": { "foodId": "pasta" },
+    "naturjoghurt": { "foodId": "joghurt" },
+    "große Paprikaschote": { "foodId": "paprika" },
+    "n. b. krauter": { "foodId": "kraeuter-der-provence" },
+    "kleine zwiebel": { "foodId": "zwiebeln" },
+    "cocktailtomaten": { "foodId": "tomaten" }
   },
   "synonyms": {
     "salatgurke": "gurken",
@@ -43,10 +76,23 @@
     "knoblauch": 50,
     "haehnchenbrust-aufschnitt": 15,
     "bacon": 15,
+    "blatterteig": 500,
     "toastbrot": 37.5,
     "broetchen": 50,
     "kaeseaufschnitt": 20,
-    "saure-gurken": 25
+    "saure-gurken": 25,
+    "parmaschinken": 100,
+    "stange-n-lauch": 50,
+    "pfeffer": 1.0,
+    "reis": 125,
+    "saure-sahne": 200,
+    "creme-fraiche": 200,
+    "gemuesebruehe": 3.0,
+    "basilikum": 10,
+    "mozzarella": 100
+  },
+  "cloveGrams": {
+    "knoblauch": 5
   },
   "tlGrams": {
     "oregano": 1.0,
@@ -54,12 +100,19 @@
     "chilipulver": 1.8,
     "zimt": 2.0,
     "kurkuma": 2.2,
-    "senf": 5.0
+    "senf": 5.0,
+    "tomatenmark": 6.0,
+    "saure-sahne": 5.0,
+    "gemuesebruehe": 3.0,
+    "honig": 7.0,
+    "ajvar": 5.5
   },
   "defaultTlGrams": 1.0,
   "containerGrams": {
     "oliven": { "glas": 100, "dose": 200, "dosen": 200 },
-    "saure-gurken": { "glas": 200 }
+    "tomaten": { "dose": 400, "dosen": 400 },
+    "saure-gurken": { "glas": 200 },
+    "ananas": { "dose": 340, "dosen": 340 }
   },
   "basisConsolidations": [
     {

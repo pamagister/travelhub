@@ -2545,5 +2545,841 @@
     "instructions": "1. Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\n2. Das Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\n3. In der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\n4. Die Hamburgerbrötchen halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten. Dann alle Schnittflächen mit Ketchup bestreichen.\n5. Anschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Hamburgerbrötchen bedecken. Sofort servieren. Tipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden.",
     "kind": "dinner",
     "title": "All-American Burger"
+  },
+  {
+    "countOnly": false,
+    "description": "Rucola-Schinken-Wraps - Super als Partysnack oder Fingerfood, fürs Picknick oder auch beim Spiele-Abend mit Freunden!",
+    "id": "snack13",
+    "ingredients": [
+      {
+        "amountPerPerson": 18.75,
+        "foodId": "zwiebeln",
+        "foodName": "Zwiebeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 33.125,
+        "foodId": "frischkaese",
+        "foodName": "Frischkäse",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 18.75,
+        "foodId": "worcestersauce",
+        "foodName": "Worcestersauce",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": 3.0,
+        "foodId": "h-milch",
+        "foodName": "H-Milch",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 3.0,
+        "foodId": "currypulver",
+        "foodName": "Currypulver",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.0,
+        "foodId": "tortilla-wraps",
+        "foodName": "Tortilla Wraps",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 5.0,
+        "foodId": "stilles-wasser",
+        "foodName": "Stilles Wasser",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": 15.625,
+        "foodId": "rucola",
+        "foodName": "Rucola",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 25.0,
+        "foodId": "parmaschinken",
+        "foodName": "Parmaschinken",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Zwiebel fein würfeln und mit Frischkäse und Worcestersauce vermengen. Evtl. einen Schuss Milch zugeben, damit die Paste etwas streichfähiger wird (Achtung: sie darf nicht zu flüssig werden, da sie sonst beim Rollen rausquillt). Die Füllung nach Belieben mit Salz, Pfeffer und Curry abschmecken.\n2. Die Weizentortillas leicht mit Wasser bestreichen, dann mit ca. 1 - 2 EL der Paste bestreichen. Hierbei eine Hälfte der Tortillas nur sehr dünn bestreichen, damit beim Rollen nichts rausquillt. Man muss ein wenig ausprobieren, wie viel Paste genau genommen werden muss, da das immer von der Konsistenz der Paste, der Größe der Tortillas und der Menge der Füllung abhängt. Nun auf der dicker bestrichenen Seite der Tortillas eine Handvoll Rucola verteilen und 1 - 2 Scheiben Parmaschinken darauf platzieren.\n3. Jetzt die Wraps mit ein bisschen Druck rollen, damit sie nicht zu locker werden. Bei zu viel Druck können die Wraps jedoch brechen, hier ist wieder ein wenig Ausprobieren angesagt. Die gerollten Wraps eng in Alufolie einrollen und eine Zeit lang in den Kühlschrank legen.  Tipp:  am besten gelingen die Wraps, wenn man sie schon am Tag zuvor in den Kühlschrank legt.\n4. Zum Anrichten die Wraps aus der Folie nehmen und schräg in ca. 1 - 1,5 cm breite Scheiben schneiden.\n \nMit der Füllung kann man prima experimentieren. Sehr lecker ist z. B. auch eine Lachs-Gurken-Füllung. Dafür einfach die Kerne einer Salatgurke mit einem Teelöffel entfernen und die Gurke anschließend mit der Käsereibe zerkleinern. Zusammen mit Lachs und frischem Dill wie gehabt in die Wraps füllen.",
+    "kind": "snack",
+    "title": "Rucola-Schinken-Wraps"
+  },
+  {
+    "countOnly": false,
+    "description": "Quiche mit Lauch und Schinken - schnell, einfach und sehr fein.",
+    "id": "snack14",
+    "ingredients": [
+      {
+        "amountPerPerson": 75.0,
+        "foodId": "blatterteig",
+        "foodName": "Blätterteig",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 75.0,
+        "foodId": "zwiebeln",
+        "foodName": "Zwiebeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.5,
+        "foodId": "stange-n-lauch",
+        "foodName": "Stange/n Lauch",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "schinken-luftgetrocknet",
+        "foodName": "Schinken, luftgetrocknet",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 5.0,
+        "foodId": "butter",
+        "foodName": "Butter",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 37.5,
+        "foodId": "kaese-gerieben",
+        "foodName": "Käse gerieben",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.0,
+        "foodId": "eier",
+        "foodName": "Eier",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "sahne",
+        "foodName": "Sahne",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "paprikapulver",
+        "foodName": "Paprikapulver",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Den Blätterteig 3 mm dick ausrollen und eine Quicheform damit auslegen, auch den Rand.\n2. Die Zwiebeln fein hacken, den Lauch in dünne Scheiben schneiden, den Schinken würfeln. Alles in Butter hellgelb rösten. Auskühlen lassen.\n3. Käse, Eier und Sahne vermischen, die Zwiebel-Lauch-Schinken-Masse daruntermischen, würzen und alles auf dem Teig verteilen.\n4. Bei ca. 200 °C Ober-/Unterhitze im vorgeheizten Backofen ca. 30 - 40 Minuten backen, bis der Guss gestockt ist und eine schöne hellbraune Farbe hat.",
+    "kind": "snack",
+    "title": "Quiche mit Lauch und Schinken"
+  },
+  {
+    "countOnly": false,
+    "description": "Wenn du einen Dip suchst, der auf jeder Feier und jedem Buffet gut ankommt, dann liegst du mit diesem Dattel-Frischkäse-Dip genau richtig.",
+    "id": "snack15",
+    "ingredients": [
+      {
+        "amountPerPerson": 15.625,
+        "foodId": "soft-datteln",
+        "foodName": "Soft-Datteln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.625,
+        "foodId": "knoblauch",
+        "foodName": "Knoblauch",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 25.0,
+        "foodId": "saure-sahne",
+        "foodName": "Saure Sahne",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 25.0,
+        "foodId": "frischkaese",
+        "foodName": "Frischkäse",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.225,
+        "foodId": "chilipulver",
+        "foodName": "Chilipulver",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 3,
+        "foodId": "currypulver",
+        "foodName": "Currypulver",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.0625,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.375,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Anmerkung: Das Rezept reicht für circa 8 Portionen à 65 g aus. Die Nährwerte beziehen sich auf 1 Portion.\n2. Datteln und geschälten Knoblauch fein hacken.\n3. Schmand und Frischkäse verrühren und mit Harissa, Currypulver, Salz und Pfeffer würzen.\n4. Datteln und Knoblauch hinzufügen, unterrühren und den Dip 2 Stunden im Kühlschrank ziehen lassen.",
+    "kind": "snack",
+    "title": "Pikanter Dattel-Frischkäse-Dip"
+  },
+  {
+    "countOnly": false,
+    "description": "Außen knusprig, innen saftig-würzig: Diese leckeren Pizzaschnecken aus Blätterteig sind schnell gebacken und der ideale Snack für die nächste Party, den Kindergeburtstag, Filmabend oder für unterwegs.",
+    "id": "snack16",
+    "ingredients": [
+      {
+        "amountPerPerson": 25.0,
+        "foodId": "zwiebeln",
+        "foodName": "Zwiebeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 41.66666667,
+        "foodId": "schinken-luftgetrocknet",
+        "foodName": "Schinken, luftgetrocknet",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 33.33333333,
+        "foodId": "saure-sahne",
+        "foodName": "Saure Sahne",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 33.33333333,
+        "foodId": "kaese-gerieben",
+        "foodName": "Käse gerieben",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 166.66666667,
+        "foodId": "blatterteig",
+        "foodName": "Blätterteig",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Anmerkung: Das Rezept ergibt 40–50 kleine Pizzaschnecken, wenn man den Teig von der Längsseite her aufrollt. Auf ein Backblech passen 20–24 kleine Pizzaschnecken.\n2. Ofen auf 200 °C Grad vorheizen.\n3. Zwiebel und Schinken würfeln, mit Schmand und Käse vermischen, mit Salz und Pfeffer abschmecken.\n4. Ausgerollten Blätterteig jeweils mit der Hälfte der Füllung bestreichen und zu einer \"Wurst\" einrollen.\n5. Schließlich mit einem scharfen Messer in 2–3 cm dicke Scheiben schneiden und auf zwei mit Backpapier ausgelegte Backbleche legen. Die Backzeit beträgt ca. 20 Minuten.",
+    "kind": "snack",
+    "title": "Schnelle Pizzaschnecken"
+  },
+  {
+    "countOnly": false,
+    "description": "Paprikaschoten mit Hackfleisch-Möhren-Sauce gefüllt und mit Feta überbacken.",
+    "id": "abend16",
+    "ingredients": [
+      {
+        "amountPerPerson": 150.0,
+        "foodId": "hackfleisch",
+        "foodName": "Hackfleisch",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 2.0,
+        "foodId": "paprika",
+        "foodName": "Paprika",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 150.0,
+        "foodId": "karotten",
+        "foodName": "Karotten",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 75.0,
+        "foodId": "zwiebeln",
+        "foodName": "Zwiebeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 5.0,
+        "foodId": "knoblauch",
+        "foodName": "Knoblauch",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.5,
+        "foodId": "tomaten-konserve",
+        "foodName": "Tomaten Konserve",
+        "unit": "Dosen"
+      },
+      {
+        "amountPerPerson": 9.0,
+        "foodId": "tomatenmark",
+        "foodName": "Tomatenmark",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 15.0,
+        "foodId": "saure-sahne",
+        "foodName": "Saure Sahne",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.5,
+        "foodId": "kleine-chilischote",
+        "foodName": "Kleine Chilischote",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 75.0,
+        "foodId": "feta",
+        "foodName": "Feta",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "kreuzkuemmel",
+        "foodName": "Kreuzkümmel",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "kurkuma",
+        "foodName": "Kurkuma",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 15.0,
+        "foodId": "olivenoel",
+        "foodName": "Olivenöl",
+        "unit": "ml"
+      }
+    ],
+    "instructions": "1. Die Paprikaschoten waschen, köpfen, das Innere vorsichtig herausschneiden und die Schoten in Olivenöl von allen Seiten anbraten. Herausnehmen und auf einem Küchenkrepp etwas entfetten lassen.\n2. Zwiebeln und Knoblauch fein hacken, Chili in Ringe schneiden. Olivenöl in einem Top erhitzen, Zwiebeln, Knoblauch und Chili kurz anbraten. Mit den Tomaten ablöschen. Bei mittlerer Hitze köcheln lassen, Schmand einrühren und mit Salz, Pfeffer, Kurkuma und Kreuzkümmel nach Geschmack würzen. Topf von der heißen Platte nehmen und beiseite stellen.\n3. In einer beschichteten Pfanne Olivenöl erhitzen und das Hackfleisch scharf anbraten. In der Zwischenzeit die Möhren schälen und klein würfeln. Dann zum Hackfleisch geben und 2-3 Minuten braten. Mit Salz und Pfeffer würzen. Tomatenmark einrühren und ein paar EL der Tomatensauce hinzugeben.\n4. Die übrige Sauce in eine Auflaufform füllen, die Paprikaschoten mit der Hack-Möhren-Mischung füllen und in die Sauce setzen. Den Feta reiben und über die gefüllten Paprika streuen. Dann bei ca. 200°C etwa 20-30 Minuten überbacken, bis der Käse goldbraun ist.",
+    "kind": "dinner",
+    "title": "Gefüllte Paprika mit Hack und Feta"
+  },
+  {
+    "countOnly": false,
+    "description": "Zartes Hähnchenfleisch und fruchtige Ananasstücke in einer cremigen, leicht scharfen Sahnesauce.",
+    "id": "abend17",
+    "ingredients": [
+      {
+        "amountPerPerson": 125.0,
+        "foodId": "reis",
+        "foodName": "Reis",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 125.0,
+        "foodId": "haehnchen",
+        "foodName": "Hähnchen",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 10.0,
+        "foodId": "sonnenblumenoel",
+        "foodName": "Sonnenblumenöl",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": 10.5,
+        "foodId": "honig",
+        "foodName": "Honig",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.0,
+        "foodId": "fruhlingszwiebel",
+        "foodName": "Frühlingszwiebel",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 5.0,
+        "foodId": "knoblauch",
+        "foodName": "Knoblauch",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 170.0,
+        "foodId": "ananas",
+        "foodName": "Ananas",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 3.0,
+        "foodId": "currypulver",
+        "foodName": "Currypulver",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "sahne",
+        "foodName": "Sahne",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "sahneschmelzkase",
+        "foodName": "Sahneschmelzkase",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.5,
+        "foodId": "gemuesebruehe",
+        "foodName": "Gemüsebrühe",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "chilipulver",
+        "foodName": "Chilipulver",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Den Reis nach Packungsanleitung zubereiten.\n2. Das Fleisch häuten, waschen und in spielwürfelgroße Stückchen schneiden. Mit etwas Öl in der Pfanne anbraten. Wenn es leicht Farbe bekommt, den Honig dazugeben. In Ringe geschnittene Frühlingszwiebeln und gehackten Knoblauch dazugeben und kurz mit anschwitzen. Die Ananas abtropfen lassen und den Saft auffangen, dann die Ananasstücke mit in die Pfanne geben und auch kurz mit anschwitzen. Den Curry dazugeben und alles kurz durchrösten.\n3. Mit Sahne ablöschen. Den Schmelzkäse in Stückchen dazugeben und schmelzen lassen. Alles aufkochen lassen, mit Salz, Pfeffer, Curry, Brühepulver, etwas gemahlenem Chili und dem Ananassaft abschmecken und auf dem Reis servieren.",
+    "kind": "dinner",
+    "title": "Hähnchen-Ananas-Curry mit Reis"
+  },
+  {
+    "countOnly": false,
+    "description": "Einfach und ohne großen Aufwand, denn die Kartoffeln werden nicht vorgekocht, sondern garen cremig direkt in der Auflaufform.",
+    "id": "abend18",
+    "ingredients": [
+      {
+        "amountPerPerson": 13.75,
+        "foodId": "butter",
+        "foodName": "Butter",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.25,
+        "foodId": "knoblauch",
+        "foodName": "Knoblauch",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 200.0,
+        "foodId": "kartoffeln",
+        "foodName": "Kartoffeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 62.5,
+        "foodId": "sahne",
+        "foodName": "Sahne",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 62.5,
+        "foodId": "h-milch",
+        "foodName": "H-Milch",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": 2.25,
+        "foodId": "gemuesebruehe",
+        "foodName": "Gemüsebrühe",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "muskat",
+        "foodName": "Muskatnuss",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Eine flache Gratinform mit Butter einfetten. Den Knoblauch schälen. Entweder fein würfeln und in der Form verteilen oder direkt in die Form pressen. Die Kartoffeln schälen und in feine Scheiben schneiden (ich nehme dafür einen Gurkenhobel, das geht am schnellsten).\n2. Die Hälfte der Kartoffelscheiben in die Form schichten. Mit Kräutersalz und frisch geriebenem Muskat leicht würzen, anschließend die restlichen Kartoffeln darauf schichten. Die Sahne und die Milch mischen. Mit dem Gemüsebrühepulver, Kräutersalz, Muskat und Pfeffer kräftig würzen. Diese Mischung über die Kartoffeln geben. Butterflöckchen auf dem Gratin verteilen.\n3. Im vorgeheizten Backofen bei 180 °C Ober-/Unterhitze ca. 1 Stunde backen. Heiß servieren. Da auch die Größe und Form der Auflaufform eine Rolle spielen kann, reicht eventuell auch weniger der angegebenen Flüssigkeit. Wichtig ist, dass die Kartoffeln nur knapp bedeckt sind.  \nDie Backzeit sollte dagegen genau beachtet werden. Die Kartoffeln garen innerhalb einer Stunde. Falls die Oberfläche zu dunkel wird, kann das Gratin mit Alufolie vor dem Verbrennen geschützt werden.",
+    "kind": "dinner",
+    "title": "Kartoffelgratin – klassisch und cremig"
+  },
+  {
+    "countOnly": false,
+    "description": "Schneller Flammkuchen - dünner, knuspriger Teig ohne Hefe.",
+    "id": "abend19",
+    "ingredients": [
+      {
+        "amountPerPerson": 15.0,
+        "foodId": "sonnenblumenoel",
+        "foodName": "Sonnenblumenöl",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": 62.5,
+        "foodId": "stilles-wasser",
+        "foodName": "Stilles Wasser",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 125.0,
+        "foodId": "mehl",
+        "foodName": "Mehl",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 150.0,
+        "foodId": "zwiebeln",
+        "foodName": "Zwiebeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 100.0,
+        "foodId": "saure-sahne",
+        "foodName": "Saure Sahne",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 100.0,
+        "foodId": "creme-fraiche",
+        "foodName": "Creme Fraiche",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "bacon",
+        "foodName": "Bacon",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "schnittlauch",
+        "foodName": "Schnittlauch",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Knetteig bereiten, ganz dünn ausrollen. Schmand und Crème double mischen, würzen und auf dem Teig verstreichen.\n2. Zwiebeln in halbe Ringe schneiden. Mit ganz wenig Wasser 1 Minute bei 600 Watt in der Mikrowelle dünsten (durch die hohen Temperaturen beim Backen kann es leicht passieren, dass die Zwiebeln verbrennen - das wird durch diesen Trick vermieden). Zusammen mit dem Speck auf dem Teig verteilen.\n3. Im heißen Ofen bei 250 °C Ober-/Unterhitze auf der unteren Einschubleiste 20 Minuten backen. Mit Schnittlauchröllchen bestreut servieren.\n \nReicht für 2 - 3 Personen, je nach Hunger. Tipp: Wer Kalorien sparen möchte, ersetzt Crème double durch 20%igen Quark.",
+    "kind": "dinner",
+    "title": "Schneller Flammkuchen"
+  },
+  {
+    "countOnly": false,
+    "description": "Paprika-Reis-Pfanne mit Joghurtsauce: ein schnelles Abendessen mit Paprika, Reis und einer cremigen Joghurtsauce.",
+    "id": "abend20",
+    "ingredients": [
+      {
+        "amountPerPerson": 62.5,
+        "foodId": "reis",
+        "foodName": "Reis",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 3.0,
+        "foodId": "gemuesebruehe",
+        "foodName": "Gemüsebrühe",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 75.0,
+        "foodId": "zwiebeln",
+        "foodName": "Zwiebeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 5.0,
+        "foodId": "knoblauch",
+        "foodName": "Knoblauch",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.25,
+        "foodId": "kleine-chilischote",
+        "foodName": "Kleine Chilischote",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 13.5,
+        "foodId": "tomatenmark",
+        "foodName": "Tomatenmark",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.75,
+        "foodId": "paprika",
+        "foodName": "Paprika",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 1.15,
+        "foodId": "paprikapulver",
+        "foodName": "Paprikapulver",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 2.5,
+        "foodId": "basilikum",
+        "foodName": "Basilikum",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 75.0,
+        "foodId": "joghurt",
+        "foodName": "Joghurt",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Den Reis in der Gemüsebrühe garen (eine Tasse mit ca. 200 - 250 ml Inhalt als Maß nehmen).\n2. Die Chilischote längs halbieren, von den Kernen befreien und hacken. Die Paprikaschoten putzen und würfeln. Die Zwiebeln fein würfeln und in einer Pfanne in etwas Öl glasig dünsten. Den gepressten Knoblauch, die Chilischote und das Tomatenmark hinzugeben und kurz mit anschwitzen. Die Paprikawürfel in die Pfanne geben und ein paar Minuten anbraten, dabei ab und zu die Pfanne schwenken. Mit Paprikapulver, Salz und Pfeffer würzen. Den Reis hinzugeben, untermengen und heiß werden lassen. Die Kräuter hacken und zuletzt untermischen. Nochmals abschmecken.\n3. Joghurt und gepressten Knoblauch verrühren, mit Salz und Pfeffer abschmecken. Den Reis mit einem Klecks von der Joghurtsauce servieren.",
+    "kind": "dinner",
+    "title": "Paprika-Reis-Pfanne mit Joghurtsauce"
+  },
+  {
+    "countOnly": false,
+    "description": "One-Pot-Gericht mit Reisform-Pasta (Kritharaki), Hackfleisch, Feta und Naturjoghurt, bei Gemüsebrühe und Sahne gekocht.",
+    "id": "abend21",
+    "ingredients": [
+      {
+        "amountPerPerson": 83.33333333,
+        "foodId": "pasta",
+        "foodName": "Pasta",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 100.0,
+        "foodId": "hackfleisch",
+        "foodName": "Hackfleisch",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "zwiebeln",
+        "foodName": "Zwiebeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 5.0,
+        "foodId": "knoblauch",
+        "foodName": "Knoblauch",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 22.0,
+        "foodId": "ajvar",
+        "foodName": "Ajvar",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "joghurt",
+        "foodName": "Joghurt",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 100.0,
+        "foodId": "gemuesebruehe",
+        "foodName": "Gemüsebrühe",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 66.66666667,
+        "foodId": "sahne",
+        "foodName": "Sahne",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.33333333,
+        "foodId": "paprika",
+        "foodName": "Paprika",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 66.66666667,
+        "foodId": "feta",
+        "foodName": "Feta",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "paprikapulver",
+        "foodName": "Paprikapulver",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "kraeuter-der-provence",
+        "foodName": "Kräuter der Provence",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 15.0,
+        "foodId": "olivenoel",
+        "foodName": "Olivenöl",
+        "unit": "ml"
+      }
+    ],
+    "instructions": "1. Die Zwiebeln würfeln und den Knoblauch hacken und anschließend mit dem Hackfleisch in etwas Olivenöl anbraten. Wenn das Fleisch braun ist, die Hitze reduzieren und den Ajvar dazugeben. Alles gut verrühren und bei niedriger Temperatur etwas köcheln lassen.\n2. Anschließend den Naturjoghurt, die Gemüsebrühe und die Sahne hinzugeben und die Soße mit Salz, Pfeffer, mediterranen Kräutern und Paprikapulver abschmecken. Die Kritharaki zugeben und bei mittlerer Temperatur köcheln lassen, bis die Nudeln gar sind (das dauert etwas länger als die Packungsangabe vorgibt).\n3. Die Paprikaschote und den Feta, bzw. Hirtenkäse klein schneiden und unterrühren. Kurz auf höherer Temperatur unter Rühren erhitzen. Anschließend kann schon angerichtet werden.",
+    "kind": "dinner",
+    "title": "Kritharaki One-Pot griechischer Art"
+  },
+  {
+    "countOnly": false,
+    "description": "Einfach und vegetarische Kartoffelpfanne mit Paprika, Tomaten und Mozzarella.",
+    "id": "abend22",
+    "ingredients": [
+      {
+        "amountPerPerson": 200.0,
+        "foodId": "kartoffeln",
+        "foodName": "Kartoffeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.5,
+        "foodId": "paprika",
+        "foodName": "Paprika",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 150.0,
+        "foodId": "zwiebeln",
+        "foodName": "Zwiebeln",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 2.5,
+        "foodId": "knoblauch",
+        "foodName": "Knoblauch",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "tomaten",
+        "foodName": "Tomaten",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 2.5,
+        "foodId": "basilikum",
+        "foodName": "Basilikum",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 25.0,
+        "foodId": "creme-fraiche",
+        "foodName": "Creme Fraiche",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "mozzarella",
+        "foodName": "Mozzarella",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 15.0,
+        "foodId": "olivenoel",
+        "foodName": "Olivenöl",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Die Kartoffeln waschen und knapp mit Wasser bedeckt 15 Minuten vorgaren, abgießen und ausdampfen lassen.\n2. Paprika (oder anderes Sommergemüse) waschen, putzen und in Rauten schneiden, rote Zwiebeln schälen und vierteln, Knoblauch schälen und fein schneiden. Die Tomaten waschen und halbieren oder vierteln.\n3. Die Basilikumblätter von den Stängeln zupfen, grob hacken und mit der Crème fraîche mit dem Pürierstab oder Mixer pürieren.\n4. In einer Pfanne (mit passendem Deckel - das spart auch viel Energie) Olivenöl erhitzen, die gewürfelten Kartoffeln im Öl rundum anbraten. Paprika, Zwiebeln und Knoblauch untermischen, salzen und rund 5 Minuten braten. Die Kräutercreme und Tomaten untermischen, mit Salz abschmecken.\n5. Mozzarella in Scheiben schneiden und auf dem Gemüse verteilen. Den Deckel auf die Pfanne legen und den Käse 2 Minuten schmelzen lassen.",
+    "kind": "dinner",
+    "title": "Mediterrane Kartoffelpfanne"
   }
 ]

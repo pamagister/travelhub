@@ -131,11 +131,22 @@ def parse_ingredient(line: str) -> dict:
     # otherwise "(er)" is mistaken for a note and pollutes the name.
     rest = re.sub(r"\((?:n|er|e|en)\)", "", rest)
     note = None
-    m = re.search(r"\(([^)]*)\)", rest)
-    if m:
-        note = m.group(1)
-        rest = (rest[: m.start()] + rest[m.end():]).strip()
-        rest = re.sub(r"\s+", " ", rest).strip(" ,")
+    start = rest.find("(")
+    if start != -1:
+        depth = 0
+        end = None
+        for i in range(start, len(rest)):
+            if rest[i] == "(":
+                depth += 1
+            elif rest[i] == ")":
+                depth -= 1
+                if depth == 0:
+                    end = i + 1
+                    break
+        if end is not None:
+            note = rest[start + 1 : end - 1]
+            rest = (rest[:start] + rest[end:]).strip()
+            rest = re.sub(r"\s+", " ", rest).strip(" ,")
     head, _, descriptor = rest.partition(",")
     clean = re.sub(r"\((n|e|en)\)", "", head).strip()  # Zwiebel(n) -> Zwiebel
     return {
@@ -249,6 +260,19 @@ class Matcher:
             if pool:
                 chosen_score, chosen, chosen_tier = pool[0]
                 return chosen, chosen_tier + "+generic", chosen_score, [best["id"]]
+        # A canned unit implies a Dosen-basis food when the name shares a token.
+        if ing["unit"] in ("Dose", "Dosen"):
+            head_tokens_s = {singular(t) for t in head_tokens}
+            dose_matches = [
+                f for f in self.foods
+                if f["basis"] == "Dosen"
+                and f["id"] in self.shopping_food_ids
+                and ({singular(t) for t in tokens(f["name"])} & head_tokens_s)
+            ]
+            if dose_matches:
+                chosen = dose_matches[0]
+                return chosen, "dose-food", 100, [best["id"]]
+
         runners = [c[1]["id"] for c in scored[1:4]]
         return best, best_tier, best_score, runners
 
@@ -292,8 +316,12 @@ def convert(ing: dict, food: dict, cfg: dict) -> tuple[float | None, str]:
         if basis == "Stück":
             return amount, f"{amount} Stück"
         piece = cfg.get("pieceGrams", {}).get(food["id"])
+        if unit in ("Zehe", "Zehen"):
+            piece = cfg.get("cloveGrams", {}).get(food["id"], piece)
+        elif unit in ("Kopf", "Köpfe", "Bund", "Bund(e)"):
+            piece = cfg.get("headGrams", {}).get(food["id"], piece)
         if piece:
-            return amount * piece, f"{amount} Stück x {piece:g} g"
+            return amount * piece, f"{amount} {unit} x {piece:g} g"
         raise ValueError(f"no piece weight known for {food['id']} (add pieceGrams)")
 
     if unit and unit.lower().startswith(("glas", "dose")):
@@ -417,8 +445,8 @@ def main(argv=None) -> int:
             food, tier, score, runners = matcher.match(sub)
             label = sub["raw"] if sub is not ing else line
             if food is None:
-                unmatched = True
                 if not args.create_foods:
+                    unmatched = True
                     report.append(f"UNMATCHED  {label!r}  candidates={runners}")
                     continue
                 basis_guess = "Stück" if sub["unit"] in (None, "Stück") else ("ml" if sub["unit"] == "ml" else "g")
@@ -430,6 +458,7 @@ def main(argv=None) -> int:
                 }
                 foods.append(food)
                 new_foods.append(food)
+                unmatched = False
                 report.append(f"CREATE     {label!r} -> new food {food['id']} (nutrition zeros, needs review)")
                 tier, score = "created", 0
             else:

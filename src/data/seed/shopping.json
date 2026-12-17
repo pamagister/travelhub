@@ -1856,5 +1856,104 @@
     "packLabel": "Glas 370g",
     "packSize": 370,
     "pricePerPack": 1.5
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Backwaren",
+    "foodId": "blatterteig",
+    "id": "blatterteig",
+    "name": "Blätterteig",
+    "packLabel": "Pack 500g",
+    "packSize": 500,
+    "pricePerPack": 2.5
+  },
+  {
+    "basis": "Stück",
+    "beverage": null,
+    "category": "Gemüse",
+    "foodId": "stange-n-lauch",
+    "id": "stange-n-lauch",
+    "name": "Lauch",
+    "packLabel": "Bund a 2 Stangen (à 50g)",
+    "packSize": 2,
+    "pricePerPack": 1.5
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Obst",
+    "foodId": "soft-datteln",
+    "id": "soft-datteln",
+    "name": "Soft-Datteln",
+    "packLabel": "Packung 500g",
+    "packSize": 500,
+    "pricePerPack": 3.99
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Gewürze",
+    "foodId": "kurkuma",
+    "id": "kurkuma",
+    "name": "Kurkuma",
+    "packLabel": "Pack 100g",
+    "packSize": 100,
+    "pricePerPack": 2.5
+  },
+  {
+    "basis": "Stück",
+    "beverage": null,
+    "category": "Gemüse",
+    "foodId": "kleine-chilischote",
+    "id": "kleine-chilischote",
+    "name": "Kleine Chilischote",
+    "packLabel": "Stück a 20g",
+    "packSize": 1,
+    "pricePerPack": 0.3
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Gewürze",
+    "foodId": "kreuzkuemmel",
+    "id": "kreuzkuemmel",
+    "name": "Kreuzkümmel",
+    "packLabel": "Pack 100g",
+    "packSize": 100,
+    "pricePerPack": 2.5
+  },
+  {
+    "basis": "Stück",
+    "beverage": null,
+    "category": "Gemüse",
+    "foodId": "fruhlingszwiebel",
+    "id": "fruehlingszwiebeln",
+    "name": "Frühlingszwiebeln",
+    "packLabel": "Büschel a 100g",
+    "packSize": 5,
+    "pricePerPack": 0.99
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Molkereiprodukte",
+    "foodId": "sahneschmelzkase",
+    "id": "sahneschmelzkase",
+    "name": "Sahneschmelzkase",
+    "packLabel": "Pack 200g",
+    "packSize": 200,
+    "pricePerPack": 2.5
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Konserven",
+    "foodId": "ajvar",
+    "id": "ajvar",
+    "name": "Ajvar",
+    "packLabel": "Glas 400g",
+    "packSize": 400,
+    "pricePerPack": 2.5
   }
 ]

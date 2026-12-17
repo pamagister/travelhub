@@ -1560,5 +1560,104 @@
     "kcalPer100": 11,
     "name": "Saure Gurken",
     "proteinPer100": 0.4
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 0,
+    "fatPer100": 25,
+    "fibrePer100": 1.5,
+    "gramsPerBasis": 1,
+    "id": "blatterteig",
+    "kcalPer100": 500,
+    "name": "Blätterteig",
+    "proteinPer100": 7
+  },
+  {
+    "basis": "Stück",
+    "carbsPer100": 6,
+    "fatPer100": 0.3,
+    "fibrePer100": 1.5,
+    "gramsPerBasis": 50,
+    "id": "stange-n-lauch",
+    "kcalPer100": 30,
+    "name": "Stange/n Lauch",
+    "proteinPer100": 1.5
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 75,
+    "fatPer100": 0.4,
+    "fibrePer100": 7,
+    "gramsPerBasis": 1,
+    "id": "soft-datteln",
+    "kcalPer100": 280,
+    "name": "Soft-Datteln",
+    "proteinPer100": 2
+  },
+  {
+    "basis": "Stück",
+    "carbsPer100": 6.9,
+    "fatPer100": 0.4,
+    "fibrePer100": 1.5,
+    "gramsPerBasis": 20,
+    "id": "kleine-chilischote",
+    "kcalPer100": 40,
+    "name": "Kleine Chilischote",
+    "proteinPer100": 1.9
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 67.1,
+    "fatPer100": 3.3,
+    "fibrePer100": 22.7,
+    "gramsPerBasis": 1,
+    "id": "kurkuma",
+    "kcalPer100": 312,
+    "name": "Kurkuma",
+    "proteinPer100": 9.7
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 44.5,
+    "fatPer100": 22.3,
+    "fibrePer100": 10.5,
+    "gramsPerBasis": 1,
+    "id": "kreuzkuemmel",
+    "kcalPer100": 375,
+    "name": "Kreuzkümmel",
+    "proteinPer100": 17.8
+  },
+  {
+    "basis": "Stück",
+    "carbsPer100": 4.5,
+    "fatPer100": 0.2,
+    "fibrePer100": 2.5,
+    "gramsPerBasis": 20,
+    "id": "fruhlingszwiebel",
+    "kcalPer100": 30,
+    "name": "Frühlingszwiebel",
+    "proteinPer100": 2.5
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 5,
+    "fatPer100": 20,
+    "fibrePer100": 0,
+    "gramsPerBasis": 1,
+    "id": "sahneschmelzkase",
+    "kcalPer100": 300,
+    "name": "Sahneschmelzkase",
+    "proteinPer100": 12
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 6.5,
+    "fatPer100": 0.5,
+    "fibrePer100": 1.8,
+    "gramsPerBasis": 1,
+    "id": "ajvar",
+    "kcalPer100": 42,
+    "name": "Ajvar",
+    "proteinPer100": 1.5
   }
 ]

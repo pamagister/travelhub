@@ -33,7 +33,10 @@ file when needed, then apply and verify.
    The recipe id is derived from the kind (`snack11`, `abend13`, `frueh7`, …);
    override with `--id` and `--title`, description with `--description`.
    Generated titles are the plain recipe name — no meal prefix like
-   `Abendessen 12:` (the UI grouping headings provide the category).
+   `Abendessen 12:` (the UI grouping headings provide the category). The
+   parsed name often includes a source author suffix ("… von <name>");
+   `clean_title` does not strip it, so always pass an explicit clean
+   `--title` and check that no author/source text leaks into the data.
 
 2. Review the matching report carefully. For every ingredient it shows:
    Chefkoch text → matched `foodId` (tier + score), the unit conversion, and
@@ -64,9 +67,13 @@ file when needed, then apply and verify.
      `chefkoch-aliases.json` (`aliases` map: normalized Chefkoch name →
      `foodId`) and re-run. Never hand-edit `foods.json` to make a match fit.
    - Truly new ingredients: re-run with `--create-foods` to add a stub food
-     (nutrition zeros — flag it in your report; proper nutrition values are
-     a separate data task). A shopping item is **not** auto-created; without
+     (nutrition zeros — replace them with plausible per-100g values and add a
+     shopping item with pack/price before finishing; flag anything still
+     unknown in your report). A shopping item is **not** auto-created; without
      one the ingredient is invisible to calc, so propose/add one deliberately.
+     `--create-foods --apply` used to refuse to write because `unmatched`
+     stayed set; that is fixed (created stubs no longer block, conversion
+     failures still do).
 
 3. Apply once the report looks right:
 
@@ -111,3 +118,33 @@ file when needed, then apply and verify.
 - Amounts without a quantity are `null` (unknown), never `0` — see
   `AGENTS.md` "Recipe ingredient quantities", including the hand-estimate
   rule for fresh ingredients and the Currypulver exception (3 g/person).
+
+## Learnings from this batch (2026-12-17)
+
+- `Dose`/`Dosen` ingredients now prefer a shopping-backed `Dosen`-basis food
+  (e.g. canned tomatoes -> `tomaten-konserve`), not the fresh `g` food.
+- Parenthetical notes with nested parentheses are parsed with a balanced
+  matcher, so `(Stücke (400 g))` no longer pollutes the ingredient name.
+- `pieceGrams` is per food, not per unit. `Zehe/Zehen` now use
+  `cloveGrams` (Knoblauch 5 g), `Kopf/Köpfe/Bund` use `headGrams`; a bulb
+  weight must not be used for a clove.
+- Embedded units such as "Knoblauchzehe" are not recognized as `Zehe` by the
+  parser; check the report and hand-correct clove amounts to the clove weight
+  (~5 g) when they appear.
+- `Kreuzkümmel` (cumin) is not `Kümmel` (caraway); they are separate foods.
+- `Sahneschmelzkase` (cream melting cheese) is a distinct product; do not map
+  it to `frischkaese`. Add a separate food/shopping item when the recipe
+  calls for it.
+- `Currypulver` must be 3 g/person in every recipe because
+  `catalog.test.ts` asserts that for all curry entries.
+- Stub foods created by `--create-foods` have zero nutrition; replace them
+  with plausible per-100g values and add a shopping item (pack/price) before
+  finishing. The script now supports `--create-foods --apply` without
+  refusing the write.
+- Editorial source blocks (e.g. "Anmerkung von …") must be stripped from
+  instructions; they must not appear in the seed data.
+- If JSON-LD `recipeYield` is "1" but the instructions state a serving range
+  (e.g. 2–3), use `--persons` with the realistic count and note it.
+- Unit/container words like "Becher" need explicit weights in the config
+  (e.g. Saure Sahne/Creme Fraiche 200 g per cup); a bare "öl" must map to a
+  shopping-backed oil, not a canned tuna.
