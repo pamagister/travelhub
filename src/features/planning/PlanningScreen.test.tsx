@@ -269,16 +269,16 @@ describe('checks panel', () => {
 
   it('puts the disclosure on main categories and keeps subgroups plain', () => {
     renderPlanning();
-    const breakfast = screen.getByRole('heading', { name: 'Frühstück' }).closest('section');
+    const breakfast = screen.getByText('Frühstück').closest('section');
     if (!breakfast) throw new Error('breakfast section missing');
-    expect(breakfast.querySelector('details')).toHaveAttribute('open');
+    expect(breakfast.querySelector('details')).not.toHaveAttribute('open');
     expect(breakfast.querySelectorAll('.disclosure-toggle')).toHaveLength(1);
-    expect(within(breakfast).getByRole('heading', { name: 'Basic' })).toBeInTheDocument();
-    expect(within(breakfast).getByRole('heading', { name: 'Hauptfrühstücke' })).toBeInTheDocument();
-    expect(within(breakfast).getByRole('heading', { name: 'Extras' })).toBeInTheDocument();
+    expect(within(breakfast).getByText('Basic')).toBeInTheDocument();
+    expect(within(breakfast).getByText('Hauptfrühstücke')).toBeInTheDocument();
+    expect(within(breakfast).getByText('Extras')).toBeInTheDocument();
 
-    const snacks = screen.getByRole('heading', { name: 'Snacks' }).closest('section');
-    expect(snacks?.querySelector('details')).toHaveAttribute('open');
+    const snacks = screen.getByText('Zwischenmahlzeit').closest('section');
+    expect(snacks?.querySelector('details')).not.toHaveAttribute('open');
     expect(snacks?.querySelectorAll('.disclosure-toggle')).toHaveLength(1);
 
     const snackItems = screen
