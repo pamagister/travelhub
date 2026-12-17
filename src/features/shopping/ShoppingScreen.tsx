@@ -829,7 +829,11 @@ export default function ShoppingScreen({
           const manual = group.manual.filter((item) =>
             matchesFilter(manualShoppingStateKey(item.id)),
           );
-          if (generated.length === 0 && manual.length === 0) {
+          const items = [
+            ...generated.map((item) => ({ kind: 'generated' as const, item })),
+            ...manual.map((item) => ({ kind: 'manual' as const, item })),
+          ].sort((a, b) => a.item.name.localeCompare(b.item.name, 'de'));
+          if (items.length === 0) {
             return null;
           }
           return (
@@ -852,8 +856,11 @@ export default function ShoppingScreen({
                   <DisclosureToggle />
                 </summary>
                 <ul className="shopping-list">
-                  {generated.map(renderGeneratedLine)}
-                  {manual.map(renderManualLine)}
+                  {items.map(({ kind, item }) =>
+                    kind === 'generated'
+                      ? renderGeneratedLine(item)
+                      : renderManualLine(item),
+                  )}
                 </ul>
               </details>
             </section>
