@@ -364,7 +364,7 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
           />
         )}
       </section>
-      <section className="panel">
+      <section className="panel handover-inventory-overview">
         <div className="section-heading">
           <div><h2>Bestand zur Übergabe</h2><p>{rows.length} Artikel aus dem vollständigen Katalog. Mengen bitte an den tatsächlich vorhandenen Bestand anpassen.</p></div>
         </div>
@@ -375,43 +375,42 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
             <button type="button" className="button-secondary" onClick={() => setConfirmingTrash(false)}>Abbrechen</button>
           </div>
         )}
-        {rows.length === 0 ? <p>Im Katalog sind keine Artikel enthalten.</p> : (
-          <div className="handover-list">
-            {groupedRows.map(([category, items]) => (
-              <details className="handover-category category-section" key={category}>
-                <summary
-                  className="category-summary"
-                  aria-label={`${category} ein- oder ausklappen`}
-                >
-                  <h3><span aria-hidden="true">{CATEGORY_ICONS[category] ?? '🛒'} </span>{category}</h3>
-                  <DisclosureToggle />
-                </summary>
-                {items.map((item) => {
-                  const value = item.quantity;
-                  const step = handoverStep(item.packSize, item.unit);
-                  const packLabel = item.packLabel?.trim();
-                  const showPackLabel = !!packLabel &&
-                    !['g', 'kg', 'ml', 'L', 'Stück'].includes(packLabel);
-                  const readableAmount = value >= 1000 &&
-                    (item.unit === 'g' || item.unit === 'ml')
-                    ? formatHandoverAmount(value, item.unit)
-                    : null;
-                  return (
-                    <div className="handover-row" key={overrideKey(item)}>
-                      <div className="handover-item">
-                        <strong>{item.name} <span className="handover-unit">({item.unit})</span></strong>
-                        {showPackLabel && <small>{item.packLabel}</small>}
-                        {readableAmount && <small>(= {readableAmount})</small>}
-                      </div>
-                      <HandoverQuantityInput item={item} value={value} step={step} onSave={saveQuantity} />
-                    </div>
-                  );
-                })}
-              </details>
-            ))}
-          </div>
-        )}
+        {rows.length === 0 && <p>Im Katalog sind keine Artikel enthalten.</p>}
       </section>
+      {groupedRows.map(([category, items]) => (
+        <section className="panel handover-category-panel" key={category}>
+          <details className="handover-category category-section">
+            <summary
+              className="category-summary"
+              aria-label={`${category} ein- oder ausklappen`}
+            >
+              <h3><span aria-hidden="true">{CATEGORY_ICONS[category] ?? '🛒'} </span>{category}</h3>
+              <DisclosureToggle />
+            </summary>
+            {items.map((item) => {
+              const value = item.quantity;
+              const step = handoverStep(item.packSize, item.unit);
+              const packLabel = item.packLabel?.trim();
+              const showPackLabel = !!packLabel &&
+                !['g', 'kg', 'ml', 'L', 'Stück'].includes(packLabel);
+              const readableAmount = value >= 1000 &&
+                (item.unit === 'g' || item.unit === 'ml')
+                ? formatHandoverAmount(value, item.unit)
+                : null;
+              return (
+                <div className="handover-row" key={overrideKey(item)}>
+                  <div className="handover-item">
+                    <strong>{item.name} <span className="handover-unit">({item.unit})</span></strong>
+                    {showPackLabel && <small>{item.packLabel}</small>}
+                    {readableAmount && <small>(= {readableAmount})</small>}
+                  </div>
+                  <HandoverQuantityInput item={item} value={value} step={step} onSave={saveQuantity} />
+                </div>
+              );
+            })}
+          </details>
+        </section>
+      ))}
       <section className="panel">
         <h2>Hinweis zum Import</h2>
         <p>Importierte Mengen werden zu bereits vorhandenem Vorcrew-Bestand addiert. Mehrere Übergaben lassen sich dadurch nacheinander importieren. Um stattdessen nur den Bestand aus einer Datei zu übernehmen, zuerst mit dem Papierkorb-Button oben alles auf 0 setzen und dann importieren. Artikel werden über ihre stabile Katalog-ID zugeordnet, sonst über den exakt übereinstimmenden Namen (mit einfacher kg/L-Umrechnung) — was nicht zugeordnet werden kann, wird als neue Position angelegt.</p>
