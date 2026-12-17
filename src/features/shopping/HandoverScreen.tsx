@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ManualItem, ShoppingOverrides } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import type { PlanningCatalog } from '../planning/PlanningScreen';
+import { CATEGORY_ICONS } from '../planning/categoryIcons';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashIcon from '../../components/TrashIcon';
 import { parseDecimalInput } from './ManualItemForm';
@@ -76,21 +77,6 @@ function downloadJson(name: string, value: HandoverFile): void {
     URL.revokeObjectURL(url);
   }
 }
-
-const CATEGORY_ICONS: Record<string, string> = {
-  Getränke: '🥤',
-  Grundnahrungsmittel: '🌾',
-  Snacks: '🍿',
-  Konserven: '🥫',
-  Molkereiprodukte: '🧀',
-  'Fleisch- und Wurstwaren': '🥩',
-  Gemüse: '🥕',
-  Obst: '🍎',
-  'Öl und Saucen': '🫒',
-  Gewürze: '🧂',
-  'Non-Food': '🧻',
-  Sonstiges: '🧺',
-};
 
 /** Override key for one row: raw catalog ID or the manual-item key. */
 function overrideKey(item: Pick<HandoverItem, 'itemId' | 'kind'>): string {
