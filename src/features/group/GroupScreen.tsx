@@ -702,7 +702,8 @@ export default function GroupScreen({
       {identityReady && section === 'einstellungen' && (
         <>
           <AccountSecurityPanel />
-          <section className="panel settings-panel" aria-labelledby="group-settings-heading">="group-settings-heading">Gruppe und Reise</h2>
+          <section className="panel settings-panel" aria-labelledby="group-settings-heading">
+        <details className="category-section"><summary className="category-summary"><h2 id="group-settings-heading">🧭 Gruppe und Reise</h2><DisclosureToggle /></summary>
         <label htmlFor="group-name">Gruppenname</label>
         <input
           key={`name-${infoName}-${resetNonce}`}
@@ -755,7 +756,8 @@ export default function GroupScreen({
           onBlur={(event) => handleParamBlur('antialkoholiker', event)}
         />
       </details></section>
-          <section className="panel settings-panel" aria-labelledby="invite-heading">="invite-heading">Einladungslink</h2>
+          <section className="panel settings-panel" aria-labelledby="invite-heading">
+        <details className="category-section"><summary className="category-summary"><h2 id="invite-heading">🔗 Einladungslink</h2><DisclosureToggle /></summary>
         <label htmlFor="invite-link">Link zu dieser Gruppe</label>
         <input
           id="invite-link"
@@ -769,7 +771,8 @@ export default function GroupScreen({
         </button>
         {copyMessage && <p aria-live="polite">{copyMessage}</p>}
       </details></section>
-          <section className="panel settings-panel" aria-labelledby="members-heading">="members-heading">Mitglieder</h2>
+          <section className="panel settings-panel" aria-labelledby="members-heading">
+        <details className="category-section"><summary className="category-summary"><h2 id="members-heading">👥 Mitglieder</h2><DisclosureToggle /></summary>
         <p>{isAdmin ? 'Du bist Administrator dieser Gruppe und kannst Mitglieder verwalten sowie verlorene Gerätezugänge wiederherstellen.' : 'Du bist Mitglied dieser Gruppe. Administratorrechte hast du derzeit nicht.'}</p>
         {memberEntries.length === 0 ? (
           <p>Noch keine Mitglieder.</p>
@@ -903,7 +906,8 @@ export default function GroupScreen({
           </form>
         )}
       </details></section>
-          <section className="panel settings-panel" aria-labelledby="export-heading">="export-heading">Sicherung</h2>
+          <section className="panel settings-panel" aria-labelledby="export-heading">
+        <details className="category-section"><summary className="category-summary"><h2 id="export-heading">💾 Sicherung</h2><DisclosureToggle /></summary>
         <p>
           Lade alle Daten dieser Gruppe als JSON-Datei herunter — zum
           Sichern oder um sie auf der Startseite in eine neue Gruppe zu
