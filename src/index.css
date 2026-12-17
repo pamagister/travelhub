@@ -1,9 +1,9 @@
 /* TravelHub design tokens — single source of truth for the palette. */
 :root {
-  /* Brand / primary (deep blue #2A2A7A) */
-  --color-primary: #2A2A7A;
-  --color-primary-hover: #324787;
-  --color-primary-active: #3A53A6;
+  /* Brand / primary (deep blue #2e4295) */
+  --color-primary: #2e4295;
+  --color-primary-hover: #5b6db7;
+  --color-primary-active: #192773;
   --color-focus: #abbfd8;
 
   /* Surfaces & borders */
@@ -20,7 +20,7 @@
   --color-danger: #b91c1c;
   --color-danger-bg: #fff5f5;
   --color-danger-bg-hover: #fee2e2;
-  --color-success: #15803d;
+  --color-success: #199c4b;
   --color-warning: #b45309;
 
   /* Typography */

@@ -3,7 +3,7 @@
 
 Writes ``public/icon-192.png`` (192x192), ``public/icon-512.png``
 (512x512) and ``public/icon-maskable-512.png`` (512x512, glyph inside
-the maskable safe zone). Design: solid deep blue #2A2A7A background
+the maskable safe zone). Design: solid deep blue #2e4295 background
 (the app primary color) with a white paper-plane outline — the same
 glyph as ``public/icon.svg`` and the HomeScreen ``plane`` icon
 (24x24 path ``m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13``, stroke 1.7,

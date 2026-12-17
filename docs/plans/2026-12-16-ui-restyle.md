@@ -1,13 +1,13 @@
 # UI Restyle Plan — TravelHub
 
 **Objective:** Cohesive visual refresh of all screens:
-- New primary color `#2A2A7A` (deep blue) as the single brand palette; hover `#324787`, active `#3A53A6`.
-- Mobile menu button shows only the active page title in white on deep blue (no "Menü", no gray second label); opened state lightens only to `#324787`. Desktop sidebar loses its "MENÜ" label; active item is deep blue with white text/icon.
+- New primary color `#2e4295` (deep blue) as the single brand palette; hover `#5b6db7`, active `#192773`.
+- Mobile menu button shows only the active page title in white on deep blue (no "Menü", no gray second label); opened state lightens only to `#5b6db7`. Desktop sidebar loses its "MENÜ" label; active item is deep blue with white text/icon.
 - All trash buttons: uniform red, square, 38×38 px, like "Wer bringt was?" (`.bring-item-delete`).
 - Two disclosure patterns: **category headers** use a square button-like box with a subtle outline and plus/minus symbol (whole header row clickable); **individual items** (shopping lines, recipe titles) are clickable text like a link — black, discreet, with a triangle (▶/▼) in front. No separate toggle button on shopping lines.
 - Shopping category sections (Getränke, Fleisch- und Wurstwaren, …) individually collapsible; every category defaults **expanded**, except statistics panels (default collapsed) and recipe details on the Recipe Instructions screen (and recipe rows in planning — both stay collapsed).
 - Shopping lines become compact two-line items: line 1 = triangle trigger with name and pack info, line 2 = the concrete amount (or the stock calculation when Vorcrew stock exists). Vorcrew input, "Nicht kaufen" and sources only appear when expanded.
-- Public app icons (`icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`): the "T" glyph is replaced by the white paper-plane outline from `HomeScreen.tsx` on `#2A2A7A`; filenames/sizes unchanged.
+- Public app icons (`icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`): the "T" glyph is replaced by the white paper-plane outline from `HomeScreen.tsx` on `#2e4295`; filenames/sizes unchanged.
 - The pre-existing uncommitted `src/index.css` token changes are adopted after a cleanup pass (undefined variables, invalid alpha values, desktop-visible mobile toggle, blanket muted headings, one duplicate active-nav rule).
 
 **Scope & non-goals**
@@ -20,7 +20,7 @@
 
 | Area | Decision |
 |---|---|
-| **Primary color** | `#2A2A7A` replaces `#2760b9`, `#2060e3`, `#214289`, `#4a78bc`, `#3670bb`, `#1c4b9a`. Tokens: `--color-primary: #2A2A7A`, `--color-primary-hover: #324787`, `--color-primary-active: #3A53A6`, `--color-focus: #abbfd8`. Legacy blues are swept from CSS, `index.html` theme-color and the PWA manifest. Chart segment colors in `StatsPanel` stay (data distinction, not brand). |
+| **Primary color** | `#2e4295` replaces `#2760b9`, `#2060e3`, `#214289`, `#4a78bc`, `#3670bb`, `#1c4b9a`. Tokens: `--color-primary: #2e4295`, `--color-primary-hover: #5b6db7`, `--color-primary-active: #192773`, `--color-focus: #abbfd8`. Legacy blues are swept from CSS, `index.html` theme-color and the PWA manifest. Chart segment colors in `StatsPanel` stay (data distinction, not brand). |
 | **CSS variables** | Keep the WIP token block, fixed: define `--color-danger: #b91c1c` (existing `--color-error` is unused; either use it or drop it — prefer one name, `--color-danger`) and `--color-warning: #b45309`; replace `var(--color-primary)20` alpha suffixes with `color-mix(in srgb, var(--color-primary) 20%, transparent)`; restore base `.mobile-menu-toggle { display: none; }` (full styling only in the ≤760px media query); restore dark `--color-text` on headings (`.section-heading h2`, `.create-modal h2`, `.group-header h1`, `.utility-card summary strong`), muted only for secondary text; collapse the duplicate `.group-nav button[aria-current="page"]` rules into the P3 style. The second `:root` block stays (it overrides font/color/background defaults). |
 | **Trash button** | One shared class `.trash-button` (38×38 px, square, `border-radius: 8px`, `border: 1px solid var(--color-danger)`, `background: var(--color-danger-bg)`, `color: var(--color-danger)`, `:hover` uses `--color-danger-bg-hover`, `:disabled` opacity). Applied to member delete, bring-list delete, handover reset-all, manual shopping-item delete, and the Expenses "Löschen" row buttons (icon-only, aria-label retained). Confirmation dialogs ("Ja, löschen", "Abbrechen", "Unwiderruflich löschen") stay text buttons. Existing `!important` rules on `.member-delete-button`/`.bring-item-delete` are removed. |
 | **Category disclosure** | Native `<details open>` + `<summary>`; the whole header row is clickable. The summary contains a decorative square box (32×32, subtle border, `border-radius: 8px`) with plus/minus SVG — a visual span, not a nested button. `DisclosureToggle.tsx` becomes this purely visual square component (CSS class, no inline styles, plus/minus by `expanded` prop, `aria-hidden`). |
@@ -29,9 +29,9 @@
 | **Statistics panels** | `ChecksPanel` (top of planning) and `StatsPanel` (bottom of planning) become square-pattern disclosures, **default closed**, positions unchanged. The shopping one-line summary (kJ/€/kg) stays always visible. |
 | **Other disclosures** | Same square visual for: HomeScreen utility cards, BringList "Ausgeblendete Einträge", member details, Expenses "Ausgleich manuell verbuchen", shopping "Ausgeschlossen (n)" (converted from text toggle button to disclosure header, default closed). Defaults unchanged (closed). |
 | **Shopping line layout** | Generated lines: line 1 `[checkbox] ▶ Name · 28× Flasche 1500ml` (packs only when `packs !== null`, including `0×`); line 2 always the concrete amount — without stock the display amount (`42,2 L`), with `vorcrewQty > 0` the calculation on `totalBasis` (`42,13 L − 1,5 L Bestand = 40,63 L`). `quantityUnknown` with `totalBasis = 0` shows no amount line. "Erledigt von …" stays a hint below. Expanded body: Vorcrew input, "Nicht kaufen", "Benötigt für:" sources — unchanged content. Manual lines keep their layout except the trash icon. |
-| **Menu button (mobile)** | Deep-blue bar (`--color-primary`, white text/icon), only the active page label (no "Menü", no gray second label), hamburger/X icon retained; opened state `--color-primary-hover` (`#324787`). |
+| **Menu button (mobile)** | Deep-blue bar (`--color-primary`, white text/icon), only the active page label (no "Menü", no gray second label), hamburger/X icon retained; opened state `--color-primary-hover` (`#5b6db7`). |
 | **Sidebar (desktop)** | No "MENÜ" label. Active item: background `--color-primary`, text/icon white. Hover: subtle light tint with primary text. |
-| **Icons** | `icon.svg`: rounded rect `rx=96` fill `#2A2A7A`, plane path `m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13` stroked white, `stroke-width=1.7`, round caps/joins, scaled into the 0.14-inset box (mirrors the PNG geometry). `generate-icons.py`: stdlib distance-to-segment rendering of the same 5 segments (outline only, interior stays blue), stroke width scaled from 1.7/24 of the glyph box; `BLUE` → `(0x2A, 0x2A, 0x7A)`; maskable inset 0.30 kept; encoder/targets untouched. Single-sample first; escalate to deterministic 4×4 supersampling only if the 192px result looks unacceptable. Filenames, sizes, manifest entries (`index.html:5-6`, `vite.config.ts:42-66`) unchanged; `theme_color` → `#2A2A7A` in `index.html:8` and `vite.config.ts:38`; manifest `background_color` stays `#ffffff`. |
+| **Icons** | `icon.svg`: rounded rect `rx=96` fill `#2e4295`, plane path `m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13` stroked white, `stroke-width=1.7`, round caps/joins, scaled into the 0.14-inset box (mirrors the PNG geometry). `generate-icons.py`: stdlib distance-to-segment rendering of the same 5 segments (outline only, interior stays blue), stroke width scaled from 1.7/24 of the glyph box; `BLUE` → `(0x2A, 0x2A, 0x7A)`; maskable inset 0.30 kept; encoder/targets untouched. Single-sample first; escalate to deterministic 4×4 supersampling only if the 192px result looks unacceptable. Filenames, sizes, manifest entries (`index.html:5-6`, `vite.config.ts:42-66`) unchanged; `theme_color` → `#2e4295` in `index.html:8` and `vite.config.ts:38`; manifest `background_color` stays `#ffffff`. |
 | **State persistence** | Disclosure states are per-mount only (defaults apply on every screen visit). No localStorage/server persistence. |
 | **Tests** | Update assertions where labels/classes/text change (`▶` text, `.line-options-toggle`, `.utility-chevron`, "Menü" text, Löschen buttons). No logic test changes. |
 
@@ -64,11 +64,11 @@
 **Phase gate:** CI green on push before Phase 3.
 
 ### Phase 3: Navigation / menu restyle
-- [x] **P3-W01** `GroupScreen.tsx` mobile toggle: remove "Menü" span and the gray current-page span; render only the active section label. Deep-blue bar, white text/icon; opened state `#324787`.
+- [x] **P3-W01** `GroupScreen.tsx` mobile toggle: remove "Menü" span and the gray current-page span; render only the active section label. Deep-blue bar, white text/icon; opened state `#5b6db7`.
 - [x] **P3-W02** CSS: mobile toggle bar styling (base rule stays `display:none`, media query shows the bar); remove `.mobile-menu-current` styles.
 - [x] **P3-W03** Desktop sidebar: remove "MENÜ" label; active item `--color-primary` background with white text/icon (single consolidated `[aria-current="page"]` rule); hover subtle light tint with primary text.
 
-**Acceptance criteria:** Mobile button reads only e.g. "Einkaufsliste" in white on `#2A2A7A` (opened: `#324787`); desktop active item deep blue/white; no visible "Menü"/"MENÜ" strings. Tests green.
+**Acceptance criteria:** Mobile button reads only e.g. "Einkaufsliste" in white on `#2e4295` (opened: `#5b6db7`); desktop active item deep blue/white; no visible "Menü"/"MENÜ" strings. Tests green.
 
 **Phase gate:** CI green on push before Phase 4.
 
@@ -81,9 +81,9 @@
 **Phase gate:** CI green on push before Phase 5.
 
 ### Phase 5: Plane app icons & final polish
-- [x] **P5-W01** Rewrite `public/icon.svg` (plane outline, `stroke-width=1.7`, `#2A2A7A`, `rx=96`).
+- [x] **P5-W01** Rewrite `public/icon.svg` (plane outline, `stroke-width=1.7`, `#2e4295`, `rx=96`).
 - [x] **P5-W02** Extend `scripts/generate-icons.py` (distance-to-segment plane, `BLUE=(0x2A,0x2A,0x7A)`, stroke scaled from 1.7/24, pixel-center sampling); regenerate the three PNGs; verify byte-identical rerun (`sha256sum`); inspect 192px for stair-stepping and escalate to 4×4 supersampling only if needed.
-- [x] **P5-W03** `theme_color` → `#2A2A7A` in `index.html` and `vite.config.ts` manifest (background stays white).
+- [x] **P5-W03** `theme_color` → `#2e4295` in `index.html` and `vite.config.ts` manifest (background stays white).
 - [x] **P5-W04** Final sweep: no legacy blues left in CSS/HTML/config; full test suite + build; visual spot-check all screens (desktop + mobile widths).
 
 **Acceptance criteria:** All four icon files show the plane glyph on deep blue; script reruns byte-identical; theme colors updated. Tests/build green; CI green.
