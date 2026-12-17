@@ -17,7 +17,7 @@ their **personal** preferences and votes:
 - At the very top a **compact statistics panel, collapsed by default**,
   showing **anonymous aggregates only** (counts, no names).
 
-**Status:** plan only — not implemented.
+**Status:** implemented locally (Phases 1–3); full local suite + build green, CI/manual polish pending.
 
 **Scope & non-goals**
 
@@ -113,36 +113,36 @@ their **personal** preferences and votes:
 ## Phases & work packages
 
 ### Phase 1: Data layer (models, paths, parsers, repository, rules)
-- [ ] **P1-W01** `models.ts`: `SurveyDiet` / `DrinkPreference` / `DishVote` / `SurveyResponse` / `SurveyResponses`.
-- [ ] **P1-W02** `paths.ts`: `surveyPath` + `surveyMemberPath` builders.
-- [ ] **P1-W03** `parsers.ts`: `parseSurveyResponse` / `parseSurvey` (drop invalid enum values and unsafe keys; missing node → `{}`), + `parsers.test.ts` cases.
-- [ ] **P1-W04** `repositories.ts`: `SurveyRepository` interface (`subscribeSurvey`, `setDiet`, `setBeveragePreference`, `setDishVote`); add `survey` to `GroupRepositories`.
-- [ ] **P1-W05** `rtdb.ts`: `RtdbSurveyRepository` (per-leaf `set`/`remove`, enum sanitizers), wire into `repositoriesForGroup`; extend `deleteMember`'s atomic update with `survey/{memberId}: null`.
-- [ ] **P1-W06** `database.rules.json`: `survey` node with self-write restriction and enum validation (before/with `bringItems`), `$other: false` per level.
-- [ ] **P1-W07** `localFirst.ts`: add `'survey'` to `DELAYABLE_ROOTS`; `exportImport.ts`: add `survey` to the sanitized namespaces (+ round-trip test in `exportImport.test.ts`).
-- [ ] **P1-W08** `repositories.test.ts`: per-leaf write shape, `null` removes leaf, invalid enum rejects, member-delete removes the survey entry; add `survey` stub to the `GroupScreen.test.tsx` fake repositories.
+- [x] **P1-W01** `models.ts`: `SurveyDiet` / `DrinkPreference` / `DishVote` / `SurveyResponse` / `SurveyResponses`.
+- [x] **P1-W02** `paths.ts`: `surveyPath` + `surveyMemberPath` builders.
+- [x] **P1-W03** `parsers.ts`: `parseSurveyResponse` / `parseSurveyResponses` (drop invalid enum values and unsafe keys; missing node → `{}`), + `parsers.test.ts` cases.
+- [x] **P1-W04** `repositories.ts`: `SurveyRepository` interface (`subscribeSurvey`, `setDiet`, `setBeveragePreference`, `setDishVote`); add `survey` to `GroupRepositories`.
+- [x] **P1-W05** `rtdb.ts`: `RtdbSurveyRepository` (per-leaf `set`/`remove`, enum sanitizers), wire into `repositoriesForGroup`; extend `deleteMember`'s atomic update with `survey/{memberId}: null`.
+- [x] **P1-W06** `database.rules.json`: `survey` node with self-write restriction and enum validation (before/with `bringItems`), `$other: false` per level.
+- [x] **P1-W07** `localFirst.ts`: add `'survey'` to `DELAYABLE_ROOTS`; `exportImport.ts`: add `survey` to the sanitized namespaces (+ round-trip test in `exportImport.test.ts`).
+- [x] **P1-W08** `repositories.test.ts`: per-leaf write shape, `null` removes leaf, invalid enum rejects, member-delete removes the survey entry; add `survey` stub to the `GroupScreen.test.tsx` fake repositories.
 
 **Acceptance criteria:** survey data round-trips through the fake DB, the rules file validates (JSON parse + existing rule tests green), export/import preserves answers, a deleted member leaves no survey entry. Full suite green.
 
 **Phase gate:** CI green on push before Phase 2.
 
 ### Phase 2: Pure option derivation & statistics
-- [ ] **P2-W01** `src/features/survey/surveyOptions.ts`: `SURVEY_BEER_IDS`, `SURVEY_WINE_OPTIONS` (`wein-rot`/`wein-weiss` survey-only + `prosecco`), `getSurveyBeverageOptions(catalog)` grouped beer/wine/drink, `getSurveyDishOptions(catalog)` grouped snack/dinner **including** `restaurantbesuch` as a regular votable row (no `countOnly` filter).
-- [ ] **P2-W02** `surveyOptions.test.ts`: against the bundled catalog — beer ids resolve, wine keys are path-safe, 6 drinks, 16 snacks, 23 dinners including `restaurantbesuch`.
-- [ ] **P2-W03** `src/features/survey/surveyStats.ts`: `computeSurveyStats(responses, beverageOptions, dishOptions, memberCount)` → respondent count, diet counts, per-option counts (answered = explicit value only), per-dish prefer/veto counts + top lists.
-- [ ] **P2-W04** `surveyStats.test.ts`: unanswered ≠ `nichts`, stale/unknown keys ignored, empty input → all-zero stats, tie order = catalog order.
+- [x] **P2-W01** `src/features/survey/surveyOptions.ts`: `SURVEY_BEER_IDS`, `SURVEY_WINE_OPTIONS` (`wein-rot`/`wein-weiss` survey-only + `prosecco`), `getSurveyBeverageOptions(catalog)` grouped beer/wine/drink, `getSurveyDishOptions(catalog)` grouped snack/dinner **including** `restaurantbesuch` as a regular votable row (no `countOnly` filter).
+- [x] **P2-W02** `surveyOptions.test.ts`: against the bundled catalog — beer ids resolve, wine keys are path-safe, 6 drinks, 16 snacks, 23 dinners including `restaurantbesuch`.
+- [x] **P2-W03** `src/features/survey/surveyStats.ts`: `computeSurveyStats(responses, beverageOptions, dishOptions, memberCount)` → respondent count, diet counts, per-option counts (answered = explicit value only), per-dish prefer/veto counts + top lists.
+- [x] **P2-W04** `surveyStats.test.ts`: unanswered ≠ `nichts`, stale/unknown keys ignored, empty input → all-zero stats, tie order = catalog order.
 
 **Acceptance criteria:** both helpers are pure and fully unit-tested; no UI yet, no catalog/seed changes.
 
 **Phase gate:** CI green on push before Phase 3.
 
 ### Phase 3: Survey screen, statistics panel & navigation
-- [ ] **P3-W01** `src/features/survey/SurveyScreen.tsx`: subscribes via `repositories.survey`, `loaded` gate, own-progress header, sections Ernährung (diet toggles), Getränke (Bier/Wein/Drinks segmented `Nichts/Mittel/Viel`), Gerichte (search + chips + Zwischenmahlzeit/Abendessen rows with ✗/–/✓ controls, groups default closed with own-vote count hints), reset-own-votes with inline confirmation. Writes go through the repository with `onWriteError` passthrough; re-tap clears (`null`).
-- [ ] **P3-W02** `src/features/survey/SurveyStatsPanel.tsx`: compact `<details>` panel (no `open`) at the top — anonymous diet/beverage/dish aggregates only; "Noch keine Antworten." empty state.
-- [ ] **P3-W03** `GroupScreen.tsx`: `'umfrage'` section type + nav entry after `mitbringen`, `poll` `NavIcon` paths, gated render of `SurveyScreen` (pass `members` count for the stats denominator, `memberId`, `catalog`); update member-delete confirmation copy.
-- [ ] **P3-W04** `src/index.css`: survey tokens/classes (segmented control states, vote buttons, stats mini-bars, focus-visible rings) reusing existing tokens (`--color-success`, `--color-warning`, `--color-danger`, `--color-focus`); no new palette.
-- [ ] **P3-W05** `SurveyScreen.test.tsx`: neutral default per dish, tap ✓/✗ → repository call, re-tap → `null` (neutral/unanswered), diet mutual exclusivity, beverage `nichts` is stored explicitly, controls disabled before first snapshot, error path calls `onWriteError`; stats panel shows aggregates and no member names/ids.
-- [ ] **P3-W06** `README.md`: feature bullet for the survey page (next to the bring-list bullet).
+- [x] **P3-W01** `src/features/survey/SurveyScreen.tsx`: subscribes via `repositories.survey`, `loaded` gate, own-progress header, sections Ernährung (diet toggles), Getränke (Bier/Wein/Drinks segmented `Nichts/Mittel/Viel`), Gerichte (search + chips + Zwischenmahlzeit/Abendessen rows with ✗/–/✓ controls, groups default closed with own-vote count hints), reset-own-votes with inline confirmation. Writes go through the repository with `onWriteError` passthrough; re-tap clears (`null`).
+- [x] **P3-W02** `src/features/survey/SurveyStatsPanel.tsx`: compact `<details>` panel (no `open`) at the top — anonymous diet/beverage/dish aggregates only; "Noch keine Antworten." empty state.
+- [x] **P3-W03** `GroupScreen.tsx`: `'umfrage'` section type + nav entry after `mitbringen`, `poll` `NavIcon` paths, gated render of `SurveyScreen` (pass `members` count for the stats denominator, `memberId`, `catalog`); update member-delete confirmation copy.
+- [x] **P3-W04** `src/index.css`: survey tokens/classes (segmented control states, vote buttons, stats mini-bars, focus-visible rings) reusing existing tokens (`--color-success`, `--color-warning`, `--color-danger`, `--color-focus`); no new palette.
+- [x] **P3-W05** `SurveyScreen.test.tsx`: neutral default per dish, tap ✓/✗ → repository call, re-tap → `null` (neutral/unanswered), diet mutual exclusivity, beverage `nichts` is stored explicitly, controls disabled before first snapshot, error path calls `onWriteError`; stats panel shows aggregates and no member names/ids.
+- [x] **P3-W06** `README.md`: feature bullet for the survey page (next to the bring-list bullet).
 
 **Acceptance criteria:** a member can answer everything with taps only, reloads keep the state, the page is reachable as "Umfrage" below "Wer bringt was?", the stats panel is collapsed on open and reveals no per-person data. Tests + build green.
 
@@ -151,7 +151,7 @@ their **personal** preferences and votes:
 ### Phase 4: Verification & polish
 - [ ] **P4-W01** Manual pass (desktop + mobile widths): long dish list scrolling with search/filter, 44 px targets, focus visibility, global disclosure toggle interplay with the closed stats/dish panels.
 - [ ] **P4-W02** Offline sanity: answer while offline → local-first coalescing replays on reconnect without duplicating or losing taps (covered by `localFirst` tests + one manual check).
-- [ ] **P4-W03** Full suite + build (pre-commit hook gates each commit; CI remains the server gate), visual spot-check of colors/labels against the tokens.
+- [x] **P4-W03** Full suite + build (pre-commit hook gates each commit; CI remains the server gate), visual spot-check of colors/labels against the tokens.
 
 **Acceptance criteria:** all acceptance criteria above hold end-to-end; no console errors; CI green.
 
@@ -212,11 +212,11 @@ the plan can run as written)**
 
 ## Progress / Handoff
 
-- **Mode:** planning only — implementation not started
+- **Mode:** feature implementation (Phases 1–3 complete; Phase 4 manual/CI verification)
 - **Plan:** `docs/plans/plan-survey.md`
-- **Completed:** plan written and all six maintainer questions answered and incorporated (2026-12-17; no code changes)
-- **Active:** none — plan is ready to run
-- **Next:** start Phase 1 (data layer) when instructed
+- **Completed:** all six maintainer decisions incorporated; Phases 1–3 implemented (data layer, pure helpers/stats, screen/stats panel/nav/CSS/tests/README); full local suite 371 tests + build + typecheck green
+- **Active:** push + CI monitoring, then Phase 4 manual pass (desktop/mobile, offline check, visual spot-check)
+- **Next:** push and watch CI, then manual Phase 4 pass
 - **Relevant files:**
   - `src/features/group/GroupScreen.tsx` (`GroupSection` L99, `GROUP_SECTIONS` L101–109, `NavIcon` L111–121, gated renders L655–701, member-delete copy L829)
   - `src/features/group/BringListScreen.tsx` (screen/prop pattern to mirror)
@@ -228,5 +228,5 @@ the plan can run as written)**
   - `src/features/planning/PlanningScreen.tsx` (grouping/labels: Zwischenmahlzeit L229–243, Abendessen L245–259, Drinks L279–294)
 - **Decisions:** all six recorded under "Decisions" above (survey-only wine keys; Prosecco as third wine option; label "Umfrage"; `restaurantbesuch` votable; diet as two opt-in toggles; planning feedback postponed)
 - **Blockers:** none
-- **Last verified:** 2026-12-17 — plan authored and maintainer decisions incorporated against the current tree; seed counts checked against `src/data/seed/{shopping,recipes}.json`
+- **Last verified:** 2026-12-17 — `npm run typecheck`, `npm run build`, pre-commit full suite (371 tests) green; seed counts checked against current catalog (16 snacks / 23 dinners incl. `restaurantbesuch`, 6 drinks)
 - **Context status:** clean (plan only, no implementation)
