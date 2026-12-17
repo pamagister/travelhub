@@ -30,6 +30,26 @@
  *   because every op is an absolute leaf write (last-write-wins per
  *   leaf, same as RTDB today). A socket that hangs instead of
  *   rejecting merely leaves its entry queued.
+ * - Delayable ops (WP3/Q4/Q7/Q8): leaf `set`/`remove` ops under
+ *   `selections/**`, `shoppingState/**` and `shoppingOverrides/**`
+ *   (the stepper/toggle-driven paths) are coalesced per path
+ *   (last value wins, same queue slot) and replayed in a fixed
+ *   10 s window that starts with the first queued delayable op and
+ *   is never extended by newer ops. They resolve locally
+ *   immediately; only the remote replay waits. Everything else —
+ *   group create/delete, `info`, `params`, members/admins/
+ *   `uidMembers`, `manualItems`, `bringItems`, expenses,
+ *   settlements, `bookingLog` and every `update()` op (including
+ *   multi-location/root updates, whose fields must not be
+ *   coalesced away) — flushes immediately. An immediate op may
+ *   overtake still-held delayable ops on disjoint paths, but never
+ *   an overlapping one: the earliest overlapping delayable op is
+ *   flushed first, preserving same-path order. The window is
+ *   bypassed (flush now) on `pagehide`, on `visibilitychange` to
+ *   `hidden`, on reconnect, at construction, and by an explicit
+ *   `flushOutbox()` call; while offline no timer runs and the
+ *   reconnect flush applies. The persisted outbox remains the
+ *   fallback if the page dies before the bypass flush completes.
  *
  * Known limitations: a poison-pill entry (one the server always
  * rejects, e.g. after a rules change) blocks the queue behind it
@@ -66,6 +86,12 @@ export interface LocalFirstGroupDatabaseOptions {
   /** Clock override for deterministic tests. */
   now?: () => number;
   /**
+   * Fixed delay window (ms) for delayable ops; defaults to
+   * `DELAYABLE_WINDOW_MS` (10 s). Tests shrink it or drive it with
+   * fake timers.
+   */
+  delayWindowMs?: number;
+  /**
    * Called when a flush stops on a rejected entry. Entries stay
    * queued for the next trigger; the original UI write already
    * resolved locally, so this is the surfacing path for genuine
@@ -82,6 +108,16 @@ interface GroupState {
   hasCache: boolean;
   loaded: Promise<void>;
 }
+
+/** Fixed replay window for delayable ops (WP3/Q7): at most one write per path per window. */
+export const DELAYABLE_WINDOW_MS = 10_000;
+
+/** Root segments (below `groups/{groupId}`) whose leaf writes are delayable (Q8). */
+const DELAYABLE_ROOTS: ReadonlySet<string> = new Set([
+  'selections',
+  'shoppingState',
+  'shoppingOverrides',
+]);
 
 const MISSING: unique symbol = Symbol('localFirstMissing');
 
@@ -128,6 +164,49 @@ function groupIdOf(path: string): string | null {
 /** Segments below `groups/{groupId}` for a group-scoped path. */
 function relativeSegments(path: string): string[] {
   return pathSegments(path).slice(2);
+}
+
+/**
+ * Delayable classification (Q8): only leaf `set`/`remove` ops strictly
+ * below `selections/`, `shoppingState/` or `shoppingOverrides/`.
+ * Every `update()` op is immediate — root/multi-location updates span
+ * money/member paths, and even a single-location update under a
+ * delayable root carries partial fields that last-value-wins
+ * coalescing would silently drop. Whole-subtree writes at the delayable
+ * roots themselves (no segment below) are likewise immediate.
+ */
+function isDelayableOp(op: OutboxOp, path: string): boolean {
+  if (op === 'update') {
+    return false;
+  }
+  const relative = relativeSegments(path);
+  return relative.length >= 2 && DELAYABLE_ROOTS.has(relative[0]!);
+}
+
+/**
+ * Flush-bypass signals (Q9): `pagehide` and `visibilitychange` to
+ * `hidden`. No-op outside a browser environment.
+ */
+function subscribeFlushBypass(callback: () => void): Unsubscribe {
+  if (typeof window === 'undefined') {
+    return () => undefined;
+  }
+  const onPagehide = (): void => callback();
+  const onVisibilityChange = (): void => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      callback();
+    }
+  };
+  window.addEventListener('pagehide', onPagehide);
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisibilityChange);
+  }
+  return () => {
+    window.removeEventListener('pagehide', onPagehide);
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    }
+  };
 }
 
 function getAt(tree: unknown, segments: string[]): unknown {
@@ -225,11 +304,18 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
   private outboxLoaded: Promise<void> | null = null;
   private flushPromise: Promise<void> | null = null;
   private opCounter = 0;
+  /** Entry currently being replayed; excluded from coalescing. */
+  private inFlightEntry: OutboxEntry | null = null;
+  /** Active fixed delay window timer, or `null` when none is running. */
+  private delayTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Set by bypass triggers while it is (or becomes) the running flush mode. */
+  private bypassRequested = false;
 
   private connected: boolean | null = null;
   private browserOnline: boolean;
   private readonly unsubscribeConnected: Unsubscribe;
   private readonly unsubscribeBrowserOnline: Unsubscribe;
+  private readonly unsubscribeFlushBypass: Unsubscribe;
 
   constructor(
     remote: GroupDatabase,
@@ -258,6 +344,13 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
         this.maybeFlush();
       }
     });
+    // App-lifetime instance (created once in `App.tsx`): attach the
+    // flush-bypass signals once here; `dispose()` removes them.
+    this.unsubscribeFlushBypass = subscribeFlushBypass(() => {
+      if (this.isOnlineNow()) {
+        void this.flushOutboxInternal(true).catch(() => undefined);
+      }
+    });
 
     // App-start flush: replay anything a previous session queued.
     void this.ensureOutboxLoaded()
@@ -272,6 +365,8 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
 
   /** Unsubscribe connectivity signals and all remote subscriptions. */
   dispose(): void {
+    this.clearDelayTimer();
+    this.unsubscribeFlushBypass();
     this.unsubscribeConnected();
     this.unsubscribeBrowserOnline();
     for (const unsubscribe of this.remoteSubscriptions.values()) {
@@ -389,21 +484,45 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
   }
 
   /**
-   * Replay the outbox against the remote, single-flight. Resolves
-   * when the queue is drained or the first entry fails (reported via
-   * `onFlushError`); never rejects for entry failures.
+   * Replay the outbox against the remote, single-flight, bypassing
+   * the delay window. Resolves when the queue is drained or the
+   * first entry fails (reported via `onFlushError`); never rejects
+   * for entry failures.
    */
   flushOutbox(): Promise<void> {
+    return this.flushOutboxInternal(true);
+  }
+
+  /**
+   * Single-flight flush. A bypass request (explicit flush, reconnect,
+   * window expiry, `pagehide`/`hidden`) upgrades a running non-bypass
+   * flush so still-held delayable entries are included, and cancels
+   * the pending delay timer.
+   */
+  private flushOutboxInternal(bypass: boolean): Promise<void> {
+    if (bypass) {
+      this.bypassRequested = true;
+      this.clearDelayTimer();
+    }
     if (this.flushPromise) {
       return this.flushPromise;
     }
     let promise!: Promise<void>;
     promise = (async () => {
+      let drained = false;
       try {
-        await this.doFlush();
+        drained = await this.doFlush();
       } finally {
+        this.bypassRequested = false;
         if (this.flushPromise === promise) {
           this.flushPromise = null;
+        }
+        // A delayable op appended while this flush was finishing may
+        // have skipped scheduling (a bypass flush was running); start
+        // its window now. After a failure (`drained` false) the entry
+        // instead waits for the next trigger, as before.
+        if (drained) {
+          this.scheduleDelayFlushIfPending();
         }
       }
     })();
@@ -424,8 +543,80 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
 
   private maybeFlush(): void {
     if (this.isOnlineNow()) {
+      // Reconnect flush bypasses the delay window: ops queued while
+      // offline (already coalesced per path) replay now.
       void this.flushOutbox().catch(() => undefined);
     }
+  }
+
+  /**
+   * Start the fixed delay window if none is running. Newer delayable
+   * ops never reset it (Q7); a running bypass flush already includes
+   * newly queued delayable entries, so no timer is needed then.
+   */
+  private scheduleDelayFlush(): void {
+    if (this.delayTimer !== null) {
+      return;
+    }
+    if (this.flushPromise && this.bypassRequested) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      this.delayTimer = null;
+      if (this.isOnlineNow()) {
+        void this.flushOutboxInternal(true).catch(() => undefined);
+      }
+    }, this.options.delayWindowMs ?? DELAYABLE_WINDOW_MS);
+    // A pending window must never keep a Node process (tests) alive.
+    (timer as unknown as { unref?: () => void }).unref?.();
+    this.delayTimer = timer;
+  }
+
+  /** Start a window for already-queued delayable ops (post-flush catch-up). */
+  private scheduleDelayFlushIfPending(): void {
+    if (
+      this.isOnlineNow() &&
+      this.pending.some((entry) => isDelayableOp(entry.op, entry.path))
+    ) {
+      this.scheduleDelayFlush();
+    }
+  }
+
+  private clearDelayTimer(): void {
+    if (this.delayTimer !== null) {
+      clearTimeout(this.delayTimer);
+      this.delayTimer = null;
+    }
+  }
+
+  /**
+   * Next entry the running flush may replay, or `-1`. In bypass mode
+   * that is the FIFO head. Otherwise delayable entries are held
+   * (skipped) — except that an immediate entry must never overtake
+   * an earlier overlapping delayable entry on the same/ancestor
+   * path, so the earliest such delayable entry goes first.
+   */
+  private nextEligibleIndex(): number {
+    if (this.bypassRequested || this.pending.length === 0) {
+      return this.pending.length > 0 ? 0 : -1;
+    }
+    for (let i = 0; i < this.pending.length; i += 1) {
+      const entry = this.pending[i]!;
+      if (isDelayableOp(entry.op, entry.path)) {
+        continue;
+      }
+      for (let j = 0; j < i; j += 1) {
+        const earlier = this.pending[j]!;
+        if (
+          isDelayableOp(earlier.op, earlier.path) &&
+          pathsOverlap(earlier.path, entry.path)
+        ) {
+          return j;
+        }
+      }
+      return i;
+    }
+    return -1;
   }
 
   private ensureGroup(groupId: string): GroupState {
@@ -581,7 +772,29 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
       await this.persistGroup(state);
     }
 
-    const enqueuedAt = this.now();
+    const delayable = isDelayableOp(op, path);
+    // Coalescing (Q7): a still-queued delayable op for the same path
+    // is superseded by the newest op (set and remove alike — both
+    // are absolute leaf writes). As in the original enqueue order,
+    // the new entry is persisted BEFORE it joins `pending`, so a
+    // concurrent flush can never replay/delete an entry whose
+    // `putOutbox` has not landed yet. The pending mutation below is
+    // synchronous and re-checks at that moment: the entry currently
+    // being replayed is excluded (the new op queues behind it and
+    // replays after it), while a failed entry is not in flight, so
+    // the new op takes its slot — the retry carries the latest
+    // value instead of dropping it. A coalesced entry inherits the
+    // superseded entry's `enqueuedAt`, keeping its FIFO slot stable
+    // in both memory and the persisted store order.
+    const coalesceTarget = delayable
+      ? this.pending.find(
+          (candidate) =>
+            candidate !== this.inFlightEntry &&
+            candidate.path === path &&
+            isDelayableOp(candidate.op, candidate.path),
+        )
+      : undefined;
+    const enqueuedAt = coalesceTarget?.enqueuedAt ?? this.now();
     const entry: OutboxEntry = {
       opId: this.makeOpId(enqueuedAt),
       groupId,
@@ -595,28 +808,67 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
     } catch {
       // Ignore: the in-memory pending entry below still flushes.
     }
-    this.pending.push(entry);
+    let supersededOpId: string | null = null;
+    const existingIndex = delayable
+      ? this.pending.findIndex(
+          (candidate) =>
+            candidate !== this.inFlightEntry &&
+            candidate.path === path &&
+            isDelayableOp(candidate.op, candidate.path),
+        )
+      : -1;
+    if (existingIndex >= 0) {
+      supersededOpId = this.pending[existingIndex]!.opId;
+      this.pending[existingIndex] = entry;
+    } else {
+      this.pending.push(entry);
+    }
+    if (supersededOpId !== null) {
+      try {
+        await this.store.deleteOutbox(supersededOpId);
+      } catch {
+        // Ignore: a stale stored copy would replay idempotently
+        // (it carries an older value, superseded by `entry`).
+      }
+    }
 
     if (this.isOnlineNow()) {
-      void this.flushOutbox().catch(() => undefined);
+      if (delayable) {
+        // Local-first resolution already happened above; only the
+        // remote replay waits for the fixed window.
+        this.scheduleDelayFlush();
+      } else {
+        void this.flushOutboxInternal(false).catch(() => undefined);
+      }
     }
   }
 
-  private async doFlush(): Promise<void> {
+  /** Returns `true` when no eligible entry remains, `false` on failure. */
+  private async doFlush(): Promise<boolean> {
     await this.ensureOutboxLoaded();
-    while (this.pending.length > 0) {
-      const entry = this.pending[0]!;
+    for (;;) {
+      const index = this.nextEligibleIndex();
+      if (index < 0) {
+        return true;
+      }
+      const entry = this.pending[index]!;
+      this.inFlightEntry = entry;
       try {
         await this.replay(entry);
       } catch (error) {
+        this.inFlightEntry = null;
         try {
           this.options.onFlushError?.(error, entry);
         } catch {
           // A throwing error handler must not break the flush loop.
         }
-        return;
+        return false;
       }
-      this.pending.shift();
+      this.inFlightEntry = null;
+      const at = this.pending.indexOf(entry);
+      if (at >= 0) {
+        this.pending.splice(at, 1);
+      }
       try {
         await this.store.deleteOutbox(entry.opId);
       } catch {

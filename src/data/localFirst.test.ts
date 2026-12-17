@@ -6,9 +6,11 @@
  * store), FIFO outbox replay, no duplicate application after ack,
  * flush resuming after interruption, `once` cache/remote behaviour,
  * and remote snapshots not clobbering pending offline writes.
+ * WP3 delay-window tests additionally use fake timers against the
+ * injected `delayWindowMs` (default 10 s).
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Unsubscribe } from './models';
 import { FakeGroupDatabase, type RecordedWrite } from './fakeGroupDatabase';
@@ -23,6 +25,9 @@ import type { GroupDatabase } from './repositories';
 const GROUP_ID = 'group-1';
 const INFO_PATH = `groups/${GROUP_ID}/info`;
 const NAME_PATH = `${INFO_PATH}/name`;
+const SELECTION_PATH = `groups/${GROUP_ID}/selections/breakfast/rezept-1`;
+const SHOPPING_STATE_PATH = `groups/${GROUP_ID}/shoppingState/item-a`;
+const EXPENSE_PATH = `groups/${GROUP_ID}/expenses/exp-1`;
 
 interface Harness {
   inner: FakeGroupDatabase;
@@ -36,7 +41,7 @@ interface Harness {
 
 let tickNow = 1000;
 
-function makeHarness(): Harness {
+function makeHarness(delayWindowMs = 10_000): Harness {
   const inner = new FakeGroupDatabase();
   const store = createMemoryLocalFirstStore();
   const online = { value: true };
@@ -90,6 +95,7 @@ function makeHarness(): Harness {
           return () => undefined;
         },
         isOnline: () => online.value,
+        delayWindowMs,
         now: () => ++tickNow,
         onFlushError: (error, entry) => {
           errors.push({ error, entry });
@@ -328,6 +334,227 @@ describe('LocalFirstGroupDatabase', () => {
     harness.online.value = true;
     await db.flushOutbox();
     expect(await harness.inner.once(`groups/${GROUP_ID}`)).toBeNull();
+    db.dispose();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('coalesces rapid same-path delayable writes into one remote write after the window', async () => {
+    vi.useFakeTimers();
+    const harness = makeHarness();
+    const db = harness.makeDecorator();
+
+    await db.set(SELECTION_PATH, 1);
+    await db.set(SELECTION_PATH, 2);
+    await db.set(SELECTION_PATH, 3);
+    await settle();
+
+    expect(harness.inner.writes).toHaveLength(0);
+    expect(await harness.store.listOutbox()).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(9_999);
+    await settle();
+    expect(harness.inner.writes).toHaveLength(0);
+
+    await vi.advanceTimersByTimeAsync(1);
+    await settle();
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: SELECTION_PATH, value: 3 },
+    ]);
+    expect(await harness.store.listOutbox()).toHaveLength(0);
+    db.dispose();
+  });
+
+  it('does not extend the fixed window when a newer delayable op arrives', async () => {
+    vi.useFakeTimers();
+    const harness = makeHarness();
+    const db = harness.makeDecorator();
+
+    await db.set(SELECTION_PATH, 1);
+    await vi.advanceTimersByTimeAsync(9_000);
+    await db.set(SELECTION_PATH, 2);
+    await settle();
+    expect(harness.inner.writes).toHaveLength(0);
+
+    // 10 s from the FIRST op, not from the second (would be t=19 s).
+    await vi.advanceTimersByTimeAsync(1_000);
+    await settle();
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: SELECTION_PATH, value: 2 },
+    ]);
+    db.dispose();
+  });
+
+  it('flushes immediate ops without waiting, ahead of held delayable ops on other paths', async () => {
+    vi.useFakeTimers();
+    const harness = makeHarness();
+    const db = harness.makeDecorator();
+
+    await db.set(SELECTION_PATH, 4);
+    await db.set(EXPENSE_PATH, { amount: 12 });
+    await settle();
+
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: EXPENSE_PATH, value: { amount: 12 } },
+    ]);
+
+    await vi.advanceTimersByTimeAsync(10_000);
+    await settle();
+    expect(harness.inner.writes.map((write) => write.path)).toEqual([
+      EXPENSE_PATH,
+      SELECTION_PATH,
+    ]);
+    db.dispose();
+  });
+
+  it('treats update() ops as immediate even under a delayable root', async () => {
+    vi.useFakeTimers();
+    const harness = makeHarness();
+    const db = harness.makeDecorator();
+
+    await db.update(`groups/${GROUP_ID}/shoppingOverrides/item-a`, {
+      excluded: true,
+    });
+    await settle();
+
+    expect(harness.inner.writes).toEqual([
+      {
+        op: 'update',
+        path: `groups/${GROUP_ID}/shoppingOverrides/item-a`,
+        updates: { excluded: true },
+      },
+    ]);
+    db.dispose();
+  });
+
+  it('flushes pending delayable ops immediately on pagehide', async () => {
+    vi.useFakeTimers();
+    const harness = makeHarness();
+    const db = harness.makeDecorator();
+
+    await db.set(SELECTION_PATH, 7);
+    await settle();
+    expect(harness.inner.writes).toHaveLength(0);
+
+    window.dispatchEvent(new Event('pagehide'));
+    await settle();
+
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: SELECTION_PATH, value: 7 },
+    ]);
+    db.dispose();
+  });
+
+  it('flushes pending delayable ops on visibilitychange to hidden, not on visible', async () => {
+    vi.useFakeTimers();
+    const harness = makeHarness();
+    const db = harness.makeDecorator();
+    const original = Object.getOwnPropertyDescriptor(document, 'visibilityState');
+    try {
+      await db.set(SELECTION_PATH, 8);
+      await settle();
+
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => 'visible',
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+      await settle();
+      expect(harness.inner.writes).toHaveLength(0);
+
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => 'hidden',
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+      await settle();
+      expect(harness.inner.writes).toEqual([
+        { op: 'set', path: SELECTION_PATH, value: 8 },
+      ]);
+    } finally {
+      if (original) {
+        Object.defineProperty(document, 'visibilityState', original);
+      } else {
+        delete (document as { visibilityState?: unknown }).visibilityState;
+      }
+      db.dispose();
+    }
+  });
+
+  it('coalesces set-then-remove and remove-then-set on the same path (last op wins)', async () => {
+    vi.useFakeTimers();
+    const harness = makeHarness();
+    const db = harness.makeDecorator();
+    const record = { completed: true };
+
+    await db.set(SHOPPING_STATE_PATH, record);
+    await db.remove(SHOPPING_STATE_PATH);
+    await settle();
+    expect(await harness.store.listOutbox()).toHaveLength(1);
+    expect((await harness.store.listOutbox())[0]?.op).toBe('remove');
+
+    await vi.advanceTimersByTimeAsync(10_000);
+    await settle();
+    expect(harness.inner.writes).toEqual([
+      { op: 'remove', path: SHOPPING_STATE_PATH },
+    ]);
+
+    harness.inner.writes.length = 0;
+    await db.remove(SHOPPING_STATE_PATH);
+    await db.set(SHOPPING_STATE_PATH, record);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await settle();
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: SHOPPING_STATE_PATH, value: record },
+    ]);
+    db.dispose();
+  });
+
+  it('keeps the latest value when a newer op coalesces into a failed delayable entry', async () => {
+    vi.useFakeTimers();
+    const harness = makeHarness();
+    const db = harness.makeDecorator();
+    const control = failControl(harness);
+    control.failWrite = (write) => write.path === SELECTION_PATH;
+
+    await db.set(SELECTION_PATH, 1);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await settle();
+    expect(harness.errors).toHaveLength(1);
+    expect(await harness.store.listOutbox()).toHaveLength(1);
+    expect(harness.inner.writes).toHaveLength(0);
+
+    control.failWrite = null;
+    await db.set(SELECTION_PATH, 2);
+    await settle();
+    expect(await harness.store.listOutbox()).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(10_000);
+    await settle();
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: SELECTION_PATH, value: 2 },
+    ]);
+    expect(await harness.store.listOutbox()).toHaveLength(0);
+    db.dispose();
+  });
+
+  it('coalesces offline delayable writes and flushes them once on reconnect', async () => {
+    const harness = makeHarness();
+    harness.online.value = false;
+    const db = harness.makeDecorator();
+
+    await db.set(SELECTION_PATH, 1);
+    await db.set(SELECTION_PATH, 5);
+    expect(await harness.store.listOutbox()).toHaveLength(1);
+
+    harness.setOnline(true);
+    await settle();
+
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: SELECTION_PATH, value: 5 },
+    ]);
     db.dispose();
   });
 });

@@ -102,16 +102,16 @@ für Scope, Entscheidungen, Akzeptanzkriterien und Fortschritt.
 
 ### WP3 — 10s-Schreib-Bündelung (fixes Fenster, nur Hochfrequenz-Pfade)
 
-- [-] Im LocalFirst-Outbox (`src/data/localFirst.ts`): verzögerbare Ops
+- [x] Im LocalFirst-Outbox (`src/data/localFirst.ts`): verzögerbare Ops
   (Selections, Shopping-Toggles/Overrides — die Stepper/Toggle-getriebenen
   Pfade) werden pro Pfad coalesced (letzter Wert gewinnt) und in festem
   Fenster spätestens alle 10 s geflusht; kein Timer-Reset durch neue Ops.
-- [ ] Sofort (kein Fenster): Gruppe erstellen/löschen, Ausgaben/Settlements
+- [x] Sofort (kein Fenster): Gruppe erstellen/löschen, Ausgaben/Settlements
   (+ `bookingLog`), Mitglieder/Admins, manuelle Items beim Speichern, alle
   Multi-Location-Updates (Geld/Mitglieder-Löschung).
-- [ ] Flush-Bypass bei `pagehide` und `visibilitychange` → `hidden` sowie
+- [x] Flush-Bypass bei `pagehide` und `visibilitychange` → `hidden` sowie
   Routenwechsel; persistierte Outbox (IndexedDB) bleibt Fallback.
-- [ ] Keine Änderung an Listener-Topologie (`onValue` bleibt); keine
+- [x] Keine Änderung an Listener-Topologie (`onValue` bleibt); keine
   Polling-Architektur.
 - Akzeptanz: Dauer-Tippen in Steppern erzeugt ≤ 1 Write pro Pfad pro 10 s;
   Geld-/Struktur-Ops schreiben sofort; Tab-Schließen verliert nichts;
@@ -119,7 +119,7 @@ für Scope, Entscheidungen, Akzeptanzkriterien und Fortschritt.
 
 ### WP4 — Texte: „Dein Zugang“ + Home-Restore (Inhalt aus Q15)
 
-- [ ] `AccountSecurityPanel.tsx`: anonyme und abgesicherte Zustände nach Q15
+- [-] `AccountSecurityPanel.tsx`: anonyme und abgesicherte Zustände nach Q15
   (optional absichern, kein Nutzername ohne E-Mail, Verlust ohne Absicherung
   + Admin-UID-Rettungsweg, Reset-Hinweis, Datenschutz-Satz bleibt).
 - [ ] Abgesicherter Zustand: Multi-Device-Ablauf in eigenen Worten
@@ -179,8 +179,12 @@ Firebase-MCP durch den Agenten, nach grüner CI des Clients).
 - Active: WP1 komplett (Commit c42313b, CI 49937916090 grün, Rules per MCP
   deployed, Job 1797466038971 success; `firebase_get_security_rules` wirft
   intern „Invalid URL“, Live-Readback daher nicht möglich). WP2 umgesetzt
-  (Reset in beiden Flows, neutrale Texte, neue Tests).
-- Next: WP3 (10s-Batching), dann WP4–WP5.
+  (Reset in beiden Flows, neutrale Texte, neue Tests). WP3 umgesetzt:
+  fixes 10s-Fenster, Coalescing nur für Leaf-`set`/`remove` unter
+  selections/shoppingState/shoppingOverrides; alle `update()`-Ops
+  (inkl. `setOverride`-Patch) bleiben sofort — Reviewer-Entscheidung.
+  `flushOutbox()` bypasst das Fenster weiterhin (Reconnect/Konstruktion).
+- Next: WP4 (Texte), dann WP5.
 - Relevant files: `database.rules.json`, `src/services/auth.ts`,
   `src/services/firebase.ts`, `src/data/localFirst.ts`,
   `src/features/group/GroupScreen.tsx` (Handshake),
