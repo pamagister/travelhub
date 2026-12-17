@@ -150,7 +150,7 @@ describe('ExpensesScreen booking', () => {
     ).toBeTruthy();
     expect(screen.getByText('Noch keine Ausgaben gebucht.')).toBeTruthy();
     expect(screen.getByText('Alle Salden sind ausgeglichen.')).toBeTruthy();
-    expect(screen.getByText('Buchungslog')).toBeTruthy();
+    expect(screen.getByText('📋 Buchungslog')).toBeTruthy();
   });
 
   it('renders the individual sections as collapsible details', () => {
