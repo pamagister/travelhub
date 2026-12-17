@@ -334,8 +334,15 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
       <section className="panel handover-action-panel">
         <div className="handover-actions">
           <button type="button" onClick={exportFile}>Übergabe als JSON exportieren</button>
-          <button type="button" className="button-secondary" onClick={() => void handleCopy()}>Liste kopieren</button>
           <button type="button" className="button-secondary" onClick={() => fileRef.current?.click()}>Übergabe importieren</button>
+          <button type="button" className="handover-share-icon" aria-label="Liste kopieren" title="Übergabe als Text teilen" onClick={() => void handleCopy()}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4" />
+            </svg>
+          </button>
           <button type="button" className="trash-button handover-trash-button" aria-label="Gesamten Bestand auf 0 setzen" title="Gesamten Bestand auf 0 setzen" disabled={nonZeroCount === 0} onClick={() => setConfirmingTrash(true)}><TrashIcon /></button>
           <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(event) => void importFile(event.target.files?.[0])} />
         </div>
