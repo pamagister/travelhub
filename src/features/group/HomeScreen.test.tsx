@@ -3,10 +3,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeScreen from './HomeScreen';
 import { registerLocalGroup } from '../../storage/groupRegistry';
 
+const { requestPasswordResetMock } = vi.hoisted(() => ({
+  requestPasswordResetMock: vi.fn(),
+}));
+vi.mock('../../services/auth', () => ({
+  requestPasswordReset: requestPasswordResetMock,
+}));
+
 const VALID_ID = 'C'.repeat(43);
 const OTHER_ID = 'D'.repeat(43);
+const RESET_NEUTRAL_MESSAGE = 'Falls ein Konto mit dieser E-Mail existiert, ist eine E-Mail zum Zurücksetzen unterwegs.';
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  requestPasswordResetMock.mockReset();
+  requestPasswordResetMock.mockResolvedValue(undefined);
+});
 afterEach(() => cleanup());
 
 describe('HomeScreen', () => {
@@ -31,6 +43,103 @@ describe('HomeScreen', () => {
     fireEvent.click(screen.getByText('Abgesicherten Zugang wiederherstellen'));
     expect(screen.getByText('firebase-uid-123')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Geräte-ID kopieren' })).toBeInTheDocument();
+  });
+
+  it('requests a password reset for the typed email and shows the neutral confirmation', async () => {
+    render(
+      <HomeScreen
+        createGroup={vi.fn()}
+        onOpenGroup={vi.fn()}
+        restoreAccount={vi.fn(async () => undefined)}
+      />,
+    );
+    fireEvent.click(screen.getByText('Abgesicherten Zugang wiederherstellen'));
+    fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), { target: { value: '  person@example.de  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
+    expect(await screen.findByText(RESET_NEUTRAL_MESSAGE)).toBeInTheDocument();
+    expect(requestPasswordResetMock).toHaveBeenCalledWith('person@example.de');
+  });
+
+  it('disables the reset button while the request is pending', async () => {
+    let resolveReset: () => void = () => undefined;
+    requestPasswordResetMock.mockImplementation(
+      () => new Promise<void>((resolve) => { resolveReset = resolve; }),
+    );
+    render(
+      <HomeScreen
+        createGroup={vi.fn()}
+        onOpenGroup={vi.fn()}
+        restoreAccount={vi.fn(async () => undefined)}
+      />,
+    );
+    fireEvent.click(screen.getByText('Abgesicherten Zugang wiederherstellen'));
+    fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), { target: { value: 'person@example.de' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
+    expect(screen.getByRole('button', { name: /Reset wird gesendet/ })).toBeDisabled();
+    resolveReset();
+    expect(await screen.findByText(RESET_NEUTRAL_MESSAGE)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Passwort vergessen?' })).not.toBeDisabled();
+  });
+
+  it('does not call the auth service for an unplausible email', async () => {
+    render(
+      <HomeScreen
+        createGroup={vi.fn()}
+        onOpenGroup={vi.fn()}
+        restoreAccount={vi.fn(async () => undefined)}
+      />,
+    );
+    fireEvent.click(screen.getByText('Abgesicherten Zugang wiederherstellen'));
+    fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
+    expect(await screen.findByText('Bitte gib eine gültige E-Mail-Adresse ein.')).toBeInTheDocument();
+    expect(requestPasswordResetMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps the neutral confirmation when Firebase reports no such user', async () => {
+    requestPasswordResetMock.mockRejectedValue(Object.assign(new Error('not found'), { code: 'auth/user-not-found' }));
+    render(
+      <HomeScreen
+        createGroup={vi.fn()}
+        onOpenGroup={vi.fn()}
+        restoreAccount={vi.fn(async () => undefined)}
+      />,
+    );
+    fireEvent.click(screen.getByText('Abgesicherten Zugang wiederherstellen'));
+    fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), { target: { value: 'person@example.de' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
+    expect(await screen.findByText(RESET_NEUTRAL_MESSAGE)).toBeInTheDocument();
+  });
+
+  it('shows a generic retry text on rate limiting without confirming the address', async () => {
+    requestPasswordResetMock.mockRejectedValue(Object.assign(new Error('slow down'), { code: 'auth/too-many-requests' }));
+    render(
+      <HomeScreen
+        createGroup={vi.fn()}
+        onOpenGroup={vi.fn()}
+        restoreAccount={vi.fn(async () => undefined)}
+      />,
+    );
+    fireEvent.click(screen.getByText('Abgesicherten Zugang wiederherstellen'));
+    fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), { target: { value: 'person@example.de' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
+    expect(await screen.findByText('Zu viele Versuche. Bitte versuche es später erneut.')).toBeInTheDocument();
+    expect(screen.queryByText(RESET_NEUTRAL_MESSAGE)).not.toBeInTheDocument();
+  });
+
+  it('clears the reset confirmation when the email changes', async () => {
+    render(
+      <HomeScreen
+        createGroup={vi.fn()}
+        onOpenGroup={vi.fn()}
+        restoreAccount={vi.fn(async () => undefined)}
+      />,
+    );
+    fireEvent.click(screen.getByText('Abgesicherten Zugang wiederherstellen'));
+    fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), { target: { value: 'person@example.de' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
+    expect(await screen.findByText(RESET_NEUTRAL_MESSAGE)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), { target: { value: 'other@example.de' } });
+    expect(screen.queryByText(RESET_NEUTRAL_MESSAGE)).not.toBeInTheDocument();
   });
 
   it('shows the German error notice for an invalid link route', () => {

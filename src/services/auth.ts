@@ -10,6 +10,7 @@ import {
   browserLocalPersistence,
   getAuth,
   linkWithCredential,
+  sendPasswordResetEmail,
   setPersistence,
   signInAnonymously,
   signInWithEmailAndPassword,
@@ -61,4 +62,17 @@ export async function restoreAccount(
   await persistenceReady;
   const result = await signInWithEmailAndPassword(auth, email.trim(), password);
   return result.user;
+}
+
+/**
+ * Request a password-reset email for the given address.
+ *
+ * Firebase resolves silently for unknown addresses when email enumeration
+ * protection is enabled, so callers must always show the same neutral
+ * confirmation and never reveal whether an account exists for the address.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const auth = getFirebaseAuth();
+  await persistenceReady;
+  await sendPasswordResetEmail(auth, email.trim());
 }

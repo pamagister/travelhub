@@ -74,13 +74,13 @@ für Scope, Entscheidungen, Akzeptanzkriterien und Fortschritt.
 - [x] `database.rules.json`: Read auf `groups/$groupId` (und Kaskade)
   member-only; Gruppen-Erstellung/-Löschen und alle bestehenden
   Write-/Validate-Regeln unverändert. Keine anderen Rule-Änderungen.
-- [ ] Join-Handshake (`GroupScreen.tsx` Identitäts-Block): Reihenfolge
+- [x] Join-Handshake (`GroupScreen.tsx` Identitäts-Block): Reihenfolge
   Schreiben vor Lesen für Neu-Beitretende sicherstellen; Ersteller-Flow
   (atomare Erstellung inkl. `uidMembers`/`admins`) unberührt.
-- [ ] Tests: Rules-Verhalten ist im Repo nicht testbar (kein Emulator) —
+- [x] Tests: Rules-Verhalten ist im Repo nicht testbar (kein Emulator) —
   bestehende Testsuite muss grün bleiben; Join- und Erstellungs-Flow per
   Code-Review gegen Handshake-Reihenfolge abgesichert.
-- [ ] Deploy-Reihenfolge: Code (Handshake/Client) zuerst per CI auf Pages,
+- [x] Deploy-Reihenfolge: Code (Handshake/Client) zuerst per CI auf Pages,
   **dann** Rules per MCP deployen (`firebase_validate_security_rules`
   `rtdb` → `firebase_deploy` only `database` →
   `firebase_get_security_rules` zur Verifikation). Rules nie vor dem
@@ -90,19 +90,19 @@ für Scope, Entscheidungen, Akzeptanzkriterien und Fortschritt.
 
 ### WP2 — Passwort-Reset
 
-- [ ] `sendPasswordResetEmail` in `src/services/auth.ts` als
+- [x] `sendPasswordResetEmail` in `src/services/auth.ts` als
   `requestPasswordReset(email)` verdrahten.
-- [ ] Button „Passwort vergessen?“ in beiden Flows: Home-Restore-Card
+- [x] Button „Passwort vergessen?“ in beiden Flows: Home-Restore-Card
   (`HomeScreen.tsx`) und „Dein Zugang“-Panel (`AccountSecurityPanel.tsx`),
   jeweils mit der eingetippten E-Mail.
-- [ ] Immer neutrale Erfolgsmeldung, kein Enumeration-Leak; Fehlertexte
+- [x] Immer neutrale Erfolgsmeldung, kein Enumeration-Leak; Fehlertexte
  sinngemäß wie bestehende Restore-Fehler.
 - Akzeptanz: Reset-Mail kommt bei echtem Konto an; UI verrät nie, ob die
   E-Mail existiert; bestehende Anmelde-/Sichern-Flows unverändert.
 
 ### WP3 — 10s-Schreib-Bündelung (fixes Fenster, nur Hochfrequenz-Pfade)
 
-- [ ] Im LocalFirst-Outbox (`src/data/localFirst.ts`): verzögerbare Ops
+- [-] Im LocalFirst-Outbox (`src/data/localFirst.ts`): verzögerbare Ops
   (Selections, Shopping-Toggles/Overrides — die Stepper/Toggle-getriebenen
   Pfade) werden pro Pfad coalesced (letzter Wert gewinnt) und in festem
   Fenster spätestens alle 10 s geflusht; kein Timer-Reset durch neue Ops.
@@ -176,9 +176,11 @@ Firebase-MCP durch den Agenten, nach grüner CI des Clients).
 
 - Completed: Grilling Q1–Q17 (2026-12-17), Plan erstellt. Issues: WP1 #50,
   WP2 #47, WP3 #48, WP4 #49, WP5 #8 (vorbestehend, wiederverwendet).
-- Active: WP1 Code committet; Rules-Deploy per MCP erst nach grüner CI.
-  Danach WP2–WP5.
-- Next: Push WP1 → CI → MCP-Rules-Deploy + Verifikation. Dann WP2.
+- Active: WP1 komplett (Commit c42313b, CI 49937916090 grün, Rules per MCP
+  deployed, Job 1797466038971 success; `firebase_get_security_rules` wirft
+  intern „Invalid URL“, Live-Readback daher nicht möglich). WP2 umgesetzt
+  (Reset in beiden Flows, neutrale Texte, neue Tests).
+- Next: WP3 (10s-Batching), dann WP4–WP5.
 - Relevant files: `database.rules.json`, `src/services/auth.ts`,
   `src/services/firebase.ts`, `src/data/localFirst.ts`,
   `src/features/group/GroupScreen.tsx` (Handshake),

@@ -1,12 +1,14 @@
 /**
  * Home screen for creating, joining and reopening TravelHub groups.
- * Firebase access stays behind callbacks injected by App.tsx.
+ * Group access stays behind callbacks injected by App.tsx; the password
+ * reset goes through the auth service in `src/services/auth.ts`.
  */
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { parseGroupIdInput } from '../../data/groupId';
 import type { CreateGroupInput } from '../../data/models';
 import type { ImportGroupResult } from '../../data/exportImport';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
+import { requestPasswordReset } from '../../services/auth';
 import { listLocalGroups, registerLocalGroup, type LocalGroupRecord } from '../../storage/groupRegistry';
 
 export interface HomeScreenProps {
@@ -20,6 +22,12 @@ export interface HomeScreenProps {
 }
 
 const IMPORT_FILE_ERROR = 'Datei konnte nicht gelesen werden. Bitte eine gültige TravelHub-JSON-Datei wählen.';
+
+// The reset confirmation never reveals whether an account exists for the
+// entered address; only generic format and rate-limit failures differ.
+const RESET_NEUTRAL_MESSAGE = 'Falls ein Konto mit dieser E-Mail existiert, ist eine E-Mail zum Zurücksetzen unterwegs.';
+const RESET_INVALID_EMAIL_MESSAGE = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+const RESET_RETRY_MESSAGE = 'Zu viele Versuche. Bitte versuche es später erneut.';
 
 export async function readFileText(file: File): Promise<string> {
   if (typeof file.text === 'function') return file.text();
@@ -71,6 +79,8 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
   const [restorePassword, setRestorePassword] = useState('');
   const [restoreError, setRestoreError] = useState<string | null>(null);
   const [restoreBusy, setRestoreBusy] = useState(false);
+  const [resetMessage, setResetMessage] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
 
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -137,6 +147,29 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
       setRestoreError('Anmeldung fehlgeschlagen. Bitte prüfe E-Mail-Adresse und Passwort.');
     } finally {
       setRestoreBusy(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    setResetMessage(null);
+    const trimmedEmail = restoreEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+$/.test(trimmedEmail)) {
+      setResetMessage(RESET_INVALID_EMAIL_MESSAGE);
+      return;
+    }
+    setResetBusy(true);
+    try {
+      await requestPasswordReset(trimmedEmail);
+      setResetMessage(RESET_NEUTRAL_MESSAGE);
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      setResetMessage(code === 'auth/too-many-requests'
+        ? RESET_RETRY_MESSAGE
+        : code === 'auth/invalid-email'
+          ? RESET_INVALID_EMAIL_MESSAGE
+          : RESET_NEUTRAL_MESSAGE);
+    } finally {
+      setResetBusy(false);
     }
   };
 
@@ -242,10 +275,12 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
               {deviceIdCopyMessage && <small role="status">{deviceIdCopyMessage}</small>}
             </div>
             <label htmlFor="restore-email">E-Mail-Adresse</label>
-            <input id="restore-email" type="email" autoComplete="email" required value={restoreEmail} onChange={(event) => setRestoreEmail(event.target.value)} />
+            <input id="restore-email" type="email" autoComplete="email" required value={restoreEmail} onChange={(event) => { setRestoreEmail(event.target.value); setResetMessage(null); }} />
             <label htmlFor="restore-password">Passwort</label>
             <input id="restore-password" type="password" autoComplete="current-password" required value={restorePassword} onChange={(event) => setRestorePassword(event.target.value)} />
             <button type="submit" disabled={restoreBusy}>{restoreBusy ? 'Anmeldung läuft …' : 'Anmelden'}</button>
+            <button type="button" disabled={resetBusy || restoreBusy} onClick={() => void handlePasswordReset()}>{resetBusy ? 'Reset wird gesendet …' : 'Passwort vergessen?'}</button>
+            {resetMessage && <p role="status" aria-live="polite">{resetMessage}</p>}
             {restoreError && <p role="status" aria-live="polite">{restoreError}</p>}
           </form>
         </details>}

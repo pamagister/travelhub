@@ -1,6 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { secureCurrentAccount } from '../../services/auth';
+import { requestPasswordReset, secureCurrentAccount } from '../../services/auth';
 import { getFirebaseAuth } from '../../services/auth';
+
+// The reset confirmation never reveals whether an account exists for the
+// entered address; only generic format and rate-limit failures differ.
+const RESET_NEUTRAL_MESSAGE = 'Falls ein Konto mit dieser E-Mail existiert, ist eine E-Mail zum Zurücksetzen unterwegs.';
+const RESET_INVALID_EMAIL_MESSAGE = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+const RESET_RETRY_MESSAGE = 'Zu viele Versuche. Bitte versuche es später erneut.';
 
 /** Optional conversion of the current anonymous identity to email/password. */
 export default function AccountSecurityPanel() {
@@ -8,6 +14,8 @@ export default function AccountSecurityPanel() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [resetMessage, setResetMessage] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const user = getFirebaseAuth().currentUser;
   const anonymous = user?.isAnonymous ?? true;
@@ -32,6 +40,29 @@ export default function AccountSecurityPanel() {
     }
   };
 
+  const handlePasswordReset = async (targetEmail: string) => {
+    setResetMessage(null);
+    const trimmedEmail = targetEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+$/.test(trimmedEmail)) {
+      setResetMessage(RESET_INVALID_EMAIL_MESSAGE);
+      return;
+    }
+    setResetBusy(true);
+    try {
+      await requestPasswordReset(trimmedEmail);
+      setResetMessage(RESET_NEUTRAL_MESSAGE);
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      setResetMessage(code === 'auth/too-many-requests'
+        ? RESET_RETRY_MESSAGE
+        : code === 'auth/invalid-email'
+          ? RESET_INVALID_EMAIL_MESSAGE
+          : RESET_NEUTRAL_MESSAGE);
+    } finally {
+      setResetBusy(false);
+    }
+  };
+
   return (
     <section className="panel" aria-labelledby="account-security-heading">
       <h2 id="account-security-heading">Dein Zugang</h2>
@@ -40,16 +71,21 @@ export default function AccountSecurityPanel() {
           <p>Du nutzt TravelHub derzeit anonym. Optional kannst du deinen Zugang absichern, damit du ihn nach dem Löschen von Browserdaten selbst wiederherstellen kannst.</p>
           <form onSubmit={(event) => void submit(event)}>
             <label htmlFor="account-email">E-Mail-Adresse (nur zur Anmeldung)</label>
-            <input id="account-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            <input id="account-email" type="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); setResetMessage(null); }} />
             <label htmlFor="account-password">Passwort</label>
             <input id="account-password" type="password" autoComplete="new-password" minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} />
-            <button type="submit" disabled={busy}>{busy ? 'Wird gespeichert …' : 'Zugang absichern'}</button>
+            <button type="submit" disabled={busy || resetBusy}>{busy ? 'Wird gespeichert …' : 'Zugang absichern'}</button>
+            <button type="button" disabled={busy || resetBusy} onClick={() => void handlePasswordReset(email)}>{resetBusy ? 'Reset wird gesendet …' : 'Passwort vergessen?'}</button>
           </form>
         </>
       ) : (
-        <p>Dein Zugang ist abgesichert. Du kannst dich mit deiner E-Mail-Adresse und deinem Passwort auch auf einem anderen Gerät anmelden.</p>
+        <>
+          <p>Dein Zugang ist abgesichert. Du kannst dich mit deiner E-Mail-Adresse und deinem Passwort auch auf einem anderen Gerät anmelden.</p>
+          {user?.email && <button type="button" disabled={busy || resetBusy} onClick={() => void handlePasswordReset(user.email ?? '')}>{resetBusy ? 'Reset wird gesendet …' : 'Passwort vergessen?'}</button>}
+        </>
       )}
       {message && <p role="status" aria-live="polite">{message}</p>}
+      {resetMessage && <p role="status" aria-live="polite">{resetMessage}</p>}
       {user?.uid && <div><small>Geräte-ID für eine Wiederherstellung durch einen Gruppenadmin:</small><p><code>{user.uid}</code></p><button type="button" onClick={() => { if (!navigator.clipboard?.writeText) { setCopyMessage('Bitte kopiere die UID manuell.'); return; } void navigator.clipboard.writeText(user.uid).then(() => setCopyMessage('UID kopiert.')).catch(() => setCopyMessage('Bitte kopiere die UID manuell.')); }}>UID kopieren</button>{copyMessage && <small role="status">{copyMessage}</small>}</div>}
       <small>Die E-Mail-Adresse wird nicht als Gruppenname angezeigt und nicht an andere Gruppenmitglieder weitergegeben.</small>
     </section>
