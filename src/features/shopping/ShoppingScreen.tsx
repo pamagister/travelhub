@@ -766,8 +766,24 @@ export default function ShoppingScreen({
 
   return (
     <div className="shopping">
-      <section className="panel" aria-labelledby="shopping-heading">
-        <h2 id="shopping-heading">Einkaufsliste</h2>
+      <section className="panel shopping-overview" aria-labelledby="shopping-heading">
+        <div className="shopping-heading-row">
+          <h2 id="shopping-heading">Einkaufsliste</h2>
+          <button
+            type="button"
+            className="shopping-share-icon"
+            aria-label="Liste teilen"
+            title="Liste teilen"
+            onClick={() => void handleShare()}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4" />
+            </svg>
+          </button>
+        </div>
         <p className="shopping-title-summary">
           {shoppingTitleSummary(totals, params.personen, params.tage)}
         </p>
@@ -776,7 +792,9 @@ export default function ShoppingScreen({
             {localError}
           </p>
         )}
+      </section>
 
+      <section className="panel shopping-actions-panel">
         <div
           className="shopping-filter"
           role="group"
@@ -793,11 +811,7 @@ export default function ShoppingScreen({
             </button>
           ))}
         </div>
-
         <div className="shopping-share">
-          <button type="button" onClick={() => void handleShare()}>
-            Liste teilen
-          </button>
           {shareText === null && (
             <p className="hint">
               Die Liste ist leer – es gibt nichts zu teilen.
