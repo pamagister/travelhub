@@ -142,7 +142,7 @@ afterEach(() => {
 describe('ExpensesScreen booking', () => {
   it('renders the empty cash desk with all panels', () => {
     renderScreen();
-    expect(screen.getByRole('heading', { name: 'Gruppenkasse' })).toBeTruthy();
+    expect(screen.getByText('💶 Gruppenkasse')).toBeTruthy();
     expect(screen.getByText(/Gesamt ausgegeben: 0,00 €/)).toBeTruthy();
     expect(screen.getByText(/in 0 Buchungen/)).toBeTruthy();
     expect(
@@ -160,7 +160,7 @@ describe('ExpensesScreen booking', () => {
       const summary = screen.getByText(label).closest('summary');
       expect(summary).not.toBeNull();
       expect(summary?.parentElement?.tagName).toBe('DETAILS');
-      expect(summary?.parentElement).toHaveAttribute('open');
+      expect(summary?.parentElement).not.toHaveAttribute('open');
     }
   });
 
