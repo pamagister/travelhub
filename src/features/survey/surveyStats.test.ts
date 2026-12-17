@@ -29,6 +29,7 @@ describe('computeSurveyStats', () => {
         dishVotes: { pizza: 'prefer' },
       },
       'member-3': {
+        diet: 'all',
         beverages: { bier: 'medium' },
         dishVotes: { salat: 'veto' },
       },
@@ -44,9 +45,10 @@ describe('computeSurveyStats', () => {
     expect(stats.respondentCount).toBe(3);
     expect(stats.memberCount).toBe(5);
     expect(stats.diet).toEqual({
+      all: 1,
       vegetarian: 1,
       vegan: 1,
-      unanswered: 3,
+      unanswered: 2,
     });
 
     const beer = stats.beverages.find((option) => option.key === 'bier')!;
@@ -93,6 +95,7 @@ describe('computeSurveyStats', () => {
     const empty = computeSurveyStats({}, beverages, dishes, 3);
     expect(empty.respondentCount).toBe(0);
     expect(empty.diet).toEqual({
+      all: 0,
       vegetarian: 0,
       vegan: 0,
       unanswered: 3,

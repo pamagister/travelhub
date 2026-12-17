@@ -54,25 +54,16 @@ const BEVERAGE_GROUPS: readonly {
 ];
 
 function VoteIcon({ kind }: { kind: DishVote | 'neutral' }) {
-  if (kind === 'veto') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6L6 18" />
-      </svg>
-    );
-  }
-  if (kind === 'prefer') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M5 12.5 10 17.5 19 7" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-      <path d="M5 12h14" />
-    </svg>
-  );
+  if (kind === 'veto') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>;
+  if (kind === 'prefer') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" /></svg>;
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 12h12" /></svg>;
+}
+
+function PreferenceIcon({ value }: { value: DrinkPreference }) {
+  const bars = value === 'none' ? 0 : value === 'medium' ? 2 : 3;
+  return <svg className="preference-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    {[7, 12, 17].map((x, index) => <rect key={x} x={x - 1.5} y={18 - (index + 1) * 4} width="3" height={(index + 1) * 4} rx="1" className={index < bars ? 'preference-bar is-active' : 'preference-bar'} />)}
+  </svg>;
 }
 
 interface DishVoteRowProps {
@@ -269,7 +260,7 @@ export default function SurveyScreen({
                         setBeverage(option, selected ? null : value)
                       }
                     >
-                      {PREFERENCE_LABELS[value]}
+                      <PreferenceIcon value={value} />
                     </button>
                   );
                 },
@@ -337,31 +328,27 @@ export default function SurveyScreen({
             <span className="survey-section-hint">
               {own.diet === undefined
                 ? 'noch nicht gewählt'
-                : own.diet === 'vegetarian'
-                  ? 'vegetarisch'
-                  : 'vegan'}
+                : own.diet === 'all'
+                  ? 'alles'
+                  : own.diet === 'vegetarian'
+                    ? 'vegetarisch'
+                    : 'vegan'}
             </span>
             <DisclosureToggle />
           </summary>
           <div className="survey-diet-grid">
-            <button
-              type="button"
-              className={`diet-toggle ${own.diet === 'vegetarian' ? 'is-selected' : ''}`}
-              aria-pressed={own.diet === 'vegetarian'}
-              disabled={!loaded}
-              onClick={() => setDiet(own.diet === 'vegetarian' ? null : 'vegetarian')}
-            >
-              Vegetarisch
-            </button>
-            <button
-              type="button"
-              className={`diet-toggle ${own.diet === 'vegan' ? 'is-selected' : ''}`}
-              aria-pressed={own.diet === 'vegan'}
-              disabled={!loaded}
-              onClick={() => setDiet(own.diet === 'vegan' ? null : 'vegan')}
-            >
-              Vegan
-            </button>
+            {([
+              ['all', 'Alles'],
+              ['vegetarian', 'Vegetarisch'],
+              ['vegan', 'Vegan'],
+            ] as const).map(([value, label]) => (
+              <button key={value} type="button"
+                className={`diet-toggle diet-${value} ${own.diet === value ? 'is-selected' : ''}`}
+                aria-pressed={own.diet === value} disabled={!loaded}
+                onClick={() => setDiet(own.diet === value ? null : value)}>
+                {label}
+              </button>
+            ))}
           </div>
           <p className="hint">Erneut tippen setzt die Auswahl zurück.</p>
         </details>
@@ -472,34 +459,16 @@ export default function SurveyScreen({
             )
           ) : (
             <>
-              <details className="category-section survey-dish-group">
-                <summary className="category-summary">
-                  <h4>Zwischenmahlzeit</h4>
-                  <span className="survey-section-hint">
-                    {snacks.favorites} Favoriten · {snacks.vetoes} Veto
-                  </span>
-                  <DisclosureToggle />
-                </summary>
-                <ul className="survey-dish-list">
-                  {dishOptions
-                    .filter((dish) => dish.group === 'snack')
-                    .map(renderDishRow)}
-                </ul>
-              </details>
-              <details className="category-section survey-dish-group">
-                <summary className="category-summary">
-                  <h4>Abendessen</h4>
-                  <span className="survey-section-hint">
-                    {dinners.favorites} Favoriten · {dinners.vetoes} Veto
-                  </span>
-                  <DisclosureToggle />
-                </summary>
-                <ul className="survey-dish-list">
-                  {dishOptions
-                    .filter((dish) => dish.group === 'dinner')
-                    .map(renderDishRow)}
-                </ul>
-              </details>
+              <div className="survey-dish-group">
+                <div className="survey-dish-group-heading"><h4>Zwischenmahlzeit</h4>
+                  <span className="survey-section-hint">{snacks.favorites} Favoriten · {snacks.vetoes} Veto</span></div>
+                <ul className="survey-dish-list">{dishOptions.filter((dish) => dish.group === 'snack').map(renderDishRow)}</ul>
+              </div>
+              <div className="survey-dish-group">
+                <div className="survey-dish-group-heading"><h4>Abendessen</h4>
+                  <span className="survey-section-hint">{dinners.favorites} Favoriten · {dinners.vetoes} Veto</span></div>
+                <ul className="survey-dish-list">{dishOptions.filter((dish) => dish.group === 'dinner').map(renderDishRow)}</ul>
+              </div>
             </>
           )}
         </details>

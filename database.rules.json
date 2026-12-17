@@ -189,7 +189,7 @@
             ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
             "diet": {
               ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === $memberId",
-              ".validate": "newData.isString() && (newData.val() === 'vegetarian' || newData.val() === 'vegan')"
+              ".validate": "newData.isString() && (newData.val() === 'all' || newData.val() === 'vegetarian' || newData.val() === 'vegan')"
             },
             "beverages": {
               ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
