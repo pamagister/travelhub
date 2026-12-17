@@ -613,41 +613,40 @@ export default function GroupScreen({
       
 
       <aside className={`group-sidebar${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
-        <button
-          className="mobile-menu-toggle"
-          type="button"
-          aria-expanded={mobileMenuOpen}
-          aria-controls="group-navigation"
-          aria-label={`Navigation, aktuell: ${GROUP_SECTIONS.find((item) => item.id === section)?.label ?? ''}`}
-          onClick={() => setMobileMenuOpen((open) => !open)}
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            {mobileMenuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
-          <span>{GROUP_SECTIONS.find((item) => item.id === section)?.label}</span>
-        </button>
-        <button
-          type="button"
-          className="global-disclosure-toggle"
-          onClick={toggleAllDisclosures}
-          aria-label="Alle Karten umschalten"
-          title="Bei geöffneten Karten alles einklappen, sonst alles ausklappen"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 7h16M4 12h16M4 17h16" />
-            <path d="m8 10 4 4 4-4" />
-          </svg>
-          <span>Alles auf- / zuklappen</span>
-        </button>
-        <nav id="group-navigation" className="group-nav" aria-label="Gruppenmenü">
-          {GROUP_SECTIONS.map((item) => (
-            <button key={item.id} type="button" aria-current={section === item.id ? 'page' : undefined} onClick={() => { setSection(item.id); setMobileMenuOpen(false); }}>
-              <NavIcon name={item.icon} /><span>{item.label}</span>
-              {section === item.id && <i aria-hidden="true" />}
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom"><span className="sidebar-dot" /> Gemeinsame Reiseplanung</div>
+        <div className="group-menu-toolbar">
+          <button
+            className="mobile-menu-toggle"
+            type="button"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="group-navigation"
+            aria-label={`Navigation, aktuell: ${GROUP_SECTIONS.find((item) => item.id === section)?.label ?? ''}`}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              {mobileMenuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+            <span>{GROUP_SECTIONS.find((item) => item.id === section)?.label}</span>
+          </button>
+          <nav id="group-navigation" className="group-nav" aria-label="Gruppenmenü">
+            {GROUP_SECTIONS.map((item) => (
+              <button key={item.id} type="button" aria-current={section === item.id ? 'page' : undefined} onClick={() => { setSection(item.id); setMobileMenuOpen(false); }}>
+                <NavIcon name={item.icon} /><span>{item.label}</span>
+                {section === item.id && <i aria-hidden="true" />}
+              </button>
+            ))}
+          </nav>
+          <button
+            type="button"
+            className="global-disclosure-toggle"
+            onClick={toggleAllDisclosures}
+            aria-label="Alle Karten auf- oder zuklappen"
+            title="Alle Karten auf- oder zuklappen"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
+              <path d="M8 11.5 4.706 8.878 3.29 10.294 8 14l4.706-3.706-1.416-1.416L8 11.5Zm0-7L11.294 7.122l1.416-1.416L8 2 3.294 5.706l1.416 1.416L8 4.5Z" />
+            </svg>
+          </button>
+        </div>
       </aside>
 
       {/* Content sections (and their subscriptions) only mount once the
