@@ -13,7 +13,7 @@ export const CATEGORY_ICONS: Record<string, string> = {
   Drinks: '🍹',
   Getränke: '🥤',
   Grundnahrungsmittel: '🌾',
-  Snacks: '🍿',
+  Snacks: '🥪',
   'Snacks und Fingerfood': '🍿',
   Konserven: '🥫',
   Molkereiprodukte: '🧀',
