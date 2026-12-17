@@ -631,6 +631,58 @@ describe('GroupScreen', () => {
     );
   });
 
+  it('places the icon-only global disclosure action in the full-width menu toolbar', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    const toggle = screen.getByRole('button', {
+      name: 'Alle Karten auf- oder zuklappen',
+    });
+    expect(toggle.textContent).toBe('');
+    expect(toggle.querySelector('svg')).toHaveAttribute('viewBox', '0 0 16 16');
+    expect(toggle.closest('.group-menu-toolbar')?.querySelector('#group-navigation'))
+      .not.toBeNull();
+  });
+
+  it('collapses a mixed disclosure state before expanding all cards', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    const breakfast = screen.getByRole('heading', { name: 'Frühstück' }).closest('details');
+    expect(breakfast).not.toBeNull();
+    expect(breakfast).not.toHaveAttribute('open');
+
+    fireEvent.click(screen.getByText('Frühstück'));
+    expect(breakfast).toHaveAttribute('open');
+
+    const toggle = screen.getByRole('button', {
+      name: 'Alle Karten auf- oder zuklappen',
+    });
+    fireEvent.click(toggle);
+    expect(breakfast).not.toHaveAttribute('open');
+
+    fireEvent.click(toggle);
+    expect(breakfast).toHaveAttribute('open');
+  });
+
   it('switches sections via the group menu, showing one at a time (#9)', () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem('travelhub:displayName', 'Martina');
