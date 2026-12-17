@@ -667,7 +667,7 @@ describe('GroupScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Gruppenkasse' }));
     expect(
-      screen.getByRole('heading', { name: 'Gruppenkasse' }),
+      screen.getByText('💶 Gruppenkasse'),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Buchungslog' }),
