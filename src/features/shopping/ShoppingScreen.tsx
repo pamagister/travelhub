@@ -346,7 +346,13 @@ export default function ShoppingScreen({
     for (const item of sortedManualItems) {
       ensure(item.category || 'Sonstiges').manual.push(item);
     }
-    return [...byCategory.values()];
+    return [...byCategory.values()]
+      .map((group) => ({
+        ...group,
+        generated: [...group.generated].sort((a, b) => a.name.localeCompare(b.name, 'de')),
+        manual: [...group.manual].sort((a, b) => a.name.localeCompare(b.name, 'de')),
+      }))
+      .sort((a, b) => a.category.localeCompare(b.category, 'de'));
   }, [catalogCategories, result.lines, sortedManualItems]);
 
   const isCompletedKey = useCallback(
