@@ -60,3 +60,6 @@
 - Navigation icons are lightweight inline SVG line icons (Lucide-inspired), authored in the UI components for TravelHub. They are free to use, require no external assets or runtime dependency, and should remain visually consistent (24×24 viewBox, rounded strokes, `currentColor`).
 - When adding navigation items, use the same icon treatment and preserve accessible labels; icons are decorative and must not replace text labels.
 - The home screen lists local groups as single, full-card buttons. Group removal belongs inside that group's settings and must retain explicit confirmation.
+
+- Disclosure cards use the shared `DisclosureToggle` affordance. Main overview cards may be explicitly excluded from the global disclosure toggle with `global-disclosure-exempt`; the global action collapses first whenever any included disclosure is open.
+- Default category cards are collapsed. Keep nested recipe details collapsed as well, and use concise category labels such as “Zwischenmahlzeit” for planned snack meals (the shopping category “Snacks und Fingerfood” remains distinct).
