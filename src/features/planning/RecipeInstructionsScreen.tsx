@@ -9,6 +9,7 @@ import type { GroupRepositories } from '../../data/repositories';
 import { formatIngredientAmount, formatNumber, instructionSteps } from './format';
 import type { PlanningCatalog } from './PlanningScreen';
 import { RecipeNutritionLine, recipeNutrition } from './RecipeRow';
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 
 export interface RecipeInstructionsScreenProps {
   repositories: Pick<GroupRepositories, 'plan'>;
@@ -34,7 +35,7 @@ interface KindGroup {
 
 const KIND_GROUPS: readonly KindGroup[] = [
   { heading: 'Frühstück', kinds: ['breakfast-basic', 'breakfast-main', 'breakfast-addon'] },
-  { heading: 'Snacks', kinds: ['snack'] },
+  { heading: 'Zwischenmahlzeit', kinds: ['snack'] },
   { heading: 'Abendessen', kinds: ['dinner'] },
   { heading: 'Drinks', kinds: ['drink'] },
 ];
@@ -66,65 +67,79 @@ export default function RecipeInstructionsScreen({
   const drinkers = Math.max(0, params.personen - params.antialkoholiker);
 
   return (
-    <section className="panel" aria-labelledby="instructions-heading">
-      <h2 id="instructions-heading">Rezept-Anleitungen</h2>
-      <p>Nur die ausgewählten Gerichte und Drinks – mit Zutaten und Zubereitung. Die Auswahl selbst erfolgt unter „Einkaufsplanung“.</p>
-      {totalSelected === 0 ? <p>Noch keine Gerichte ausgewählt.</p> : groups.map((group) => (
-        <div key={group.heading} className="instructions-group">
-          <h3>{group.heading}</h3>
-          <ul className="recipe-list">
-            {group.recipes.map((recipe) => {
-              const isDrink = recipe.kind === 'drink';
-              const ingredientPeople = isDrink ? drinkers : params.personen;
-              const nutrition = recipe.countOnly ? null : recipeNutrition(recipe, foodsById);
-              return (
-                <li key={recipe.id} className="recipe-row">
-                  <details className="recipe-detail">
-                    <summary>
-                      <span className="recipe-title">{recipe.title}</span>{' '}
-                      <span className="hint">
-                        {isDrink ? `${formatNumber(countFor(recipe), 0)}× Runden geplant` : `${formatNumber(countFor(recipe), 0)}× geplant`}
-                      </span>
-                    </summary>
-                    {recipe.countOnly ? <p className="hint">{`Kein Rezept – wird mit ${formatNumber(RESTAURANT_KCAL_PER_PERSON, 0)} kcal pro Person in der Energiebilanz verbucht (kein Einkauf).`}</p> : (
-                      <>
-                        {recipe.description && <p>{recipe.description}</p>}
-                        {nutrition && <RecipeNutritionLine nutrition={nutrition} />}
-                        <h4>{isDrink
-                          ? `Zutaten für ${formatNumber(ingredientPeople, 0)} Trinker`
-                          : `Zutaten für ${formatNumber(ingredientPeople, 0)} Personen`}</h4>
-                        <ul>
-                          {recipe.ingredients.map((ingredient, index) => {
-                            const baseAmount = isDrink
-                              ? ingredient.amountPerDrinker
-                              : ingredient.amountPerPerson;
-                            const unit = ingredient.unit ?? '';
-                            return (
-                              <li key={`${ingredient.foodName}-${index}`}>
-                                {baseAmount === null
-                                  ? ingredient.foodName
-                                  : `${ingredient.foodName}: ${formatIngredientAmount((baseAmount ?? 0) * ingredientPeople, unit)}${unit ? ` ${unit}` : ''}`}
-                              </li>
-                            );
-                          })}
-                        </ul>
-                        {recipe.instructions && (
-                          <>
-                            <h4>Zubereitung</h4>
-                            <ol>
-                              {instructionSteps(recipe.instructions).map((step, index) => <li key={index}>{step}</li>)}
-                            </ol>
-                          </>
-                        )}
-                      </>
-                    )}
-                  </details>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+    <div className="recipe-instructions">
+      <section className="panel instructions-overview" aria-labelledby="instructions-heading">
+        <details className="category-section global-disclosure-exempt">
+          <summary className="category-summary" aria-label="Rezept-Anleitungen ein- oder ausklappen">
+            <h2 id="instructions-heading">📖 Rezept-Anleitungen</h2>
+            <DisclosureToggle />
+          </summary>
+          <p>Nur die ausgewählten Gerichte und Drinks – mit Zutaten und Zubereitung. Die Auswahl selbst erfolgt unter „Einkaufsplanung“.</p>
+        </details>
+      </section>
+      {totalSelected === 0 ? (
+        <section className="panel"><p>Noch keine Gerichte ausgewählt.</p></section>
+      ) : groups.map((group) => (
+        <section className="panel instructions-category" key={group.heading}>
+          <details className="category-section">
+            <summary className="category-summary" aria-label={`${group.heading} ein- oder ausklappen`}>
+              <h2>{group.heading === 'Frühstück' ? '🥣' : group.heading === 'Zwischenmahlzeit' ? '🥪' : group.heading === 'Abendessen' ? '🍽️' : '🍹'} {group.heading}</h2>
+              <DisclosureToggle />
+            </summary>
+            <ul className="recipe-list">
+              {group.recipes.map((recipe) => {
+                const isDrink = recipe.kind === 'drink';
+                const ingredientPeople = isDrink ? drinkers : params.personen;
+                const nutrition = recipe.countOnly ? null : recipeNutrition(recipe, foodsById);
+                return (
+                  <li key={recipe.id} className="recipe-row">
+                    <details className="recipe-detail">
+                      <summary>
+                        <span className="recipe-title">{recipe.title}</span>{' '}
+                        <span className="hint">
+                          {isDrink ? `${formatNumber(countFor(recipe), 0)}× Runden geplant` : `${formatNumber(countFor(recipe), 0)}× geplant`}
+                        </span>
+                      </summary>
+                      {recipe.countOnly ? <p className="hint">{`Kein Rezept – wird mit ${formatNumber(RESTAURANT_KCAL_PER_PERSON, 0)} kcal pro Person in der Energiebilanz verbucht (kein Einkauf).`}</p> : (
+                        <>
+                          {recipe.description && <p>{recipe.description}</p>}
+                          {nutrition && <RecipeNutritionLine nutrition={nutrition} />}
+                          <h4>{isDrink
+                            ? `Zutaten für ${formatNumber(ingredientPeople, 0)} Trinker`
+                            : `Zutaten für ${formatNumber(ingredientPeople, 0)} Personen`}</h4>
+                          <ul>
+                            {recipe.ingredients.map((ingredient, index) => {
+                              const baseAmount = isDrink
+                                ? ingredient.amountPerDrinker
+                                : ingredient.amountPerPerson;
+                              const unit = ingredient.unit ?? '';
+                              return (
+                                <li key={`${ingredient.foodName}-${index}`}>
+                                  {baseAmount === null
+                                    ? ingredient.foodName
+                                    : `${ingredient.foodName}: ${formatIngredientAmount((baseAmount ?? 0) * ingredientPeople, unit)}${unit ? ` ${unit}` : ''}`}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                          {recipe.instructions && (
+                            <>
+                              <h4>Zubereitung</h4>
+                              <ol>
+                                {instructionSteps(recipe.instructions).map((step, index) => <li key={index}>{step}</li>)}
+                              </ol>
+                            </>
+                          )}
+                        </>
+                      )}
+                    </details>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        </section>
       ))}
-    </section>
+    </div>
   );
 }
