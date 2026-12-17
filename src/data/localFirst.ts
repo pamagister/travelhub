@@ -31,14 +31,14 @@
  *   leaf, same as RTDB today). A socket that hangs instead of
  *   rejecting merely leaves its entry queued.
  * - Delayable ops (WP3/Q4/Q7/Q8): leaf `set`/`remove` ops under
- *   `selections/**`, `shoppingState/**` and `shoppingOverrides/**`
- *   (the stepper/toggle-driven paths) are coalesced per path
+ *   `selections/**`, `shoppingState/**`, `shoppingOverrides/**`
+ *   and `survey/**` (the stepper/toggle-driven paths) are coalesced per path
  *   (last value wins, same queue slot) and replayed in a fixed
  *   10 s window that starts with the first queued delayable op and
  *   is never extended by newer ops. They resolve locally
  *   immediately; only the remote replay waits. Everything else —
  *   group create/delete, `info`, `params`, members/admins/
- *   `uidMembers`, `manualItems`, `bringItems`, expenses,
+ *   `uidMembers`, `manualItems`, `bringItems`, `survey`, expenses,
  *   settlements, `bookingLog` and every `update()` op (including
  *   multi-location/root updates, whose fields must not be
  *   coalesced away) — flushes immediately. An immediate op may
@@ -117,6 +117,7 @@ const DELAYABLE_ROOTS: ReadonlySet<string> = new Set([
   'selections',
   'shoppingState',
   'shoppingOverrides',
+  'survey',
 ]);
 
 const MISSING: unique symbol = Symbol('localFirstMissing');

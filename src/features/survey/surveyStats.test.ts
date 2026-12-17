@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+
+import type { SurveyResponses } from '../../data/models';
+import type { SurveyBeverageOption, SurveyDishOption } from './surveyOptions';
+import { computeSurveyStats } from './surveyStats';
+
+const beverages: SurveyBeverageOption[] = [
+  { key: 'bier', label: 'Bier', group: 'bier' },
+  { key: 'wein-rot', label: 'Rotwein', group: 'wein' },
+  { key: 'gin-tonic', label: 'Gin Tonic', group: 'drinks' },
+];
+const dishes: SurveyDishOption[] = [
+  { id: 'pizza', title: 'Pizza', group: 'dinner' },
+  { id: 'salat', title: 'Salat', group: 'snack' },
+  { id: 'stale-dish', title: 'Alt', group: 'dinner' },
+];
+
+describe('computeSurveyStats', () => {
+  it('counts answers, unanswered diet and ignores stale/invalid keys', () => {
+    const responses: SurveyResponses = {
+      'member-1': {
+        diet: 'vegetarian',
+        beverages: { bier: 'much', 'wein-rot': 'none' },
+        dishVotes: { pizza: 'prefer', salat: 'veto' },
+      },
+      'member-2': {
+        diet: 'vegan',
+        beverages: { bier: 'none', 'wein-rot': 'medium' },
+        dishVotes: { pizza: 'prefer' },
+      },
+      'member-3': {
+        beverages: { bier: 'medium' },
+        dishVotes: { salat: 'veto' },
+      },
+      // Only stale/invalid entries: ignored, not a respondent.
+      'member-4': {
+        beverages: { stale: 'much', bier: 'lots' as never },
+        dishVotes: { 'removed-dish': 'prefer', pizza: 'maybe' as never },
+      },
+    };
+
+    const stats = computeSurveyStats(responses, beverages, dishes, 5);
+
+    expect(stats.respondentCount).toBe(3);
+    expect(stats.memberCount).toBe(5);
+    expect(stats.diet).toEqual({
+      vegetarian: 1,
+      vegan: 1,
+      unanswered: 3,
+    });
+
+    const beer = stats.beverages.find((option) => option.key === 'bier')!;
+    expect(beer).toEqual({
+      key: 'bier',
+      label: 'Bier',
+      group: 'bier',
+      none: 1,
+      medium: 1,
+      much: 1,
+      answered: 3,
+    });
+    const wine = stats.beverages.find((option) => option.key === 'wein-rot')!;
+    expect(wine).toMatchObject({ none: 1, medium: 1, much: 0, answered: 2 });
+
+    expect(stats.dishes.find((dish) => dish.id === 'pizza')).toMatchObject({
+      prefer: 2,
+      veto: 0,
+    });
+    expect(stats.dishes.find((dish) => dish.id === 'salat')).toMatchObject({
+      prefer: 0,
+      veto: 2,
+    });
+    expect(stats.dishes.find((dish) => dish.id === 'stale-dish')).toMatchObject({
+      prefer: 0,
+      veto: 0,
+    });
+
+    expect(stats.topFavourites.map((dish) => dish.id)).toEqual(['pizza']);
+    expect(stats.mostVetoed.map((dish) => dish.id)).toEqual(['salat']);
+  });
+
+  it('keeps catalog order for ties and handles empty input', () => {
+    const responses: SurveyResponses = {
+      'member-1': { dishVotes: { pizza: 'prefer', salat: 'prefer' } },
+    };
+    const stats = computeSurveyStats(responses, beverages, dishes, 2);
+    expect(stats.topFavourites.map((dish) => dish.id)).toEqual([
+      'pizza',
+      'salat',
+    ]);
+    expect(stats.mostVetoed).toEqual([]);
+
+    const empty = computeSurveyStats({}, beverages, dishes, 3);
+    expect(empty.respondentCount).toBe(0);
+    expect(empty.diet).toEqual({
+      vegetarian: 0,
+      vegan: 0,
+      unanswered: 3,
+    });
+    expect(empty.beverages.every((option) => option.answered === 0)).toBe(true);
+    expect(empty.dishes.every((dish) => dish.prefer === 0 && dish.veto === 0)).toBe(
+      true,
+    );
+    expect(empty.topFavourites).toEqual([]);
+    expect(empty.mostVetoed).toEqual([]);
+  });
+});

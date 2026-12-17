@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { Plan } from './models';
+import type { Plan, SurveyResponses } from './models';
 import {
   createGroupWith,
   repositoriesForGroup,
@@ -315,10 +315,14 @@ describe('member deletion', () => {
       'shoppingState/item-a/completedBy': 'member-2',
       'shoppingState/item-a/completedByName': 'Ron',
       'shoppingState/item-a/completedAt': 10,
+      'survey/member-2/diet': 'vegan',
+      'survey/member-2/beverages/bier': 'much',
+      'survey/member-2/dishVotes/pizza': 'prefer',
     });
     await repos.members.deleteMember('member-2', 'member-1');
 
     expect(db.snapshotAt(`groups/${GROUP_ID}/members/member-2`)).toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/survey/member-2`)).toBeNull();
     expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers`)).toBeNull();
     expect(db.snapshotAt(`groups/${GROUP_ID}/admins`)).toEqual({ 'member-1': true, _count: 1 });
     expect(db.snapshotAt(`groups/${GROUP_ID}/bringItems/item-1/assignments`)).toBeNull();
@@ -326,6 +330,9 @@ describe('member deletion', () => {
     const lastWrite = db.writes.at(-1);
     expect(lastWrite?.op).toBe('update');
     expect(lastWrite?.path).toBe(`groups/${GROUP_ID}`);
+    expect(lastWrite?.updates).toEqual(
+      expect.objectContaining({ 'survey/member-2': null }),
+    );
   });
 
   it('refuses self-deletion and deletion of the last administrator', async () => {
@@ -495,6 +502,59 @@ describe('manual items, shopping state and overrides', () => {
     expect(
       db.snapshotAt(`groups/${GROUP_ID}/shoppingOverrides/item-a`),
     ).toEqual({ excluded: true, vorcrewQty: 0 });
+  });
+});
+
+describe('survey repository', () => {
+  it('writes one leaf per answer and clears it with null', async () => {
+    const { db, repos } = await seededDb();
+    await repos.survey.setDiet('member-1', 'vegan');
+    await repos.survey.setBeveragePreference('member-1', 'bier', 'much');
+    await repos.survey.setDishVote('member-1', 'pizza', 'prefer');
+
+    expect(db.snapshotAt(`groups/${GROUP_ID}/survey/member-1`)).toEqual({
+      diet: 'vegan',
+      beverages: { bier: 'much' },
+      dishVotes: { pizza: 'prefer' },
+    });
+    expect(db.writes.at(-1)).toEqual({
+      op: 'set',
+      path: `groups/${GROUP_ID}/survey/member-1/dishVotes/pizza`,
+      value: 'prefer',
+    });
+
+    await repos.survey.setDiet('member-1', null);
+    await repos.survey.setBeveragePreference('member-1', 'bier', null);
+    await repos.survey.setDishVote('member-1', 'pizza', null);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/survey/member-1`)).toBeNull();
+  });
+
+  it('rejects invalid enums without writing', async () => {
+    const { db, repos } = await seededDb();
+    await expect(
+      repos.survey.setDiet('member-1', 'normal' as never),
+    ).rejects.toThrow(RangeError);
+    await expect(
+      repos.survey.setBeveragePreference('member-1', 'bier', 'lots' as never),
+    ).rejects.toThrow(RangeError);
+    await expect(
+      repos.survey.setDishVote('member-1', 'pizza', 'neutral' as never),
+    ).rejects.toThrow(RangeError);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/survey/member-1`)).toBeNull();
+  });
+
+  it('subscribes parsed survey responses and drops invalid values', async () => {
+    const { db, repos } = await seededDb();
+    const seen: SurveyResponses[] = [];
+    const unsubscribe = repos.survey.subscribeSurvey((responses) => seen.push(responses));
+    db.set(`groups/${GROUP_ID}/survey/member-1/diet`, 'normal');
+    db.set(`groups/${GROUP_ID}/survey/member-1/beverages/bier`, 'much');
+    db.set(`groups/${GROUP_ID}/survey/member-2/diet`, 'vegan');
+    expect(seen.at(-1)).toEqual({
+      'member-1': { beverages: { bier: 'much' } },
+      'member-2': { diet: 'vegan' },
+    });
+    unsubscribe();
   });
 });
 

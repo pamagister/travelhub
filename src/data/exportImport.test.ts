@@ -148,6 +148,14 @@ function validGroup(): Record<string, unknown> {
     shoppingOverrides: {
       'item-a': { vorcrewQty: 500, excluded: false },
     },
+    survey: {
+      'member-1': {
+        diet: 'vegan',
+        beverages: { bier: 'much' },
+        dishVotes: { pizza: 'prefer' },
+      },
+      'member-2': { beverages: { radler: 'none' } },
+    },
   };
 }
 
@@ -255,6 +263,15 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
         'bad.key': { completed: true },
       },
       shoppingOverrides: { 'item-a': { vorcrewQty: 5, unknown: true } },
+      survey: {
+        'member-1': {
+          diet: 'normal',
+          beverages: { bier: 'much', 'bad/key': 'none', __proto__: 'prefer' },
+          dishVotes: { pizza: 'maybe' },
+        },
+        'bad/key': { dishVotes: { pizza: 'veto' } },
+        'member-2': {},
+      },
     };
     const envelope = createGroupExportEnvelope(dirty);
     const sanitized = sanitizeGroupExport(envelope, 5555);
@@ -291,6 +308,9 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
     expect(sanitized.shoppingOverrides).toEqual({
       'item-a': { vorcrewQty: 5 },
     });
+    expect(
+      sanitizeGroupExport(createGroupExportEnvelope(dirty), 5555).survey,
+    ).toEqual({ 'member-1': { beverages: { bier: 'much' } } });
 
     const flat = flattenLeaves(sanitized);
     expect(flat['info/name']).toBe('Ostsee-Törn');
@@ -441,6 +461,10 @@ describe('export/import round-trip with fake DB', () => {
       'shoppingState/item-a/completedAt': 999,
       'shoppingOverrides/item-a/vorcrewQty': 500,
       'shoppingOverrides/item-a/excluded': false,
+      'survey/member-1/diet': 'vegan',
+      'survey/member-1/beverages/bier': 'much',
+      'survey/member-1/dishVotes/pizza': 'prefer',
+      'survey/member-2/beverages/radler': 'none',
     });
     const original = db.snapshotAt(`groups/${GROUP_ID}`) as Record<
       string,

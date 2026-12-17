@@ -1,0 +1,185 @@
+/**
+ * Pure anonymous survey statistics (Phase 2, P2-W03/W04).
+ *
+ * Aggregates counts only — never names or member IDs. Unknown/stale
+ * beverage keys and dish IDs (removed catalog entries) are ignored.
+ * Missing dish votes are neutral and therefore not counted as `prefer`
+ * or `veto`; an explicit beverage preference `none` is a real answer.
+ */
+
+import type {
+  DishVote,
+  DrinkPreference,
+  SurveyResponses,
+} from '../../data/models';
+import type {
+  SurveyBeverageOption,
+  SurveyDishOption,
+} from './surveyOptions';
+
+export interface SurveyDietCounts {
+  vegetarian: number;
+  vegan: number;
+  /** Members without a diet answer (including aliases without a device). */
+  unanswered: number;
+}
+
+export interface SurveyBeverageCounts {
+  key: string;
+  label: string;
+  group: SurveyBeverageOption['group'];
+  none: number;
+  medium: number;
+  much: number;
+  answered: number;
+}
+
+export interface SurveyDishCounts {
+  id: string;
+  title: string;
+  group: SurveyDishOption['group'];
+  prefer: number;
+  veto: number;
+}
+
+export interface SurveyStats {
+  /** Members with at least one valid answer. */
+  respondentCount: number;
+  memberCount: number;
+  diet: SurveyDietCounts;
+  beverages: SurveyBeverageCounts[];
+  dishes: SurveyDishCounts[];
+  topFavourites: SurveyDishCounts[];
+  mostVetoed: SurveyDishCounts[];
+}
+
+const DRINK_PREFERENCES: ReadonlySet<string> = new Set([
+  'none',
+  'medium',
+  'much',
+]);
+const DISH_VOTES: ReadonlySet<string> = new Set(['prefer', 'veto']);
+
+function isDrinkPreference(
+  value: DrinkPreference | string,
+): value is DrinkPreference {
+  return DRINK_PREFERENCES.has(value);
+}
+
+function isDishVote(value: DishVote | string): value is DishVote {
+  return DISH_VOTES.has(value);
+}
+
+interface BeverageTally {
+  none: number;
+  medium: number;
+  much: number;
+}
+
+interface DishTally {
+  prefer: number;
+  veto: number;
+}
+
+export function computeSurveyStats(
+  responses: SurveyResponses,
+  beverageOptions: readonly SurveyBeverageOption[],
+  dishOptions: readonly SurveyDishOption[],
+  memberCount: number,
+): SurveyStats {
+  const beverageTallies = new Map<string, BeverageTally>(
+    beverageOptions.map((option) => [
+      option.key,
+      { none: 0, medium: 0, much: 0 },
+    ]),
+  );
+  const dishTallies = new Map<string, DishTally>(
+    dishOptions.map((option) => [option.id, { prefer: 0, veto: 0 }]),
+  );
+
+  let respondentCount = 0;
+  const diet = { vegetarian: 0, vegan: 0 };
+
+  for (const response of Object.values(responses)) {
+    let answered = false;
+    if (response.diet === 'vegetarian') {
+      diet.vegetarian += 1;
+      answered = true;
+    } else if (response.diet === 'vegan') {
+      diet.vegan += 1;
+      answered = true;
+    }
+
+    const beverages = response.beverages ?? {};
+    for (const [key, value] of Object.entries(beverages)) {
+      if (!beverageTallies.has(key) || !isDrinkPreference(value)) {
+        continue;
+      }
+      const tally = beverageTallies.get(key)!;
+      if (value === 'none') tally.none += 1;
+      else if (value === 'medium') tally.medium += 1;
+      else tally.much += 1;
+      answered = true;
+    }
+
+    const dishVotes = response.dishVotes ?? {};
+    for (const [id, value] of Object.entries(dishVotes)) {
+      if (!dishTallies.has(id) || !isDishVote(value)) {
+        continue;
+      }
+      const tally = dishTallies.get(id)!;
+      if (value === 'prefer') tally.prefer += 1;
+      else tally.veto += 1;
+      answered = true;
+    }
+
+    if (answered) respondentCount += 1;
+  }
+
+  const beverages: SurveyBeverageCounts[] = beverageOptions.map((option) => {
+    const tally = beverageTallies.get(option.key)!;
+    return {
+      key: option.key,
+      label: option.label,
+      group: option.group,
+      none: tally.none,
+      medium: tally.medium,
+      much: tally.much,
+      answered: tally.none + tally.medium + tally.much,
+    };
+  });
+
+  const dishes: SurveyDishCounts[] = dishOptions.map((option) => {
+    const tally = dishTallies.get(option.id)!;
+    return {
+      id: option.id,
+      title: option.title,
+      group: option.group,
+      prefer: tally.prefer,
+      veto: tally.veto,
+    };
+  });
+
+  // Stable ties: JS sort is stable and dishes follow catalog/group order.
+  const topFavourites = dishes
+    .filter((dish) => dish.prefer > 0)
+    .slice()
+    .sort((a, b) => b.prefer - a.prefer);
+  const mostVetoed = dishes
+    .filter((dish) => dish.veto > 0)
+    .slice()
+    .sort((a, b) => b.veto - a.veto);
+
+  return {
+    respondentCount,
+    memberCount,
+    diet: {
+      ...diet,
+      unanswered: Math.max(0, memberCount - diet.vegetarian - diet.vegan),
+    },
+    beverages,
+    dishes,
+    topFavourites,
+    mostVetoed,
+  };
+}

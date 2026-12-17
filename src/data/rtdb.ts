@@ -45,6 +45,10 @@ import {
   type BringItem,
   type ShoppingOverride,
   type ShoppingStateEntry,
+  type SurveyResponses,
+  type SurveyDiet,
+  type DishVote,
+  type DrinkPreference,
   type TripParams,
   type Unsubscribe,
 } from './models';
@@ -59,6 +63,7 @@ import {
   parsePlan,
   parseSelections,
   parseShoppingOverrides,
+  parseSurveyResponses,
   parseShoppingState,
   parseTripParams,
 } from './parsers';
@@ -87,6 +92,10 @@ import {
   selectionPath,
   selectionsPath,
   settlementsPath,
+  surveyBeveragePath,
+  surveyDietPath,
+  surveyDishVotePath,
+  surveyPath,
   shoppingOverrideItemPath,
   shoppingOverridesPath,
   shoppingStateItemPath,
@@ -107,6 +116,7 @@ import type {
   PlanRepository,
   ShoppingOverridesRepository,
   ShoppingStateRepository,
+  SurveyRepository,
 } from './repositories';
 
 /* ------------------------------------------------------------------ */
@@ -161,6 +171,50 @@ function sanitizeGroupDescription(description: string): string | null {
 function sanitizeDisplayName(name: string): string | null {
   const trimmed = name.trim().slice(0, LIMITS.displayNameMaxLength);
   return trimmed ? trimmed : null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Survey sanitizers: the enums are the rules contract; invalid values */
+/* are rejected rather than silently stored as a different answer.     */
+/* ------------------------------------------------------------------ */
+
+const SURVEY_DIETS: ReadonlySet<string> = new Set(['vegetarian', 'vegan']);
+const SURVEY_DRINK_PREFERENCES: ReadonlySet<string> = new Set([
+  'none',
+  'medium',
+  'much',
+]);
+const SURVEY_DISH_VOTES: ReadonlySet<string> = new Set(['prefer', 'veto']);
+
+function sanitizeSurveyDiet(
+  diet: SurveyDiet | null,
+): SurveyDiet | null {
+  if (diet === null) return null;
+  if (typeof diet !== 'string' || !SURVEY_DIETS.has(diet)) {
+    throw new RangeError('Invalid survey diet');
+  }
+  return diet;
+}
+
+function sanitizeDrinkPreference(
+  preference: DrinkPreference | null,
+): DrinkPreference | null {
+  if (preference === null) return null;
+  if (
+    typeof preference !== 'string' ||
+    !SURVEY_DRINK_PREFERENCES.has(preference)
+  ) {
+    throw new RangeError('Invalid drink preference');
+  }
+  return preference;
+}
+
+function sanitizeDishVote(vote: DishVote | null): DishVote | null {
+  if (vote === null) return null;
+  if (typeof vote !== 'string' || !SURVEY_DISH_VOTES.has(vote)) {
+    throw new RangeError('Invalid dish vote');
+  }
+  return vote;
 }
 
 /* ------------------------------------------------------------------ */
@@ -908,6 +962,7 @@ export class RtdbMembersRepository implements MembersRepository {
 
     const updates: Record<string, unknown> = {
       [`members/${memberId}`]: null,
+      [`survey/${memberId}`]: null,
     };
     if (wasAdmin) {
       updates[`admins/${memberId}`] = null;
@@ -1028,6 +1083,61 @@ export class RtdbBringItemsRepository implements BringItemsRepository {
     const path = bringItemPath(this.groupId, itemId) + '/assignments/' + memberId;
     if (quantity === null || quantity <= 0) { await this.db.remove(path); return; }
     await this.db.set(path, { memberId, quantity: Math.min(10000, Math.round(quantity)) });
+  }
+}
+
+/** Personal survey answers (`survey/{memberId}`), written leaf by leaf. */
+export class RtdbSurveyRepository implements SurveyRepository {
+  readonly groupId: string;
+  constructor(private readonly db: GroupDatabase, groupId: string) {
+    groupPath(groupId);
+    this.groupId = groupId;
+  }
+
+  subscribeSurvey(
+    callback: (responses: SurveyResponses) => void,
+  ): Unsubscribe {
+    return this.db.onValue(surveyPath(this.groupId), (value) => {
+      callback(parseSurveyResponses(value));
+    });
+  }
+
+  async setDiet(memberId: string, diet: SurveyDiet | null): Promise<void> {
+    const clean = sanitizeSurveyDiet(diet);
+    const path = surveyDietPath(this.groupId, memberId);
+    if (clean === null) {
+      await this.db.remove(path);
+      return;
+    }
+    await this.db.set(path, clean);
+  }
+
+  async setBeveragePreference(
+    memberId: string,
+    beverageKey: string,
+    preference: DrinkPreference | null,
+  ): Promise<void> {
+    const clean = sanitizeDrinkPreference(preference);
+    const path = surveyBeveragePath(this.groupId, memberId, beverageKey);
+    if (clean === null) {
+      await this.db.remove(path);
+      return;
+    }
+    await this.db.set(path, clean);
+  }
+
+  async setDishVote(
+    memberId: string,
+    recipeId: string,
+    vote: DishVote | null,
+  ): Promise<void> {
+    const clean = sanitizeDishVote(vote);
+    const path = surveyDishVotePath(this.groupId, memberId, recipeId);
+    if (clean === null) {
+      await this.db.remove(path);
+      return;
+    }
+    await this.db.set(path, clean);
   }
 }
 
@@ -1347,6 +1457,7 @@ export function repositoriesForGroup(
     shoppingState: new RtdbShoppingStateRepository(db, groupId),
     shoppingOverrides: new RtdbShoppingOverridesRepository(db, groupId),
     bringItems: new RtdbBringItemsRepository(db, groupId),
+    survey: new RtdbSurveyRepository(db, groupId),
     expenses: new RtdbExpensesRepository(db, groupId),
   };
 }

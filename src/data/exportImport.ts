@@ -39,6 +39,7 @@ import {
   parseSelections,
   parseShoppingOverrides,
   parseShoppingState,
+  parseSurveyResponses,
   parseTripParams,
 } from './parsers';
 
@@ -253,7 +254,7 @@ function manualItemToRecord(item: ManualItem): Record<string, unknown> {
  *
  * - only the known namespaces (`info`, `params`, `members`,
  *   `selections`, `manualItems`, `shoppingState`, `shoppingOverrides`,
- *   `expenses`, `settlements`, `bookingLog`)
+ *   `survey`, `expenses`, `settlements`, `bookingLog`)
  *   survive; unknown namespaces/fields are dropped,
  * - `info/` keeps its `createdAt`, gets `updatedAt = now`, the name
  *   is trimmed (empty name rejects, the rules require length > 0),
@@ -360,6 +361,33 @@ export function sanitizeGroupSubtree(
   }
   if (Object.keys(overrideRecords).length > 0) {
     result.shoppingOverrides = overrideRecords;
+  }
+
+  const survey = parseSurveyResponses(group.survey);
+  const surveyRecords: Record<string, unknown> = {};
+  for (const [memberId, response] of Object.entries(survey)) {
+    const record: Record<string, unknown> = {};
+    if (response.diet !== undefined) {
+      record.diet = response.diet;
+    }
+    if (response.beverages) {
+      const beverages = filterSafeKeys(response.beverages);
+      if (Object.keys(beverages).length > 0) {
+        record.beverages = beverages;
+      }
+    }
+    if (response.dishVotes) {
+      const dishVotes = filterSafeKeys(response.dishVotes);
+      if (Object.keys(dishVotes).length > 0) {
+        record.dishVotes = dishVotes;
+      }
+    }
+    if (Object.keys(record).length > 0) {
+      surveyRecords[memberId] = record;
+    }
+  }
+  if (Object.keys(surveyRecords).length > 0) {
+    result.survey = surveyRecords;
   }
 
   // Gruppenkasse: money records and their audit log must survive the

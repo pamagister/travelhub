@@ -176,6 +176,25 @@ export interface ShoppingStateEntry {
 
 export type ShoppingState = Record<string, ShoppingStateEntry>;
 
+/** Personal diet preference; missing means "not answered". */
+export type SurveyDiet = 'vegetarian' | 'vegan';
+
+/** Beverage amount preference; all three are explicit answers. */
+export type DrinkPreference = 'none' | 'medium' | 'much';
+
+/** Dish vote; missing means neutral (no vote). */
+export type DishVote = 'prefer' | 'veto';
+
+/** One member's personal survey answers. Sparse maps: neutral/cleared leaves are missing. */
+export interface SurveyResponse {
+  diet?: SurveyDiet;
+  beverages?: Record<string, DrinkPreference>;
+  dishVotes?: Record<string, DishVote>;
+}
+
+/** All survey answers keyed by memberId. */
+export type SurveyResponses = Record<string, SurveyResponse>;
+
 /**
  * `groups/{groupId}/shoppingOverrides/{itemKey}` (D9, §8): Vorcrew
  * quantity subtracted before pack rounding, and the exclude flag.

@@ -18,6 +18,8 @@ import {
   parseSelections,
   parseShoppingOverrides,
   parseShoppingState,
+  parseSurveyResponse,
+  parseSurveyResponses,
   parseTripParams,
 } from './parsers';
 
@@ -328,6 +330,49 @@ describe('Gruppenkasse parsers', () => {
     });
   });
 
+  });
+
+describe('parseSurveyResponse / parseSurveyResponses', () => {
+  it('parses diet, beverage preferences and dish votes', () => {
+    expect(
+      parseSurveyResponse({
+        diet: 'vegan',
+        beverages: { bier: 'much', 'wein-rot': 'none' },
+        dishVotes: { 'pizza': 'prefer', 'salat': 'veto' },
+      }),
+    ).toEqual({
+      diet: 'vegan',
+      beverages: { bier: 'much', 'wein-rot': 'none' },
+      dishVotes: { pizza: 'prefer', salat: 'veto' },
+    });
+  });
+
+  it('drops invalid enum values, unsafe keys and empty maps', () => {
+    expect(
+      parseSurveyResponse({
+        diet: 'normal',
+        beverages: { bier: 'lots', 'bad/key': 'medium', '__proto__': 'prefer' },
+        dishVotes: { pizza: 'maybe' },
+      }),
+    ).toEqual({});
+    expect(parseSurveyResponse({ beverages: {}, dishVotes: {} })).toEqual({});
+    expect(parseSurveyResponse(null)).toEqual({});
+  });
+
+  it('parses the survey root and drops empty or unsafe member nodes', () => {
+    expect(
+      parseSurveyResponses({
+        'member-1': { diet: 'vegetarian', beverages: { radler: 'much' } },
+        'member-2': {},
+        'bad/key': { dishVotes: { pizza: 'veto' } },
+      }),
+    ).toEqual({
+      'member-1': { diet: 'vegetarian', beverages: { radler: 'much' } },
+    });
+  });
+});
+
+describe('parseBookingLog', () => {
   it('parses booking-log entries and drops unknown kinds', () => {
     const valid = {
       kind: 'expense-created',

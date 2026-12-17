@@ -27,6 +27,11 @@ import {
   type ShoppingOverrides,
   type ShoppingState,
   type ShoppingStateEntry,
+  type SurveyDiet,
+  type SurveyResponse,
+  type SurveyResponses,
+  type DishVote,
+  type DrinkPreference,
   type TripParams,
 } from './models';
 
@@ -606,6 +611,91 @@ export function parseBookingLog(value: unknown): Record<string, BookingLogEntry>
     const entry = parseBookingLogEntry(id, entryValue);
     if (entry) {
       result[id] = entry;
+    }
+  }
+  return result;
+}
+
+/* ------------------------------------------------------------------ */
+/* Survey parsers (personal preferences / votes)                       */
+/*                                                                     */
+/* The survey is sparse: neutral dish votes and cleared preferences   */
+/* are missing leaves, so the parsers must not invent defaults.        */
+/* Unknown enum values and unsafe map keys are dropped, never coerced. */
+/* ------------------------------------------------------------------ */
+
+const SURVEY_DIETS: ReadonlySet<string> = new Set(['vegetarian', 'vegan']);
+const SURVEY_DRINK_PREFERENCES: ReadonlySet<string> = new Set([
+  'none',
+  'medium',
+  'much',
+]);
+const SURVEY_DISH_VOTES: ReadonlySet<string> = new Set(['prefer', 'veto']);
+
+/** Parse a map of string enums, dropping invalid values/keys. */
+function parseEnumMap<T extends string>(
+  value: unknown,
+  allowed: ReadonlySet<string>,
+): Record<string, T> | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const result: Record<string, T> = {};
+  for (const [key, raw] of Object.entries(value)) {
+    if (!isSafeIdKey(key)) {
+      continue;
+    }
+    if (typeof raw !== 'string' || !allowed.has(raw)) {
+      continue;
+    }
+    result[key] = raw as T;
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
+/** Parse one `survey/{memberId}` node; missing/invalid -> empty response. */
+export function parseSurveyResponse(value: unknown): SurveyResponse {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const response: SurveyResponse = {};
+  if (typeof value.diet === 'string' && SURVEY_DIETS.has(value.diet)) {
+    response.diet = value.diet as SurveyDiet;
+  }
+  const beverages = parseEnumMap<DrinkPreference>(
+    value.beverages,
+    SURVEY_DRINK_PREFERENCES,
+  );
+  if (beverages) {
+    response.beverages = beverages;
+  }
+  const dishVotes = parseEnumMap<DishVote>(
+    value.dishVotes,
+    SURVEY_DISH_VOTES,
+  );
+  if (dishVotes) {
+    response.dishVotes = dishVotes;
+  }
+  return response;
+}
+
+/** Parse `survey/` into `{memberId: response}`, dropping empty/stale nodes. */
+export function parseSurveyResponses(value: unknown): SurveyResponses {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const result: SurveyResponses = {};
+  for (const [memberId, raw] of Object.entries(value)) {
+    if (!isSafeIdKey(memberId)) {
+      continue;
+    }
+    const response = parseSurveyResponse(raw);
+    if (
+      response.diet !== undefined ||
+      response.beverages !== undefined ||
+      response.dishVotes !== undefined
+    ) {
+      result[memberId] = response;
     }
   }
   return result;

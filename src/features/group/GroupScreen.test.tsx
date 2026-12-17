@@ -113,6 +113,7 @@ function stubRepos(options: {
     shoppingState: { groupId: GROUP_ID, subscribeShoppingState: noopSubscribe },
     shoppingOverrides: { groupId: GROUP_ID, subscribeShoppingOverrides: noopSubscribe },
     bringItems: { groupId: GROUP_ID, subscribeBringItems: noopSubscribe },
+    survey: { groupId: GROUP_ID, subscribeSurvey: noopSubscribe },
     expenses: {
       groupId: GROUP_ID,
       subscribeExpenses: noopSubscribe,
@@ -755,6 +756,36 @@ describe('GroupScreen', () => {
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Rezept-Anleitungen' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('opens Umfrage below Wer bringt was?', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Wer bringt was?' }));
+    expect(
+      screen.getByRole('heading', { name: 'Wer bringt was?' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Umfrage' }));
+    expect(
+      screen.getByRole('heading', { name: 'Deine Angaben' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Statistik/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Wer bringt was?' }),
     ).not.toBeInTheDocument();
   });
 

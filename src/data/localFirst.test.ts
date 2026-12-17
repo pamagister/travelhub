@@ -27,6 +27,7 @@ const INFO_PATH = `groups/${GROUP_ID}/info`;
 const NAME_PATH = `${INFO_PATH}/name`;
 const SELECTION_PATH = `groups/${GROUP_ID}/selections/breakfast/rezept-1`;
 const SHOPPING_STATE_PATH = `groups/${GROUP_ID}/shoppingState/item-a`;
+const SURVEY_PATH = `groups/${GROUP_ID}/survey/member-1/dishVotes/pizza`;
 const EXPENSE_PATH = `groups/${GROUP_ID}/expenses/exp-1`;
 
 interface Harness {
@@ -362,6 +363,28 @@ describe('LocalFirstGroupDatabase', () => {
     await settle();
     expect(harness.inner.writes).toEqual([
       { op: 'set', path: SELECTION_PATH, value: 3 },
+    ]);
+    expect(await harness.store.listOutbox()).toHaveLength(0);
+    db.dispose();
+  });
+
+  it('coalesces rapid survey vote writes into one remote write after the window', async () => {
+    vi.useFakeTimers();
+    const harness = makeHarness();
+    const db = harness.makeDecorator();
+
+    await db.set(SURVEY_PATH, 'prefer');
+    await db.set(SURVEY_PATH, 'veto');
+    await db.remove(SURVEY_PATH);
+    await settle();
+
+    expect(harness.inner.writes).toHaveLength(0);
+    expect(await harness.store.listOutbox()).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(10_000);
+    await settle();
+    expect(harness.inner.writes).toEqual([
+      { op: 'remove', path: SURVEY_PATH },
     ]);
     expect(await harness.store.listOutbox()).toHaveLength(0);
     db.dispose();

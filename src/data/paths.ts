@@ -157,3 +157,40 @@ export function bookingLogPath(groupId: string): string {
 export function bookingLogEntryPath(groupId: string, logId: string): string {
   return `${bookingLogPath(groupId)}/${assertPathSegment(logId, 'booking log ID')}`;
 }
+
+/** Personal survey answers (`groups/{groupId}/survey/{memberId}`). */
+export function surveyPath(groupId: string): string {
+  return `${groupPath(groupId)}/survey`;
+}
+export function surveyMemberPath(
+  groupId: string,
+  memberId: string,
+): string {
+  return `${surveyPath(groupId)}/${assertPathSegment(memberId, 'member ID')}`;
+}
+export function surveyDietPath(
+  groupId: string,
+  memberId: string,
+): string {
+  return `${surveyMemberPath(groupId, memberId)}/diet`;
+}
+export function surveyBeveragePath(
+  groupId: string,
+  memberId: string,
+  beverageKey: string,
+): string {
+  return `${surveyMemberPath(groupId, memberId)}/beverages/${assertPathSegment(
+    beverageKey,
+    'beverage key',
+  )}`;
+}
+export function surveyDishVotePath(
+  groupId: string,
+  memberId: string,
+  recipeId: string,
+): string {
+  return `${surveyMemberPath(groupId, memberId)}/dishVotes/${assertPathSegment(
+    recipeId,
+    'dish ID',
+  )}`;
+}

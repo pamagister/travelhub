@@ -56,6 +56,7 @@ import PlanningScreen, {
 import ShoppingScreen from '../shopping/ShoppingScreen';
 import HandoverScreen from '../shopping/HandoverScreen';
 import BringListScreen from './BringListScreen';
+import SurveyScreen from '../survey/SurveyScreen';
 import ExpensesScreen from '../expenses/ExpensesScreen';
 import RecipeInstructionsScreen from '../planning/RecipeInstructionsScreen';
 import AccountSecurityPanel from './AccountSecurityPanel';
@@ -96,13 +97,22 @@ type ParamField = keyof typeof PARAM_RANGES;
  * selection/planning screens, the shopping list, the recipe
  * instructions page and settings/members/export/delete.
  */
-type GroupSection = 'auswahl' | 'einkaufsliste' | 'uebergabe' | 'mitbringen' | 'kasse' | 'anleitungen' | 'einstellungen';
+type GroupSection =
+  | 'auswahl'
+  | 'einkaufsliste'
+  | 'uebergabe'
+  | 'mitbringen'
+  | 'umfrage'
+  | 'kasse'
+  | 'anleitungen'
+  | 'einstellungen';
 
 const GROUP_SECTIONS: readonly { id: GroupSection; label: string; icon: string }[] = [
   { id: 'auswahl', label: 'Einkaufsplanung', icon: 'calendar' },
   { id: 'einkaufsliste', label: 'Einkaufsliste', icon: 'shopping' },
   { id: 'uebergabe', label: 'Übergabe', icon: 'bring' },
   { id: 'mitbringen', label: 'Wer bringt was?', icon: 'bring' },
+  { id: 'umfrage', label: 'Umfrage', icon: 'poll' },
   { id: 'kasse', label: 'Gruppenkasse', icon: 'wallet' },
   { id: 'anleitungen', label: 'Rezept-Anleitungen', icon: 'book' },
   { id: 'einstellungen', label: 'Einstellungen', icon: 'settings' },
@@ -113,6 +123,7 @@ function NavIcon({ name }: { name: string }) {
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
     shopping: <><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 8H6" /><circle cx="10" cy="21" r="1" /><circle cx="18" cy="21" r="1" /></>,
     bring: <><path d="M4 7h16l-1 14H5L4 7Z" /><path d="M9 7V5a3 3 0 0 1 6 0v2M8 12h8" /></>,
+    poll: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h2M14 12h2M8 16h2M14 16h2" /></>,
     wallet: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M16 15h2" /></>,
     book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z" /><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" /></>,
@@ -685,6 +696,16 @@ export default function GroupScreen({
         <BringListScreen repositories={repositories} members={members} memberId={memberId} onWriteError={handlePlanningWriteError} />
       )}
 
+      {identityReady && section === 'umfrage' && (
+        <SurveyScreen
+          repositories={repositories}
+          catalog={catalog}
+          memberId={memberId}
+          memberCount={Object.keys(members).length}
+          onWriteError={handlePlanningWriteError}
+        />
+      )}
+
       {identityReady && section === 'kasse' && (
         <ExpensesScreen
           repositories={repositories}
@@ -825,7 +846,7 @@ export default function GroupScreen({
             {memberDeleteStage === 1 ? (
               <>
                 <h3 id="member-delete-heading">Mitglied wirklich löschen?</h3>
-                <p><strong>{pendingDeleteLabel}</strong> wird aus dieser Gruppe entfernt. Die Gerätezuordnungen, Adminrechte und Mitbring-Zuweisungen dieses Mitglieds werden gelöscht. Bereits abgeschlossene Einkaufsaktionen bleiben als historische Angaben erhalten. Diese Aktion kann nicht rückgängig gemacht werden.</p>
+                <p><strong>{pendingDeleteLabel}</strong> wird aus dieser Gruppe entfernt. Die Gerätezuordnungen, Adminrechte, Mitbring-Zuweisungen und Umfrageantworten dieses Mitglieds werden gelöscht. Bereits abgeschlossene Einkaufsaktionen bleiben als historische Angaben erhalten. Diese Aktion kann nicht rückgängig gemacht werden.</p>
                 <button type="button" onClick={() => setMemberDeleteStage(2)}>Weiter zur zweiten Bestätigung</button>{' '}
                 <button type="button" onClick={() => setMemberDeleteId(null)}>Abbrechen</button>
               </>

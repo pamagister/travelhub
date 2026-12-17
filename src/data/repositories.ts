@@ -34,6 +34,10 @@ import type {
   ShoppingOverride,
   ShoppingState,
   ShoppingStateEntry,
+  SurveyResponses,
+  SurveyDiet,
+  DrinkPreference,
+  DishVote,
   TripParams,
   Unsubscribe,
 } from './models';
@@ -164,7 +168,7 @@ export interface MembersRepository {
   subscribeIdentity(uid: string, callback: (memberId: string | null) => void): Unsubscribe;
   /** Admin-only operation: attach a new Firebase UID to an existing member. */
   assignIdentity(uid: string, memberId: string): Promise<void>;
-  /** Admin-only removal of a member, its UID mappings, roles and bring-list assignments. */
+  /** Admin-only removal of a member, its UID mappings, roles, bring-list assignments and survey answers. */
   deleteMember(memberId: string, currentMemberId: string): Promise<void>;
   createAlias(memberId: string, displayName: string): Promise<void>;
   setAdmin(memberId: string, enabled: boolean): Promise<void>;
@@ -211,6 +215,33 @@ export interface ShoppingStateRepository {
     itemKey: string,
     completed: boolean,
     attribution?: { memberId?: string; displayName?: string; at?: number },
+  ): Promise<void>;
+}
+
+/**
+ * Personal survey answers (`survey/{memberId}`, sparse leaf maps).
+ * Each setter writes only its own leaf; `null` removes it (neutral /
+ * unanswered again). Members may write only their own entry (rules).
+ */
+export interface SurveyRepository {
+  readonly groupId: string;
+  /** Subscribe to all raw survey responses, parsed into safe records. */
+  subscribeSurvey(
+    callback: (responses: SurveyResponses) => void,
+  ): Unsubscribe;
+  /** Write or clear the own diet leaf (`null` removes it). */
+  setDiet(memberId: string, diet: SurveyDiet | null): Promise<void>;
+  /** Write or clear one beverage preference leaf (`null` removes it). */
+  setBeveragePreference(
+    memberId: string,
+    beverageKey: string,
+    preference: DrinkPreference | null,
+  ): Promise<void>;
+  /** Write or clear one dish vote leaf (`null` removes it). */
+  setDishVote(
+    memberId: string,
+    recipeId: string,
+    vote: DishVote | null,
   ): Promise<void>;
 }
 
@@ -278,5 +309,6 @@ export interface GroupRepositories {
   shoppingState: ShoppingStateRepository;
   shoppingOverrides: ShoppingOverridesRepository;
   bringItems: BringItemsRepository;
+  survey: SurveyRepository;
   expenses: ExpensesRepository;
 }
