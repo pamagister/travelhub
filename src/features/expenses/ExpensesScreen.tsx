@@ -588,7 +588,8 @@ export default function ExpensesScreen({
   return (
     <div className="gruppenkasse">
       <section className="panel" aria-labelledby="gruppenkasse-heading">
-        <h2 id="gruppenkasse-heading">Gruppenkasse</h2>
+        <details className="category-section global-disclosure-exempt">
+        <summary className="category-summary" aria-label="Gruppenkasse ein- oder ausklappen"><h2 id="gruppenkasse-heading">💶 Gruppenkasse</h2><DisclosureToggle /></summary>
         <div className="gruppenkasse-summary">
           <p>
             <strong>Gesamt ausgegeben: {formatCents(totalCents)}</strong> in{' '}
@@ -600,7 +601,10 @@ export default function ExpensesScreen({
             aufbewahren.
           </p>
         </div>
+        </details>
+      </section>
 
+      <section className="panel expense-booking-panel">
         <form ref={formRef} onSubmit={(event) => void handleExpenseSubmit(event)}>
           <h3>{editingExpense !== null ? 'Ausgabe bearbeiten' : 'Ausgabe buchen'}</h3>
           {noMembers && (
@@ -745,7 +749,7 @@ export default function ExpensesScreen({
       </section>
 
       <section className="panel" aria-labelledby="balances-heading">
-        <details className="category-section" open>
+        <details className="category-section">
         <summary className="category-summary" aria-label="Wer schuldet wem? ein- oder ausklappen">
           <h2 id="balances-heading">Wer schuldet wem?</h2>
           <DisclosureToggle />
@@ -974,7 +978,7 @@ export default function ExpensesScreen({
       </section>
 
       <section className="panel" aria-labelledby="expenses-heading">
-        <details className="category-section" open>
+        <details className="category-section">
         <summary className="category-summary" aria-label="Ausgaben ein- oder ausklappen">
           <h2 id="expenses-heading">Ausgaben</h2>
           <DisclosureToggle />
@@ -1064,7 +1068,7 @@ export default function ExpensesScreen({
       </section>
 
       <section className="panel" aria-labelledby="evaluation-heading">
-        <details className="category-section" open>
+        <details className="category-section">
         <summary className="category-summary" aria-label="Auswertung ein- oder ausklappen">
           <h2 id="evaluation-heading">Auswertung</h2>
           <DisclosureToggle />
@@ -1073,7 +1077,7 @@ export default function ExpensesScreen({
           <p>Noch keine Daten.</p>
         ) : (
           <>
-            <details className="category-section" open>
+            <details className="category-section">
               <summary className="category-summary" aria-label="Nach Kategorie ein- oder ausklappen">
                 <h3>Nach Kategorie</h3>
                 <DisclosureToggle />
@@ -1089,7 +1093,7 @@ export default function ExpensesScreen({
                 ))}
               </ul>
             </details>
-            <details className="category-section" open>
+            <details className="category-section">
               <summary className="category-summary" aria-label="Nach Tag ein- oder ausklappen">
                 <h3>Nach Tag</h3>
                 <DisclosureToggle />
@@ -1105,7 +1109,7 @@ export default function ExpensesScreen({
                 ))}
               </ul>
             </details>
-            <details className="category-section" open>
+            <details className="category-section">
               <summary className="category-summary" aria-label="Nach Person ein- oder ausklappen">
                 <h3>Nach Person</h3>
                 <DisclosureToggle />
@@ -1128,7 +1132,7 @@ export default function ExpensesScreen({
       </section>
 
       <section className="panel" aria-labelledby="booking-log-heading">
-        <details className="category-section" open>
+        <details className="category-section">
         <summary className="category-summary" aria-label="Buchungslog ein- oder ausklappen">
           <h2 id="booking-log-heading">Buchungslog</h2>
           <DisclosureToggle />
