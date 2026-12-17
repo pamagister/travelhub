@@ -680,7 +680,7 @@ describe('GroupScreen', () => {
       screen.getByRole('button', { name: 'Rezept-Anleitungen' }),
     );
     expect(
-      screen.getByRole('heading', { name: 'Rezept-Anleitungen' }),
+      screen.getByText('📖 Rezept-Anleitungen'),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Einkaufsliste' }),
