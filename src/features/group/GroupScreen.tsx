@@ -637,7 +637,7 @@ export default function GroupScreen({
             <path d="M4 7h16M4 12h16M4 17h16" />
             <path d="m8 10 4 4 4-4" />
           </svg>
-          <span>Alle Karten umschalten</span>
+          <span>Alles auf- / zuklappen</span>
         </button>
         <nav id="group-navigation" className="group-nav" aria-label="Gruppenmenü">
           {GROUP_SECTIONS.map((item) => (
