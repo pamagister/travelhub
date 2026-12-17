@@ -227,7 +227,7 @@ function PlanningScreen({
       </section>
 
       <section className="panel" aria-labelledby="snacks-heading">
-        <details className="category-section" open>
+        <details className="category-section">
           <summary
             className="category-summary"
             aria-label="Zwischenmahlzeit ein- oder ausklappen"
@@ -243,7 +243,7 @@ function PlanningScreen({
       </section>
 
       <section className="panel" aria-labelledby="dinners-heading">
-        <details className="category-section" open>
+        <details className="category-section">
           <summary
             className="category-summary"
             aria-label="Abendessen ein- oder ausklappen"
@@ -277,7 +277,7 @@ function PlanningScreen({
       />
 
       <section className="panel" aria-labelledby="drinks-heading">
-        <details className="category-section" open>
+        <details className="category-section">
           <summary
             className="category-summary"
             aria-label="Drinks ein- oder ausklappen"
