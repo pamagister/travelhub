@@ -728,7 +728,7 @@ describe('GroupScreen', () => {
       screen.getByText('💶 Gruppenkasse'),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Buchungslog'),
+      screen.getByText('📋 Buchungslog'),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Einkaufsliste' }),
