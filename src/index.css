@@ -1101,3 +1101,207 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   .group-shell > .handover-screen,
   .group-shell > .gruppenkasse { width: 100%; }
 }
+
+
+/* Full-width group menu with the global disclosure action on its right edge. */
+.group-shell {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.group-header { margin-bottom: 0; }
+.group-sidebar {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  align-self: stretch;
+  min-height: 0;
+  display: block;
+  padding: 6px 10px;
+  border: 1px solid #e6ebed;
+  border-radius: 12px;
+  background: #fff;
+}
+.group-menu-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+}
+.group-nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.group-nav button {
+  width: auto;
+  min-height: 40px;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+.mobile-menu-toggle { display: none; }
+.sidebar-bottom { display: none; }
+.global-disclosure-toggle {
+  display: inline-flex;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  color: var(--color-text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+.global-disclosure-toggle:hover { color: var(--color-primary); background: #f3f7f7; }
+.global-disclosure-toggle svg { display: block; width: 22px; height: 22px; fill: currentColor; }
+.global-disclosure-toggle span { display: none; }
+.group-shell > :not(.group-header):not(.group-sidebar) { grid-column: 1 / -1; }
+.handover-inventory-overview { margin-bottom: 0; }
+.handover-category-panel .handover-category { margin: 0; }
+.handover-category-panel .handover-category h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.handover-category-panel .handover-row:first-of-type { margin-top: 0.65rem; }
+.handover-category-panel + .handover-category-panel { margin-top: 0; }
+
+@media (max-width: 760px) {
+  .group-shell { display: flex; flex-direction: column; gap: 14px; padding: 0 16px 28px; }
+  .group-sidebar {
+    position: sticky;
+    top: 0;
+    width: auto;
+    margin: 0 -16px;
+    padding: 7px 12px;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    box-shadow: 0 5px 12px #253b4710;
+  }
+  .group-menu-toolbar { flex-wrap: wrap; gap: 0.5rem; }
+  .mobile-menu-toggle {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 9px;
+    color: #fff;
+    background: var(--color-primary);
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mobile-menu-toggle svg { width: 21px; height: 21px; flex: 0 0 21px; }
+  .mobile-menu-toggle:hover,
+  .mobile-menu-open .mobile-menu-toggle { background: var(--color-primary-hover); }
+  .group-nav {
+    display: none;
+    flex: 1 0 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 7px 0 4px;
+  }
+  .mobile-menu-open .group-nav { display: flex; }
+  .group-nav button { width: 100%; min-height: 44px; justify-content: flex-start; gap: 12px; padding: 0 12px; font-size: 13px; white-space: normal; }
+  .group-nav button svg { width: 19px; height: 19px; }
+  .group-nav button i { display: block; }
+  .global-disclosure-toggle { flex-basis: 44px; width: 44px; height: 44px; min-height: 44px; }
+  .group-shell > .error,
+  .group-shell > .panel,
+  .group-shell > .planning,
+  .group-shell > .shopping { width: 100%; }
+}
+
+@media (max-width: 760px) {
+  .mobile-menu-toggle { order: 1; }
+  .global-disclosure-toggle { order: 2; }
+  .group-nav { order: 3; }
+}
+
+
+/* Compact shopping overview and a dedicated filter/action card. */
+.shopping-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.shopping-heading-row h2 { margin: 0; }
+button.shopping-share-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: inline-grid;
+  place-items: center;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 9px;
+  color: var(--color-text-muted);
+  background: #fff;
+}
+button.shopping-share-icon:hover { color: var(--color-primary); border-color: var(--color-primary); background: #f7fafb; }
+.shopping-share-icon svg { width: 19px; height: 19px; }
+.shopping-actions-panel { gap: 0.75rem; }
+.shopping-share:empty { display: none; }
+
+/* Nested disclosure controls use a circular chevron, not the card plus/minus. */
+.chevron-disclosure-toggle {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  margin-left: auto;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  line-height: 0;
+  transition: transform .16s ease, background .16s ease;
+}
+.chevron-disclosure-toggle svg { width: 16px; height: 16px; display: block; }
+details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180deg); }
+.member-info .chevron-disclosure-toggle { margin-left: auto; }
+.settings-panel .category-summary h2 { margin: 0; }
+.settings-panel .category-section { border-top: 0; padding-top: 0; }
+.settings-panel .category-section > summary { border: 0; }
+.gruppenkasse .expense-balance-list + .expense-view-toggle { margin-top: 1rem; }
+.gruppenkasse .expense-manual-settlement { margin-top: 0.75rem; }
+.gruppenkasse .expense-manual-settlement > summary { cursor: pointer; list-style: none; }
+.gruppenkasse .expense-manual-settlement > summary .chevron-disclosure-toggle { margin-left: auto; }
+
+button.handover-share-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: inline-grid;
+  place-items: center;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 9px;
+  color: var(--color-text-muted);
+  background: #fff;
+}
+button.handover-share-icon:hover { color: var(--color-primary); border-color: var(--color-primary); background: #f7fafb; }
+.handover-share-icon svg { width: 19px; height: 19px; }
+.handover-trash-button { margin-left: 0.5rem; }

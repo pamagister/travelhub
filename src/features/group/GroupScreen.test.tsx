@@ -179,7 +179,9 @@ describe('GroupScreen', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Einstellungen' }),
     );
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
     expect(screen.getByText(/Martina \(du\)/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('🧭 Gruppe und Reise'));
 
     const personenInput = screen.getByLabelText('Personen');
     fireEvent.change(personenInput, { target: { value: '12' } });
@@ -359,6 +361,7 @@ describe('GroupScreen', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Einstellungen' }),
     );
+    fireEvent.click(screen.getByText('🗑️ Gruppe löschen'));
     fireEvent.click(screen.getByRole('button', { name: 'Gruppe löschen' }));
     expect(group.deleteGroup).not.toHaveBeenCalled();
     expect(
@@ -384,6 +387,7 @@ describe('GroupScreen', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
     fireEvent.click(screen.getByRole('button', { name: 'Ron löschen' }));
     expect(screen.getByText(/Mitglied wirklich löschen\?/)).toBeInTheDocument();
     expect(members.deleteMember).not.toHaveBeenCalled();
@@ -497,6 +501,7 @@ describe('GroupScreen', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByText('🧭 Gruppe und Reise'));
     const descriptionInput = screen.getByLabelText('Gruppenbeschreibung (optional)');
     fireEvent.change(descriptionInput, { target: { value: 'Eine Woche Kroatien' } });
     fireEvent.blur(descriptionInput);
@@ -519,6 +524,7 @@ describe('GroupScreen', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
     const joinedElements = screen.getAllByText(/Beigetreten am/);
     expect(joinedElements).toHaveLength(2);
     for (const element of joinedElements) {
@@ -631,6 +637,58 @@ describe('GroupScreen', () => {
     );
   });
 
+  it('places the icon-only global disclosure action in the full-width menu toolbar', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    const toggle = screen.getByRole('button', {
+      name: 'Alle Karten auf- oder zuklappen',
+    });
+    expect(toggle.textContent).toBe('');
+    expect(toggle.querySelector('svg')).toHaveAttribute('viewBox', '0 0 16 16');
+    expect(toggle.closest('.group-menu-toolbar')?.querySelector('#group-navigation'))
+      .not.toBeNull();
+  });
+
+  it('collapses a mixed disclosure state before expanding all cards', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    const breakfast = screen.getByRole('heading', { name: 'Frühstück' }).closest('details');
+    expect(breakfast).not.toBeNull();
+    expect(breakfast).not.toHaveAttribute('open');
+
+    fireEvent.click(screen.getByText('Frühstück'));
+    expect(breakfast).toHaveAttribute('open');
+
+    const toggle = screen.getByRole('button', {
+      name: 'Alle Karten auf- oder zuklappen',
+    });
+    fireEvent.click(toggle);
+    expect(breakfast).not.toHaveAttribute('open');
+
+    fireEvent.click(toggle);
+    expect(breakfast).toHaveAttribute('open');
+  });
+
   it('switches sections via the group menu, showing one at a time (#9)', () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem('travelhub:displayName', 'Martina');
@@ -670,7 +728,7 @@ describe('GroupScreen', () => {
       screen.getByText('💶 Gruppenkasse'),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Buchungslog'),
+      screen.getByText('📋 Buchungslog'),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Einkaufsliste' }),
@@ -690,10 +748,10 @@ describe('GroupScreen', () => {
       screen.getByRole('button', { name: 'Einstellungen' }),
     );
     expect(
-      screen.getByRole('heading', { name: 'Gruppe und Reise' }),
+      screen.getByRole('heading', { name: /Gruppe und Reise/ }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Mitglieder' }),
+      screen.getByRole('heading', { name: /Mitglieder/ }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Rezept-Anleitungen' }),
@@ -727,6 +785,7 @@ describe('GroupScreen', () => {
       fireEvent.click(
         screen.getByRole('button', { name: 'Einstellungen' }),
       );
+      fireEvent.click(screen.getByText('💾 Sicherung'));
       fireEvent.click(
         screen.getByRole('button', { name: 'Gruppe exportieren (JSON)' }),
       );
@@ -761,6 +820,7 @@ describe('GroupScreen', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Einstellungen' }),
     );
+    fireEvent.click(screen.getByText('💾 Sicherung'));
     fireEvent.click(
       screen.getByRole('button', { name: 'Gruppe exportieren (JSON)' }),
     );

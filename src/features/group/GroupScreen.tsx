@@ -59,7 +59,7 @@ import BringListScreen from './BringListScreen';
 import ExpensesScreen from '../expenses/ExpensesScreen';
 import RecipeInstructionsScreen from '../planning/RecipeInstructionsScreen';
 import AccountSecurityPanel from './AccountSecurityPanel';
-import { DisclosureToggle } from '../../components/DisclosureToggle';
+import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashIcon from '../../components/TrashIcon';
 import { buildGroupLink } from './routing';
 
@@ -613,41 +613,40 @@ export default function GroupScreen({
       
 
       <aside className={`group-sidebar${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
-        <button
-          className="mobile-menu-toggle"
-          type="button"
-          aria-expanded={mobileMenuOpen}
-          aria-controls="group-navigation"
-          aria-label={`Navigation, aktuell: ${GROUP_SECTIONS.find((item) => item.id === section)?.label ?? ''}`}
-          onClick={() => setMobileMenuOpen((open) => !open)}
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            {mobileMenuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
-          <span>{GROUP_SECTIONS.find((item) => item.id === section)?.label}</span>
-        </button>
-        <button
-          type="button"
-          className="global-disclosure-toggle"
-          onClick={toggleAllDisclosures}
-          aria-label="Alle Karten umschalten"
-          title="Bei geöffneten Karten alles einklappen, sonst alles ausklappen"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 7h16M4 12h16M4 17h16" />
-            <path d="m8 10 4 4 4-4" />
-          </svg>
-          <span>Alles auf- / zuklappen</span>
-        </button>
-        <nav id="group-navigation" className="group-nav" aria-label="Gruppenmenü">
-          {GROUP_SECTIONS.map((item) => (
-            <button key={item.id} type="button" aria-current={section === item.id ? 'page' : undefined} onClick={() => { setSection(item.id); setMobileMenuOpen(false); }}>
-              <NavIcon name={item.icon} /><span>{item.label}</span>
-              {section === item.id && <i aria-hidden="true" />}
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom"><span className="sidebar-dot" /> Gemeinsame Reiseplanung</div>
+        <div className="group-menu-toolbar">
+          <button
+            className="mobile-menu-toggle"
+            type="button"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="group-navigation"
+            aria-label={`Navigation, aktuell: ${GROUP_SECTIONS.find((item) => item.id === section)?.label ?? ''}`}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              {mobileMenuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+            <span>{GROUP_SECTIONS.find((item) => item.id === section)?.label}</span>
+          </button>
+          <nav id="group-navigation" className="group-nav" aria-label="Gruppenmenü">
+            {GROUP_SECTIONS.map((item) => (
+              <button key={item.id} type="button" aria-current={section === item.id ? 'page' : undefined} onClick={() => { setSection(item.id); setMobileMenuOpen(false); }}>
+                <NavIcon name={item.icon} /><span>{item.label}</span>
+                {section === item.id && <i aria-hidden="true" />}
+              </button>
+            ))}
+          </nav>
+          <button
+            type="button"
+            className="global-disclosure-toggle"
+            onClick={toggleAllDisclosures}
+            aria-label="Alle Karten auf- oder zuklappen"
+            title="Alle Karten auf- oder zuklappen"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
+              <path d="M8 11.5 4.706 8.878 3.29 10.294 8 14l4.706-3.706-1.416-1.416L8 11.5Zm0-7L11.294 7.122l1.416-1.416L8 2 3.294 5.706l1.416 1.416L8 4.5Z" />
+            </svg>
+          </button>
+        </div>
       </aside>
 
       {/* Content sections (and their subscriptions) only mount once the
@@ -703,8 +702,8 @@ export default function GroupScreen({
       {identityReady && section === 'einstellungen' && (
         <>
           <AccountSecurityPanel />
-          <section className="panel" aria-labelledby="group-settings-heading">
-        <h2 id="group-settings-heading">Gruppe und Reise</h2>
+          <section className="panel settings-panel" aria-labelledby="group-settings-heading">
+        <details className="category-section"><summary className="category-summary"><h2 id="group-settings-heading">🧭 Gruppe und Reise</h2><DisclosureToggle /></summary>
         <label htmlFor="group-name">Gruppenname</label>
         <input
           key={`name-${infoName}-${resetNonce}`}
@@ -756,9 +755,9 @@ export default function GroupScreen({
           defaultValue={group?.params.antialkoholiker ?? ''}
           onBlur={(event) => handleParamBlur('antialkoholiker', event)}
         />
-      </section>
-          <section className="panel" aria-labelledby="invite-heading">
-        <h2 id="invite-heading">Einladungslink</h2>
+      </details></section>
+          <section className="panel settings-panel" aria-labelledby="invite-heading">
+        <details className="category-section"><summary className="category-summary"><h2 id="invite-heading">🔗 Einladungslink</h2><DisclosureToggle /></summary>
         <label htmlFor="invite-link">Link zu dieser Gruppe</label>
         <input
           id="invite-link"
@@ -771,9 +770,9 @@ export default function GroupScreen({
           Link kopieren
         </button>
         {copyMessage && <p aria-live="polite">{copyMessage}</p>}
-      </section>
-          <section className="panel" aria-labelledby="members-heading">
-        <h2 id="members-heading">Mitglieder</h2>
+      </details></section>
+          <section className="panel settings-panel" aria-labelledby="members-heading">
+        <details className="category-section"><summary className="category-summary"><h2 id="members-heading">👥 Mitglieder</h2><DisclosureToggle /></summary>
         <p>{isAdmin ? 'Du bist Administrator dieser Gruppe und kannst Mitglieder verwalten sowie verlorene Gerätezugänge wiederherstellen.' : 'Du bist Mitglied dieser Gruppe. Administratorrechte hast du derzeit nicht.'}</p>
         {memberEntries.length === 0 ? (
           <p>Noch keine Mitglieder.</p>
@@ -789,7 +788,7 @@ export default function GroupScreen({
                     {(member.isAlias || admins[memberIdKey]) && (
                       <span className="member-badges">{member.isAlias ? ' · Gast' : ''}{admins[memberIdKey] ? ' · Admin' : ''}</span>
                     )}
-                    <DisclosureToggle />
+                    <ChevronDisclosureToggle />
                   </summary>
                   <div className="member-details-content">
                     {member.joinedAt > 0 && (
@@ -906,9 +905,9 @@ export default function GroupScreen({
             <button type="submit">Anzeigenamen speichern</button>
           </form>
         )}
-      </section>
-          <section className="panel" aria-labelledby="export-heading">
-        <h2 id="export-heading">Sicherung</h2>
+      </details></section>
+          <section className="panel settings-panel" aria-labelledby="export-heading">
+        <details className="category-section"><summary className="category-summary"><h2 id="export-heading">💾 Sicherung</h2><DisclosureToggle /></summary>
         <p>
           Lade alle Daten dieser Gruppe als JSON-Datei herunter — zum
           Sichern oder um sie auf der Startseite in eine neue Gruppe zu
@@ -918,9 +917,9 @@ export default function GroupScreen({
           Gruppe exportieren (JSON)
         </button>
         {exportMessage && <p aria-live="polite">{exportMessage}</p>}
-      </section>
-          <section className="panel danger" aria-labelledby="delete-heading">
-        <h2 id="delete-heading">Gruppe löschen</h2>
+      </details></section>
+          <section className="panel danger settings-panel" aria-labelledby="delete-heading">
+        <details className="category-section"><summary className="category-summary"><h2 id="delete-heading">🗑️ Gruppe löschen</h2><DisclosureToggle /></summary>
         <p>
           Das Löschen entfernt diese Gruppe unwiderruflich für alle, die
           den Link haben.
@@ -940,7 +939,7 @@ export default function GroupScreen({
             Gruppe löschen
           </button>
         )}
-      </section>
+      </details></section>
         </>
       )}
 

@@ -147,6 +147,25 @@ function renderScreen(overridesProps: Partial<Props> = {}) {
 
 afterEach(cleanup);
 
+describe('HandoverScreen category layout', () => {
+  it('renders alphabetically sorted categories in separate panels', () => {
+    renderScreen();
+    const headings = screen.getAllByRole('heading', {
+      name: /Getränke|Grundnahrungsmittel|Sonstiges/,
+    });
+    expect(headings.map((heading) => heading.textContent?.trim())).toEqual([
+      '🥤 Getränke',
+      '🌾 Grundnahrungsmittel',
+      '🧺 Sonstiges',
+    ]);
+    const drinksPanel = headings[0].closest('section.panel');
+    const foodPanel = headings[1].closest('section.panel');
+    expect(drinksPanel).not.toBeNull();
+    expect(foodPanel).not.toBeNull();
+    expect(drinksPanel).not.toBe(foodPanel);
+  });
+});
+
 describe('HandoverScreen persistence', () => {
   it('shows subscribed stock quantities for catalog and manual rows', () => {
     renderScreen();
