@@ -4,7 +4,7 @@
     ".write": false,
     "groups": {
       "$groupId": {
-        ".read": "auth != null",
+        ".read": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()",
         ".write": "auth != null && ((!data.exists() && newData.child('members').child(newData.child('uidMembers').child(auth.uid).val()).exists() && newData.child('admins').child(newData.child('uidMembers').child(auth.uid).val()).val() === true) || (data.exists() && !newData.exists() && root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true))",
         ".validate": "$groupId.matches(/^[A-Za-z0-9_-]{43}$/) && newData.hasChildren(['info', 'params', 'members', 'uidMembers', 'admins'])",
         "info": {
@@ -199,6 +199,7 @@
         "uidMembers": {
           ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
           "$uid": {
+            ".read": "auth != null && $uid === auth.uid",
             ".write": "auth != null && (($uid === auth.uid && ((!data.exists() && !root.child('groups').child($groupId).child('members').child(newData.val()).exists()) || (data.exists() && data.val() === newData.val()))) || root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true)",
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
           }

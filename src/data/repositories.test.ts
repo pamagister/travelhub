@@ -261,6 +261,35 @@ describe('members repository', () => {
       joinedAt: created.joinedAt,
     });
   });
+
+  it('creates the member when the pre-write read is permission-denied (WP1 join)', async () => {
+    const { db, repos } = await seededDb();
+    // Simulate the member-only read rules for a joining user: the
+    // `uidMembers` mapping exists (written by registerIdentity), but
+    // `members/{id}` cannot be read until the record is created.
+    const denied = new Error('Permission denied') as Error & { code: string };
+    denied.code = 'PERMISSION_DENIED';
+    const originalOnce = db.once.bind(db);
+    db.once = async (path: string) => {
+      if (path === `groups/${GROUP_ID}/members/member-join`) throw denied;
+      return originalOnce(path);
+    };
+
+    await repos.members.registerIdentity('uid-join', 'member-join');
+    await repos.members.upsertMember('member-join', 'Neu');
+
+    const created = db.snapshotAt(
+      `groups/${GROUP_ID}/members/member-join`,
+    ) as { displayName: string; joinedAt: number };
+    expect(created.displayName).toBe('Neu');
+    expect(typeof created.joinedAt).toBe('number');
+
+    // Non-permission read failures still propagate instead of creating.
+    db.once = async () => {
+      throw new Error('boom');
+    };
+    await expect(repos.members.upsertMember('member-join', 'Neu')).rejects.toThrow('boom');
+  });
 });
 
 describe('member deletion', () => {

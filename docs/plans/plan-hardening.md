@@ -53,6 +53,7 @@ für Scope, Entscheidungen, Akzeptanzkriterien und Fortschritt.
   Werte niemals committen oder im Plan speichern. Achtung: `ci.yml` liest
   `vars.VITE_RECAPTCHA_SITE_KEY` — ein nur als Secret vorliegender Key baut
   leer; WP5 ergänzt einen `vars || secrets`-Fallback im Build-Schritt.
+  Nachtrag 2026-12-17: Betreiber meldet, die Variable existiert nun auch.
   `RECAPTCHA_SECRET_KEY` wird clientseitig nie verwendet (kein Server-Verify
   ohne Cloud Functions) und darf **nicht** als `VITE_`-Variable in den
   Bundle gelangen.
@@ -70,7 +71,7 @@ für Scope, Entscheidungen, Akzeptanzkriterien und Fortschritt.
 
 ### WP1 — Rules: Member-Only-Read + Handshake-Reihenfolge
 
-- [-] `database.rules.json`: Read auf `groups/$groupId` (und Kaskade)
+- [x] `database.rules.json`: Read auf `groups/$groupId` (und Kaskade)
   member-only; Gruppen-Erstellung/-Löschen und alle bestehenden
   Write-/Validate-Regeln unverändert. Keine anderen Rule-Änderungen.
 - [ ] Join-Handshake (`GroupScreen.tsx` Identitäts-Block): Reihenfolge
@@ -175,8 +176,9 @@ Firebase-MCP durch den Agenten, nach grüner CI des Clients).
 
 - Completed: Grilling Q1–Q17 (2026-12-17), Plan erstellt. Issues: WP1 #50,
   WP2 #47, WP3 #48, WP4 #49, WP5 #8 (vorbestehend, wiederverwendet).
-- Active: WP1 (Rules + Handshake), dann WP2–WP5.
-- Next: WP1 implementieren, Rules per MCP nach Client-Deploy ausrollen.
+- Active: WP1 Code committet; Rules-Deploy per MCP erst nach grüner CI.
+  Danach WP2–WP5.
+- Next: Push WP1 → CI → MCP-Rules-Deploy + Verifikation. Dann WP2.
 - Relevant files: `database.rules.json`, `src/services/auth.ts`,
   `src/services/firebase.ts`, `src/data/localFirst.ts`,
   `src/features/group/GroupScreen.tsx` (Handshake),

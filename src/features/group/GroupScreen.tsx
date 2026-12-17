@@ -208,6 +208,10 @@ export default function GroupScreen({
     () => getStoredDisplayName() ?? '',
   );
   const joinedHandledRef = useRef(false);
+  // Set when the handshake established a brand-new member record
+  // (nameless): the name prompt must still show for this session even
+  // though the members subscription now delivers that record.
+  const joinPromptPendingRef = useRef(false);
 
   const handlePlanningWriteError = useCallback(() => {
     setError('Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut.');
@@ -216,7 +220,8 @@ export default function GroupScreen({
   const inviteLink = useMemo(() => buildGroupLink(groupId), [groupId]);
   const ownMember = members[memberId];
   const showNamePrompt =
-    identityReady && !storedDisplayName && !promptDismissed && !ownMember && !joinedHandledRef.current;
+    identityReady && !storedDisplayName && !promptDismissed && !joinedHandledRef.current &&
+    (!ownMember || joinPromptPendingRef.current);
   const isAdmin = admins[memberId] === true;
   // RTDB signal refined by the browser flag (same combination as the
   // connection pill): `false` = explicitly disconnected, `null` = the
@@ -228,23 +233,31 @@ export default function GroupScreen({
     registerLocalGroup(groupId);
   }, [groupId]);
 
+  // Group-content subscriptions start only after the join handshake
+  // has established this identity's member record + `uidMembers`
+  // mapping (WP1 member-only read rules); before that, a non-member
+  // may only read its own `uidMembers` entry (identity block below).
+  // The offline-deferred handshake reports ready immediately, so
+  // cached local-first content still renders while disconnected.
   useEffect(() => {
+    if (!identityReady) return;
     return repositories.group.subscribeGroup((snapshot) => {
       setGroup(snapshot);
       if (snapshot.info?.name) {
         updateLocalGroupName(groupId, snapshot.info.name);
       }
     });
-  }, [groupId, repositories]);
+  }, [groupId, identityReady, repositories]);
 
   useEffect(() => {
+    if (!identityReady) return;
     return repositories.members.subscribeMembers(setMembers);
-  }, [repositories]);
+  }, [identityReady, repositories]);
 
   useEffect(() => {
-    if (typeof repositories.members.subscribeAdmins !== 'function') return;
+    if (!identityReady || typeof repositories.members.subscribeAdmins !== 'function') return;
     return repositories.members.subscribeAdmins(setAdmins);
-  }, [repositories]);
+  }, [identityReady, repositories]);
 
   useEffect(() => {
     return subscribeToConnected(setConnected);
@@ -286,11 +299,17 @@ export default function GroupScreen({
       setIdentityReady(!authUid);
       return () => { active = false; };
     }
-    setIdentityReady(!authUid);
+    // Only a not-yet-handled identity goes back to not-ready: this
+    // effect also re-runs when `ownMember` lands via the gated
+    // members subscription, and resetting ready there would tear
+    // that subscription down and loop.
+    if (!authUid) setIdentityReady(true);
+    else if (!joinedHandledRef.current && !joinPromptPendingRef.current) setIdentityReady(false);
     void (async () => {
       try {
+        let knownId: string | null = null;
         if (authUid) {
-          const knownId = await repositories.members.findMemberId(authUid);
+          knownId = await repositories.members.findMemberId(authUid);
           if (!active) return;
           if (knownId && knownId !== memberId) {
             setMemberIdState(knownId);
@@ -302,15 +321,37 @@ export default function GroupScreen({
           }
         }
         if (!active) return;
-        setIdentityReady(true);
-        if (joinedHandledRef.current) return;
+        if (joinedHandledRef.current || (joinPromptPendingRef.current && authUid)) {
+          setIdentityReady(true);
+          return;
+        }
         const stored = getStoredDisplayName();
         if (stored) {
           joinedHandledRef.current = true;
           await repositories.members.upsertMember(memberId, stored);
-        } else if (ownMember) {
-          joinedHandledRef.current = true;
+          if (!active) return;
+        } else {
+          // No stored name: still establish the member record before
+          // signalling ready (WP1), otherwise content subscriptions
+          // would start against a not-yet-existing record and be
+          // denied. `registerIdentity` has already run, so the
+          // nameless upsert is authorized as a member; for an
+          // existing record it is a no-op. The name prompt below
+          // then only collects the optional display name.
+          if (authUid) {
+            await repositories.members.upsertMember(memberId);
+            if (!active) return;
+          }
+          if (ownMember || knownId) {
+            joinedHandledRef.current = true;
+          } else {
+            joinPromptPendingRef.current = true;
+          }
         }
+        // Ready only once the member record + `uidMembers` mapping are
+        // established (WP1): content subscriptions and sections are
+        // gated on this flag.
+        if (active) setIdentityReady(true);
       } catch {
         if (active) { setIdentityReady(true); setError('Die Gruppenidentität konnte nicht eingerichtet werden. Bitte prüfe deine Verbindung.'); }
       }
@@ -584,7 +625,9 @@ export default function GroupScreen({
         <div className="sidebar-bottom"><span className="sidebar-dot" /> Gemeinsame Reiseplanung</div>
       </aside>
 
-      {section === 'auswahl' && (
+      {/* Content sections (and their subscriptions) only mount once the
+          join handshake established membership (WP1 member-only reads). */}
+      {identityReady && section === 'auswahl' && (
         <PlanningScreen
           repositories={repositories}
           catalog={catalog}
@@ -593,7 +636,7 @@ export default function GroupScreen({
         />
       )}
 
-      {section === 'einkaufsliste' && (
+      {identityReady && section === 'einkaufsliste' && (
         <ShoppingScreen
           repositories={repositories}
           catalog={catalog}
@@ -605,7 +648,7 @@ export default function GroupScreen({
         />
       )}
 
-      {section === 'uebergabe' && (
+      {identityReady && section === 'uebergabe' && (
         <HandoverScreen
           repositories={repositories}
           catalog={catalog}
@@ -614,11 +657,11 @@ export default function GroupScreen({
         />
       )}
 
-      {section === 'mitbringen' && (
+      {identityReady && section === 'mitbringen' && (
         <BringListScreen repositories={repositories} members={members} memberId={memberId} onWriteError={handlePlanningWriteError} />
       )}
 
-      {section === 'kasse' && (
+      {identityReady && section === 'kasse' && (
         <ExpensesScreen
           repositories={repositories}
           members={members}
@@ -628,11 +671,11 @@ export default function GroupScreen({
         />
       )}
 
-      {section === 'anleitungen' && (
+      {identityReady && section === 'anleitungen' && (
         <RecipeInstructionsScreen repositories={repositories} catalog={catalog} params={group?.params ?? DEFAULT_TRIP_PARAMS} />
       )}
 
-      {section === 'einstellungen' && (
+      {identityReady && section === 'einstellungen' && (
         <>
           <AccountSecurityPanel />
           <section className="panel" aria-labelledby="group-settings-heading">

@@ -755,6 +755,15 @@ export class RtdbPlanRepository implements PlanRepository {
   }
 }
 
+/** True for an RTDB `PERMISSION_DENIED` rejection from the SDK. */
+function isPermissionDeniedError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const code = (error as { code?: unknown }).code;
+  if (code === 'PERMISSION_DENIED') return true;
+  const message = (error as { message?: unknown }).message;
+  return typeof message === 'string' && message.toLowerCase().includes('permission denied');
+}
+
 export class RtdbMembersRepository implements MembersRepository {
   readonly groupId: string;
 
@@ -779,7 +788,22 @@ export class RtdbMembersRepository implements MembersRepository {
     displayName?: string | null,
   ): Promise<void> {
     const path = memberPath(this.groupId, memberId);
-    const existing = parseMember(await this.db.once(path));
+    // Member-only read rules (WP1): a joining user whose `uidMembers`
+    // mapping was just written, but whose member record does not exist
+    // yet, cannot read `members/{memberId}` — the read is denied until
+    // the record is created. Treat that denial as "not existing yet"
+    // and let the creation write below be judged by the write rules
+    // (self-write requires `uidMembers` to point at this member, or
+    // admin rights), so no group content becomes readable to
+    // non-members. The local-first decorator already maps a denied
+    // `once` to the cache/`null`; this covers the direct adapter.
+    let existing: ReturnType<typeof parseMember>;
+    try {
+      existing = parseMember(await this.db.once(path));
+    } catch (error) {
+      if (!isPermissionDeniedError(error)) throw error;
+      existing = null;
+    }
     const cleanName =
       displayName === undefined
         ? undefined

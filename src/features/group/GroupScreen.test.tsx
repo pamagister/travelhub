@@ -217,6 +217,105 @@ describe('GroupScreen', () => {
     expect(members.registerIdentity).not.toHaveBeenCalled();
   });
 
+  it('starts group-content subscriptions only after the join handshake (WP1)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { members, repos } = stubRepos();
+    const subscribeGroup = vi.fn(repos.group.subscribeGroup);
+    repos.group.subscribeGroup = subscribeGroup;
+    const subscribeMembers = vi.fn(members.subscribeMembers);
+    members.subscribeMembers = subscribeMembers;
+    let resolveFind!: (value: string | null) => void;
+    members.findMemberId.mockImplementation(
+      () =>
+        new Promise<string | null>((resolve) => {
+          resolveFind = resolve;
+        }),
+    );
+
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        authUid="firebase-uid-join"
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    // Handshake pending on findMemberId: no group content subscribed
+    // or mounted yet (member-only read rules would deny it anyway).
+    await waitFor(() =>
+      expect(members.findMemberId).toHaveBeenCalledWith('firebase-uid-join'),
+    );
+    expect(subscribeGroup).not.toHaveBeenCalled();
+    expect(subscribeMembers).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole('heading', { name: 'Frühstück' }),
+    ).not.toBeInTheDocument();
+
+    // Known member: fast path continues to the member upsert, and
+    // only then do the content subscriptions start.
+    await act(async () => {
+      resolveFind(MEMBER_ID);
+    });
+    await waitFor(() =>
+      expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID, 'Martina'),
+    );
+    await waitFor(() => expect(subscribeGroup).toHaveBeenCalled());
+    expect(subscribeMembers).toHaveBeenCalled();
+    expect(members.registerIdentity).not.toHaveBeenCalled();
+  });
+
+  it('establishes a nameless new member before subscribing, then still prompts (WP1)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    // No stored display name: brand-new joiner via link.
+    const { members, repos } = stubRepos();
+    const subscribeGroup = vi.fn(repos.group.subscribeGroup);
+    repos.group.subscribeGroup = subscribeGroup;
+
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        authUid="firebase-uid-first-join"
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    // Register, nameless upsert, and only then group subscription.
+    await waitFor(() =>
+      expect(members.registerIdentity).toHaveBeenCalledWith(
+        'firebase-uid-first-join',
+        MEMBER_ID,
+      ),
+    );
+    await waitFor(() =>
+      expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID),
+    );
+    await waitFor(() => expect(subscribeGroup).toHaveBeenCalled());
+    expect(members.registerIdentity.mock.invocationCallOrder[0]).toBeLessThan(
+      members.upsertMember.mock.invocationCallOrder[0]!,
+    );
+    expect(members.upsertMember.mock.invocationCallOrder[0]).toBeLessThan(
+      subscribeGroup.mock.invocationCallOrder[0]!,
+    );
+
+    // The optional-name prompt still shows for the new member.
+    expect(
+      await screen.findByRole('heading', { name: 'Dein Anzeigename (optional)' }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ohne Namen weiter' }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('heading', { name: 'Dein Anzeigename (optional)' }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
   it('prompts for a display name on first join and allows skipping', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     const { members, repos } = stubRepos();
