@@ -336,12 +336,12 @@ describe('parseSurveyResponse / parseSurveyResponses', () => {
   it('parses diet, beverage preferences and dish votes', () => {
     expect(
       parseSurveyResponse({
-        diet: 'vegan',
+        diet: 'all',
         beverages: { bier: 'much', 'wein-rot': 'none' },
         dishVotes: { 'pizza': 'prefer', 'salat': 'veto' },
       }),
     ).toEqual({
-      diet: 'vegan',
+      diet: 'all',
       beverages: { bier: 'much', 'wein-rot': 'none' },
       dishVotes: { pizza: 'prefer', salat: 'veto' },
     });
@@ -362,12 +362,12 @@ describe('parseSurveyResponse / parseSurveyResponses', () => {
   it('parses the survey root and drops empty or unsafe member nodes', () => {
     expect(
       parseSurveyResponses({
-        'member-1': { diet: 'vegetarian', beverages: { radler: 'much' } },
+        'member-1': { diet: 'all', beverages: { radler: 'much' } },
         'member-2': {},
         'bad/key': { dishVotes: { pizza: 'veto' } },
       }),
     ).toEqual({
-      'member-1': { diet: 'vegetarian', beverages: { radler: 'much' } },
+      'member-1': { diet: 'all', beverages: { radler: 'much' } },
     });
   });
 });

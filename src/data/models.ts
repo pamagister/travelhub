@@ -177,7 +177,7 @@ export interface ShoppingStateEntry {
 export type ShoppingState = Record<string, ShoppingStateEntry>;
 
 /** Personal diet preference; missing means "not answered". */
-export type SurveyDiet = 'vegetarian' | 'vegan';
+export type SurveyDiet = 'all' | 'vegetarian' | 'vegan';
 
 /** Beverage amount preference; all three are explicit answers. */
 export type DrinkPreference = 'none' | 'medium' | 'much';

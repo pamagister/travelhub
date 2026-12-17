@@ -95,7 +95,8 @@ export default function SurveyStatsPanel({
       ) : (
         <>
           <p>
-            Diät: <strong>{stats.diet.vegetarian}</strong> vegetarisch,{' '}
+            Ernährung: <strong>{stats.diet.all}</strong> alles,{' '}
+            <strong>{stats.diet.vegetarian}</strong> vegetarisch,{' '}
             <strong>{stats.diet.vegan}</strong> vegan,{' '}
             <strong>{stats.diet.unanswered}</strong> ohne Angabe
           </p>

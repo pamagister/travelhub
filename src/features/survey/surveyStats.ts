@@ -18,6 +18,7 @@ import type {
 } from './surveyOptions';
 
 export interface SurveyDietCounts {
+  all: number;
   vegetarian: number;
   vegan: number;
   /** Members without a diet answer (including aliases without a device). */
@@ -98,11 +99,14 @@ export function computeSurveyStats(
   );
 
   let respondentCount = 0;
-  const diet = { vegetarian: 0, vegan: 0 };
+  const diet = { all: 0, vegetarian: 0, vegan: 0 };
 
   for (const response of Object.values(responses)) {
     let answered = false;
-    if (response.diet === 'vegetarian') {
+    if (response.diet === 'all') {
+      diet.all += 1;
+      answered = true;
+    } else if (response.diet === 'vegetarian') {
       diet.vegetarian += 1;
       answered = true;
     } else if (response.diet === 'vegan') {
@@ -175,7 +179,7 @@ export function computeSurveyStats(
     memberCount,
     diet: {
       ...diet,
-      unanswered: Math.max(0, memberCount - diet.vegetarian - diet.vegan),
+      unanswered: Math.max(0, memberCount - diet.all - diet.vegetarian - diet.vegan),
     },
     beverages,
     dishes,

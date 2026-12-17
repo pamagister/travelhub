@@ -56,7 +56,7 @@ function createSurveyRepo(initial: SurveyResponses = {}) {
         listeners.delete(callback);
       };
     },
-    setDiet: vi.fn(async (memberId: string, diet: 'vegetarian' | 'vegan' | null) => {
+    setDiet: vi.fn(async (memberId: string, diet: 'all' | 'vegetarian' | 'vegan' | null) => {
       const own = ensure(memberId);
       if (diet === null) delete own.diet;
       else own.diet = diet;
@@ -180,6 +180,8 @@ describe('SurveyScreen', () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole('button', { name: 'Alles' }));
+    await waitFor(() => expect(calls.setDiet).toHaveBeenCalledWith('member-1', 'all'));
     fireEvent.click(screen.getByRole('button', { name: 'Vegan' }));
     await waitFor(() =>
       expect(calls.setDiet).toHaveBeenCalledWith('member-1', 'vegan'),
@@ -238,10 +240,10 @@ describe('SurveyScreen', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Vegan' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Alles' })).toBeDisabled();
 
     act(() => silent.emit({}));
-    expect(screen.getByRole('button', { name: 'Vegan' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Alles' })).toBeEnabled();
   });
 
   it('surfaces write errors through onWriteError', async () => {
