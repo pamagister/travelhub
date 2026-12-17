@@ -1457,7 +1457,7 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
 .diet-toggle.is-selected {
-  border-color: var(--color-success); background: var(--color-success-bg);
+  border-color: var(--color-success); background: #eaf7ef;
   color: var(--color-success); box-shadow: inset 0 0 0 1px var(--color-success);
 }
 
