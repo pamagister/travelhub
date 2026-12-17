@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { requestPasswordReset, secureCurrentAccount } from '../../services/auth';
 import { getFirebaseAuth } from '../../services/auth';
+import { DisclosureToggle } from '../../components/DisclosureToggle';
 
 // The reset confirmation never reveals whether an account exists for the
 // entered address; only generic format and rate-limit failures differ.
@@ -64,8 +65,9 @@ export default function AccountSecurityPanel() {
   };
 
   return (
-    <section className="panel" aria-labelledby="account-security-heading">
-      <h2 id="account-security-heading">Dein Zugang</h2>
+    <section className="panel settings-panel" aria-labelledby="account-security-heading">
+      <details className="category-section">
+        <summary className="category-summary"><h2 id="account-security-heading">🔐 Dein Zugang</h2><DisclosureToggle /></summary>
       {anonymous ? (
         <>
           <p>Du nutzt TravelHub derzeit anonym. Optional kannst du deinen Zugang mit E-Mail und Passwort absichern, damit du ihn nach dem Löschen von Browserdaten selbst wiederherstellen kannst – ohne Absicherung geht der Zugang sonst verloren. Ein frei gewählter Nutzername ohne E-Mail ist nicht möglich. Ein Gruppenadmin kann deinen Zugang über die Geräte-ID unten wieder einer bestehenden Mitgliedschaft zuordnen.</p>
@@ -88,6 +90,7 @@ export default function AccountSecurityPanel() {
       {resetMessage && <p role="status" aria-live="polite">{resetMessage}</p>}
       {user?.uid && <div><small>Geräte-ID für eine Wiederherstellung durch einen Gruppenadmin:</small><p><code>{user.uid}</code></p><button type="button" onClick={() => { if (!navigator.clipboard?.writeText) { setCopyMessage('Bitte kopiere die UID manuell.'); return; } void navigator.clipboard.writeText(user.uid).then(() => setCopyMessage('UID kopiert.')).catch(() => setCopyMessage('Bitte kopiere die UID manuell.')); }}>UID kopieren</button>{copyMessage && <small role="status">{copyMessage}</small>}</div>}
       <small>Die E-Mail-Adresse wird nicht als Gruppenname angezeigt und nicht an andere Gruppenmitglieder weitergegeben.</small>
+        </details>
     </section>
   );
 }
