@@ -63,3 +63,7 @@
 
 - Disclosure cards use the shared `DisclosureToggle` affordance. Main overview cards may be explicitly excluded from the global disclosure toggle with `global-disclosure-exempt`; the global action collapses first whenever any included disclosure is open.
 - Default category cards are collapsed. Keep nested recipe details collapsed as well, and use concise category labels such as “Zwischenmahlzeit” for planned snack meals (the shopping category “Snacks und Fingerfood” remains distinct).
+
+- The group menu is a continuous full-width toolbar; the global expand/collapse control is icon-only at the right edge and shares the mobile menu row on small screens.
+- Shopping and handover category panels use the same German alphabetical ordering for categories and item names. Keep catalog and manual items interleaved by name within each category.
+- Settings cards start collapsed. Use the square plus/minus disclosure for cards and the round chevron affordance for nested disclosures such as member details and manual settlement.
