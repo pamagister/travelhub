@@ -37,3 +37,15 @@ export function DisclosureToggle() {
 }
 
 export default DisclosureToggle;
+
+
+/** Round chevron affordance for nested disclosures inside a card. */
+export function ChevronDisclosureToggle() {
+  return (
+    <span className="chevron-disclosure-toggle" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m7 10 5 5 5-5" />
+      </svg>
+    </span>
+  );
+}
