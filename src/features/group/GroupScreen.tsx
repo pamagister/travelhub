@@ -512,6 +512,18 @@ export default function GroupScreen({
   const pendingDeleteMember = memberDeleteId ? members[memberDeleteId] : null;
   const pendingDeleteLabel = pendingDeleteMember?.displayName || (memberDeleteId ? `Ohne Namen (${memberDeleteId.slice(0, 8)})` : 'Ohne Namen');
 
+  const toggleAllDisclosures = (): void => {
+    const disclosures = Array.from(
+      document.querySelectorAll<HTMLDetailsElement>('.group-shell details'),
+    );
+    // A mixed state always collapses first; expansion happens only when
+    // every disclosure is currently closed.
+    const shouldExpand = !disclosures.some((disclosure) => disclosure.open);
+    disclosures.forEach((disclosure) => {
+      disclosure.open = shouldExpand;
+    });
+  };
+
   const handleDeleteMember = async (): Promise<void> => {
     if (!memberDeleteId || !pendingDeleteMember || memberDeleteName.trim() !== pendingDeleteLabel) return;
     setMemberDeleting(true);
@@ -613,6 +625,19 @@ export default function GroupScreen({
             {mobileMenuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
           </svg>
           <span>{GROUP_SECTIONS.find((item) => item.id === section)?.label}</span>
+        </button>
+        <button
+          type="button"
+          className="global-disclosure-toggle"
+          onClick={toggleAllDisclosures}
+          aria-label="Alle Karten umschalten"
+          title="Bei geöffneten Karten alles einklappen, sonst alles ausklappen"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+            <path d="m8 10 4 4 4-4" />
+          </svg>
+          <span>Alle Karten umschalten</span>
         </button>
         <nav id="group-navigation" className="group-nav" aria-label="Gruppenmenü">
           {GROUP_SECTIONS.map((item) => (
