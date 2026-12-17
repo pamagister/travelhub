@@ -156,7 +156,7 @@ describe('ExpensesScreen booking', () => {
   it('renders the individual sections as collapsible details', () => {
     renderScreen();
 
-    for (const label of ['Wer schuldet wem?', 'Ausgaben', 'Auswertung', 'Buchungslog']) {
+    for (const label of ['💸 Wer schuldet wem?', '🧾 Ausgaben', '📊 Auswertung', '📋 Buchungslog']) {
       const summary = screen.getByText(label).closest('summary');
       expect(summary).not.toBeNull();
       expect(summary?.parentElement?.tagName).toBe('DETAILS');
