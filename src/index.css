@@ -301,6 +301,12 @@ button.trash-button svg {
   gap: 0.5rem;
 }
 
+/* Expanded, the details grows tall; keep the stepper next to the title
+   at the top instead of centering it against the expanded body. */
+.recipe-row-head:has(.recipe-detail[open]) {
+  align-items: flex-start;
+}
+
 .recipe-title {
   font-weight: 600;
 }
@@ -577,26 +583,63 @@ details[open] .disclosure-toggle .disclosure-icon-plus {
   font-weight: 600;
 }
 
-/* Line trigger styled as plain black text (link-like), no button box.
-   `button.` prefix ties the generic `.panel button` specificity and,
-   being later in the file, wins without !important. */
-button.shopping-line-trigger {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
+/* Head block: main column (checkbox line + amount line) beside the
+   round expand button. The button reserves its column for the two head
+   lines only, so both lines end at the button; the completed-by label
+   stays right-aligned within the main column (see below). The expanded
+   options render below this block at full width. */
+.shopping-line-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.5rem;
+  align-items: start;
+}
+
+.shopping-line-main {
+  min-width: 0;
+}
+
+/* Item name and amount are static text; clicking them toggles the
+   completion checkbox via the associated <label>. */
+.shopping-line-label {
   font-weight: 600;
-  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.shopping-line-amount-label {
+  cursor: pointer;
+  min-width: 0;
+}
+
+/* Round outline expand button. `button.` prefix ties the generic
+   `.panel button` specificity and, being later in the file, wins
+   without !important. The circle + triangle stays distinct from the
+   square +/- disclosure boxes and the filled +/- steppers. */
+button.shopping-line-expand {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  line-height: 0;
   cursor: pointer;
 }
 
-button.shopping-line-trigger:hover {
-  text-decoration: underline;
+button.shopping-line-expand:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+button.shopping-line-expand svg {
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 
 /* Second line of a shopping item: the plain amount and the stock

@@ -552,52 +552,75 @@ export default function ShoppingScreen({
     const expanded = expandedItemIds.has(line.itemId);
     const completedBy = renderCompletedBy(line.itemId);
     const hasAmount = line.vorcrewQty > 0 || line.totalBasis > 0;
+    const checkboxId = `shopping-completed-${line.itemId}`;
     return (
       <li key={line.itemId} className="shopping-line">
-        <div className="shopping-line-head">
-          <input
-            type="checkbox"
-            aria-label={`${line.name} erledigt`}
-            checked={completed}
-            onChange={(event) =>
-              handleToggleCompleted(line.itemId, event.target.checked)
-            }
-          />
+        <div className="shopping-line-top">
+          <div className="shopping-line-main">
+            <div className="shopping-line-head">
+              <input
+                id={checkboxId}
+                type="checkbox"
+                aria-label={`${line.name} erledigt`}
+                checked={completed}
+                onChange={(event) =>
+                  handleToggleCompleted(line.itemId, event.target.checked)
+                }
+              />
+              <label htmlFor={checkboxId} className="shopping-line-label">
+                <span className="shopping-name">{line.name}</span>
+                {line.packs !== null && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    <span className="shopping-packs">
+                      {`${formatNumber(line.packs, 0)}× ${line.packLabel ?? line.name}`}
+                    </span>
+                  </>
+                )}
+              </label>
+            </div>
+            {(hasAmount || completedBy) && (
+              <div className="shopping-line-amount">
+                {hasAmount ? (
+                  <label
+                    htmlFor={checkboxId}
+                    className="shopping-line-amount-label"
+                  >
+                    {line.vorcrewQty > 0 ? (
+                      <span className="shopping-stock" title="Vorhandener Bestand wird vom Einkaufsbedarf abgezogen">
+                        {`${formatStockAmount(line.totalBasis, line.basis)} − ${formatStockAmount(line.vorcrewQty, line.basis)} Bestand = ${formatStockAmount(Math.max(0, line.totalBasis - line.vorcrewQty), line.basis)}`}
+                      </span>
+                    ) : (
+                      <span className="shopping-amount">
+                        {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
+                      </span>
+                    )}
+                  </label>
+                ) : null}
+                {completedBy}
+              </div>
+            )}
+          </div>
           <button
             type="button"
-            className="shopping-line-trigger"
+            className="shopping-line-expand"
             aria-expanded={expanded}
             aria-label={`Optionen für ${line.name} ${expanded ? 'ausblenden' : 'anzeigen'}`}
             onClick={() => toggleOptions(line.itemId)}
           >
-            <span aria-hidden="true">{expanded ? '▼' : '▶'}</span>
-            <span className="shopping-name">{line.name}</span>
-            {line.packs !== null && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="shopping-packs">
-                  {`${formatNumber(line.packs, 0)}× ${line.packLabel ?? line.name}`}
-                </span>
-              </>
-            )}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d={expanded ? 'M6 9h12l-6 10z' : 'M9 5l10 7-10 7z'} />
+            </svg>
           </button>
         </div>
-        {(hasAmount || completedBy) && (
-          <div className="shopping-line-amount">
-            {hasAmount ? (
-              line.vorcrewQty > 0 ? (
-                <span className="shopping-stock" title="Vorhandener Bestand wird vom Einkaufsbedarf abgezogen">
-                  {`${formatStockAmount(line.totalBasis, line.basis)} − ${formatStockAmount(line.vorcrewQty, line.basis)} Bestand = ${formatStockAmount(Math.max(0, line.totalBasis - line.vorcrewQty), line.basis)}`}
-                </span>
-              ) : (
-                <span className="shopping-amount">
-                  {`${formatNumber(line.displayAmount)} ${line.displayUnit}`}
-                </span>
-              )
-            ) : null}
-            {completedBy}
-          </div>
-        )}
         {expanded && (
           <div className="line-options-body">
             <label className="line-vorcrew">

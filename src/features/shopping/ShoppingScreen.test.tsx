@@ -411,18 +411,61 @@ describe('shopping list layout (UI pass)', () => {
 });
 
 describe('overrides (P5-W03, D9)', () => {
-  it('options start collapsed behind a symbol toggle on the same line (#10)', () => {
+  it('options start collapsed behind the round expand button (#10)', () => {
     renderShopping();
     const toggle = screen.getByRole('button', { name: 'Optionen für Bergkäse anzeigen' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle).toHaveTextContent('▶');
+    expect(toggle.querySelector('svg path')).toHaveAttribute(
+      'd',
+      'M9 5l10 7-10 7z',
+    );
     expect(screen.queryByLabelText('Bergkäse Vorcrew (g)')).not.toBeInTheDocument();
     expect(screen.queryByText('Optionen')).not.toBeInTheDocument();
 
     fireEvent.click(toggle);
-    expect(screen.getByRole('button', { name: 'Optionen für Bergkäse ausblenden' }))
-      .toHaveAttribute('aria-expanded', 'true');
+    const collapseToggle = screen.getByRole('button', { name: 'Optionen für Bergkäse ausblenden' });
+    expect(collapseToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(collapseToggle.querySelector('svg path')).toHaveAttribute(
+      'd',
+      'M6 9h12l-6 10z',
+    );
     expect(screen.getByLabelText('Bergkäse Vorcrew (g)')).toBeInTheDocument();
+
+    fireEvent.click(collapseToggle);
+    expect(screen.getByRole('button', { name: 'Optionen für Bergkäse anzeigen' }))
+      .toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByLabelText('Bergkäse Vorcrew (g)')).not.toBeInTheDocument();
+  });
+
+  it('clicking the item text toggles completion, not expansion', async () => {
+    const fake = renderShopping();
+
+    // Name text acts as the checkbox label, not as the options toggle.
+    fireEvent.click(screen.getByText('Bergkäse'));
+    expect(fake.setShoppingState).toHaveBeenCalledWith(
+      'kaese-synth',
+      expect.objectContaining({ completed: true }),
+    );
+    expect(screen.getByLabelText('Bergkäse erledigt')).toBeChecked();
+    expect(
+      screen.getByRole('button', { name: 'Optionen für Bergkäse anzeigen' }),
+    ).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByLabelText('Bergkäse Vorcrew (g)')).not.toBeInTheDocument();
+
+    // Amount text toggles completion too.
+    fireEvent.click(screen.getByText('400 g'));
+    expect(fake.setShoppingState).toHaveBeenCalledWith('kaese-synth', null);
+    await waitFor(() =>
+      expect(screen.getByLabelText('Bergkäse erledigt')).not.toBeChecked(),
+    );
+
+    // The completed-by label is display only.
+    fireEvent.click(screen.getByLabelText('Bergkäse erledigt'));
+    expect(screen.getByLabelText('Bergkäse erledigt')).toBeChecked();
+    fake.setShoppingState.mockClear();
+    fireEvent.click(screen.getByText('🛒 Martina'));
+    expect(fake.setShoppingState).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Bergkäse erledigt')).toBeChecked();
   });
 
   it('expanded options show which recipe needs how much of the item', () => {
