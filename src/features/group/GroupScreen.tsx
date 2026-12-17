@@ -918,7 +918,7 @@ export default function GroupScreen({
         </button>
         {exportMessage && <p aria-live="polite">{exportMessage}</p>}
       </details></section>
-          <section className="panel danger" aria-labelledby="delete-heading">
+          <section className="panel danger settings-panel" aria-labelledby="delete-heading">
         <details className="category-section"><summary className="category-summary"><h2 id="delete-heading">🗑️ Gruppe löschen</h2><DisclosureToggle /></summary>
         <p>
           Das Löschen entfernt diese Gruppe unwiderruflich für alle, die
