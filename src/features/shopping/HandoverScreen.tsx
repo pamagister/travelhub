@@ -339,9 +339,14 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
 
   return (
     <div className="screen-content handover-screen">
-      <section className="panel">
-        <h2>Lebensmittel und Ausrüstung übergeben</h2>
+      <section className="panel handover-overview">
+        <details className="category-section global-disclosure-exempt">
+        <summary className="category-summary"><h2>Übergabe</h2><DisclosureToggle /></summary>
         <p>Die eingegebenen Mengen werden sofort gespeichert und in der Einkaufsliste vom Bedarf abgezogen — zu Reisebeginn als Vorcrew-Bestand, am Ende der Reise als übriger Bestand. Die Liste kann als JSON weitergegeben oder als Text kopiert werden; die nächste Gruppe importiert die Datei und addiert die Mengen zu ihrem Bestand.</p>
+        <p>Bestand erfassen und als Übergabe an eine andere Gruppe weitergeben. Die Mengen werden sofort gespeichert und in der Einkaufsliste vom Bedarf abgezogen.</p>
+        </details>
+      </section>
+      <section className="panel handover-action-panel">
         <div className="handover-actions">
           <button type="button" onClick={exportFile}>Übergabe als JSON exportieren</button>
           <button type="button" className="button-secondary" onClick={() => void handleCopy()}>Liste kopieren</button>
@@ -362,6 +367,8 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
       <section className="panel">
         <div className="section-heading">
           <div><h2>Bestand zur Übergabe</h2><p>{rows.length} Artikel aus dem vollständigen Katalog. Mengen bitte an den tatsächlich vorhandenen Bestand anpassen.</p></div>
+        </div>
+        <div className="handover-actions handover-clear-action">
           <button
             type="button"
             className="trash-button"
@@ -383,7 +390,7 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
         {rows.length === 0 ? <p>Im Katalog sind keine Artikel enthalten.</p> : (
           <div className="handover-list">
             {groupedRows.map(([category, items]) => (
-              <details className="handover-category category-section" key={category} open>
+              <details className="handover-category category-section" key={category}>
                 <summary
                   className="category-summary"
                   aria-label={`${category} ein- oder ausklappen`}
