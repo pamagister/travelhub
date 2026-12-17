@@ -59,7 +59,7 @@ import BringListScreen from './BringListScreen';
 import ExpensesScreen from '../expenses/ExpensesScreen';
 import RecipeInstructionsScreen from '../planning/RecipeInstructionsScreen';
 import AccountSecurityPanel from './AccountSecurityPanel';
-import { DisclosureToggle } from '../../components/DisclosureToggle';
+import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashIcon from '../../components/TrashIcon';
 import { buildGroupLink } from './routing';
 
@@ -702,8 +702,7 @@ export default function GroupScreen({
       {identityReady && section === 'einstellungen' && (
         <>
           <AccountSecurityPanel />
-          <section className="panel" aria-labelledby="group-settings-heading">
-        <h2 id="group-settings-heading">Gruppe und Reise</h2>
+          <section className="panel settings-panel" aria-labelledby="group-settings-heading">="group-settings-heading">Gruppe und Reise</h2>
         <label htmlFor="group-name">Gruppenname</label>
         <input
           key={`name-${infoName}-${resetNonce}`}
@@ -755,9 +754,8 @@ export default function GroupScreen({
           defaultValue={group?.params.antialkoholiker ?? ''}
           onBlur={(event) => handleParamBlur('antialkoholiker', event)}
         />
-      </section>
-          <section className="panel" aria-labelledby="invite-heading">
-        <h2 id="invite-heading">Einladungslink</h2>
+      </details></section>
+          <section className="panel settings-panel" aria-labelledby="invite-heading">="invite-heading">Einladungslink</h2>
         <label htmlFor="invite-link">Link zu dieser Gruppe</label>
         <input
           id="invite-link"
@@ -770,9 +768,8 @@ export default function GroupScreen({
           Link kopieren
         </button>
         {copyMessage && <p aria-live="polite">{copyMessage}</p>}
-      </section>
-          <section className="panel" aria-labelledby="members-heading">
-        <h2 id="members-heading">Mitglieder</h2>
+      </details></section>
+          <section className="panel settings-panel" aria-labelledby="members-heading">="members-heading">Mitglieder</h2>
         <p>{isAdmin ? 'Du bist Administrator dieser Gruppe und kannst Mitglieder verwalten sowie verlorene Gerätezugänge wiederherstellen.' : 'Du bist Mitglied dieser Gruppe. Administratorrechte hast du derzeit nicht.'}</p>
         {memberEntries.length === 0 ? (
           <p>Noch keine Mitglieder.</p>
@@ -788,7 +785,7 @@ export default function GroupScreen({
                     {(member.isAlias || admins[memberIdKey]) && (
                       <span className="member-badges">{member.isAlias ? ' · Gast' : ''}{admins[memberIdKey] ? ' · Admin' : ''}</span>
                     )}
-                    <DisclosureToggle />
+                    <ChevronDisclosureToggle />
                   </summary>
                   <div className="member-details-content">
                     {member.joinedAt > 0 && (
@@ -905,9 +902,8 @@ export default function GroupScreen({
             <button type="submit">Anzeigenamen speichern</button>
           </form>
         )}
-      </section>
-          <section className="panel" aria-labelledby="export-heading">
-        <h2 id="export-heading">Sicherung</h2>
+      </details></section>
+          <section className="panel settings-panel" aria-labelledby="export-heading">="export-heading">Sicherung</h2>
         <p>
           Lade alle Daten dieser Gruppe als JSON-Datei herunter — zum
           Sichern oder um sie auf der Startseite in eine neue Gruppe zu
@@ -917,9 +913,9 @@ export default function GroupScreen({
           Gruppe exportieren (JSON)
         </button>
         {exportMessage && <p aria-live="polite">{exportMessage}</p>}
-      </section>
+      </details></section>
           <section className="panel danger" aria-labelledby="delete-heading">
-        <h2 id="delete-heading">Gruppe löschen</h2>
+        <details className="category-section"><summary className="category-summary"><h2 id="delete-heading">🗑️ Gruppe löschen</h2><DisclosureToggle /></summary>
         <p>
           Das Löschen entfernt diese Gruppe unwiderruflich für alle, die
           den Link haben.
@@ -939,7 +935,7 @@ export default function GroupScreen({
             Gruppe löschen
           </button>
         )}
-      </section>
+      </details></section>
         </>
       )}
 
