@@ -1229,3 +1229,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   .group-shell > .planning,
   .group-shell > .shopping { width: 100%; }
 }
+
+@media (max-width: 760px) {
+  .mobile-menu-toggle { order: 1; }
+  .global-disclosure-toggle { order: 2; }
+  .group-nav { order: 3; }
+}
