@@ -206,7 +206,7 @@ function PlanningScreen({
       <ChecksPanel warnings={warnings} />
 
       <section className="panel" aria-labelledby="breakfast-heading">
-        <details className="category-section" open>
+        <details className="category-section">
           <summary
             className="category-summary"
             aria-label="Frühstück ein- oder ausklappen"
@@ -230,11 +230,11 @@ function PlanningScreen({
         <details className="category-section" open>
           <summary
             className="category-summary"
-            aria-label="Snacks ein- oder ausklappen"
+            aria-label="Zwischenmahlzeit ein- oder ausklappen"
           >
             <h2 id="snacks-heading">
               <span aria-hidden="true">{CATEGORY_ICONS.Snacks} </span>
-              Snacks
+              Zwischenmahlzeit
             </h2>
             <DisclosureToggle />
           </summary>
