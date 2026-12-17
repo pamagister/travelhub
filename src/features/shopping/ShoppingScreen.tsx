@@ -834,7 +834,6 @@ export default function ShoppingScreen({
             >
               <details
                 className="shopping-category category-section"
-                open
               >
                 <summary
                   className="category-summary"
