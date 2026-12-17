@@ -361,6 +361,7 @@ describe('GroupScreen', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Einstellungen' }),
     );
+    fireEvent.click(screen.getByText('🗑️ Gruppe löschen'));
     fireEvent.click(screen.getByRole('button', { name: 'Gruppe löschen' }));
     expect(group.deleteGroup).not.toHaveBeenCalled();
     expect(
