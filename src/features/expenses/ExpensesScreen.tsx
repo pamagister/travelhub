@@ -43,7 +43,7 @@ import type {
   ExpenseSettlement,
   Member,
 } from '../../data/models';
-import { DisclosureToggle } from '../../components/DisclosureToggle';
+import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashIcon from '../../components/TrashIcon';
 import type { GroupRepositories } from '../../data/repositories';
 
@@ -751,7 +751,7 @@ export default function ExpensesScreen({
       <section className="panel" aria-labelledby="balances-heading">
         <details className="category-section">
         <summary className="category-summary" aria-label="Wer schuldet wem? ein- oder ausklappen">
-          <h2 id="balances-heading">Wer schuldet wem?</h2>
+          <h2 id="balances-heading">💸 Wer schuldet wem?</h2>
           <DisclosureToggle />
         </summary>
         {actionError !== null && (
@@ -855,10 +855,10 @@ export default function ExpensesScreen({
           </ul>
         )}
 
-        <details>
+        <details className="expense-manual-settlement">
           <summary className="disclosure-summary">
             <span>Ausgleich manuell verbuchen</span>
-            <DisclosureToggle />
+            <ChevronDisclosureToggle />
           </summary>
           <form onSubmit={(event) => void handleManualSettlement(event)}>
             <label htmlFor="settlement-from">Von</label>
@@ -923,7 +923,7 @@ export default function ExpensesScreen({
           </form>
         </details>
 
-        <h3>Verbuchte Ausgleichszahlungen</h3>
+        <h3>💸 Verbuchte Ausgleichszahlungen</h3>
         {settlementList.length === 0 ? (
           <p>Noch keine Ausgleichszahlungen verbucht.</p>
         ) : (
@@ -980,7 +980,7 @@ export default function ExpensesScreen({
       <section className="panel" aria-labelledby="expenses-heading">
         <details className="category-section">
         <summary className="category-summary" aria-label="Ausgaben ein- oder ausklappen">
-          <h2 id="expenses-heading">Ausgaben</h2>
+          <h2 id="expenses-heading">🧾 Ausgaben</h2>
           <DisclosureToggle />
         </summary>
         {expenseList.length === 0 ? (
@@ -1070,7 +1070,7 @@ export default function ExpensesScreen({
       <section className="panel" aria-labelledby="evaluation-heading">
         <details className="category-section">
         <summary className="category-summary" aria-label="Auswertung ein- oder ausklappen">
-          <h2 id="evaluation-heading">Auswertung</h2>
+          <h2 id="evaluation-heading">📊 Auswertung</h2>
           <DisclosureToggle />
         </summary>
         {expenseList.length === 0 ? (
@@ -1134,7 +1134,7 @@ export default function ExpensesScreen({
       <section className="panel" aria-labelledby="booking-log-heading">
         <details className="category-section">
         <summary className="category-summary" aria-label="Buchungslog ein- oder ausklappen">
-          <h2 id="booking-log-heading">Buchungslog</h2>
+          <h2 id="booking-log-heading">📋 Buchungslog</h2>
           <DisclosureToggle />
         </summary>
         <p>Wer hat wann welche Buchung eingetragen, bearbeitet oder gelöscht?</p>
