@@ -514,7 +514,7 @@ export default function GroupScreen({
 
   const toggleAllDisclosures = (): void => {
     const disclosures = Array.from(
-      document.querySelectorAll<HTMLDetailsElement>('.group-shell details'),
+      document.querySelectorAll<HTMLDetailsElement>('.group-shell details:not(.global-disclosure-exempt)'),
     );
     // A mixed state always collapses first; expansion happens only when
     // every disclosure is currently closed.
