@@ -29,6 +29,26 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
+describe('AccountSecurityPanel access copy', () => {
+  it('explains no username without email and loss without securing in the anonymous state', () => {
+    render(<AccountSecurityPanel />);
+    expect(screen.getByText(/Ein frei gewählter Nutzername ohne E-Mail ist nicht möglich/)).toBeInTheDocument();
+    expect(screen.getByText(/ohne Absicherung geht der Zugang sonst verloren/)).toBeInTheDocument();
+    expect(screen.getByText(/Ein Gruppenadmin kann deinen Zugang über die Geräte-ID unten wieder einer bestehenden Mitgliedschaft zuordnen/)).toBeInTheDocument();
+  });
+
+  it('describes the multi-device flow in the secured state', () => {
+    mocks.currentUser = { uid: 'secured-uid', email: 'account@example.de', isAnonymous: false };
+    render(<AccountSecurityPanel />);
+    expect(screen.getByText(/Melde dich auf einem anderen Gerät mit derselben E-Mail-Adresse und demselben Passwort an/)).toBeInTheDocument();
+    expect(screen.getByText(/öffne danach den Einladungslink der gewünschten Gruppe erneut/)).toBeInTheDocument();
+    expect(screen.getByText(/deine bestehende Mitgliedschaft wird dann wiedergefunden/)).toBeInTheDocument();
+    expect(screen.getByText(/Die Gruppenliste des ersten Geräts wird nicht übertragen/)).toBeInTheDocument();
+    expect(screen.getByText(/die Anmeldung ersetzt auf dem zweiten Gerät den bisherigen anonymen Zugang/)).toBeInTheDocument();
+    expect(screen.getByText(/Dein Passwort kannst du bei Bedarf per E-Mail zurücksetzen/)).toBeInTheDocument();
+  });
+});
+
 describe('AccountSecurityPanel password reset', () => {
   it('requests a reset for the typed email in the anonymous state', async () => {
     render(<AccountSecurityPanel />);

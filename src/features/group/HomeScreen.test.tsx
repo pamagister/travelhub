@@ -43,6 +43,8 @@ describe('HomeScreen', () => {
     fireEvent.click(screen.getByText('Abgesicherten Zugang wiederherstellen'));
     expect(screen.getByText('firebase-uid-123')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Geräte-ID kopieren' })).toBeInTheDocument();
+    expect(screen.getByText(/Nach der Anmeldung öffnest du die gewünschte Gruppe über ihren Einladungslink erneut/)).toBeInTheDocument();
+    expect(screen.getByText(/Die Gruppenliste dieses Geräts bleibt dabei unverändert/)).toBeInTheDocument();
   });
 
   it('requests a password reset for the typed email and shows the neutral confirmation', async () => {

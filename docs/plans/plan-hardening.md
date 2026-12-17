@@ -119,21 +119,21 @@ für Scope, Entscheidungen, Akzeptanzkriterien und Fortschritt.
 
 ### WP4 — Texte: „Dein Zugang“ + Home-Restore (Inhalt aus Q15)
 
-- [-] `AccountSecurityPanel.tsx`: anonyme und abgesicherte Zustände nach Q15
+- [x] `AccountSecurityPanel.tsx`: anonyme und abgesicherte Zustände nach Q15
   (optional absichern, kein Nutzername ohne E-Mail, Verlust ohne Absicherung
   + Admin-UID-Rettungsweg, Reset-Hinweis, Datenschutz-Satz bleibt).
-- [ ] Abgesicherter Zustand: Multi-Device-Ablauf in eigenen Worten
+- [x] Abgesicherter Zustand: Multi-Device-Ablauf in eigenen Worten
   (anderes Gerät anmelden → Link erneut öffnen → Mitgliedschaft gefunden;
   Gruppenliste wird nicht übertragen; Restore ersetzt anonymen Zugang
   dieses Geräts).
-- [ ] `HomeScreen.tsx` Restore-Card: Kurzform desselben Ablaufs + Reset-Button
+- [x] `HomeScreen.tsx` Restore-Card: Kurzform desselben Ablaufs + Reset-Button
   (zusammen mit WP2).
 - Akzeptanz: Kein Text verspricht Nutzername, Gruppenlisten-Sync oder
   Konto-Wechsel; alle Q15-Punkte in beiden Zuständen abgedeckt.
 
 ### WP5 — App Check aktivieren + Betreiber-Runbook
 
-- [ ] CI (`.github/workflows/ci.yml`, Build-Job): `VITE_RECAPTCHA_SITE_KEY`
+- [-] CI (`.github/workflows/ci.yml`, Build-Job): `VITE_RECAPTCHA_SITE_KEY`
   aus `vars` mit Fallback auf `secrets` lesen, damit der hinterlegte Secret
   auch als Variable wirkt; `RECAPTCHA_SECRET_KEY` **nicht** in den Build
   geben (Bundle-Leak). PR-Builds bekommen ihn nicht erzwungen (Forks).
@@ -184,7 +184,8 @@ Firebase-MCP durch den Agenten, nach grüner CI des Clients).
   selections/shoppingState/shoppingOverrides; alle `update()`-Ops
   (inkl. `setOverride`-Patch) bleiben sofort — Reviewer-Entscheidung.
   `flushOutbox()` bypasst das Fenster weiterhin (Reconnect/Konstruktion).
-- Next: WP4 (Texte), dann WP5.
+  WP4 umgesetzt (Copy in beiden Zuständen + Home-Restore-Kurzform).
+- Next: WP5 (CI-Fallback + Runbook-Prüfung), danach Betreiber-Schritte 1–7.
 - Relevant files: `database.rules.json`, `src/services/auth.ts`,
   `src/services/firebase.ts`, `src/data/localFirst.ts`,
   `src/features/group/GroupScreen.tsx` (Handshake),

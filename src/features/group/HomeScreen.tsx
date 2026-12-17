@@ -278,6 +278,7 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
             <input id="restore-email" type="email" autoComplete="email" required value={restoreEmail} onChange={(event) => { setRestoreEmail(event.target.value); setResetMessage(null); }} />
             <label htmlFor="restore-password">Passwort</label>
             <input id="restore-password" type="password" autoComplete="current-password" required value={restorePassword} onChange={(event) => setRestorePassword(event.target.value)} />
+            <p>Nach der Anmeldung öffnest du die gewünschte Gruppe über ihren Einladungslink erneut – deine bestehende Mitgliedschaft wird wiedergefunden. Die Gruppenliste dieses Geräts bleibt dabei unverändert; sie wird nicht vom anderen Gerät übertragen.</p>
             <button type="submit" disabled={restoreBusy}>{restoreBusy ? 'Anmeldung läuft …' : 'Anmelden'}</button>
             <button type="button" disabled={resetBusy || restoreBusy} onClick={() => void handlePasswordReset()}>{resetBusy ? 'Reset wird gesendet …' : 'Passwort vergessen?'}</button>
             {resetMessage && <p role="status" aria-live="polite">{resetMessage}</p>}
