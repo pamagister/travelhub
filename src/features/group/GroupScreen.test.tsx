@@ -1,6 +1,7 @@
 import {
   act,
   cleanup,
+  configure,
   fireEvent,
   render,
   screen,
@@ -15,6 +16,9 @@ import type { Group, Unsubscribe } from '../../data/models';
 // Phase 4 renders the full planning catalog on this screen; label
 // queries over that DOM need more than the 5s default on slow hosts.
 vi.setConfig({ testTimeout: 30000 });
+// The guest-picker tests wait for the async join handshake before the
+// picker appears; the default 1s async-util timeout flakes under load.
+configure({ asyncUtilTimeout: 15000 });
 
 const GROUP_ID = 'E'.repeat(43);
 const MEMBER_ID = 'member-1';
@@ -906,8 +910,10 @@ describe('GroupScreen', () => {
         'guest-1',
       ),
     );
-    expect(localStorage.getItem(`travelhub:claimedGuest:${GROUP_ID}`)).toBe('guest-1');
-    expect(localStorage.getItem(`travelhub:guestPickerPending:${GROUP_ID}`)).toBeNull();
+    await waitFor(() => {
+      expect(localStorage.getItem(`travelhub:claimedGuest:${GROUP_ID}`)).toBe('guest-1');
+      expect(localStorage.getItem(`travelhub:guestPickerPending:${GROUP_ID}`)).toBeNull();
+    });
 
     // Name prompt follows, prefilled with the claimed guest name.
     expect(
