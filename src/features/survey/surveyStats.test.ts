@@ -60,9 +60,16 @@ describe('computeSurveyStats', () => {
       medium: 1,
       much: 1,
       answered: 3,
+      weight: 4,
     });
     const wine = stats.beverages.find((option) => option.key === 'wein-rot')!;
-    expect(wine).toMatchObject({ none: 1, medium: 1, much: 0, answered: 2 });
+    expect(wine).toMatchObject({
+      none: 1,
+      medium: 1,
+      much: 0,
+      answered: 2,
+      weight: 1,
+    });
 
     expect(stats.dishes.find((dish) => dish.id === 'pizza')).toMatchObject({
       prefer: 2,
@@ -79,6 +86,27 @@ describe('computeSurveyStats', () => {
 
     expect(stats.topFavourites.map((dish) => dish.id)).toEqual(['pizza']);
     expect(stats.mostVetoed.map((dish) => dish.id)).toEqual(['salat']);
+  });
+
+  it('accumulates drink weights 0/1/3 and ignores unanswered beverages', () => {
+    const responses: SurveyResponses = {
+      'member-1': { beverages: { bier: 'much' } },
+      'member-2': { beverages: { bier: 'much' } },
+      'member-3': { beverages: { bier: 'medium' } },
+      'member-4': { beverages: { bier: 'none' } },
+      'member-5': {},
+    };
+
+    const stats = computeSurveyStats(responses, beverages, dishes, 5);
+    const beer = stats.beverages.find((option) => option.key === 'bier')!;
+
+    expect(beer).toMatchObject({
+      none: 1,
+      medium: 1,
+      much: 2,
+      answered: 4,
+      weight: 7,
+    });
   });
 
   it('keeps catalog order for ties and handles empty input', () => {
@@ -101,6 +129,7 @@ describe('computeSurveyStats', () => {
       unanswered: 3,
     });
     expect(empty.beverages.every((option) => option.answered === 0)).toBe(true);
+    expect(empty.beverages.every((option) => option.weight === 0)).toBe(true);
     expect(empty.dishes.every((dish) => dish.prefer === 0 && dish.veto === 0)).toBe(
       true,
     );

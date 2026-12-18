@@ -13,6 +13,7 @@ import type {
   SurveyDishOption,
 } from './surveyOptions';
 import { computeSurveyStats } from './surveyStats';
+import { DRINK_WEIGHTS } from './surveyWeights';
 
 export interface SurveyStatsPanelProps {
   responses: SurveyResponses;
@@ -89,6 +90,10 @@ export default function SurveyStatsPanel({
       </summary>
 
       <p className="hint">Anonym zusammengefasst – ohne Namen.</p>
+      <p className="hint">
+        Getränke werden gewichtet (Nichts 0, Neutral 1, Viel 3); die Zahl
+        ist die Summe über alle Antworten.
+      </p>
 
       {stats.respondentCount === 0 ? (
         <p>Noch keine Antworten.</p>
@@ -108,35 +113,30 @@ export default function SurveyStatsPanel({
               <div className="survey-stat-group" key={group}>
                 <h3>{label}</h3>
                 {rows.map((option) => {
-                  const total = option.answered;
+                  const mediumWeight = option.medium * DRINK_WEIGHTS.medium;
+                  const muchWeight = option.much * DRINK_WEIGHTS.much;
                   return (
                     <div className="survey-stat-row" key={option.key}>
                       <span className="survey-stat-label">{option.label}</span>
                       <div
                         className="survey-stat-bar"
                         role="img"
-                        aria-label={`${option.label}: ${option.none} nichts, ${option.medium} mittel, ${option.much} viel`}
+                        aria-label={`${option.label}: ${option.weight} Gewicht aus ${option.answered} Antworten (${option.none} nichts, ${option.medium} neutral, ${option.much} viel)`}
                       >
-                        {total > 0 && option.none > 0 && (
-                          <span
-                            className="survey-stat-segment survey-stat-none"
-                            style={{ width: `${(option.none / total) * 100}%` }}
-                          />
-                        )}
-                        {total > 0 && option.medium > 0 && (
+                        {option.weight > 0 && mediumWeight > 0 && (
                           <span
                             className="survey-stat-segment survey-stat-medium"
-                            style={{ width: `${(option.medium / total) * 100}%` }}
+                            style={{ width: `${(mediumWeight / option.weight) * 100}%` }}
                           />
                         )}
-                        {total > 0 && option.much > 0 && (
+                        {option.weight > 0 && muchWeight > 0 && (
                           <span
                             className="survey-stat-segment survey-stat-much"
-                            style={{ width: `${(option.much / total) * 100}%` }}
+                            style={{ width: `${(muchWeight / option.weight) * 100}%` }}
                           />
                         )}
                       </div>
-                      <span className="survey-stat-value">{option.answered}</span>
+                      <span className="survey-stat-value">{option.weight}</span>
                     </div>
                   );
                 })}

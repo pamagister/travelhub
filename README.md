@@ -42,7 +42,7 @@ werden vor der Gebinde-Berechnung abgezogen.
 - Gemeinsames Abhaken in Echtzeit mit Namensanzeige, Filter offen/erledigt
 - Pseudonyme Mitglieder mit optional abgesichertem Zugang, Admin-Verwaltung und Gastpersonen ohne eigenes Konto
 - Gemeinsame Mitbringliste mit Teilmengen-Zusagen, Fortschrittsanzeige und Wiederherstellung ausgeblendeter Einträge
-- Umfrage: persönliche Ernährungs- und Getränkeangaben sowie Favoriten-/Veto-Abstimmungen für Zwischenmahlzeiten und Abendessen, mit anonymer, standardmäßig eingeklappter Statistik (nur Counts)
+- Umfrage: persönliche Ernährungs- und Getränkeangaben sowie Veto-/Neutral-/Super-Abstimmungen für Zwischenmahlzeiten und Abendessen, mit anonymer, standardmäßig eingeklappter Statistik (Counts und Getränke-Gewichte)
 - Gruppenkasse: Ausgaben in Euro buchen (Betrag, Kategorie, Tag, wer
   bezahlt hat), gleichmäßig auf die angehakten Personen aufteilen
   (z. B. Kinder beim Alkohol oder Spätankömmlinge abwählen),

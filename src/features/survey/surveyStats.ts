@@ -1,10 +1,12 @@
 /**
  * Pure anonymous survey statistics (Phase 2, P2-W03/W04).
  *
- * Aggregates counts only — never names or member IDs. Unknown/stale
- * beverage keys and dish IDs (removed catalog entries) are ignored.
- * Missing dish votes are neutral and therefore not counted as `prefer`
- * or `veto`; an explicit beverage preference `none` is a real answer.
+ * Aggregates counts and drink weights only — never names or member IDs.
+ * Unknown/stale beverage keys and dish IDs (removed catalog entries) are
+ * ignored. Missing dish votes are neutral and therefore not counted as
+ * `prefer` or `veto`; an explicit beverage preference `none` is a real
+ * answer but contributes weight 0. Beverage weights are 0/1/3 and
+ * accumulated per option (`weight`), while `answered` counts explicit answers.
  */
 
 import type {
@@ -16,6 +18,7 @@ import type {
   SurveyBeverageOption,
   SurveyDishOption,
 } from './surveyOptions';
+import { DRINK_WEIGHTS } from './surveyWeights';
 
 export interface SurveyDietCounts {
   all: number;
@@ -33,6 +36,8 @@ export interface SurveyBeverageCounts {
   medium: number;
   much: number;
   answered: number;
+  /** Sum of drink weights (0/1/3) across all answers for this option. */
+  weight: number;
 }
 
 export interface SurveyDishCounts {
@@ -75,6 +80,7 @@ interface BeverageTally {
   none: number;
   medium: number;
   much: number;
+  weight: number;
 }
 
 interface DishTally {
@@ -91,7 +97,7 @@ export function computeSurveyStats(
   const beverageTallies = new Map<string, BeverageTally>(
     beverageOptions.map((option) => [
       option.key,
-      { none: 0, medium: 0, much: 0 },
+      { none: 0, medium: 0, much: 0, weight: 0 },
     ]),
   );
   const dishTallies = new Map<string, DishTally>(
@@ -123,6 +129,7 @@ export function computeSurveyStats(
       if (value === 'none') tally.none += 1;
       else if (value === 'medium') tally.medium += 1;
       else tally.much += 1;
+      tally.weight += DRINK_WEIGHTS[value];
       answered = true;
     }
 
@@ -150,6 +157,7 @@ export function computeSurveyStats(
       medium: tally.medium,
       much: tally.much,
       answered: tally.none + tally.medium + tally.much,
+      weight: tally.weight,
     };
   });
 

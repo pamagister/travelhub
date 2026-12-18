@@ -1373,10 +1373,6 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
   height: 100%;
 }
 
-.survey-stat-none {
-  background: #64748b;
-}
-
 .survey-stat-medium {
   background: #d97706;
 }
@@ -1463,9 +1459,7 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
 }
 
 .diet-toggle:disabled,
-.segmented-button:disabled,
-.filter-chip:disabled,
-.vote-button:disabled {
+.filter-chip:disabled {
   opacity: 0.6;
   cursor: default;
 }
@@ -1495,53 +1489,114 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
   font-weight: 600;
 }
 
-.segmented-control { display: grid; grid-template-columns: repeat(3, minmax(3.5rem, 1fr)); gap: 0.35rem; flex: 1 1 12rem; max-width: 18rem; }
+/* Round vote buttons used by the survey: dishes use a pale unselected
+   background, beverages a neutral one; both become fully colored when
+   selected. The button is the round container, the SVG is centered. */
+.vote-control {
+  display: inline-flex;
+  gap: 0.35rem;
+}
 
-.segmented-button {
-  min-height: 44px; display: inline-grid; place-items: center; padding: 0.4rem;
-  border: 1px solid var(--color-border); border-radius: 0.55rem;
-  background: var(--color-surface); color: var(--color-text-muted); cursor: pointer;
+.vote-button {
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #475569;
+  cursor: pointer;
+  flex: 0 0 auto;
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
-.preference-icon { width: 23px; height: 23px; display: block; }
-.preference-bar { fill: none; stroke: currentColor; stroke-width: 1.35; }
-.preference-bar.is-active { fill: currentColor; stroke: currentColor; }
 
-.segmented-none {
+.vote-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.vote-button svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+/* Dishes: pale lavender until selected, then the option color. */
+.vote-button.is-veto,
+.vote-button.is-neutral,
+.vote-button.is-prefer {
+  border-color: #8b98c9;
+  background: var(--color-primary-pale);
+}
+
+.vote-button.is-veto {
+  color: #b91c1c;
+}
+
+.vote-button.is-neutral {
+  color: #475569;
+}
+
+.vote-button.is-prefer {
+  color: #15803d;
+}
+
+.vote-button.is-veto.is-selected {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+.vote-button.is-neutral.is-selected {
+  background: #64748b;
   border-color: #64748b;
-  color: #334155;
+  color: #ffffff;
 }
 
-.segmented-medium {
-  border-color: #d97706;
-  color: #92400e;
-}
-
-.segmented-much {
+.vote-button.is-prefer.is-selected {
+  background: #15803d;
   border-color: #15803d;
-  color: #166534;
+  color: #ffffff;
 }
 
-.segmented-button.is-selected {
-  font-weight: 800;
+/* Beverages: neutral until selected, then the option color. */
+.vote-button.beverage-none,
+.vote-button.beverage-medium,
+.vote-button.beverage-much {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
 }
 
-.segmented-button.segmented-none.is-selected {
-  background: #e2e8f0;
-  border-color: #334155;
-  color: #0f172a;
+.vote-button.beverage-none {
+  color: #475569;
 }
 
-.segmented-button.segmented-medium.is-selected {
-  background: #fef3c7;
-  border-color: #b45309;
-  color: #78350f;
+.vote-button.beverage-medium {
+  color: #16a34a;
 }
 
-.segmented-button.segmented-much.is-selected {
+.vote-button.beverage-much {
+  color: #15803d;
+}
+
+.vote-button.beverage-none.is-selected {
+  background: #94a3b8;
+  border-color: #64748b;
+  color: #ffffff;
+}
+
+.vote-button.beverage-medium.is-selected {
   background: #dcfce7;
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+.vote-button.beverage-much.is-selected {
+  background: #16a34a;
   border-color: #15803d;
-  color: #14532d;
+  color: #ffffff;
 }
 
 .survey-dishes-toolbar {
@@ -1639,46 +1694,6 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
   font-weight: 600;
 }
 
-.vote-control {
-  display: inline-flex;
-  gap: 0.25rem;
-}
-
-.vote-button {
-  width: 44px; height: 44px; display: inline-grid; place-items: center; padding: 0;
-  border: 1px solid var(--color-border); border-radius: 0.55rem;
-  background: var(--color-surface); color: var(--color-text-muted); cursor: pointer;
-  transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
-}
-
-.vote-button svg {
-  width: 20px;
-  height: 20px;
-}
-
-.vote-button.is-veto {
-  border-color: #b91c1c;
-  color: #b91c1c;
-}
-
-.vote-button.is-neutral {
-  border-color: #64748b;
-  color: #475569;
-}
-
-.vote-button.is-prefer {
-  border-color: #15803d;
-  color: #15803d;
-}
-
-.vote-button.is-selected { border-width: 2px; box-shadow: inset 0 0 0 1px currentColor; }
-
-.vote-button.is-veto.is-selected { background: #fee2e2; border-color: #b91c1c; color: #991b1b; }
-
-.vote-button.is-neutral.is-selected { background: #e2e8f0; border-color: #64748b; color: #334155; }
-
-.vote-button.is-prefer.is-selected { background: #dcfce7; border-color: #15803d; color: #166534; }
-
 .survey-dish-group { margin-top: 0.9rem; }
 .survey-dish-group-heading {
   display: flex; align-items: baseline; gap: 0.75rem; padding-bottom: 0.4rem;
@@ -1689,5 +1704,4 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
 @media (max-width: 420px) {
   .survey-diet-grid { grid-template-columns: 1fr; }
   .survey-beverage-row { align-items: stretch; }
-  .segmented-control { max-width: none; }
 }

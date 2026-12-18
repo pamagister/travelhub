@@ -131,10 +131,10 @@ describe('SurveyScreen', () => {
       name: `${dish.title}: Abstimmung`,
     });
     const neutral = within(group).getByRole('button', {
-      name: `${dish.title}: neutral`,
+      name: `${dish.title}: Neutral`,
     });
     const favorit = within(group).getByRole('button', {
-      name: `${dish.title}: Favorit`,
+      name: `${dish.title}: Super`,
     });
     expect(neutral).toHaveAttribute('aria-pressed', 'true');
     expect(favorit).toHaveAttribute('aria-pressed', 'false');
@@ -149,7 +149,7 @@ describe('SurveyScreen', () => {
     );
     await waitFor(() =>
       expect(
-        within(group).getByRole('button', { name: `${dish.title}: Favorit` }),
+        within(group).getByRole('button', { name: `${dish.title}: Super` }),
       ).toHaveAttribute('aria-pressed', 'true'),
     );
 
@@ -163,7 +163,7 @@ describe('SurveyScreen', () => {
     );
     await waitFor(() =>
       expect(
-        within(group).getByRole('button', { name: `${dish.title}: neutral` }),
+        within(group).getByRole('button', { name: `${dish.title}: Neutral` }),
       ).toHaveAttribute('aria-pressed', 'true'),
     );
   });
@@ -224,6 +224,53 @@ describe('SurveyScreen', () => {
         'member-1',
         beer.key,
         'none',
+      ),
+    );
+  });
+
+  it('starts beverages unselected and stores neutral/much preferences', async () => {
+    const { repo, calls } = createSurveyRepo();
+    render(
+      <SurveyScreen
+        repositories={{ survey: repo }}
+        catalog={catalog}
+        memberId="member-1"
+        memberCount={1}
+        onWriteError={() => {}}
+      />,
+    );
+
+    const beer = getSurveyBeverageOptions(catalog).find(
+      (option) => option.group === 'bier',
+    )!;
+    const group = screen.getByRole('group', {
+      name: `${beer.label}: Getränkepräferenz`,
+    });
+    for (const label of ['Nichts', 'Neutral', 'Viel']) {
+      expect(
+        within(group).getByRole('button', { name: `${beer.label}: ${label}` }),
+      ).toHaveAttribute('aria-pressed', 'false');
+    }
+
+    fireEvent.click(
+      within(group).getByRole('button', { name: `${beer.label}: Neutral` }),
+    );
+    await waitFor(() =>
+      expect(calls.setBeveragePreference).toHaveBeenCalledWith(
+        'member-1',
+        beer.key,
+        'medium',
+      ),
+    );
+
+    fireEvent.click(
+      within(group).getByRole('button', { name: `${beer.label}: Viel` }),
+    );
+    await waitFor(() =>
+      expect(calls.setBeveragePreference).toHaveBeenLastCalledWith(
+        'member-1',
+        beer.key,
+        'much',
       ),
     );
   });

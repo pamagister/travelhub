@@ -2,7 +2,8 @@
  * Personal survey screen (Phase 3, P3-W01).
  *
  * Members answer only their own entry: diet toggles, per-beverage
- * nichts/mittel/viel choices and dish votes (veto / neutral / favourite).
+ * none/neutral/much choices (weights 0/1/3 in the statistics) and dish
+ * votes (veto / neutral / super).
  * Every tap writes one leaf through the repository (autosave); the first
  * snapshot gates all controls so a stale default can never overwrite a
  * stored answer. Dish groups start collapsed; the statistics panel above
@@ -20,6 +21,7 @@ import type {
 import type { GroupRepositories } from '../../data/repositories';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
 import type { PlanningCatalog } from '../planning/PlanningScreen';
+import { DRINK_LABELS } from './surveyWeights';
 import {
   getSurveyBeverageOptions,
   getSurveyDishOptions,
@@ -38,12 +40,6 @@ export interface SurveyScreenProps {
 
 type DishFilter = 'all' | 'favorites' | 'vetoes';
 
-const PREFERENCE_LABELS: Record<DrinkPreference, string> = {
-  none: 'Nichts',
-  medium: 'Mittel',
-  much: 'Viel',
-};
-
 const BEVERAGE_GROUPS: readonly {
   group: SurveyBeverageOption['group'];
   label: string;
@@ -53,17 +49,25 @@ const BEVERAGE_GROUPS: readonly {
   { group: 'drinks', label: 'Drinks' },
 ];
 
-function VoteIcon({ kind }: { kind: DishVote | 'neutral' }) {
-  if (kind === 'veto') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>;
-  if (kind === 'prefer') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" /></svg>;
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 12h12" /></svg>;
-}
+type ChoiceIconKind = 'minus' | 'circle' | 'plus';
 
-function PreferenceIcon({ value }: { value: DrinkPreference }) {
-  const bars = value === 'none' ? 0 : value === 'medium' ? 2 : 3;
-  return <svg className="preference-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    {[7, 12, 17].map((x, index) => <rect key={x} x={x - 1.5} y={18 - (index + 1) * 4} width="3" height={(index + 1) * 4} rx="1" className={index < bars ? 'preference-bar is-active' : 'preference-bar'} />)}
-  </svg>;
+function ChoiceIcon({ kind }: { kind: ChoiceIconKind }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={kind === 'circle' ? 2 : 2.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {kind === 'minus' && <path d="M6 12h12" />}
+      {kind === 'circle' && <circle cx="12" cy="12" r="8.5" />}
+      {kind === 'plus' && <path d="M12 5.5v13M5.5 12h13" />}
+    </svg>
+  );
 }
 
 interface DishVoteRowProps {
@@ -77,12 +81,12 @@ function DishVoteRow({ title, vote, disabled, onVote }: DishVoteRowProps) {
   const options: {
     value: DishVote | null;
     label: string;
-    icon: DishVote | 'neutral';
+    icon: ChoiceIconKind;
     className: string;
   }[] = [
-    { value: 'veto', label: 'Veto', icon: 'veto', className: 'is-veto' },
-    { value: null, label: 'neutral', icon: 'neutral', className: 'is-neutral' },
-    { value: 'prefer', label: 'Favorit', icon: 'prefer', className: 'is-prefer' },
+    { value: 'veto', label: 'Veto', icon: 'minus', className: 'is-veto' },
+    { value: null, label: 'Neutral', icon: 'circle', className: 'is-neutral' },
+    { value: 'prefer', label: 'Super', icon: 'plus', className: 'is-prefer' },
   ];
   return (
     <li className="survey-dish-row">
@@ -107,7 +111,7 @@ function DishVoteRow({ title, vote, disabled, onVote }: DishVoteRowProps) {
               disabled={disabled}
               onClick={() => onVote(selected ? null : option.value)}
             >
-              <VoteIcon kind={option.icon} />
+              <ChoiceIcon kind={option.icon} />
             </button>
           );
         })}
@@ -239,28 +243,34 @@ export default function SurveyScreen({
           <div className="survey-beverage-row" key={option.key}>
             <span className="survey-beverage-title">{option.label}</span>
             <div
-              className="segmented-control"
+              className="vote-control"
               role="group"
               aria-label={`${option.label}: Getränkepräferenz`}
             >
-              {(Object.keys(PREFERENCE_LABELS) as DrinkPreference[]).map(
+              {(Object.keys(DRINK_LABELS) as DrinkPreference[]).map(
                 (value) => {
                   const selected = ownBeverages[option.key] === value;
+                  const icon: ChoiceIconKind =
+                    value === 'none'
+                      ? 'minus'
+                      : value === 'medium'
+                        ? 'circle'
+                        : 'plus';
                   return (
                     <button
                       key={value}
                       type="button"
-                      className={`segmented-button segmented-${value} ${
+                      className={`vote-button beverage-${value} ${
                         selected ? 'is-selected' : ''
                       }`}
                       aria-pressed={selected}
-                      aria-label={`${option.label}: ${PREFERENCE_LABELS[value]}`}
+                      aria-label={`${option.label}: ${DRINK_LABELS[value]}`}
                       disabled={!loaded}
                       onClick={() =>
                         setBeverage(option, selected ? null : value)
                       }
                     >
-                      <PreferenceIcon value={value} />
+                      <ChoiceIcon kind={icon} />
                     </button>
                   );
                 },
@@ -361,6 +371,10 @@ export default function SurveyScreen({
             </span>
             <DisclosureToggle />
           </summary>
+          <p className="hint">
+            Auswahl = Menge: Nichts 0 · Neutral 1 · Viel 3 (Summe in der
+            Statistik).
+          </p>
           {BEVERAGE_GROUPS.map(({ group, label }) =>
             renderBeverageGroup(group, label),
           )}
@@ -370,8 +384,8 @@ export default function SurveyScreen({
       <section className="panel" aria-labelledby="survey-dishes-heading">
         <h2 id="survey-dishes-heading">Gerichte</h2>
         <p className="hint">
-          Zwischenmahlzeit und Abendessen. Neutral ist der Default und wird
-          nicht gespeichert.
+          Veto (−) · Neutral (○) · Super (+). Neutral ist der Default und
+          wird nicht gespeichert.
         </p>
 
         <div className="survey-dishes-toolbar">
