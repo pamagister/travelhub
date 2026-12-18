@@ -57,6 +57,7 @@
 ## UI and icon conventions
 
 - Keep the interface responsive, restrained and touch-friendly; use the shared design tokens and components in `src/index.css`.
+- Treat the `:root` palette in `src/index.css` as the single source of truth: reuse semantic color tokens, and add a token there rather than repeating a color literal for an existing role.
 - Navigation icons are lightweight inline SVG line icons (Lucide-inspired), authored in the UI components for TravelHub. They are free to use, require no external assets or runtime dependency, and should remain visually consistent (24×24 viewBox, rounded strokes, `currentColor`).
 - When adding navigation items, use the same icon treatment and preserve accessible labels; icons are decorative and must not replace text labels.
 - The home screen lists local groups as single, full-card buttons. Group removal belongs inside that group's settings and must retain explicit confirmation.
