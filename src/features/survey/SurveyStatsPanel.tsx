@@ -91,8 +91,8 @@ export default function SurveyStatsPanel({
 
       <p className="hint">Anonym zusammengefasst – ohne Namen.</p>
       <p className="hint">
-        Getränke werden gewichtet (Nichts 0, Neutral 1, Viel 3); die Zahl
-        ist die Summe über alle Antworten.
+        Getränke werden gewichtet (keine Auswahl 0, Wenig 1, Mittel 2,
+        Viel 3); die Zahl ist die Summe über alle Antworten.
       </p>
 
       {stats.respondentCount === 0 ? (
@@ -113,6 +113,7 @@ export default function SurveyStatsPanel({
               <div className="survey-stat-group" key={group}>
                 <h3>{label}</h3>
                 {rows.map((option) => {
+                  const littleWeight = option.little * DRINK_WEIGHTS.little;
                   const mediumWeight = option.medium * DRINK_WEIGHTS.medium;
                   const muchWeight = option.much * DRINK_WEIGHTS.much;
                   return (
@@ -121,8 +122,14 @@ export default function SurveyStatsPanel({
                       <div
                         className="survey-stat-bar"
                         role="img"
-                        aria-label={`${option.label}: ${option.weight} Gewicht aus ${option.answered} Antworten (${option.none} nichts, ${option.medium} neutral, ${option.much} viel)`}
+                        aria-label={`${option.label}: ${option.weight} Gewicht aus ${option.answered} Antworten (${option.little} wenig, ${option.medium} mittel, ${option.much} viel)`}
                       >
+                        {option.weight > 0 && littleWeight > 0 && (
+                          <span
+                            className="survey-stat-segment survey-stat-little"
+                            style={{ width: `${(littleWeight / option.weight) * 100}%` }}
+                          />
+                        )}
                         {option.weight > 0 && mediumWeight > 0 && (
                           <span
                             className="survey-stat-segment survey-stat-medium"

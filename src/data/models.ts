@@ -189,8 +189,8 @@ export type ShoppingState = Record<string, ShoppingStateEntry>;
 /** Personal diet preference; missing means "not answered". */
 export type SurveyDiet = 'all' | 'vegetarian' | 'vegan';
 
-/** Beverage amount preference; all three are explicit answers. */
-export type DrinkPreference = 'none' | 'medium' | 'much';
+/** Beverage amount preference; missing means no selection (weight 0). */
+export type DrinkPreference = 'little' | 'medium' | 'much';
 
 /** Dish vote; missing means neutral (no vote). */
 export type DishVote = 'prefer' | 'veto';

@@ -2,8 +2,9 @@
  * Personal survey screen (Phase 3, P3-W01).
  *
  * Members answer only their own entry: diet toggles, per-beverage
- * none/neutral/much choices (weights 0/1/3 in the statistics) and dish
- * votes (veto / neutral / super).
+ * little/medium/much choices (weights 1/2/3 in the statistics; no
+ * selection is the default at weight 0) and dish votes
+ * (veto / neutral / super).
  * Every tap writes one leaf through the repository (autosave); the first
  * snapshot gates all controls so a stale default can never overwrite a
  * stored answer. Dish groups start collapsed; the statistics panel above
@@ -233,12 +234,7 @@ export default function SurveyScreen({
               {(Object.keys(DRINK_LABELS) as DrinkPreference[]).map(
                 (value) => {
                   const selected = ownBeverages[option.key] === value;
-                  const icon: DrinkQuantityIconKind =
-                    value === 'none'
-                      ? 'none'
-                      : value === 'medium'
-                        ? 'medium'
-                        : 'much';
+                  const icon: DrinkQuantityIconKind = value;
                   return (
                     <button
                       key={value}
@@ -356,8 +352,8 @@ export default function SurveyScreen({
           <DisclosureToggle />
         </summary>
         <p className="hint">
-          Auswahl = Menge: Nichts 0 · Neutral 1 · Viel 3 (Summe in der
-          Statistik).
+          Auswahl = Menge: Keine Auswahl 0 · Wenig 1 · Mittel 2 · Viel 3
+          (Summe in der Statistik).
         </p>
         {BEVERAGE_GROUPS.map(({ group, label }) =>
           renderBeverageGroup(group, label),

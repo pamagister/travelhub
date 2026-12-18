@@ -154,7 +154,7 @@ function validGroup(): Record<string, unknown> {
         beverages: { bier: 'much' },
         dishVotes: { pizza: 'prefer' },
       },
-      'member-2': { beverages: { radler: 'none' } },
+      'member-2': { beverages: { radler: 'little' } },
     },
   };
 }
@@ -266,7 +266,7 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
       survey: {
         'member-1': {
           diet: 'normal',
-          beverages: { bier: 'much', 'bad/key': 'none', __proto__: 'prefer' },
+          beverages: { bier: 'much', 'bad/key': 'little', __proto__: 'prefer' },
           dishVotes: { pizza: 'maybe' },
         },
         'bad/key': { dishVotes: { pizza: 'veto' } },
@@ -466,7 +466,7 @@ describe('export/import round-trip with fake DB', () => {
       'survey/member-1/diet': 'vegan',
       'survey/member-1/beverages/bier': 'much',
       'survey/member-1/dishVotes/pizza': 'prefer',
-      'survey/member-2/beverages/radler': 'none',
+      'survey/member-2/beverages/radler': 'little',
     });
     const original = db.snapshotAt(`groups/${GROUP_ID}`) as Record<
       string,

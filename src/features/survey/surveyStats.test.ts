@@ -20,12 +20,12 @@ describe('computeSurveyStats', () => {
     const responses: SurveyResponses = {
       'member-1': {
         diet: 'vegetarian',
-        beverages: { bier: 'much', 'wein-rot': 'none' },
+        beverages: { bier: 'much', 'wein-rot': 'little' },
         dishVotes: { pizza: 'prefer', salat: 'veto' },
       },
       'member-2': {
         diet: 'vegan',
-        beverages: { bier: 'none', 'wein-rot': 'medium' },
+        beverages: { bier: 'little', 'wein-rot': 'medium' },
         dishVotes: { pizza: 'prefer' },
       },
       'member-3': {
@@ -56,19 +56,19 @@ describe('computeSurveyStats', () => {
       key: 'bier',
       label: 'Bier',
       group: 'bier',
-      none: 1,
+      little: 1,
       medium: 1,
       much: 1,
       answered: 3,
-      weight: 4,
+      weight: 6,
     });
     const wine = stats.beverages.find((option) => option.key === 'wein-rot')!;
     expect(wine).toMatchObject({
-      none: 1,
+      little: 1,
       medium: 1,
       much: 0,
       answered: 2,
-      weight: 1,
+      weight: 3,
     });
 
     expect(stats.dishes.find((dish) => dish.id === 'pizza')).toMatchObject({
@@ -88,12 +88,12 @@ describe('computeSurveyStats', () => {
     expect(stats.mostVetoed.map((dish) => dish.id)).toEqual(['salat']);
   });
 
-  it('accumulates drink weights 0/1/3 and ignores unanswered beverages', () => {
+  it('accumulates drink weights 1/2/3 and ignores unanswered beverages', () => {
     const responses: SurveyResponses = {
       'member-1': { beverages: { bier: 'much' } },
       'member-2': { beverages: { bier: 'much' } },
       'member-3': { beverages: { bier: 'medium' } },
-      'member-4': { beverages: { bier: 'none' } },
+      'member-4': { beverages: { bier: 'little' } },
       'member-5': {},
     };
 
@@ -101,11 +101,11 @@ describe('computeSurveyStats', () => {
     const beer = stats.beverages.find((option) => option.key === 'bier')!;
 
     expect(beer).toMatchObject({
-      none: 1,
+      little: 1,
       medium: 1,
       much: 2,
       answered: 4,
-      weight: 7,
+      weight: 9,
     });
   });
 

@@ -72,7 +72,7 @@ function createSurveyRepo(initial: SurveyResponses = {}) {
       async (
         memberId: string,
         key: string,
-        preference: 'none' | 'medium' | 'much' | null,
+        preference: 'little' | 'medium' | 'much' | null,
       ) => {
         const own = ensure(memberId);
         own.beverages ??= {};
@@ -268,7 +268,7 @@ describe('SurveyScreen', () => {
     ).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('stores an explicit nichts beverage preference', async () => {
+  it('stores a wenig beverage preference and clears it on re-tap', async () => {
     const { repo, calls } = createSurveyRepo();
     render(
       <SurveyScreen
@@ -284,21 +284,34 @@ describe('SurveyScreen', () => {
     const beer = getSurveyBeverageOptions(catalog).find(
       (option) => option.group === 'bier',
     )!;
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: `${beer.label}: Nichts`,
-      }),
-    );
+    const weinig = screen.getByRole('button', {
+      name: `${beer.label}: Wenig`,
+    });
+    fireEvent.click(weinig);
     await waitFor(() =>
       expect(calls.setBeveragePreference).toHaveBeenCalledWith(
         'member-1',
         beer.key,
-        'none',
+        'little',
       ),
+    );
+    await waitFor(() => expect(weinig).toHaveAttribute('aria-pressed', 'true'));
+
+    // Re-tapping returns to the unselected default (weight 0).
+    fireEvent.click(weinig);
+    await waitFor(() =>
+      expect(calls.setBeveragePreference).toHaveBeenLastCalledWith(
+        'member-1',
+        beer.key,
+        null,
+      ),
+    );
+    await waitFor(() =>
+      expect(weinig).toHaveAttribute('aria-pressed', 'false'),
     );
   });
 
-  it('starts beverages unselected and stores neutral/much preferences', async () => {
+  it('starts beverages unselected and stores mittel/viel preferences', async () => {
     const { repo, calls } = createSurveyRepo();
     render(
       <SurveyScreen
@@ -317,14 +330,14 @@ describe('SurveyScreen', () => {
     const group = screen.getByRole('group', {
       name: `${beer.label}: Getränkepräferenz`,
     });
-    for (const label of ['Nichts', 'Neutral', 'Viel']) {
+    for (const label of ['Wenig', 'Mittel', 'Viel']) {
       expect(
         within(group).getByRole('button', { name: `${beer.label}: ${label}` }),
       ).toHaveAttribute('aria-pressed', 'false');
     }
 
     fireEvent.click(
-      within(group).getByRole('button', { name: `${beer.label}: Neutral` }),
+      within(group).getByRole('button', { name: `${beer.label}: Mittel` }),
     );
     await waitFor(() =>
       expect(calls.setBeveragePreference).toHaveBeenCalledWith(
@@ -389,7 +402,7 @@ describe('SurveyScreen', () => {
       (option) => option.group === 'bier',
     )!;
     fireEvent.click(
-      screen.getByRole('button', { name: `${beer.label}: Nichts` }),
+      screen.getByRole('button', { name: `${beer.label}: Wenig` }),
     );
     await waitFor(() => expect(onWriteError).toHaveBeenCalled());
   });

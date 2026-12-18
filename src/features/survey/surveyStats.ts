@@ -4,9 +4,10 @@
  * Aggregates counts and drink weights only — never names or member IDs.
  * Unknown/stale beverage keys and dish IDs (removed catalog entries) are
  * ignored. Missing dish votes are neutral and therefore not counted as
- * `prefer` or `veto`; an explicit beverage preference `none` is a real
- * answer but contributes weight 0. Beverage weights are 0/1/3 and
- * accumulated per option (`weight`), while `answered` counts explicit answers.
+ * `prefer` or `veto`; a missing beverage preference is the default and
+ * contributes weight 0 without counting as answered. Beverage weights
+ * are 1/2/3 for little/medium/much and accumulated per option
+ * (`weight`), while `answered` counts explicit answers.
  */
 
 import type {
@@ -32,11 +33,11 @@ export interface SurveyBeverageCounts {
   key: string;
   label: string;
   group: SurveyBeverageOption['group'];
-  none: number;
+  little: number;
   medium: number;
   much: number;
   answered: number;
-  /** Sum of drink weights (0/1/3) across all answers for this option. */
+  /** Sum of drink weights (1/2/3) across all answers for this option. */
   weight: number;
 }
 
@@ -60,7 +61,7 @@ export interface SurveyStats {
 }
 
 const DRINK_PREFERENCES: ReadonlySet<string> = new Set([
-  'none',
+  'little',
   'medium',
   'much',
 ]);
@@ -77,7 +78,7 @@ function isDishVote(value: DishVote | string): value is DishVote {
 }
 
 interface BeverageTally {
-  none: number;
+  little: number;
   medium: number;
   much: number;
   weight: number;
@@ -97,7 +98,7 @@ export function computeSurveyStats(
   const beverageTallies = new Map<string, BeverageTally>(
     beverageOptions.map((option) => [
       option.key,
-      { none: 0, medium: 0, much: 0, weight: 0 },
+      { little: 0, medium: 0, much: 0, weight: 0 },
     ]),
   );
   const dishTallies = new Map<string, DishTally>(
@@ -126,7 +127,7 @@ export function computeSurveyStats(
         continue;
       }
       const tally = beverageTallies.get(key)!;
-      if (value === 'none') tally.none += 1;
+      if (value === 'little') tally.little += 1;
       else if (value === 'medium') tally.medium += 1;
       else tally.much += 1;
       tally.weight += DRINK_WEIGHTS[value];
@@ -153,10 +154,10 @@ export function computeSurveyStats(
       key: option.key,
       label: option.label,
       group: option.group,
-      none: tally.none,
+      little: tally.little,
       medium: tally.medium,
       much: tally.much,
-      answered: tally.none + tally.medium + tally.much,
+      answered: tally.little + tally.medium + tally.much,
       weight: tally.weight,
     };
   });

@@ -1487,6 +1487,10 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
   height: 100%;
 }
 
+.survey-stat-little {
+  background: var(--color-focus);
+}
+
 .survey-stat-medium {
   background: var(--color-chart-medium);
 }
@@ -1702,40 +1706,29 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
   color: var(--color-surface);
 }
 
-/* Beverages: subtle tint by default, strong color when selected. */
-.vote-button.beverage-none {
-  background: var(--color-neutral-soft);
-  border-color: var(--color-neutral-border);
-  color: var(--color-text-secondary);
-}
-
-.vote-button.beverage-medium {
-  background: var(--color-success-soft);
-  border-color: var(--color-success-border);
-  color: var(--color-success);
-}
-
+/* Beverages: all levels share the diet buttons' theme tone — primary-soft
+   by default, primary-active when selected. */
+.vote-button.beverage-little,
+.vote-button.beverage-medium,
 .vote-button.beverage-much {
-  background: var(--color-success-bg);
-  border-color: var(--color-success-border);
-  color: var(--color-success);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-soft-border);
+  color: var(--color-primary);
 }
 
-.vote-button.beverage-none.is-selected {
-  background: var(--color-neutral);
-  border-color: var(--color-neutral);
-  color: var(--color-surface);
+.vote-button.beverage-little:not(.is-selected):hover,
+.vote-button.beverage-medium:not(.is-selected):hover,
+.vote-button.beverage-much:not(.is-selected):hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft-hover);
+  color: var(--color-primary-active);
 }
 
-.vote-button.beverage-medium.is-selected {
-  background: var(--color-success);
-  border-color: var(--color-success);
-  color: var(--color-surface);
-}
-
+.vote-button.beverage-little.is-selected,
+.vote-button.beverage-medium.is-selected,
 .vote-button.beverage-much.is-selected {
-  background: var(--color-success);
-  border-color: var(--color-success);
+  background: var(--color-primary-active);
+  border-color: var(--color-primary-active);
   color: var(--color-surface);
 }
 

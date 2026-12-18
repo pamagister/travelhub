@@ -1,12 +1,16 @@
 /**
- * Quantity glyphs for the survey drink rows: none (∅ empty set), medium
- * (◐ half-filled circle) and much (● filled circle).
+ * Quantity glyphs for the survey drink rows: little (quarter-filled
+ * circle), medium (half-filled circle) and much (filled circle).
+ *
+ * The `none` glyph (struck-through circle) is no longer rendered — no
+ * selection is the default now — but it is kept here as a template for
+ * possible later use.
  *
  * Like the dish icons, the geometry is centred on (12, 12) with a 2 px
- * round stroke; the filled half/full disc uses `currentColor` as a fill.
- * The vote button supplies the colour (grey / green / dark green).
+ * round stroke; the filled quarter/half/full disc uses `currentColor`
+ * as a fill. The vote button supplies the colour (theme tone).
  */
-export type DrinkQuantityIconKind = 'none' | 'medium' | 'much';
+export type DrinkQuantityIconKind = 'none' | 'little' | 'medium' | 'much';
 
 export function DrinkQuantityIcon({
   kind,
@@ -31,6 +35,16 @@ export function DrinkQuantityIcon({
         <>
           <circle cx="12" cy="12" r="7.5" />
           <path d="M6 18 18 6" />
+        </>
+      )}
+      {kind === 'little' && (
+        <>
+          <circle cx="12" cy="12" r="7.5" />
+          <path
+            d="M12 12 12 4.5a7.5 7.5 0 0 0 -7.5 7.5z"
+            fill="currentColor"
+            stroke="none"
+          />
         </>
       )}
       {kind === 'medium' && (

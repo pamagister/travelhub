@@ -30,10 +30,22 @@ describe('survey vote icons', () => {
     );
   });
 
-  it('draws the three drink quantities centered on the same grid', () => {
+  it('draws the drink quantities centered on the same grid', () => {
+    // The struck-through `none` glyph is kept as a template for later,
+    // even though no selection (nothing rendered) is the default now.
     const none = svgOf(<DrinkQuantityIcon kind="none" />);
     expect(none.querySelectorAll('circle')).toHaveLength(1);
     expect(none.querySelector('path')).toHaveAttribute('d', 'M6 18 18 6');
+
+    const little = svgOf(<DrinkQuantityIcon kind="little" />);
+    expect(little.querySelectorAll('circle')).toHaveLength(1);
+    const quarter = little.querySelector('path') as SVGPathElement;
+    expect(quarter).toHaveAttribute(
+      'd',
+      'M12 12 12 4.5a7.5 7.5 0 0 0 -7.5 7.5z',
+    );
+    expect(quarter).toHaveAttribute('fill', 'currentColor');
+    expect(quarter).toHaveAttribute('stroke', 'none');
 
     const medium = svgOf(<DrinkQuantityIcon kind="medium" />);
     expect(medium.querySelectorAll('circle')).toHaveLength(1);

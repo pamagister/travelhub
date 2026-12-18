@@ -183,7 +183,7 @@ function sanitizeDisplayName(name: string): string | null {
 
 const SURVEY_DIETS: ReadonlySet<string> = new Set(['all', 'vegetarian', 'vegan']);
 const SURVEY_DRINK_PREFERENCES: ReadonlySet<string> = new Set([
-  'none',
+  'little',
   'medium',
   'much',
 ]);

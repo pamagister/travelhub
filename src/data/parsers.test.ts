@@ -341,12 +341,12 @@ describe('parseSurveyResponse / parseSurveyResponses', () => {
     expect(
       parseSurveyResponse({
         diet: 'all',
-        beverages: { bier: 'much', 'wein-rot': 'none' },
+        beverages: { bier: 'much', 'wein-rot': 'little' },
         dishVotes: { 'pizza': 'prefer', 'salat': 'veto' },
       }),
     ).toEqual({
       diet: 'all',
-      beverages: { bier: 'much', 'wein-rot': 'none' },
+      beverages: { bier: 'much', 'wein-rot': 'little' },
       dishVotes: { pizza: 'prefer', salat: 'veto' },
     });
   });
