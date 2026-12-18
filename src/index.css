@@ -1513,6 +1513,11 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
 
+.survey-screen .panel .vote-button {
+  padding: 0;
+  border-radius: 50%;
+}
+
 .vote-button:disabled {
   opacity: 0.6;
   cursor: default;
