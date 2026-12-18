@@ -14,16 +14,12 @@ import {
 } from './connection';
 
 describe('connectionStatusText', () => {
-  it('shows the German online text', () => {
-    expect(connectionStatusText(true)).toBe(
-      'Online – Änderungen werden synchronisiert',
-    );
+  it('shows the concise online label', () => {
+    expect(connectionStatusText(true)).toBe('Online');
   });
 
-  it('shows the German offline text (queued, never blocking)', () => {
-    expect(connectionStatusText(false)).toBe(
-      'Offline – du siehst den zuletzt synchronisierten Stand. Änderungen werden beim nächsten Verbinden synchronisiert',
-    );
+  it('shows the concise offline label', () => {
+    expect(connectionStatusText(false)).toBe('Offline');
   });
 
   it('shows the connecting text while the RTDB signal is unknown', () => {

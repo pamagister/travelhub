@@ -22,6 +22,12 @@ import SurveyScreen from './SurveyScreen';
 const catalog = CatalogRepository.loadBundled();
 afterEach(cleanup);
 
+function openSurveyPanel(title: string): void {
+  const heading = screen.getByText(title);
+  const summary = heading.closest('summary');
+  if (summary) fireEvent.click(summary);
+}
+
 function uniqueDinner(): SurveyDishOption {
   const dishes = getSurveyDishOptions(catalog);
   return dishes.find(
@@ -114,6 +120,32 @@ function createSilentSurveyRepo() {
 }
 
 describe('SurveyScreen', () => {
+  it('shows personal progress separately and starts all answer panels collapsed', () => {
+    const { repo } = createSurveyRepo();
+    const { container } = render(
+      <SurveyScreen
+        repositories={{ survey: repo }}
+        catalog={catalog}
+        memberId="member-1"
+        memberCount={1}
+        onWriteError={() => {}}
+      />,
+    );
+
+    const ownPanel = screen.getByRole('region', { name: 'Deine Angaben' });
+    expect(ownPanel.tagName).toBe('SECTION');
+    expect(ownPanel.querySelector('details')).toBeNull();
+    expect(
+      within(ownPanel).getByText(/Ernährung & Getränke: 0 von \d+ Angaben/),
+    ).toBeInTheDocument();
+
+    const answerPanels = container.querySelectorAll(
+      '.survey-screen > details.category-section',
+    );
+    expect(answerPanels).toHaveLength(3);
+    answerPanels.forEach((panel) => expect(panel).not.toHaveAttribute('open'));
+  });
+
   it('starts neutral per dish, writes a favourite and clears it on re-tap', async () => {
     const { repo, calls } = createSurveyRepo();
     render(
@@ -126,6 +158,7 @@ describe('SurveyScreen', () => {
       />,
     );
 
+    openSurveyPanel('Gerichte');
     const dish = uniqueDinner();
     const group = screen.getByRole('group', {
       name: `${dish.title}: Abstimmung`,
@@ -180,8 +213,17 @@ describe('SurveyScreen', () => {
       />,
     );
 
+    openSurveyPanel('Ernährung');
+    expect(screen.getByRole('button', { name: 'Alles' })).not.toHaveClass(
+      'is-selected',
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Alles' }));
     await waitFor(() => expect(calls.setDiet).toHaveBeenCalledWith('member-1', 'all'));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Alles' })).toHaveClass(
+        'is-selected',
+      ),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Vegan' }));
     await waitFor(() =>
       expect(calls.setDiet).toHaveBeenCalledWith('member-1', 'vegan'),
@@ -211,6 +253,7 @@ describe('SurveyScreen', () => {
       />,
     );
 
+    openSurveyPanel('Getränke');
     const beer = getSurveyBeverageOptions(catalog).find(
       (option) => option.group === 'bier',
     )!;
@@ -240,6 +283,7 @@ describe('SurveyScreen', () => {
       />,
     );
 
+    openSurveyPanel('Getränke');
     const beer = getSurveyBeverageOptions(catalog).find(
       (option) => option.group === 'bier',
     )!;
@@ -287,6 +331,7 @@ describe('SurveyScreen', () => {
       />,
     );
 
+    openSurveyPanel('Ernährung');
     expect(screen.getByRole('button', { name: 'Alles' })).toBeDisabled();
 
     act(() => silent.emit({}));
@@ -312,6 +357,7 @@ describe('SurveyScreen', () => {
       />,
     );
 
+    openSurveyPanel('Getränke');
     const beer = getSurveyBeverageOptions(catalog).find(
       (option) => option.group === 'bier',
     )!;
@@ -336,7 +382,13 @@ describe('SurveyScreen', () => {
       />,
     );
 
-    fireEvent.click(screen.getByText('Gerichte abstimmen').closest('summary')!);
+    openSurveyPanel('Gerichte');
+    expect(screen.getByRole('button', { name: 'Alle' })).toHaveClass(
+      'is-selected',
+    );
+    expect(screen.getByRole('button', { name: 'Nur Vetos' })).not.toHaveClass(
+      'is-selected',
+    );
     const group = screen.getByRole('group', {
       name: `${dish.title}: Abstimmung`,
     });

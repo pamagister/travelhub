@@ -172,7 +172,7 @@ describe('GroupScreen', () => {
       screen.getByRole('heading', { name: 'Ostsee-Törn' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Online – Änderungen werden synchronisiert'),
+      screen.getByText('Online'),
     ).toBeInTheDocument();
     expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID, 'Martina');
 
@@ -550,19 +550,19 @@ describe('GroupScreen', () => {
       />,
     );
     expect(
-      screen.getByText('Online – Änderungen werden synchronisiert'),
+      screen.getByText('Online'),
     ).toBeInTheDocument();
 
     fireEvent(window, new Event('offline'));
     expect(
       screen.getByText(
-        'Offline – du siehst den zuletzt synchronisierten Stand. Änderungen werden beim nächsten Verbinden synchronisiert',
+        'Offline',
       ),
     ).toBeInTheDocument();
 
     fireEvent(window, new Event('online'));
     expect(
-      screen.getByText('Online – Änderungen werden synchronisiert'),
+      screen.getByText('Online'),
     ).toBeInTheDocument();
   });
 
@@ -586,7 +586,7 @@ describe('GroupScreen', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Offline – du siehst den zuletzt synchronisierten Stand. Änderungen werden beim nächsten Verbinden synchronisiert',
+        'Offline',
       ),
     ).toBeInTheDocument();
     // …but no identity handshake traffic happens.

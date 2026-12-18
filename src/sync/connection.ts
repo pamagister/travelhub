@@ -37,9 +37,8 @@ export function subscribeConnected(
 /** German status texts shown on the group screen (D12, P6-W01). */
 export const CONNECTION_STATUS_TEXT = {
   connecting: 'Verbinde…',
-  online: 'Online – Änderungen werden synchronisiert',
-  offline:
-    'Offline – du siehst den zuletzt synchronisierten Stand. Änderungen werden beim nächsten Verbinden synchronisiert',
+  online: 'Online',
+  offline: 'Offline',
 } as const;
 
 /** Map an effective connection state to its German display text. */
