@@ -20,6 +20,8 @@ import type {
 } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
+import { DishVoteIcon, type DishVoteIconKind } from '../../components/DishVoteIcons';
+import { DrinkQuantityIcon, type DrinkQuantityIconKind } from '../../components/DrinkQuantityIcons';
 import type { PlanningCatalog } from '../planning/PlanningScreen';
 import { DRINK_LABELS } from './surveyWeights';
 import {
@@ -49,31 +51,6 @@ const BEVERAGE_GROUPS: readonly {
   { group: 'drinks', label: 'Drinks' },
 ];
 
-type ChoiceIconKind = 'minus' | 'circle' | 'plus';
-
-function ChoiceIcon({ kind }: { kind: ChoiceIconKind }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={kind === 'circle' ? 2 : 2.4}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {/* Geometry is centered on the viewBox midpoint (12, 12), so the
-          ink stays visually centered in the round button. */}
-      <g transform="translate(12 12)">
-        {kind === 'minus' && <path d="M-5 0H5" />}
-        {kind === 'circle' && <circle cx="0" cy="0" r="5.5" />}
-        {kind === 'plus' && <path d="M0 -5V5M-5 0H5" />}
-      </g>
-    </svg>
-  );
-}
-
 interface DishVoteRowProps {
   title: string;
   vote: DishVote | undefined;
@@ -85,12 +62,12 @@ function DishVoteRow({ title, vote, disabled, onVote }: DishVoteRowProps) {
   const options: {
     value: DishVote | null;
     label: string;
-    icon: ChoiceIconKind;
+    icon: DishVoteIconKind;
     className: string;
   }[] = [
-    { value: 'veto', label: 'Veto', icon: 'minus', className: 'is-veto' },
-    { value: null, label: 'Neutral', icon: 'circle', className: 'is-neutral' },
-    { value: 'prefer', label: 'Super', icon: 'plus', className: 'is-prefer' },
+    { value: 'veto', label: 'Veto', icon: 'veto', className: 'is-veto' },
+    { value: null, label: 'Neutral', icon: 'neutral', className: 'is-neutral' },
+    { value: 'prefer', label: 'Super', icon: 'prefer', className: 'is-prefer' },
   ];
   return (
     <li className="survey-dish-row">
@@ -115,7 +92,7 @@ function DishVoteRow({ title, vote, disabled, onVote }: DishVoteRowProps) {
               disabled={disabled}
               onClick={() => onVote(selected ? null : option.value)}
             >
-              <ChoiceIcon kind={option.icon} />
+              <DishVoteIcon kind={option.icon} />
             </button>
           );
         })}
@@ -254,12 +231,12 @@ export default function SurveyScreen({
               {(Object.keys(DRINK_LABELS) as DrinkPreference[]).map(
                 (value) => {
                   const selected = ownBeverages[option.key] === value;
-                  const icon: ChoiceIconKind =
+                  const icon: DrinkQuantityIconKind =
                     value === 'none'
-                      ? 'minus'
+                      ? 'none'
                       : value === 'medium'
-                        ? 'circle'
-                        : 'plus';
+                        ? 'medium'
+                        : 'much';
                   return (
                     <button
                       key={value}
@@ -274,7 +251,7 @@ export default function SurveyScreen({
                         setBeverage(option, selected ? null : value)
                       }
                     >
-                      <ChoiceIcon kind={icon} />
+                      <DrinkQuantityIcon kind={icon} />
                     </button>
                   );
                 },
