@@ -917,10 +917,8 @@ describe('GroupScreen', () => {
     });
 
     // Name prompt follows, prefilled with the claimed guest name.
-    // Longer timeout: the prompt appears only after the async claim
-    // chain settles, which can exceed the 1s default under CI load.
     expect(
-      await screen.findByRole('heading', { name: 'Dein Anzeigename (optional)' }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: 'Dein Anzeigename (optional)' }),
     ).toBeInTheDocument();
     expect(screen.getByDisplayValue('Familie Müller')).toBeInTheDocument();
   });

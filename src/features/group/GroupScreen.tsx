@@ -423,6 +423,14 @@ export default function GroupScreen({
           if (!knownId) {
             const claimedId = peekClaimedGuestMemberId(groupId);
             if (claimedId && claimedId === memberId) {
+              if (claimedPromptPendingRef.current || joinPromptPendingRef.current) {
+                // The claim just completed in this session and its name
+                // prompt is still pending: this handshake rerun (memberId
+                // changed to the alias) must not self-heal away the guest
+                // that was claimed moments ago.
+                setIdentityReady(true);
+                return;
+              }
               // This device claimed a guest that an admin has since
               // released: the stored ID now points at the restored free
               // guest. Self-heal into a fresh own membership (#59)
