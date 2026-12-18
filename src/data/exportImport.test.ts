@@ -356,6 +356,7 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
       members: {
         'member-1': { displayName: 'Martina', joinedAt: 42 },
         'member-2': { displayName: 'Kind', joinedAt: 43, isAlias: true },
+        'member-3': { displayName: 'Ron', joinedAt: 44, wasAlias: true },
       },
       expenses: {
         'exp-1': expense,
@@ -394,6 +395,7 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
     expect(sanitized.members).toEqual({
       'member-1': { displayName: 'Martina', joinedAt: 42 },
       'member-2': { displayName: 'Kind', joinedAt: 43, isAlias: true },
+      'member-3': { displayName: 'Ron', joinedAt: 44, wasAlias: true },
     });
     expect(sanitized.expenses).toEqual({ 'exp-1': expense });
     expect(sanitized.settlements).toMatchObject({

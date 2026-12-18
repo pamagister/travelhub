@@ -171,11 +171,15 @@ describe('parseMembers', () => {
         m1: { displayName: 'Martina', joinedAt: 123 },
         m2: { joinedAt: 'soon' },
         m3: { displayName: 7, joinedAt: 5 },
+        m4: { displayName: 'Kind', joinedAt: 6, wasAlias: true },
+        m5: { joinedAt: 7, wasAlias: false },
       }),
     ).toEqual({
       m1: { displayName: 'Martina', joinedAt: 123 },
       m2: { joinedAt: 0 },
       m3: { joinedAt: 5 },
+      m4: { displayName: 'Kind', joinedAt: 6, wasAlias: true },
+      m5: { joinedAt: 7 },
     });
   });
 });

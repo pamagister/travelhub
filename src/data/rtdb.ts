@@ -13,11 +13,14 @@
  * `info/`, overrides at one item record). Setters sanitize values into
  * the ranges the security rules enforce before writing.
  *
- * Two deliberate multi-location exceptions, both one atomic
- * `update()` at the group root: member deletion (no dangling
- * references, see `deleteMember`) and every Gruppenkasse money mutation
+ * Deliberate multi-location exceptions, all one atomic `update()` at
+ * the group root: member deletion (no dangling references, see
+ * `deleteMember`), every Gruppenkasse money mutation
  * (expense/settlement record + its append-only booking-log entry in
- * the same update, so money and audit trail can never diverge).
+ * the same update, so money and audit trail can never diverge), and
+ * guest claiming/releasing (#59: UID remap + alias flags + placeholder
+ * removal in a single commit, so a guest can never end up claimed by
+ * two devices).
  */
 
 import {
@@ -998,6 +1001,109 @@ export class RtdbMembersRepository implements MembersRepository {
       displayName: clean,
       joinedAt: Date.now(),
       isAlias: true,
+    });
+  }
+
+  async claimAlias(
+    uid: string,
+    placeholderMemberId: string,
+    aliasMemberId: string,
+  ): Promise<void> {
+    if (!placeholderMemberId || !aliasMemberId) {
+      throw new TypeError('Placeholder and alias member IDs are required');
+    }
+    if (placeholderMemberId === aliasMemberId) {
+      throw new Error('A member cannot claim itself as a guest');
+    }
+    const identityPathValue = this.identityPath(uid);
+
+    // Client-side guards (UX); the security rules repeat the decisive
+    // checks (alias still `isAlias`, placeholder still mapped) against
+    // the pre-write tree, so a lost race is rejected server-side too.
+    const alias = parseMember(await this.db.once(memberPath(this.groupId, aliasMemberId)));
+    if (!alias || alias.isAlias !== true) {
+      throw new Error('This guest is no longer available');
+    }
+    const placeholder = parseMember(await this.db.once(memberPath(this.groupId, placeholderMemberId)));
+    if (!placeholder) {
+      throw new Error('The joining member record is missing');
+    }
+    const currentMapping = await this.db.once(identityPathValue);
+    if (currentMapping !== placeholderMemberId) {
+      throw new Error('This device is not registered as the joining member');
+    }
+    const rawIdentities = await this.db.once(`groups/${this.groupId}/uidMembers`);
+    if (rawIdentities && typeof rawIdentities === 'object' && !Array.isArray(rawIdentities)) {
+      for (const [otherUid, assignedMemberId] of Object.entries(rawIdentities as Record<string, unknown>)) {
+        if (otherUid !== uid && assignedMemberId === aliasMemberId) {
+          throw new Error('This guest is already linked to another device');
+        }
+      }
+    }
+
+    const updates: Record<string, unknown> = {
+      [`uidMembers/${uid}`]: aliasMemberId,
+      [`members/${aliasMemberId}/isAlias`]: null,
+      [`members/${aliasMemberId}/wasAlias`]: true,
+      [`members/${placeholderMemberId}`]: null,
+    };
+    // The placeholder was created moments ago by the join handshake and
+    // is picker-first, so it normally has no assignments; sweep any
+    // bring-list assignment anyway to leave no dangling reference.
+    const rawBringItems = await this.db.once(bringItemsPath(this.groupId));
+    if (rawBringItems && typeof rawBringItems === 'object' && !Array.isArray(rawBringItems)) {
+      for (const [itemId, rawItem] of Object.entries(rawBringItems as Record<string, unknown>)) {
+        if (!rawItem || typeof rawItem !== 'object' || Array.isArray(rawItem)) continue;
+        const assignments = (rawItem as Record<string, unknown>).assignments;
+        if (assignments && typeof assignments === 'object' && !Array.isArray(assignments) &&
+            Object.prototype.hasOwnProperty.call(assignments, placeholderMemberId)) {
+          updates[`bringItems/${itemId}/assignments/${placeholderMemberId}`] = null;
+        }
+      }
+    }
+
+    // One atomic multi-location update: remap + flag flips + placeholder
+    // removal either all land or none does. `survey/{placeholder}` is
+    // deliberately not swept (its delete rule is admin-only and would
+    // deny the whole commit for a non-admin claimant); the picker runs
+    // before any survey interaction, so no answers can exist yet.
+    await this.db.update(groupPath(this.groupId), updates);
+  }
+
+  async releaseAlias(memberId: string): Promise<void> {
+    if (!memberId) throw new TypeError('Member ID is required');
+    const member = parseMember(await this.db.once(memberPath(this.groupId, memberId)));
+    if (!member) throw new Error('Cannot release a missing member');
+    if (member.wasAlias !== true) {
+      throw new Error('This member is not a claimed guest');
+    }
+
+    const updates: Record<string, unknown> = {
+      [`members/${memberId}/isAlias`]: true,
+      [`members/${memberId}/wasAlias`]: null,
+    };
+    const rawIdentities = await this.db.once(`groups/${this.groupId}/uidMembers`);
+    if (rawIdentities && typeof rawIdentities === 'object' && !Array.isArray(rawIdentities)) {
+      for (const [uid, assignedMemberId] of Object.entries(rawIdentities as Record<string, unknown>)) {
+        if (assignedMemberId === memberId) updates[`uidMembers/${uid}`] = null;
+      }
+    }
+    // Admin-only: the rules' admin branches authorize both leaves. The
+    // member record (name, history, admin flag) stays untouched.
+    await this.db.update(groupPath(this.groupId), updates);
+  }
+
+  subscribeUidMembers(
+    callback: (uidMembers: Record<string, string>) => void,
+  ): Unsubscribe {
+    return this.db.onValue(`groups/${this.groupId}/uidMembers`, (value) => {
+      const result: Record<string, string> = {};
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        for (const [uid, memberId] of Object.entries(value as Record<string, unknown>)) {
+          if (typeof memberId === 'string' && memberId.length > 0) result[uid] = memberId;
+        }
+      }
+      callback(result);
     });
   }
 

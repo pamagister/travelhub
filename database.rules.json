@@ -48,7 +48,7 @@
         "members": {
           ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
           "$memberId": {
-            ".validate": "newData.hasChild('joinedAt') && (!newData.hasChild('isAlias') || newData.child('isAlias').val() === true)",
+            ".validate": "newData.hasChild('joinedAt') && (!newData.hasChild('isAlias') || newData.child('isAlias').val() === true) && (!newData.hasChild('wasAlias') || newData.child('wasAlias').val() === true)",
             "displayName": {
               ".validate": "newData.isString() && newData.val().length <= 50"
             },
@@ -58,8 +58,11 @@
             "$other": {
               ".validate": false
             },
-            ".write": "auth != null && (root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true || (root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val() === $memberId && newData.child('costFactor').val() === data.child('costFactor').val()))",
+            ".write": "auth != null && (root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true || (root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val() === $memberId && newData.child('costFactor').val() === data.child('costFactor').val()) || (data.child('isAlias').val() === true && !newData.hasChild('isAlias') && newData.child('wasAlias').val() === true && newData.child('joinedAt').val() === data.child('joinedAt').val() && newData.child('displayName').val() === data.child('displayName').val() && newData.child('costFactor').val() === data.child('costFactor').val() && root.child('groups').child($groupId).child('uidMembers').child(auth.uid).exists() && root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val() !== $memberId && newRoot.child('groups').child($groupId).child('uidMembers').child(auth.uid).val() === $memberId && !newRoot.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()) || (!newData.exists() && root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val() === $memberId && newRoot.child('groups').child($groupId).child('uidMembers').child(auth.uid).exists() && newRoot.child('groups').child($groupId).child('uidMembers').child(auth.uid).val() !== $memberId && root.child('groups').child($groupId).child('members').child(newRoot.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).child('isAlias').val() === true && !newRoot.child('groups').child($groupId).child('members').child(newRoot.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).hasChild('isAlias')))",
             "isAlias": {
+              ".validate": "newData.isBoolean() && newData.val() === true"
+            },
+            "wasAlias": {
               ".validate": "newData.isBoolean() && newData.val() === true"
             },
             "costFactor": {
@@ -234,7 +237,7 @@
           ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
           "$uid": {
             ".read": "auth != null && $uid === auth.uid",
-            ".write": "auth != null && (($uid === auth.uid && ((!data.exists() && !root.child('groups').child($groupId).child('members').child(newData.val()).exists()) || (data.exists() && data.val() === newData.val()))) || root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true)",
+            ".write": "auth != null && (($uid === auth.uid && ((!data.exists() && !root.child('groups').child($groupId).child('members').child(newData.val()).exists()) || (data.exists() && data.val() === newData.val()) || (data.exists() && data.val() !== newData.val() && root.child('groups').child($groupId).child('members').child(newData.val()).child('isAlias').val() === true && !newRoot.child('groups').child($groupId).child('members').child(newData.val()).hasChild('isAlias') && newRoot.child('groups').child($groupId).child('members').child(newData.val()).child('wasAlias').val() === true && !newRoot.child('groups').child($groupId).child('members').child(data.val()).exists()))) || root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true)",
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
           }
         },

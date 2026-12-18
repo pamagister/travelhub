@@ -186,6 +186,49 @@ body {
   flex-shrink: 0;
 }
 
+/* QR invite code (#59): fixed white card so the code stays scannable
+   regardless of the surrounding panel tint. */
+.invite-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem auto 0;
+  padding: 0.75rem;
+  width: fit-content;
+  max-width: 100%;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.invite-qr svg {
+  width: min(200px, 100%);
+  height: auto;
+  display: block;
+}
+
+.invite-qr figcaption {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Guest claim picker (#59): name buttons stacked touch-friendly. */
+.guest-picker-list {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.guest-picker-list button {
+  width: 100%;
+  text-align: left;
+}
+
 /* Shared square red trash button (member delete, bring list, handover
    reset, manual items, expenses). `button.` prefix matches the generic
    `.panel button` specificity and, being later, wins without !important. */

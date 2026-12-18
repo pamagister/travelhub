@@ -30,11 +30,17 @@ import {
 } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import {
+  generateMemberId,
   getOrCreateMemberId,
   getStoredDisplayName,
+  peekClaimedGuestMemberId,
+  peekGuestPickerPending,
+  setClaimedGuestMemberId,
+  setGuestPickerPending,
   setMemberId,
   setStoredDisplayName,
 } from '../../storage/memberIdentity';
+import { QRCodeSVG } from 'qrcode.react';
 import {
   registerLocalGroup,
   unregisterLocalGroup,
@@ -223,6 +229,22 @@ export default function GroupScreen({
   // (nameless): the name prompt must still show for this session even
   // though the members subscription now delivers that record.
   const joinPromptPendingRef = useRef(false);
+  // Guest claiming (#59): this session's handshake created the member
+  // mapping just now (brand-new joiner), so the guest picker may show.
+  const freshJoinRef = useRef(false);
+  // After a successful claim the name prompt shows once, prefilled with
+  // the claimed guest name, even on devices with a stored display name.
+  const claimedPromptPendingRef = useRef(false);
+  // Tracks whether subscribeIdentity has ever reported a mapping for
+  // this UID here, so a later `null` (admin release) can self-heal.
+  const identityMappingKnownRef = useRef(false);
+  const [uidMembers, setUidMembers] = useState<Record<string, string>>({});
+  const [guestPickerPending, setGuestPickerPendingState] = useState<boolean>(
+    () => peekGuestPickerPending(groupId),
+  );
+  const [guestPickerMessage, setGuestPickerMessage] = useState<string | null>(null);
+  const [guestPickerBusy, setGuestPickerBusy] = useState(false);
+  const [memberReleaseId, setMemberReleaseId] = useState<string | null>(null);
 
   const handlePlanningWriteError = useCallback(() => {
     setError('Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut.');
@@ -230,14 +252,46 @@ export default function GroupScreen({
 
   const inviteLink = useMemo(() => buildGroupLink(groupId), [groupId]);
   const ownMember = members[memberId];
-  const showNamePrompt =
-    identityReady && !storedDisplayName && !promptDismissed && !joinedHandledRef.current &&
-    (!ownMember || joinPromptPendingRef.current);
   const isAdmin = admins[memberId] === true;
   // RTDB signal refined by the browser flag (same combination as the
   // connection pill): `false` = explicitly disconnected, `null` = the
   // RTDB signal has not landed yet (first commit).
   const effectiveConnected = combineConnectionSignals(connected, browserOnline);
+  // Free guests for the claim picker (#59): aliases with no UID mapping
+  // (admin pre-assignments are excluded once the mapping list arrived),
+  // sorted by name like the other lists. Names only, no dates (Q14b).
+  const mappedMemberIds = useMemo(
+    () => new Set(Object.values(uidMembers)),
+    [uidMembers],
+  );
+  const freeGuestEntries = useMemo(
+    () =>
+      Object.entries(members)
+        .filter(
+          ([id, member]) =>
+            id !== memberId && member.isAlias === true && !mappedMemberIds.has(id),
+        )
+        .sort(
+          ([idA, a], [idB, b]) =>
+            (a.displayName ?? '').localeCompare(b.displayName ?? '', 'de', { sensitivity: 'base' }) ||
+            a.joinedAt - b.joinedAt ||
+            idA.localeCompare(idB),
+        ),
+    [mappedMemberIds, memberId, members],
+  );
+  const showGuestPicker =
+    Boolean(authUid) &&
+    guestPickerPending &&
+    identityReady &&
+    effectiveConnected === true &&
+    freeGuestEntries.length > 0;
+  const showNamePrompt =
+    identityReady &&
+    !showGuestPicker &&
+    !promptDismissed &&
+    !joinedHandledRef.current &&
+    (claimedPromptPendingRef.current ||
+      (!storedDisplayName && (!ownMember || joinPromptPendingRef.current)));
 
   // Register locally, then keep info/params, members and connection in sync.
   useEffect(() => {
@@ -270,6 +324,14 @@ export default function GroupScreen({
     return repositories.members.subscribeAdmins(setAdmins);
   }, [identityReady, repositories]);
 
+  // UID -> member mappings let the guest picker hide aliases that an
+  // admin already linked to a device (#59). Older test doubles may not
+  // provide it; the claim repository re-checks authoritatively.
+  useEffect(() => {
+    if (!identityReady || typeof repositories.members.subscribeUidMembers !== 'function') return;
+    return repositories.members.subscribeUidMembers(setUidMembers);
+  }, [identityReady, repositories]);
+
   useEffect(() => {
     return subscribeToConnected(setConnected);
   }, [subscribeToConnected]);
@@ -282,14 +344,35 @@ export default function GroupScreen({
 
   // Follow admin recovery assignments. A newly assigned UID immediately
   // adopts the existing stable member ID without requiring a page reload.
+  // If the mapping disappears again after this device claimed a guest
+  // (#59 admin release), self-heal into a fresh own membership instead
+  // of stranding the device on the restored free guest.
   useEffect(() => {
     if (!authUid || typeof repositories.members.subscribeIdentity !== 'function') return;
     return repositories.members.subscribeIdentity(authUid, (knownId) => {
-      if (!knownId || knownId === memberId) return;
-      setMemberIdState(knownId);
-      setMemberId(knownId);
+      if (knownId) {
+        identityMappingKnownRef.current = true;
+        if (knownId === memberId) return;
+        setMemberIdState(knownId);
+        setMemberId(knownId);
+        return;
+      }
+      if (!identityMappingKnownRef.current) return;
+      identityMappingKnownRef.current = false;
+      const claimedId = peekClaimedGuestMemberId(groupId);
+      if (!claimedId || claimedId !== memberId) return;
+      setClaimedGuestMemberId(groupId, null);
+      setGuestPickerPending(groupId, false);
+      setGuestPickerPendingState(false);
+      freshJoinRef.current = false;
+      claimedPromptPendingRef.current = false;
+      joinedHandledRef.current = false;
+      joinPromptPendingRef.current = false;
+      const freshId = generateMemberId();
+      setMemberId(freshId);
+      setMemberIdState(freshId);
     });
-  }, [authUid, memberId, repositories]);
+  }, [authUid, groupId, memberId, repositories]);
 
   // Resolve the stable group member ID for this Firebase identity.
   // While explicitly disconnected (P3-W02) the handshake
@@ -323,12 +406,56 @@ export default function GroupScreen({
           knownId = await repositories.members.findMemberId(authUid);
           if (!active) return;
           if (knownId && knownId !== memberId) {
+            // Adopted an existing membership (returning device or admin
+            // pre-assignment): never offer the guest picker here.
+            setGuestPickerPending(groupId, false);
+            setGuestPickerPendingState(false);
+            freshJoinRef.current = false;
             setMemberIdState(knownId);
             setMemberId(knownId);
             return;
           }
           if (!knownId) {
-            await repositories.members.registerIdentity(authUid, memberId);
+            const claimedId = peekClaimedGuestMemberId(groupId);
+            if (claimedId && claimedId === memberId) {
+              // This device claimed a guest that an admin has since
+              // released: the stored ID now points at the restored free
+              // guest. Self-heal into a fresh own membership (#59)
+              // instead of failing registration against that record.
+              setClaimedGuestMemberId(groupId, null);
+              setGuestPickerPending(groupId, false);
+              setGuestPickerPendingState(false);
+              freshJoinRef.current = false;
+              claimedPromptPendingRef.current = false;
+              joinedHandledRef.current = false;
+              joinPromptPendingRef.current = false;
+              const freshId = generateMemberId();
+              setMemberId(freshId);
+              setMemberIdState(freshId);
+              return;
+            }
+            try {
+              await repositories.members.registerIdentity(authUid, memberId);
+            } catch (registerError) {
+              const releasedId = peekClaimedGuestMemberId(groupId);
+              if (!releasedId || releasedId !== memberId) throw registerError;
+              setClaimedGuestMemberId(groupId, null);
+              setGuestPickerPending(groupId, false);
+              setGuestPickerPendingState(false);
+              freshJoinRef.current = false;
+              claimedPromptPendingRef.current = false;
+              joinedHandledRef.current = false;
+              joinPromptPendingRef.current = false;
+              const freshId = generateMemberId();
+              setMemberId(freshId);
+              setMemberIdState(freshId);
+              return;
+            }
+            // Brand-new joiner: offer the guest picker until an explicit
+            // claim/skip decision (persisted per device + group, #59).
+            freshJoinRef.current = true;
+            setGuestPickerPending(groupId, true);
+            setGuestPickerPendingState(true);
           }
         }
         if (!active) return;
@@ -369,6 +496,27 @@ export default function GroupScreen({
     })();
     return () => { active = false; };
   }, [authUid, effectiveConnected, memberId, ownMember, repositories]);
+
+  // If the (settled) members list contains no free guest, there is
+  // nothing to claim: the pending picker decision lapses instead of
+  // resurfacing later when an admin adds a guest. `ownMember` being
+  // present marks the snapshot as delivered beyond the empty cache.
+  useEffect(() => {
+    if (!authUid || !identityReady || effectiveConnected !== true || !ownMember) return;
+    if (!(freshJoinRef.current || guestPickerPending)) return;
+    if (freeGuestEntries.length > 0) return;
+    freshJoinRef.current = false;
+    setGuestPickerPending(groupId, false);
+    setGuestPickerPendingState(false);
+  }, [
+    authUid,
+    effectiveConnected,
+    freeGuestEntries.length,
+    guestPickerPending,
+    groupId,
+    identityReady,
+    ownMember,
+  ]);
 
   const runSave = async (save: () => Promise<void>): Promise<void> => {
     setError(null);
@@ -455,6 +603,58 @@ export default function GroupScreen({
     await runSave(() => repositories.members.upsertMember(memberId));
   };
 
+  // Guest picker (#59): "join as a new member" — the placeholder created
+  // by the handshake simply stays the membership, as before this feature.
+  const handleGuestPickerSkip = async (): Promise<void> => {
+    setGuestPickerPending(groupId, false);
+    setGuestPickerPendingState(false);
+    freshJoinRef.current = false;
+    setGuestPickerMessage(null);
+    await runSave(() => repositories.members.upsertMember(memberId));
+  };
+
+  const handleClaimGuest = async (aliasMemberId: string): Promise<void> => {
+    if (!authUid || guestPickerBusy) return;
+    if (typeof repositories.members.claimAlias !== 'function') {
+      setGuestPickerMessage(
+        'Gäste können auf diesem Gerät nicht übernommen werden.',
+      );
+      return;
+    }
+    const aliasName = members[aliasMemberId]?.displayName ?? '';
+    const wasJoinedHandled = joinedHandledRef.current;
+    // Keep the handshake from resetting readiness while the atomic
+    // claim runs and the identity subscription adopts the alias.
+    joinedHandledRef.current = true;
+    setGuestPickerBusy(true);
+    setGuestPickerMessage(null);
+    try {
+      await repositories.members.claimAlias(authUid, memberId, aliasMemberId);
+    } catch {
+      joinedHandledRef.current = wasJoinedHandled;
+      setGuestPickerBusy(false);
+      setGuestPickerMessage(
+        'Dieser Gast wurde bereits übernommen oder ist nicht mehr frei. Bitte wähle einen anderen Gast oder fahre ohne Gast fort.',
+      );
+      return;
+    }
+    setGuestPickerBusy(false);
+    setGuestPickerPending(groupId, false);
+    setGuestPickerPendingState(false);
+    freshJoinRef.current = false;
+    setClaimedGuestMemberId(groupId, aliasMemberId);
+    setMemberId(aliasMemberId);
+    setMemberIdState(aliasMemberId);
+    // Name prompt next, prefilled with the guest name (Q6): saving
+    // overwrites, skipping keeps the name stored on the member record.
+    claimedPromptPendingRef.current = aliasName.trim().length > 0;
+    joinedHandledRef.current = false;
+    joinPromptPendingRef.current = true;
+    setPromptDismissed(false);
+    setPromptDraft(aliasName);
+    setDisplayNameDraft(aliasName);
+  };
+
   const handleDisplayNameSave = async (): Promise<void> => {
     const stored = setStoredDisplayName(displayNameDraft || null);
     setStoredDisplayNameState(stored);
@@ -522,6 +722,8 @@ export default function GroupScreen({
   const infoDescription = group?.info?.description ?? '';
   const pendingDeleteMember = memberDeleteId ? members[memberDeleteId] : null;
   const pendingDeleteLabel = pendingDeleteMember?.displayName || (memberDeleteId ? `Ohne Namen (${memberDeleteId.slice(0, 8)})` : 'Ohne Namen');
+  const pendingReleaseMember = memberReleaseId ? members[memberReleaseId] : null;
+  const pendingReleaseLabel = pendingReleaseMember?.displayName || 'Ohne Namen';
 
   const toggleAllDisclosures = (): void => {
     const disclosures = Array.from(
@@ -545,6 +747,18 @@ export default function GroupScreen({
       setMemberDeleteName('');
     });
     setMemberDeleting(false);
+  };
+
+  const handleReleaseMember = async (): Promise<void> => {
+    if (!memberReleaseId || !pendingReleaseMember) return;
+    if (typeof repositories.members.releaseAlias !== 'function') {
+      setError('Die Verknüpfung konnte nicht getrennt werden. Bitte versuche es erneut.');
+      return;
+    }
+    await runSave(async () => {
+      await repositories.members.releaseAlias(memberReleaseId);
+      setMemberReleaseId(null);
+    });
   };
 
   return (
@@ -589,6 +803,38 @@ export default function GroupScreen({
         <p className="error" role="alert">
           {error}
         </p>
+      )}
+
+      {showGuestPicker && (
+        <section className="panel guest-picker" aria-labelledby="guest-picker-heading">
+          <h2 id="guest-picker-heading">Bist du bereits als Gast angelegt?</h2>
+          <p>
+            Wenn dich ein Administrator als Gast ohne eigenes Konto hinzugefügt
+            hat, wähle deinen Namen aus. Sonst kannst du als neues Mitglied
+            beitreten.
+          </p>
+          <ul className="guest-picker-list">
+            {freeGuestEntries.map(([aliasId, guest]) => (
+              <li key={aliasId}>
+                <button
+                  type="button"
+                  disabled={guestPickerBusy}
+                  onClick={() => void handleClaimGuest(aliasId)}
+                >
+                  {guest.displayName || 'Ohne Namen'}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {guestPickerMessage && <p aria-live="polite">{guestPickerMessage}</p>}
+          <button
+            type="button"
+            disabled={guestPickerBusy}
+            onClick={() => void handleGuestPickerSkip()}
+          >
+            Als neues Mitglied beitreten
+          </button>
+        </section>
       )}
 
       {showNamePrompt && (
@@ -791,6 +1037,20 @@ export default function GroupScreen({
           Link kopieren
         </button>
         {copyMessage && <p aria-live="polite">{copyMessage}</p>}
+        <figure className="invite-qr">
+          <QRCodeSVG
+            value={inviteLink}
+            size={200}
+            level="M"
+            marginSize={4}
+            bgColor="#ffffff"
+            fgColor="#000000"
+            title="QR-Code: Link zu dieser Gruppe"
+            role="img"
+            aria-label="QR-Code zum Scannen, um der Gruppe beizutreten"
+          />
+          <figcaption>QR-Code – scannen, um der Gruppe beizutreten</figcaption>
+        </figure>
       </details></section>
           <section className="panel settings-panel" aria-labelledby="members-heading">
         <details className="category-section"><summary className="category-summary"><h2 id="members-heading">👥 Mitglieder</h2><DisclosureToggle /></summary>
@@ -829,6 +1089,11 @@ export default function GroupScreen({
                         }} /> : <span>{String(member.costFactor ?? 1).replace('.', ',')}</span>}
                       <span className="muted">(0 = kostenfrei, 1 = voller Anteil)</span>
                     </div>
+                    {isAdmin && memberIdKey !== memberId && member.wasAlias && (
+                      <span className="member-actions">
+                        <button type="button" onClick={() => setMemberReleaseId(memberIdKey)}>Verknüpfung trennen & Gast freigeben</button>
+                      </span>
+                    )}
                     {isAdmin && memberIdKey !== memberId && <span className="member-actions">
                       <button type="button" onClick={() => void runSave(() => repositories.members.setAdmin(memberIdKey, !admins[memberIdKey]))}>{admins[memberIdKey] ? 'Admin entfernen' : 'Zum Admin machen'}</button>
                       <button type="button" className="trash-button" aria-label={`${memberLabel} löschen`} title={`${memberLabel} löschen`}
@@ -863,6 +1128,14 @@ export default function GroupScreen({
                 <button type="button" disabled={memberDeleting} onClick={() => setMemberDeleteId(null)}>Abbrechen</button>
               </>
             )}
+          </div>
+        )}
+        {isAdmin && memberReleaseId && pendingReleaseMember && (
+          <div className="danger member-release-confirmation" role="alertdialog" aria-labelledby="member-release-heading">
+            <h3 id="member-release-heading">Gast-Verknüpfung wirklich trennen?</h3>
+            <p><strong>{pendingReleaseLabel}</strong> wird wieder freier Gast: Die Gerätezuordnung wird entfernt, Name und bisherige Daten bleiben am Mitgliedseintrag erhalten. Die betroffene Person erhält beim nächsten Öffnen des Einladungslinks eine neue eigene Mitgliedschaft.</p>
+            <button type="button" onClick={() => void handleReleaseMember()}>Verknüpfung trennen & Gast freigeben</button>{' '}
+            <button type="button" onClick={() => setMemberReleaseId(null)}>Abbrechen</button>
           </div>
         )}
         {isAdmin && (

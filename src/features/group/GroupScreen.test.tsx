@@ -39,6 +39,8 @@ interface StubRepos {
     findMemberId: ReturnType<typeof vi.fn>;
     registerIdentity: ReturnType<typeof vi.fn>;
     subscribeIdentity: ReturnType<typeof vi.fn>;
+    claimAlias: ReturnType<typeof vi.fn>;
+    releaseAlias: ReturnType<typeof vi.fn>;
   };
   repos: GroupRepositories;
 }
@@ -47,6 +49,9 @@ function stubRepos(options: {
   withOwnMember?: boolean;
   withOtherMember?: boolean;
   asAdmin?: boolean;
+  /** Extra member records keyed by id (guest aliases / claimed guests). */
+  extraMembers?: Record<string, { displayName?: string; joinedAt: number; isAlias?: boolean; wasAlias?: boolean }>;
+  uidMembers?: Record<string, string>;
 } = {}): StubRepos {
   const group = {
     groupId: GROUP_ID,
@@ -80,15 +85,16 @@ function stubRepos(options: {
   const members = {
     groupId: GROUP_ID,
     subscribeMembers: (
-      callback: (m: Record<string, { displayName?: string; joinedAt: number }>) => void,
+      callback: (m: Record<string, { displayName?: string; joinedAt: number; isAlias?: boolean; wasAlias?: boolean }>) => void,
     ): Unsubscribe => {
       callback(
         options.withOwnMember
           ? {
               [MEMBER_ID]: { displayName: 'Martina', joinedAt: 123 },
               ...(options.withOtherMember ? { 'member-2': { displayName: 'Ron', joinedAt: 456 } } : {}),
+              ...(options.extraMembers ?? {}),
             }
-          : {},
+          : { ...(options.extraMembers ?? {}) },
       );
       return () => {};
     },
@@ -99,6 +105,12 @@ function stubRepos(options: {
     findMemberId: vi.fn(async () => null),
     registerIdentity: vi.fn(async () => {}),
     subscribeIdentity: vi.fn(() => () => {}),
+    claimAlias: vi.fn(async () => {}),
+    releaseAlias: vi.fn(async () => {}),
+    subscribeUidMembers: (callback: (m: Record<string, string>) => void): Unsubscribe => {
+      callback(options.uidMembers ?? { 'firebase-uid': MEMBER_ID });
+      return () => {};
+    },
     subscribeAdmins: (callback: (admins: Record<string, boolean>) => void): Unsubscribe => {
       callback(options.asAdmin ? { [MEMBER_ID]: true } : {});
       return () => {};
@@ -859,6 +871,256 @@ describe('GroupScreen', () => {
     expect(
       await screen.findByText(/Gruppe konnte nicht exportiert werden/),
     ).toBeInTheDocument();
+  });
+
+  it('offers free guests to a fresh joiner and claims the picked alias (#59)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    const { members, repos } = stubRepos({
+      withOwnMember: true,
+      extraMembers: {
+        'guest-1': { displayName: 'Familie Müller', joinedAt: 999, isAlias: true },
+      },
+    });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        authUid="firebase-uid-picker"
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Bist du bereits als Gast angelegt?' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Dein Anzeigename (optional)' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Familie Müller' }));
+    await waitFor(() =>
+      expect(members.claimAlias).toHaveBeenCalledWith(
+        'firebase-uid-picker',
+        MEMBER_ID,
+        'guest-1',
+      ),
+    );
+    expect(localStorage.getItem(`travelhub:claimedGuest:${GROUP_ID}`)).toBe('guest-1');
+    expect(localStorage.getItem(`travelhub:guestPickerPending:${GROUP_ID}`)).toBeNull();
+
+    // Name prompt follows, prefilled with the claimed guest name.
+    expect(
+      await screen.findByRole('heading', { name: 'Dein Anzeigename (optional)' }),
+    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Familie Müller')).toBeInTheDocument();
+  });
+
+  it('skip joins as a new member and the picker does not return (#59)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    const { repos } = stubRepos({
+      withOwnMember: true,
+      extraMembers: {
+        'guest-1': { displayName: 'Familie Müller', joinedAt: 999, isAlias: true },
+      },
+    });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        authUid="firebase-uid-picker-skip"
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Als neues Mitglied beitreten' }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('heading', { name: 'Bist du bereits als Gast angelegt?' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(localStorage.getItem(`travelhub:guestPickerPending:${GROUP_ID}`)).toBeNull();
+    expect(
+      screen.getByRole('heading', { name: 'Dein Anzeigename (optional)' }),
+    ).toBeInTheDocument();
+  });
+
+  it('does not list guests already linked to another device (#59)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    const { repos } = stubRepos({
+      withOwnMember: true,
+      extraMembers: {
+        'guest-1': { displayName: 'Gebunden', joinedAt: 1, isAlias: true },
+        'guest-2': { displayName: 'Frei', joinedAt: 2, isAlias: true },
+      },
+      uidMembers: { 'other-uid': 'guest-1', 'firebase-uid-x': MEMBER_ID },
+    });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        authUid="firebase-uid-x"
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Frei' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Gebunden' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows a taken message when the claim loses the race (#59)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    const { members, repos } = stubRepos({
+      withOwnMember: true,
+      extraMembers: {
+        'guest-1': { displayName: 'Familie Müller', joinedAt: 999, isAlias: true },
+      },
+    });
+    members.claimAlias.mockRejectedValue(new Error('denied'));
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        authUid="firebase-uid-race"
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Familie Müller' }),
+    );
+    expect(
+      await screen.findByText(/bereits übernommen/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Bist du bereits als Gast angelegt?' }),
+    ).toBeInTheDocument();
+  });
+
+  it('never shows the picker to a pre-assigned member (#59)', async () => {
+    localStorage.setItem('travelhub:memberId', 'temporary-device-member');
+    localStorage.setItem('travelhub:displayName', 'Ronny');
+    const { members, repos } = stubRepos({
+      extraMembers: {
+        'guest-1': { displayName: 'Familie Müller', joinedAt: 999, isAlias: true },
+      },
+    });
+    members.findMemberId.mockResolvedValue('guest-1');
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        authUid="firebase-uid-preassigned"
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    await waitFor(() =>
+      expect(members.upsertMember).toHaveBeenCalledWith('guest-1', 'Ronny'),
+    );
+    expect(
+      screen.queryByRole('heading', { name: 'Bist du bereits als Gast angelegt?' }),
+    ).not.toBeInTheDocument();
+    expect(members.claimAlias).not.toHaveBeenCalled();
+  });
+
+  it('self-heals into a fresh membership after an admin released the claimed guest (#59)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem(`travelhub:claimedGuest:${GROUP_ID}`, MEMBER_ID);
+    const { members, repos } = stubRepos();
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        authUid="firebase-uid-heal"
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => expect(members.registerIdentity).toHaveBeenCalled());
+    const registeredId = members.registerIdentity.mock.calls[0][1] as string;
+    expect(registeredId).not.toBe(MEMBER_ID);
+    expect(members.registerIdentity).not.toHaveBeenCalledWith(
+      'firebase-uid-heal',
+      MEMBER_ID,
+    );
+    expect(localStorage.getItem(`travelhub:claimedGuest:${GROUP_ID}`)).toBeNull();
+  });
+
+  it('renders the invite QR code below the copyable link (#59)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true });
+    const { container } = render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Einstellungen' }),
+    );
+    fireEvent.click(screen.getByText('🔗 Einladungslink'));
+    const linkInput = screen.getByLabelText('Link zu dieser Gruppe') as HTMLInputElement;
+    expect(linkInput.value).toContain(`#/g/${GROUP_ID}`);
+    expect(container.querySelector('.invite-qr svg')).not.toBeNull();
+    expect(
+      screen.getByText('QR-Code – scannen, um der Gruppe beizutreten'),
+    ).toBeInTheDocument();
+  });
+
+  it('lets an admin release a claimed guest only after confirmation (#59)', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { members, repos } = stubRepos({
+      withOwnMember: true,
+      asAdmin: true,
+      extraMembers: {
+        'member-2': { displayName: 'Ron', joinedAt: 456, wasAlias: true },
+      },
+    });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Einstellungen' }),
+    );
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Verknüpfung trennen & Gast freigeben' }),
+    );
+    expect(
+      screen.getByText(/Gast-Verknüpfung wirklich trennen\?/),
+    ).toBeInTheDocument();
+    expect(members.releaseAlias).not.toHaveBeenCalled();
+
+    const buttons = screen.getAllByRole('button', {
+      name: 'Verknüpfung trennen & Gast freigeben',
+    });
+    fireEvent.click(buttons[buttons.length - 1]);
+    await waitFor(() =>
+      expect(members.releaseAlias).toHaveBeenCalledWith('member-2'),
+    );
   });
 });
 

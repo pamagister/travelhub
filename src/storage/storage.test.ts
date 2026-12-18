@@ -6,7 +6,11 @@ import {
   createMemoryStorage,
   getOrCreateMemberId,
   getStoredDisplayName,
+  peekClaimedGuestMemberId,
+  peekGuestPickerPending,
   peekStoredMemberId,
+  setClaimedGuestMemberId,
+  setGuestPickerPending,
   setStoredDisplayName,
 } from './memberIdentity';
 import {
@@ -63,6 +67,21 @@ describe('member identity (jsdom localStorage)', () => {
   it('caps the display name at 50 characters', () => {
     const long = 'x'.repeat(80);
     expect(setStoredDisplayName(long)).toHaveLength(50);
+  });
+
+  it('round-trips the guest-picker pending flag and claimed guest per group (#59)', () => {
+    expect(peekGuestPickerPending(ID_A)).toBe(false);
+    setGuestPickerPending(ID_A, true);
+    expect(peekGuestPickerPending(ID_A)).toBe(true);
+    expect(peekGuestPickerPending(ID_B)).toBe(false);
+    setGuestPickerPending(ID_A, false);
+    expect(peekGuestPickerPending(ID_A)).toBe(false);
+
+    expect(peekClaimedGuestMemberId(ID_A)).toBeNull();
+    setClaimedGuestMemberId(ID_A, 'guest-1');
+    expect(peekClaimedGuestMemberId(ID_A)).toBe('guest-1');
+    setClaimedGuestMemberId(ID_A, null);
+    expect(peekClaimedGuestMemberId(ID_A)).toBeNull();
   });
 
   it('works against an injected in-memory storage', () => {

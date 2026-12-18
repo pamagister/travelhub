@@ -14,6 +14,8 @@ import { LIMITS } from '../data/models';
 
 export const MEMBER_ID_KEY = 'travelhub:memberId';
 export const DISPLAY_NAME_KEY = 'travelhub:displayName';
+export const GUEST_PICKER_PENDING_PREFIX = 'travelhub:guestPickerPending:';
+export const CLAIMED_GUEST_PREFIX = 'travelhub:claimedGuest:';
 
 /** Minimal storage surface (real `localStorage` or an in-memory fake). */
 export interface StorageLike {
@@ -158,4 +160,53 @@ export function setStoredDisplayName(
   }
   safeSet(storage, DISPLAY_NAME_KEY, cleaned);
   return cleaned;
+}
+
+/**
+ * Guest-picker decision still open for this group on this device (#59):
+ * set when a fresh join happens, cleared on claim/skip.
+ */
+export function peekGuestPickerPending(
+  groupId: string,
+  storage: StorageLike = defaultStorage() ?? createMemoryStorage(),
+): boolean {
+  if (!groupId) return false;
+  return safeGet(storage, `${GUEST_PICKER_PENDING_PREFIX}${groupId}`) === '1';
+}
+
+export function setGuestPickerPending(
+  groupId: string,
+  pending: boolean,
+  storage: StorageLike = defaultStorage() ?? createMemoryStorage(),
+): void {
+  if (!groupId) return;
+  const key = `${GUEST_PICKER_PENDING_PREFIX}${groupId}`;
+  if (pending) safeSet(storage, key, '1');
+  else safeRemove(storage, key);
+}
+
+/**
+ * Member ID of a guest alias this device claimed in this group (#59).
+ * Lets the join handshake self-heal after an admin releases the link:
+ * the stored ID then points at the restored free guest instead of a
+ * membership of this device.
+ */
+export function peekClaimedGuestMemberId(
+  groupId: string,
+  storage: StorageLike = defaultStorage() ?? createMemoryStorage(),
+): string | null {
+  if (!groupId) return null;
+  const value = safeGet(storage, `${CLAIMED_GUEST_PREFIX}${groupId}`)?.trim();
+  return value ? value : null;
+}
+
+export function setClaimedGuestMemberId(
+  groupId: string,
+  memberId: string | null,
+  storage: StorageLike = defaultStorage() ?? createMemoryStorage(),
+): void {
+  if (!groupId) return;
+  const key = `${CLAIMED_GUEST_PREFIX}${groupId}`;
+  if (memberId?.trim()) safeSet(storage, key, memberId.trim());
+  else safeRemove(storage, key);
 }

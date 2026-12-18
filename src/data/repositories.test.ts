@@ -391,6 +391,100 @@ describe('stable member identity mapping', () => {
   });
 });
 
+describe('guest claiming and releasing (#59)', () => {
+  async function seededGuest() {
+    const { db, repos } = await seededDb();
+    await repos.members.registerIdentity('uid-new', 'placeholder-1');
+    await repos.members.upsertMember('placeholder-1');
+    await repos.members.createAlias('guest-1', 'Familie Müller');
+    await repos.members.setAdmin('guest-1', true);
+    const aliasBefore = db.snapshotAt(`groups/${GROUP_ID}/members/guest-1`) as {
+      displayName: string;
+      joinedAt: number;
+    };
+    db.writes.length = 0;
+    return { db, repos, aliasBefore };
+  }
+
+  it('claims atomically in one group-root update and preserves the alias record', async () => {
+    const { db, repos, aliasBefore } = await seededGuest();
+
+    await repos.members.claimAlias('uid-new', 'placeholder-1', 'guest-1');
+
+    expect(db.writes).toHaveLength(1);
+    expect(db.writes[0]).toEqual({
+      op: 'update',
+      path: `groups/${GROUP_ID}`,
+      updates: {
+        'uidMembers/uid-new': 'guest-1',
+        'members/guest-1/isAlias': null,
+        'members/guest-1/wasAlias': true,
+        'members/placeholder-1': null,
+      },
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/guest-1`)).toEqual({
+      displayName: 'Familie Müller',
+      joinedAt: aliasBefore.joinedAt,
+      wasAlias: true,
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/placeholder-1`)).toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers/uid-new`)).toBe('guest-1');
+    expect(db.snapshotAt(`groups/${GROUP_ID}/admins/guest-1`)).toBe(true);
+  });
+
+  it('releases a claimed guest back to a free alias in one update', async () => {
+    const { db, repos, aliasBefore } = await seededGuest();
+    await repos.members.claimAlias('uid-new', 'placeholder-1', 'guest-1');
+    db.writes.length = 0;
+
+    await repos.members.releaseAlias('guest-1');
+
+    expect(db.writes).toHaveLength(1);
+    expect(db.writes[0]).toEqual({
+      op: 'update',
+      path: `groups/${GROUP_ID}`,
+      updates: {
+        'members/guest-1/isAlias': true,
+        'members/guest-1/wasAlias': null,
+        'uidMembers/uid-new': null,
+      },
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/guest-1`)).toEqual({
+      displayName: 'Familie Müller',
+      joinedAt: aliasBefore.joinedAt,
+      isAlias: true,
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers/uid-new`)).toBeNull();
+  });
+
+  it('rejects unavailable guests and wrong placeholders without writing', async () => {
+    const { db, repos } = await seededGuest();
+    await repos.members.upsertMember('member-real', 'Echt');
+    await repos.members.assignIdentity('uid-other', 'guest-1');
+    db.writes.length = 0;
+
+    await expect(
+      repos.members.claimAlias('uid-new', 'placeholder-1', 'guest-1'),
+    ).rejects.toThrow(/already linked/);
+    await expect(
+      repos.members.claimAlias('uid-new', 'placeholder-1', 'member-real'),
+    ).rejects.toThrow(/no longer available/);
+    await expect(
+      repos.members.claimAlias('uid-new', 'placeholder-1', 'missing'),
+    ).rejects.toThrow(/no longer available/);
+    await expect(
+      repos.members.claimAlias('uid-new', 'member-real', 'guest-1'),
+    ).rejects.toThrow(/not registered/);
+    await expect(repos.members.releaseAlias('member-real')).rejects.toThrow(
+      /not a claimed guest/,
+    );
+
+    expect(db.writes).toHaveLength(0);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/placeholder-1`)).not.toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers/uid-new`)).toBe('placeholder-1');
+  });
+});
+
 describe('manual items, shopping state and overrides', () => {
   it('manual item upsert/delete touches only its own record', async () => {
     const { db, repos } = await seededDb();

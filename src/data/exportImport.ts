@@ -302,6 +302,11 @@ export function sanitizeGroupSubtree(
         // them into regular app members.
         record.isAlias = true;
       }
+      if (member.wasAlias === true) {
+        // Claimed former aliases keep their provenance so an admin can
+        // still release the link (and restore guest state) after import.
+        record.wasAlias = true;
+      }
       memberRecords[memberId] = record;
     }
     result.members = memberRecords;

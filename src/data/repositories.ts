@@ -171,6 +171,19 @@ export interface MembersRepository {
   /** Admin-only removal of a member, its UID mappings, roles, bring-list assignments and survey answers. */
   deleteMember(memberId: string, currentMemberId: string): Promise<void>;
   createAlias(memberId: string, displayName: string): Promise<void>;
+  /**
+   * Self-service guest claim (#59): atomically remap `uid` from the
+   * auto-created placeholder member to a free guest alias, clear its
+   * `isAlias` flag, mark `wasAlias`, and delete the placeholder.
+   */
+  claimAlias(uid: string, placeholderMemberId: string, aliasMemberId: string): Promise<void>;
+  /**
+   * Admin-only inverse of {@link claimAlias}: remove every UID mapping
+   * to a former guest and restore it to a free alias (`isAlias`).
+   */
+  releaseAlias(memberId: string): Promise<void>;
+  /** All UID -> member mappings (member-only read); lets the UI tell free guests from pre-assigned ones. */
+  subscribeUidMembers(callback: (uidMembers: Record<string, string>) => void): Unsubscribe;
   setAdmin(memberId: string, enabled: boolean): Promise<void>;
   subscribeAdmins(callback: (admins: Record<string, boolean>) => void): Unsubscribe;
 }

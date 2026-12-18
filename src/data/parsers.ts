@@ -194,6 +194,7 @@ export function parseMember(value: unknown): Member | null {
     member.costFactor = Math.min(LIMITS.costFactor.max, Math.max(LIMITS.costFactor.min, value.costFactor));
   }
   if (value.isAlias === true) member.isAlias = true;
+  if (value.wasAlias === true) member.wasAlias = true;
   return member;
 }
 

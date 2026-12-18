@@ -138,6 +138,8 @@ export interface Member {
   /** Relative share weight for future expense bookings; missing means 1. */
   costFactor?: number;
   isAlias?: boolean;
+  /** Set when a guest alias was claimed by a real user (#59); no UI badge. */
+  wasAlias?: boolean;
 }
 
 /** Shared bring-list record with contributions from multiple members. */
