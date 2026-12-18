@@ -1,8 +1,8 @@
 /* TravelHub design tokens — single source of truth for the palette. */
 :root {
   /* Brand / primary. See also: https://m2.material.io/design/color/the-color-system.html#tools-for-picking-colors */
-  --color-primary: #2e4295;
-  --color-primary-hover: #5b6db7;
+  --color-primary: #5b6db7;
+  --color-primary-hover: #2e4295;
   --color-primary-active: #192773;
   --color-primary-pale: #9ea9d4;
   --color-focus: #7887c3;
@@ -1626,12 +1626,12 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
 .vote-button.beverage-medium {
   background: #f0fdf4;
   border-color: #bbf7d0;
-  color: #16a34a;
+  color: #15803d;
 }
 
 .vote-button.beverage-much {
   background: #dcfce7;
-  border-color: #86efac;
+  border-color: #bbf7d0;
   color: #15803d;
 }
 
@@ -1642,8 +1642,8 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
 }
 
 .vote-button.beverage-medium.is-selected {
-  background: #16a34a;
-  border-color: #16a34a;
+  background: #bbf7d0;
+  border-color: #bbf7d0;
   color: #ffffff;
 }
 
