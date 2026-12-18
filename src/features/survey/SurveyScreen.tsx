@@ -20,6 +20,7 @@ import type {
 } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
+import { Button } from '../../components/Button';
 import { DishVoteIcon, type DishVoteIconKind } from '../../components/DishVoteIcons';
 import { DrinkQuantityIcon, type DrinkQuantityIconKind } from '../../components/DrinkQuantityIcons';
 import type { PlanningCatalog } from '../planning/PlanningScreen';
@@ -417,14 +418,14 @@ export default function SurveyScreen({
               </button>
             ))}
           </div>
-          <button
+          <Button variant="danger"
             type="button"
             className="survey-reset-button"
             disabled={!loaded || dishVoteCount === 0}
             onClick={() => setResetConfirming(true)}
           >
             Eigene Abstimmung zurücksetzen
-          </button>
+          </Button>
         </div>
 
         {resetConfirming && (
@@ -438,12 +439,12 @@ export default function SurveyScreen({
               Alle deine Favoriten und Vetos werden gelöscht (Rückgänger:
               neutral). Ernährung und Getränke bleiben unverändert.
             </p>
-            <button type="button" onClick={confirmReset}>
+            <Button variant="danger" type="button" onClick={confirmReset}>
               Zurücksetzen bestätigen
-            </button>{' '}
-            <button type="button" onClick={() => setResetConfirming(false)}>
+            </Button>{' '}
+            <Button variant="secondary" type="button" onClick={() => setResetConfirming(false)}>
               Abbrechen
-            </button>
+            </Button>
           </div>
         )}
 

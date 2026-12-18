@@ -41,7 +41,10 @@ import {
 import { effectiveNonFoodValues } from '../planning/NonFoodSection';
 import { CATEGORY_ICONS } from '../planning/categoryIcons';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
-import TrashIcon from '../../components/TrashIcon';
+import TrashButton from '../../components/TrashButton';
+import { Button } from '../../components/Button';
+import { IconButton } from '../../components/IconButton';
+import ShareIcon from '../../components/ShareIcon';
 import ManualItemForm, { parseDecimalInput } from './ManualItemForm';
 import { buildShareText, type ShareGroup } from './shareText';
 import { manualShoppingStateKey } from './shoppingKeys';
@@ -701,21 +704,17 @@ export default function ShoppingScreen({
             <span className="shopping-name">{item.name}</span>
           </label>
           <span className="manual-line-actions">
-            <button
+            <Button variant="primary"
               type="button"
               onClick={() => setEditingManualId(item.id)}
             >
               Bearbeiten
-            </button>{' '}
-            <button
-              type="button"
-              className="trash-button"
-              aria-label={`${item.name} löschen`}
+            </Button>{' '}
+            <TrashButton
+              label={`${item.name} löschen`}
               title="Löschen"
               onClick={() => setConfirmingDeleteId(item.id)}
-            >
-              <TrashIcon />
-            </button>
+            />
           </span>
         </div>
         {(remaining > 0 ||
@@ -746,18 +745,18 @@ export default function ShoppingScreen({
         {confirmingDeleteId === item.id && (
           <div role="alertdialog" aria-label={`${item.name} löschen`}>
             <p>{`„${item.name}“ wirklich löschen?`}</p>
-            <button
+            <Button variant="danger"
               type="button"
               onClick={() => handleManualDelete(item.id)}
             >
               Ja, löschen
-            </button>{' '}
-            <button
+            </Button>{' '}
+            <Button variant="secondary"
               type="button"
               onClick={() => setConfirmingDeleteId(null)}
             >
               Abbrechen
-            </button>
+            </Button>
           </div>
         )}
       </li>
@@ -769,20 +768,13 @@ export default function ShoppingScreen({
       <section className="panel shopping-overview" aria-labelledby="shopping-heading">
         <div className="shopping-heading-row">
           <h2 id="shopping-heading">Einkaufsliste</h2>
-          <button
-            type="button"
-            className="shopping-share-icon"
-            aria-label="Liste teilen"
-            title="Liste teilen"
+          <IconButton
+            label="Liste teilen"
+            className="icon-button-push"
             onClick={() => void handleShare()}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="18" cy="5" r="3" />
-              <circle cx="6" cy="12" r="3" />
-              <circle cx="18" cy="19" r="3" />
-              <path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4" />
-            </svg>
-          </button>
+            <ShareIcon />
+          </IconButton>
         </div>
         <p className="shopping-title-summary">
           {shoppingTitleSummary(totals, params.personen, params.tage)}

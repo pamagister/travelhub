@@ -44,7 +44,8 @@ import type {
   Member,
 } from '../../data/models';
 import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
-import TrashIcon from '../../components/TrashIcon';
+import TrashButton from '../../components/TrashButton';
+import { Button } from '../../components/Button';
 import type { GroupRepositories } from '../../data/repositories';
 
 export interface ExpensesScreenProps {
@@ -721,22 +722,21 @@ export default function ExpensesScreen({
             </p>
           )}
           <div className="expense-form-actions">
-            <button type="submit" disabled={saving || noMembers}>
+            <Button variant="primary" type="submit" disabled={saving || noMembers}>
               {saving
                 ? 'Wird gespeichert …'
                 : editingExpense !== null
                   ? 'Änderungen speichern'
                   : 'Ausgabe buchen'}
-            </button>
+            </Button>
             {editingExpense !== null && (
-              <button
+              <Button variant="secondary"
                 type="button"
-                className="secondary-action"
                 onClick={resetForm}
                 disabled={saving}
               >
                 Abbrechen
-              </button>
+              </Button>
             )}
           </div>
           {editingExpense !== null && (
@@ -822,32 +822,31 @@ export default function ExpensesScreen({
                         gelöscht werden.
                       </span>
                       <span className="expense-transfer-confirmation-actions">
-                        <button
+                        <Button variant="primary"
                           type="button"
                           onClick={() => void confirmMarkPaid(transfer)}
                           disabled={markingKey !== null}
                         >
                           {markingKey === key ? 'Wird gespeichert …' : 'Ja, überweisen'}
-                        </button>{' '}
-                        <button
+                        </Button>{' '}
+                        <Button variant="secondary"
                           type="button"
-                          className="secondary-action"
                           onClick={() => setConfirmingTransfer(null)}
                           disabled={markingKey !== null}
                         >
                           Abbrechen
-                        </button>
+                        </Button>
                       </span>
                     </span>
                   ) : (
-                    <button
+                    <Button variant="primary"
                       type="button"
                       aria-label={`Überweisen: ${resolveLabel(transfer.fromId)} an ${resolveLabel(transfer.toId)} ${formatCents(transfer.amountCents)}`}
                       onClick={() => requestMarkPaid(transfer)}
                       disabled={markingKey !== null}
                     >
                       {markingKey === key ? 'Wird gespeichert …' : 'Überwiesen'}
-                    </button>
+                    </Button>
                   )}
                 </li>
               );
@@ -917,9 +916,9 @@ export default function ExpensesScreen({
                 {manualError}
               </p>
             )}
-            <button type="submit" disabled={manualSaving || noMembers}>
+            <Button variant="primary" type="submit" disabled={manualSaving || noMembers}>
               {manualSaving ? 'Wird gespeichert …' : 'Ausgleich verbuchen'}
-            </button>
+            </Button>
           </form>
         </details>
 
@@ -941,34 +940,29 @@ export default function ExpensesScreen({
                 {settlementDeleteId === settlement.id ? (
                   <span>
                     <span>Diese Zahlung wirklich löschen?</span>{' '}
-                    <button
+                    <Button variant="danger"
                       type="button"
                       onClick={() => void handleDeleteSettlement(settlement)}
                       disabled={markingKey !== null}
                     >
                       Ja, löschen
-                    </button>{' '}
-                    <button
+                    </Button>{' '}
+                    <Button variant="secondary"
                       type="button"
-                      className="secondary-action"
                       onClick={() => setSettlementDeleteId(null)}
                     >
                       Abbrechen
-                    </button>
+                    </Button>
                   </span>
                 ) : (
-                  <button
-                    type="button"
-                    className="trash-button"
-                    aria-label={`Ausgleich ${settlement.fromName} an ${settlement.toName} löschen`}
+                  <TrashButton
+                    label={`Ausgleich ${settlement.fromName} an ${settlement.toName} löschen`}
                     title="Löschen"
                     onClick={() => {
                       setSettlementDeleteId(settlement.id);
                       setExpenseDeleteId(null);
                     }}
-                  >
-                    <TrashIcon />
-                  </button>
+                  />
                 )}
               </li>
             ))}
@@ -1020,44 +1014,38 @@ export default function ExpensesScreen({
                   <p role="alert">
                     Diese Ausgabe wirklich löschen? Der Log-Eintrag bleibt sichtbar; die Salden
                     werden neu berechnet.{' '}
-                    <button
+                    <Button variant="danger"
                       type="button"
                       onClick={() => void handleDeleteExpense(expense)}
                       disabled={saving}
                     >
                       Ja, löschen
-                    </button>{' '}
-                    <button
+                    </Button>{' '}
+                    <Button variant="secondary"
                       type="button"
-                      className="secondary-action"
                       onClick={() => setExpenseDeleteId(null)}
                       disabled={saving}
                     >
                       Abbrechen
-                    </button>
+                    </Button>
                   </p>
                 ) : (
                   <div className="expense-item-actions">
-                    <button
+                    <Button variant="secondary"
                       type="button"
-                      className="secondary-action"
                       aria-label={`Ausgabe ${formatCents(expense.amountCents)} (${expense.category}) bearbeiten`}
                       onClick={() => startEdit(expense)}
                     >
                       Bearbeiten
-                    </button>{' '}
-                    <button
-                      type="button"
-                      className="trash-button"
-                      aria-label={`Ausgabe ${formatCents(expense.amountCents)} (${expense.category}) löschen`}
+                    </Button>{' '}
+                    <TrashButton
+                      label={`Ausgabe ${formatCents(expense.amountCents)} (${expense.category}) löschen`}
                       title="Löschen"
                       onClick={() => {
                         setExpenseDeleteId(expense.id);
                         setSettlementDeleteId(null);
                       }}
-                    >
-                      <TrashIcon />
-                    </button>
+                    />
                   </div>
                 )}
               </li>

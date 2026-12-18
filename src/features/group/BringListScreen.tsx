@@ -3,7 +3,8 @@ import type { BringItem, Member } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import ValueStepper from '../planning/ValueStepper';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
-import TrashIcon from '../../components/TrashIcon';
+import TrashButton from '../../components/TrashButton';
+import { Button } from '../../components/Button';
 
 interface Props {
   repositories: GroupRepositories;
@@ -77,7 +78,7 @@ export default function BringListScreen({ repositories, members, memberId, onWri
         <div><label htmlFor="bring-quantity">Benötigte Menge</label><input id="bring-quantity" type="number" min="1" max="10000" value={quantity} onChange={event => setQuantity(event.target.value)} /></div>
         <div><label htmlFor="bring-unit">Einheit</label><input id="bring-unit" value={unit} maxLength={30} onChange={event => setUnit(event.target.value)} /></div>
       </div>
-      <button type="submit" disabled={busy || !name.trim()}>Eintrag hinzufügen</button>
+      <Button variant="primary" type="submit" disabled={busy || !name.trim()}>Eintrag hinzufügen</Button>
     </form>
     {activeItems.length === 0 && <p>Noch keine Mitbringsel eingetragen.</p>}
     {activeItems.map(item => {
@@ -97,13 +98,11 @@ export default function BringListScreen({ repositories, members, memberId, onWri
               {contributors.length > 0 && <span className="bring-item-contributors">({contributors.join(', ')})</span>}
             </p>
           </div>
-          <button
-            className="trash-button"
-            type="button"
-            aria-label={`${item.name} ausblenden`}
+          <TrashButton
+            label={`${item.name} ausblenden`}
             title="Eintrag ausblenden"
             onClick={() => void repositories.bringItems.setBringItemActive(item.id, false).catch(onWriteError)}
-          ><TrashIcon /></button>
+          />
         </div>
         <div className="bring-item-assignments">
           <ValueStepper
@@ -116,7 +115,7 @@ export default function BringListScreen({ repositories, members, memberId, onWri
       </article>;
     })}
     {inactiveItems.length > 0 && <details><summary className="disclosure-summary"><span>Ausgeblendete Einträge ({inactiveItems.length})</span><DisclosureToggle /></summary>
-      {inactiveItems.map(item => <p key={item.id}>{item.name} <button type="button" onClick={() => void repositories.bringItems.setBringItemActive(item.id, true).catch(onWriteError)}>Wiederherstellen</button></p>)}
+      {inactiveItems.map(item => <p key={item.id}>{item.name} <Button variant="primary" type="button" onClick={() => void repositories.bringItems.setBringItemActive(item.id, true).catch(onWriteError)}>Wiederherstellen</Button></p>)}
     </details>}
   </section>;
 }

@@ -8,6 +8,8 @@ import { parseGroupIdInput } from '../../data/groupId';
 import type { CreateGroupInput } from '../../data/models';
 import type { ImportGroupResult } from '../../data/exportImport';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
+import { Button } from '../../components/Button';
+import { IconButton } from '../../components/IconButton';
 import { requestPasswordReset } from '../../services/auth';
 import { listLocalGroups, registerLocalGroup, type LocalGroupRecord } from '../../storage/groupRegistry';
 
@@ -206,9 +208,9 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
           <span className="eyebrow">REISEN. PLANEN. TEILEN.</span>
           <h1>Weniger organisieren.<br /><span>Mehr erleben.</span></h1>
           <p>Plane Reisen gemeinsam, behalte Mahlzeiten und Einkäufe im Blick und bring alle auf denselben Stand.</p>
-          <button className="primary-action" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }}>
+          <Button variant="primary" size="hero" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }}>
             <Icon name="plus" /> Neue Gruppe erstellen
-          </button>
+          </Button>
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
@@ -244,7 +246,7 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
           <summary><span className="utility-icon"><Icon name="users" /></span><span><strong>Gruppe beitreten</strong><small>Mit Einladungslink oder Gruppen-ID</small></span><DisclosureToggle /></summary>
           <form onSubmit={handleJoin} noValidate>
             <label htmlFor="join-input">Einladungslink oder Gruppen-ID</label>
-            <div className="inline-form"><input id="join-input" value={joinInput} onChange={(event) => setJoinInput(event.target.value)} placeholder="Link oder ID einfügen" /><button type="submit">Beitreten</button></div>
+            <div className="inline-form"><input id="join-input" value={joinInput} onChange={(event) => setJoinInput(event.target.value)} placeholder="Link oder ID einfügen" /><Button variant="primary" type="submit">Beitreten</Button></div>
             {joinError && <p className="error" role="alert">{joinError}</p>}
           </form>
         </details>
@@ -261,7 +263,7 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
               {displayedDeviceId ? (
                 <>
                   <code>{displayedDeviceId}</code>
-                  <button type="button" onClick={() => {
+                  <Button variant="primary" type="button" onClick={() => {
                     if (!navigator.clipboard?.writeText) {
                       setDeviceIdCopyMessage('Bitte kopiere die Geräte-ID manuell.');
                       return;
@@ -269,7 +271,7 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
                     void navigator.clipboard.writeText(displayedDeviceId)
                       .then(() => setDeviceIdCopyMessage('Geräte-ID kopiert.'))
                       .catch(() => setDeviceIdCopyMessage('Bitte kopiere die Geräte-ID manuell.'));
-                  }}>Geräte-ID kopieren</button>
+                  }}>Geräte-ID kopieren</Button>
                 </>
               ) : <p>Geräte-ID wird vorbereitet …</p>}
               {deviceIdCopyMessage && <small role="status">{deviceIdCopyMessage}</small>}
@@ -279,8 +281,8 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
             <label htmlFor="restore-password">Passwort</label>
             <input id="restore-password" type="password" autoComplete="current-password" required value={restorePassword} onChange={(event) => setRestorePassword(event.target.value)} />
             <p>Nach der Anmeldung öffnest du die gewünschte Gruppe über ihren Einladungslink erneut – deine bestehende Mitgliedschaft wird wiedergefunden. Die Gruppenliste dieses Geräts bleibt dabei unverändert; sie wird nicht vom anderen Gerät übertragen.</p>
-            <button type="submit" disabled={restoreBusy}>{restoreBusy ? 'Anmeldung läuft …' : 'Anmelden'}</button>
-            <button type="button" disabled={resetBusy || restoreBusy} onClick={() => void handlePasswordReset()}>{resetBusy ? 'Reset wird gesendet …' : 'Passwort vergessen?'}</button>
+            <Button variant="primary" type="submit" disabled={restoreBusy}>{restoreBusy ? 'Anmeldung läuft …' : 'Anmelden'}</Button>
+            <Button variant="primary" type="button" disabled={resetBusy || restoreBusy} onClick={() => void handlePasswordReset()}>{resetBusy ? 'Reset wird gesendet …' : 'Passwort vergessen?'}</Button>
             {resetMessage && <p role="status" aria-live="polite">{resetMessage}</p>}
             {restoreError && <p role="status" aria-live="polite">{restoreError}</p>}
           </form>
@@ -291,7 +293,7 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
 
       {createOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setCreateOpen(false); }}>
         <section className="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-group-heading">
-          <button className="modal-close" type="button" aria-label="Schließen" onClick={() => setCreateOpen(false)}>×</button>
+          <IconButton variant="ghost" className="modal-close" label="Schließen" onClick={() => setCreateOpen(false)}>×</IconButton>
           <span className="eyebrow">LOS GEHT’S</span><h2 id="create-group-heading">Neue Gruppe erstellen</h2>
           <p>Gib deiner Reise einen Namen und leg die wichtigsten Eckdaten fest.</p>
           <form onSubmit={handleCreate} noValidate>
@@ -303,7 +305,7 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
               <div><label htmlFor="group-antialkoholiker">Alkoholfrei</label><input id="group-antialkoholiker" type="number" inputMode="numeric" min={0} max={200} value={antialkoholiker} onChange={(event) => setAntialkoholiker(event.target.value)} /></div>
             </div>
             {createError && <p className="error" role="alert">{createError}</p>}
-            <div className="modal-actions"><button className="secondary-action" type="button" onClick={() => setCreateOpen(false)} disabled={busy}>Abbrechen</button><button className="primary-action" type="submit" disabled={busy}>{busy ? 'Wird erstellt …' : 'Gruppe erstellen'} <Icon name="arrow" /></button></div>
+            <div className="modal-actions"><Button variant="secondary" type="button" onClick={() => setCreateOpen(false)} disabled={busy}>Abbrechen</Button><Button variant="primary" size="hero" type="submit" disabled={busy}>{busy ? 'Wird erstellt …' : 'Gruppe erstellen'} <Icon name="arrow" /></Button></div>
           </form>
         </section>
       </div>}

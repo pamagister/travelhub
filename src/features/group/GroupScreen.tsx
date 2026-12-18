@@ -67,7 +67,8 @@ import ExpensesScreen from '../expenses/ExpensesScreen';
 import RecipeInstructionsScreen from '../planning/RecipeInstructionsScreen';
 import AccountSecurityPanel from './AccountSecurityPanel';
 import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
-import TrashIcon from '../../components/TrashIcon';
+import TrashButton from '../../components/TrashButton';
+import { Button } from '../../components/Button';
 import { buildGroupLink } from './routing';
 
 export interface GroupScreenProps {
@@ -824,25 +825,25 @@ export default function GroupScreen({
           <ul className="guest-picker-list">
             {freeGuestEntries.map(([aliasId, guest]) => (
               <li key={aliasId}>
-                <button
+                <Button variant="primary"
                   type="button"
                   disabled={guestPickerBusy}
                   onClick={() => void handleClaimGuest(aliasId)}
                 >
                   {guest.displayName || 'Ohne Namen'}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
           {guestPickerMessage && <p aria-live="polite">{guestPickerMessage}</p>}
           {!isJoinClosed && (
-            <button
+            <Button variant="secondary"
               type="button"
               disabled={guestPickerBusy}
               onClick={() => void handleGuestPickerSkip()}
             >
               Als neues Mitglied beitreten
-            </button>
+            </Button>
           )}
         </section>
       )}
@@ -887,10 +888,10 @@ export default function GroupScreen({
               onChange={(event) => setPromptDraft(event.target.value)}
               placeholder="Dein Name in der Gruppe"
             />
-            <button type="submit">Speichern</button>{' '}
-            <button type="button" onClick={() => void handlePromptSkip()}>
+            <Button variant="primary" type="submit">Speichern</Button>{' '}
+            <Button variant="secondary" type="button" onClick={() => void handlePromptSkip()}>
               Ohne Namen weiter
-            </button>
+            </Button>
           </form>
         </section>
       )}
@@ -1084,9 +1085,9 @@ export default function GroupScreen({
           value={inviteLink}
           onFocus={(event) => event.currentTarget.select()}
         />
-        <button type="button" onClick={() => void handleCopyLink()}>
+        <Button variant="primary" type="button" onClick={() => void handleCopyLink()}>
           Link kopieren
-        </button>
+        </Button>
         {copyMessage && <p aria-live="polite">{copyMessage}</p>}
         <figure className="invite-qr">
           <QRCodeSVG
@@ -1142,13 +1143,13 @@ export default function GroupScreen({
                     </div>
                     {isAdmin && memberIdKey !== memberId && member.wasAlias && (
                       <span className="member-actions">
-                        <button type="button" onClick={() => setMemberReleaseId(memberIdKey)}>Verknüpfung trennen & Gast freigeben</button>
+                        <Button variant="primary" type="button" onClick={() => setMemberReleaseId(memberIdKey)}>Verknüpfung trennen & Gast freigeben</Button>
                       </span>
                     )}
                     {isAdmin && memberIdKey !== memberId && <span className="member-actions">
-                      <button type="button" onClick={() => void runSave(() => repositories.members.setAdmin(memberIdKey, !admins[memberIdKey]))}>{admins[memberIdKey] ? 'Admin entfernen' : 'Zum Admin machen'}</button>
-                      <button type="button" className="trash-button" aria-label={`${memberLabel} löschen`} title={`${memberLabel} löschen`}
-                        onClick={() => { setMemberDeleteId(memberIdKey); setMemberDeleteStage(1); setMemberDeleteName(''); }}><TrashIcon /></button>
+                      <Button variant="primary" type="button" onClick={() => void runSave(() => repositories.members.setAdmin(memberIdKey, !admins[memberIdKey]))}>{admins[memberIdKey] ? 'Admin entfernen' : 'Zum Admin machen'}</Button>
+                      <TrashButton label={`${memberLabel} löschen`}
+                        onClick={() => { setMemberDeleteId(memberIdKey); setMemberDeleteStage(1); setMemberDeleteName(''); }} />
                     </span>}
                   </div>
                 </details>
@@ -1163,8 +1164,8 @@ export default function GroupScreen({
               <>
                 <h3 id="member-delete-heading">Mitglied wirklich löschen?</h3>
                 <p><strong>{pendingDeleteLabel}</strong> wird aus dieser Gruppe entfernt. Die Gerätezuordnungen, Adminrechte, Mitbring-Zuweisungen und Umfrageantworten dieses Mitglieds werden gelöscht. Bereits abgeschlossene Einkaufsaktionen bleiben als historische Angaben erhalten. Diese Aktion kann nicht rückgängig gemacht werden.</p>
-                <button type="button" onClick={() => setMemberDeleteStage(2)}>Weiter zur zweiten Bestätigung</button>{' '}
-                <button type="button" onClick={() => setMemberDeleteId(null)}>Abbrechen</button>
+                <Button variant="primary" type="button" onClick={() => setMemberDeleteStage(2)}>Weiter zur zweiten Bestätigung</Button>{' '}
+                <Button variant="secondary" type="button" onClick={() => setMemberDeleteId(null)}>Abbrechen</Button>
               </>
             ) : (
               <>
@@ -1172,11 +1173,11 @@ export default function GroupScreen({
                 <p>Gib zur Bestätigung den Namen <strong>{pendingDeleteLabel}</strong> exakt ein.</p>
                 <label htmlFor="member-delete-name">Name des Mitglieds</label>
                 <input id="member-delete-name" value={memberDeleteName} onChange={(event) => setMemberDeleteName(event.target.value)} autoComplete="off" />
-                <button type="button" disabled={memberDeleting || memberDeleteName.trim() !== pendingDeleteLabel} onClick={() => void handleDeleteMember()}>
+                <Button variant="danger" type="button" disabled={memberDeleting || memberDeleteName.trim() !== pendingDeleteLabel} onClick={() => void handleDeleteMember()}>
                   {memberDeleting ? 'Wird gelöscht …' : 'Unwiderruflich löschen'}
-                </button>{' '}
-                <button type="button" disabled={memberDeleting} onClick={() => { setMemberDeleteStage(1); setMemberDeleteName(''); }}>Zurück</button>{' '}
-                <button type="button" disabled={memberDeleting} onClick={() => setMemberDeleteId(null)}>Abbrechen</button>
+                </Button>{' '}
+                <Button variant="secondary" type="button" disabled={memberDeleting} onClick={() => { setMemberDeleteStage(1); setMemberDeleteName(''); }}>Zurück</Button>{' '}
+                <Button variant="secondary" type="button" disabled={memberDeleting} onClick={() => setMemberDeleteId(null)}>Abbrechen</Button>
               </>
             )}
           </div>
@@ -1185,8 +1186,8 @@ export default function GroupScreen({
           <div className="danger member-release-confirmation" role="alertdialog" aria-labelledby="member-release-heading">
             <h3 id="member-release-heading">Gast-Verknüpfung wirklich trennen?</h3>
             <p><strong>{pendingReleaseLabel}</strong> wird wieder freier Gast: Die Gerätezuordnung wird entfernt, Name und bisherige Daten bleiben am Mitgliedseintrag erhalten. Die betroffene Person erhält beim nächsten Öffnen des Einladungslinks eine neue eigene Mitgliedschaft.</p>
-            <button type="button" onClick={() => void handleReleaseMember()}>Verknüpfung trennen & Gast freigeben</button>{' '}
-            <button type="button" onClick={() => setMemberReleaseId(null)}>Abbrechen</button>
+            <Button variant="danger" type="button" onClick={() => void handleReleaseMember()}>Verknüpfung trennen & Gast freigeben</Button>{' '}
+            <Button variant="secondary" type="button" onClick={() => setMemberReleaseId(null)}>Abbrechen</Button>
           </div>
         )}
         {isAdmin && (
@@ -1213,7 +1214,7 @@ export default function GroupScreen({
               <option value="">Mitglied auswählen</option>
               {memberEntries.map(([id, person]) => <option key={id} value={id}>{person.displayName || 'Ohne Namen'}</option>)}
             </select>
-            <button type="submit" disabled={!recoveryUid.trim() || !recoveryMemberId}>Zugang zuordnen</button>
+            <Button variant="primary" type="submit" disabled={!recoveryUid.trim() || !recoveryMemberId}>Zugang zuordnen</Button>
           </form>
         )}
         {isAdmin && (
@@ -1228,7 +1229,7 @@ export default function GroupScreen({
           }}>
             <label htmlFor="alias-name">Person ohne eigenes Konto hinzufügen</label>
             <input id="alias-name" value={aliasName} maxLength={50} onChange={(event) => setAliasName(event.target.value)} placeholder="z. B. Kind oder Gast" />
-            <button type="submit" disabled={!aliasName.trim()}>Person hinzufügen</button>
+            <Button variant="primary" type="submit" disabled={!aliasName.trim()}>Person hinzufügen</Button>
           </form>
         )}
         {!showNamePrompt && (
@@ -1247,7 +1248,7 @@ export default function GroupScreen({
               onChange={(event) => setDisplayNameDraft(event.target.value)}
               placeholder="Optional"
             />
-            <button type="submit">Anzeigenamen speichern</button>
+            <Button variant="primary" type="submit">Anzeigenamen speichern</Button>
           </form>
         )}
       </details></section>
@@ -1258,9 +1259,9 @@ export default function GroupScreen({
           Sichern oder um sie auf der Startseite in eine neue Gruppe zu
           importieren.
         </p>
-        <button type="button" onClick={() => void handleExportGroup()}>
+        <Button variant="primary" type="button" onClick={() => void handleExportGroup()}>
           Gruppe exportieren (JSON)
-        </button>
+        </Button>
         {exportMessage && <p aria-live="polite">{exportMessage}</p>}
       </details></section>
           <section className="panel danger settings-panel" aria-labelledby="delete-heading">
@@ -1272,17 +1273,17 @@ export default function GroupScreen({
         {confirmingDelete ? (
           <div role="alertdialog" aria-label="Löschen bestätigen">
             <p>Gruppe wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.</p>
-            <button type="button" onClick={() => void handleDeleteGroup()} disabled={deleting}>
+            <Button variant="danger" type="button" onClick={() => void handleDeleteGroup()} disabled={deleting}>
               Ja, löschen
-            </button>{' '}
-            <button type="button" onClick={() => setConfirmingDelete(false)} disabled={deleting}>
+            </Button>{' '}
+            <Button variant="secondary" type="button" onClick={() => setConfirmingDelete(false)} disabled={deleting}>
               Abbrechen
-            </button>
+            </Button>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirmingDelete(true)}>
+          <Button variant="danger" type="button" onClick={() => setConfirmingDelete(true)}>
             Gruppe löschen
-          </button>
+          </Button>
         )}
       </details></section>
         </>

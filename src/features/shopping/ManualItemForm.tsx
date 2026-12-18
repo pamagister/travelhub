@@ -11,6 +11,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 
 import type { ManualItem, ManualItemInput } from '../../data/models';
 import { generateManualItemId } from './shoppingKeys';
+import { Button } from '../../components/Button';
 
 export interface ManualItemFormProps {
   categories: readonly string[];
@@ -221,13 +222,13 @@ export default function ManualItemForm({
         onChange={(event) => setField('note', event.target.value)}
       />
       <div className="manual-item-form-actions">
-        <button type="submit">
+        <Button variant="primary" type="submit">
           {isEditing ? 'Änderung speichern' : 'Wunsch hinzufügen'}
-        </button>
+        </Button>
         {isEditing && (
-          <button type="button" onClick={onCancelEdit}>
+          <Button variant="secondary" type="button" onClick={onCancelEdit}>
             Abbrechen
-          </button>
+          </Button>
         )}
       </div>
     </form>
