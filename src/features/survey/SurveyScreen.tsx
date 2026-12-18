@@ -57,15 +57,19 @@ function ChoiceIcon({ kind }: { kind: ChoiceIconKind }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={kind === 'circle' ? 2 : 2.6}
+      strokeWidth={kind === 'circle' ? 2 : 2.4}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
     >
-      {kind === 'minus' && <path d="M6 12h12" />}
-      {kind === 'circle' && <circle cx="12" cy="12" r="8.5" />}
-      {kind === 'plus' && <path d="M12 5.5v13M5.5 12h13" />}
+      {/* Geometry is centered on the viewBox midpoint (12, 12), so the
+          ink stays visually centered in the round button. */}
+      <g transform="translate(12 12)">
+        {kind === 'minus' && <path d="M-5 0H5" />}
+        {kind === 'circle' && <circle cx="0" cy="0" r="5.5" />}
+        {kind === 'plus' && <path d="M0 -5V5M-5 0H5" />}
+      </g>
     </svg>
   );
 }

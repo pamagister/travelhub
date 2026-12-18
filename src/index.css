@@ -1489,10 +1489,9 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
   font-weight: 600;
 }
 
-/* Compact, subtle vote buttons: same size/style as the disclosure
-   affordances. The button is the round container, the SVG is centered;
-   unselected buttons stay neutral and selected ones use a tinted
-   background with the option color. */
+/* Compact vote buttons: 32px round, disclosure-style. Unselected uses a
+   subtle tint of the option color; selected uses the strong option color
+   with a white icon and a slightly bolder SVG stroke. */
 .vote-control {
   display: inline-flex;
   gap: 0.3rem;
@@ -1524,68 +1523,86 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
   height: 18px;
   margin: 0;
   display: block;
+  justify-self: center;
+  align-self: center;
 }
 
-/* Dishes: neutral default; selected tinted by option color. */
+/* Dishes: subtle tint by default, strong color when selected. */
 .vote-button.is-veto {
+  background: #fef2f2;
+  border-color: #fecaca;
   color: #b91c1c;
 }
 
 .vote-button.is-neutral {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
   color: #475569;
 }
 
 .vote-button.is-prefer {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
   color: #15803d;
 }
 
 .vote-button.is-veto.is-selected {
-  background: #fee2e2;
+  background: #b91c1c;
   border-color: #b91c1c;
-  color: #b91c1c;
+  color: #ffffff;
 }
 
 .vote-button.is-neutral.is-selected {
-  background: #e2e8f0;
+  background: #64748b;
   border-color: #64748b;
-  color: #334155;
+  color: #ffffff;
 }
 
 .vote-button.is-prefer.is-selected {
-  background: #dcfce7;
+  background: #15803d;
   border-color: #15803d;
-  color: #15803d;
+  color: #ffffff;
 }
 
-/* Beverages: neutral default; selected tinted by option color. */
+/* Beverages: subtle tint by default, strong color when selected. */
 .vote-button.beverage-none {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
   color: #475569;
 }
 
 .vote-button.beverage-medium {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
   color: #16a34a;
 }
 
 .vote-button.beverage-much {
+  background: #dcfce7;
+  border-color: #86efac;
   color: #15803d;
 }
 
 .vote-button.beverage-none.is-selected {
-  background: #e2e8f0;
+  background: #64748b;
   border-color: #64748b;
-  color: #334155;
+  color: #ffffff;
 }
 
 .vote-button.beverage-medium.is-selected {
-  background: #dcfce7;
+  background: #16a34a;
   border-color: #16a34a;
-  color: #15803d;
+  color: #ffffff;
 }
 
 .vote-button.beverage-much.is-selected {
-  background: #bbf7d0;
+  background: #15803d;
   border-color: #15803d;
-  color: #14532d;
+  color: #ffffff;
+}
+
+.vote-button.is-selected svg {
+  stroke-width: 3;
 }
 
 .survey-dishes-toolbar {
