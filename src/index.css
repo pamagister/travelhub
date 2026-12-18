@@ -1489,26 +1489,28 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
   font-weight: 600;
 }
 
-/* Round vote buttons used by the survey: dishes use a pale unselected
-   background, beverages a neutral one; both become fully colored when
-   selected. The button is the round container, the SVG is centered. */
+/* Compact, subtle vote buttons: same size/style as the disclosure
+   affordances. The button is the round container, the SVG is centered;
+   unselected buttons stay neutral and selected ones use a tinted
+   background with the option color. */
 .vote-control {
   display: inline-flex;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .vote-button {
-  width: 44px;
-  height: 44px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
   display: inline-grid;
   place-items: center;
   padding: 0;
   border: 1px solid #cbd5e1;
   border-radius: 50%;
   background: #f1f5f9;
-  color: #475569;
+  color: var(--color-text-muted);
   cursor: pointer;
-  flex: 0 0 auto;
+  line-height: 0;
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
 
@@ -1518,19 +1520,13 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
 }
 
 .vote-button svg {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
   display: block;
 }
 
-/* Dishes: pale lavender until selected, then the option color. */
-.vote-button.is-veto,
-.vote-button.is-neutral,
-.vote-button.is-prefer {
-  border-color: #8b98c9;
-  background: var(--color-primary-pale);
-}
-
+/* Dishes: neutral default; selected tinted by option color. */
 .vote-button.is-veto {
   color: #b91c1c;
 }
@@ -1544,31 +1540,24 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
 }
 
 .vote-button.is-veto.is-selected {
-  background: #b91c1c;
+  background: #fee2e2;
   border-color: #b91c1c;
-  color: #ffffff;
+  color: #b91c1c;
 }
 
 .vote-button.is-neutral.is-selected {
-  background: #64748b;
+  background: #e2e8f0;
   border-color: #64748b;
-  color: #ffffff;
+  color: #334155;
 }
 
 .vote-button.is-prefer.is-selected {
-  background: #15803d;
+  background: #dcfce7;
   border-color: #15803d;
-  color: #ffffff;
+  color: #15803d;
 }
 
-/* Beverages: neutral until selected, then the option color. */
-.vote-button.beverage-none,
-.vote-button.beverage-medium,
-.vote-button.beverage-much {
-  border-color: #cbd5e1;
-  background: #f1f5f9;
-}
-
+/* Beverages: neutral default; selected tinted by option color. */
 .vote-button.beverage-none {
   color: #475569;
 }
@@ -1582,9 +1571,9 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
 }
 
 .vote-button.beverage-none.is-selected {
-  background: #94a3b8;
+  background: #e2e8f0;
   border-color: #64748b;
-  color: #ffffff;
+  color: #334155;
 }
 
 .vote-button.beverage-medium.is-selected {
@@ -1594,9 +1583,9 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
 }
 
 .vote-button.beverage-much.is-selected {
-  background: #16a34a;
+  background: #bbf7d0;
   border-color: #15803d;
-  color: #ffffff;
+  color: #14532d;
 }
 
 .survey-dishes-toolbar {
@@ -1677,11 +1666,10 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
 }
 
 .survey-dish-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
-  flex-wrap: wrap;
   padding: 0.5rem 0;
   border-top: 1px solid var(--color-border-soft);
 }
@@ -1691,7 +1679,13 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
 }
 
 .survey-dish-title {
+  min-width: 0;
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.survey-dish-row .vote-control {
+  justify-self: end;
 }
 
 .survey-dish-group { margin-top: 0.9rem; }
