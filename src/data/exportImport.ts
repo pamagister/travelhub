@@ -284,6 +284,7 @@ export function sanitizeGroupSubtree(
       createdAt: info.createdAt,
       updatedAt: now,
       ...(info.description !== undefined ? { description: info.description } : {}),
+      ...(info.joinClosed === true ? { joinClosed: true } : {}),
     },
     params: parseTripParams(group.params),
   };

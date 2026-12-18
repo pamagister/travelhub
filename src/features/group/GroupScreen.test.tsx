@@ -75,6 +75,7 @@ function stubRepos(options: {
     },
     setName: vi.fn(async () => {}),
     setGroupDescription: vi.fn(async () => {}),
+    setJoinClosed: vi.fn(async () => {}),
     setPersonen: vi.fn(async () => {}),
     setTage: vi.fn(async () => {}),
     setAntialkoholiker: vi.fn(async () => {}),

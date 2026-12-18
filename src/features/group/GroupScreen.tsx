@@ -253,6 +253,9 @@ export default function GroupScreen({
   const inviteLink = useMemo(() => buildGroupLink(groupId), [groupId]);
   const ownMember = members[memberId];
   const isAdmin = admins[memberId] === true;
+  // Soft join-closed flag: when true, new "join as a new member" joins are
+  // hidden; guests can still be claimed and existing accesses restored.
+  const isJoinClosed = Boolean(group?.info?.joinClosed);
   // RTDB signal refined by the browser flag (same combination as the
   // connection pill): `false` = explicitly disconnected, `null` = the
   // RTDB signal has not landed yet (first commit).
@@ -288,6 +291,7 @@ export default function GroupScreen({
   const showNamePrompt =
     identityReady &&
     !showGuestPicker &&
+    !isJoinClosed &&
     !promptDismissed &&
     !joinedHandledRef.current &&
     (claimedPromptPendingRef.current ||
@@ -503,6 +507,10 @@ export default function GroupScreen({
   // present marks the snapshot as delivered beyond the empty cache.
   useEffect(() => {
     if (!authUid || !identityReady || effectiveConnected !== true || !ownMember) return;
+    // While the group is closed, keep the pending picker decision alive so
+    // a guest the admin adds later can still be claimed instead of falling
+    // back to a fresh (duplicate) membership.
+    if (group?.info?.joinClosed) return;
     if (!(freshJoinRef.current || guestPickerPending)) return;
     if (freeGuestEntries.length > 0) return;
     freshJoinRef.current = false;
@@ -827,13 +835,33 @@ export default function GroupScreen({
             ))}
           </ul>
           {guestPickerMessage && <p aria-live="polite">{guestPickerMessage}</p>}
-          <button
-            type="button"
-            disabled={guestPickerBusy}
-            onClick={() => void handleGuestPickerSkip()}
-          >
-            Als neues Mitglied beitreten
-          </button>
+          {!isJoinClosed && (
+            <button
+              type="button"
+              disabled={guestPickerBusy}
+              onClick={() => void handleGuestPickerSkip()}
+            >
+              Als neues Mitglied beitreten
+            </button>
+          )}
+        </section>
+      )}
+
+      {isJoinClosed && guestPickerPending && !showGuestPicker && (
+        <section className="panel guest-picker" aria-labelledby="join-closed-heading">
+          <h2 id="join-closed-heading">Gruppe ist für neue Zugänge geschlossen</h2>
+          <p>
+            Neue Mitglieder können derzeit nicht als neues Mitglied beitreten,
+            um Dubletten zu vermeiden. Wähle einen bestehenden Gast aus der
+            obigen Liste oder bitte einen Administrator, dir einen Gastzugang
+            anzulegen oder deinen Zugang wiederherzustellen.
+          </p>
+          {freeGuestEntries.length === 0 && (
+            <p>
+              Derzeit sind keine freien Gastzugänge verfügbar. Wende dich an
+              einen Administrator der Gruppe.
+            </p>
+          )}
         </section>
       )}
 
@@ -989,6 +1017,29 @@ export default function GroupScreen({
           defaultValue={infoDescription}
           onBlur={handleDescriptionBlur}
         />
+        {isAdmin && (
+          <div className="join-closed-toggle">
+            <label htmlFor="join-closed-toggle">
+              <input
+                id="join-closed-toggle"
+                type="checkbox"
+                checked={isJoinClosed}
+                onChange={(event) => {
+                  void runSave(() =>
+                    repositories.group.setJoinClosed(event.currentTarget.checked),
+                  );
+                }}
+              />
+              Gruppe für neue Zugänge schließen
+            </label>
+            <p className="muted">
+              Beim Schließen können neue Mitglieder nur noch einen bestehenden
+              Gast beanspruchen oder einen bestehenden Zugang
+              wiederherstellen; das Beitreten als neues Mitglied wird
+              ausgeblendet. Bestehende Mitglieder sind nicht betroffen.
+            </p>
+          </div>
+        )}
         <label htmlFor="param-personen">Personen</label>
         <input
           key={`personen-${group?.params.personen ?? ''}-${resetNonce}`}

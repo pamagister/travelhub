@@ -52,6 +52,14 @@ export interface GroupInfo {
    * group is created or edited in the group settings. Missing = none.
    */
   description?: string;
+  /**
+   * When `true`, new joiners can only join by claiming an existing free
+   * guest alias or by admin pre-assignment — the "join as a new member"
+   * skip option is hidden. Missing/`false` means open for new members.
+   * Soft flag: old clients ignore it; never blocks guest claiming or
+   * identity restoration.
+   */
+  joinClosed?: boolean;
   schemaVersion: number;
   createdAt: number;
   updatedAt: number;

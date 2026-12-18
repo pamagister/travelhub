@@ -15,6 +15,9 @@
           "description": {
             ".validate": "newData.isString() && newData.val().length <= 100"
           },
+          "joinClosed": {
+            ".validate": "newData.isBoolean()"
+          },
           "schemaVersion": {
             ".validate": "newData.isNumber() && newData.val() === 1"
           },

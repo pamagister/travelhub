@@ -688,6 +688,18 @@ export class RtdbGroupRepository implements GroupRepository {
     });
   }
 
+  /**
+   * Toggle the soft join-closed flag on `info/joinClosed`. `true` closes
+   * the group to new "join as a new member" joins; `false` reopens it.
+   * Writes only the leaf plus `updatedAt`.
+   */
+  async setJoinClosed(joinClosed: boolean): Promise<void> {
+    await this.db.update(groupInfoPath(this.groupId), {
+      joinClosed: joinClosed === true ? true : null,
+      updatedAt: Date.now(),
+    });
+  }
+
   async setPersonen(personen: number): Promise<void> {
     await this.db.set(
       tripParamPath(this.groupId, 'personen'),

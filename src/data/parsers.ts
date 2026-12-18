@@ -102,6 +102,7 @@ export function parseGroupInfo(value: unknown): GroupInfo | null {
   return {
     name: toBoundedString(value.name, '', LIMITS.groupNameMaxLength),
     ...(description !== undefined ? { description } : {}),
+    ...(value.joinClosed === true ? { joinClosed: true } : {}),
     schemaVersion: toBoundedNumber(value.schemaVersion, SCHEMA_VERSION, 1),
     createdAt: toBoundedNumber(value.createdAt, 0, 0),
     updatedAt: toBoundedNumber(value.updatedAt, 0, 0),
