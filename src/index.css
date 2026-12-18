@@ -1642,8 +1642,8 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
 }
 
 .vote-button.beverage-medium.is-selected {
-  background: #bbf7d0;
-  border-color: #bbf7d0;
+  background: #15803d;
+  border-color: #15803d;
   color: #ffffff;
 }
 
