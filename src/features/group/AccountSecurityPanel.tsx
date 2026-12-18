@@ -65,7 +65,7 @@ export default function AccountSecurityPanel() {
   };
 
   return (
-    <section className="panel settings-panel" aria-labelledby="account-security-heading">
+    <section className="panel settings-panel account-security-panel" aria-labelledby="account-security-heading">
       <details className="category-section">
         <summary className="category-summary"><h2 id="account-security-heading">🔐 Dein Zugang</h2><DisclosureToggle /></summary>
       {anonymous ? (

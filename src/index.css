@@ -1,11 +1,14 @@
 /* TravelHub design tokens — single source of truth for the palette. */
 :root {
   /* Brand / primary. See also: https://m2.material.io/design/color/the-color-system.html#tools-for-picking-colors */
-  --color-primary: #5b6db7;
-  --color-primary-hover: #2e4295;
+  --color-primary: #2e4295;
+  --color-primary-hover: #24377f;
   --color-primary-active: #192773;
-  --color-primary-pale: #9ea9d4;
-  --color-focus: #7887c3;
+  --color-primary-pale: #e7ebfa;
+  --color-primary-soft: #f0f3ff;
+  --color-primary-soft-hover: #e1e7fc;
+  --color-primary-soft-border: #c4cef0;
+  --color-focus: #7182c7;
 
   /* Surfaces & borders */
   --color-surface: #ffffff;
@@ -1328,6 +1331,8 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
 .settings-panel .category-summary h2 { margin: 0; }
 .settings-panel .category-section { border-top: 0; padding-top: 0; }
 .settings-panel .category-section > summary { border: 0; }
+.account-security-panel { gap: 0; padding: 0.65rem 1rem; }
+.account-security-panel .category-summary { min-height: 2rem; }
 .gruppenkasse .expense-balance-list + .expense-view-toggle { margin-top: 1rem; }
 .gruppenkasse .expense-manual-settlement { margin-top: 0.75rem; }
 .gruppenkasse .expense-manual-settlement > summary { cursor: pointer; list-style: none; }
@@ -1496,14 +1501,29 @@ button.handover-share-icon:hover { color: var(--color-primary); border-color: va
   font: inherit; font-weight: 600; cursor: pointer;
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
-.diet-toggle.is-selected {
-  border-color: var(--color-primary); background: var(--color-primary);
+.survey-screen .panel .diet-toggle,
+.survey-screen .panel .filter-chip {
+  border-color: var(--color-primary-soft-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.survey-screen .panel .diet-toggle.is-selected,
+.survey-screen .panel .filter-chip.is-selected {
+  border-color: var(--color-primary-active); background: var(--color-primary-active);
   color: #ffffff;
 }
-.diet-toggle:not(.is-selected):hover,
-.filter-chip:not(.is-selected):hover { border-color: var(--color-primary); color: var(--color-primary); }
-.diet-toggle.is-selected:hover,
-.filter-chip.is-selected:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+.survey-screen .panel .diet-toggle:not(.is-selected):hover,
+.survey-screen .panel .filter-chip:not(.is-selected):hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft-hover);
+  color: var(--color-primary-active);
+}
+.survey-screen .panel .diet-toggle.is-selected:hover,
+.survey-screen .panel .filter-chip.is-selected:hover {
+  background: var(--color-primary-active);
+  border-color: var(--color-primary-active);
+  color: #ffffff;
+}
 
 .diet-toggle:disabled,
 .filter-chip:disabled {

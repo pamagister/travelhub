@@ -241,6 +241,33 @@ describe('SurveyScreen', () => {
     );
   });
 
+  it('restores the saved diet choice as the active toggle', async () => {
+    const { repo } = createSurveyRepo({ 'member-1': { diet: 'vegan' } });
+    render(
+      <SurveyScreen
+        repositories={{ survey: repo }}
+        catalog={catalog}
+        memberId="member-1"
+        memberCount={1}
+        onWriteError={() => {}}
+      />,
+    );
+
+    openSurveyPanel('Ernährung');
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Vegan' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
+    );
+    expect(screen.getByRole('button', { name: 'Vegan' })).toHaveClass(
+      'is-selected',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Vegetarisch' }),
+    ).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('stores an explicit nichts beverage preference', async () => {
     const { repo, calls } = createSurveyRepo();
     render(
