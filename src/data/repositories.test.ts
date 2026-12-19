@@ -56,6 +56,9 @@ describe('createGroupWith', () => {
         'params/personen': 9,
         'params/tage': 7,
         'params/antialkoholiker': 2,
+        'joinOptions/ready': true,
+        'joinOptions/joinClosed': false,
+        'joinOptions/guests': {},
       },
     });
     expect(db.snapshotAt(`groups/${GROUP_ID}/info`)).toEqual({
@@ -144,6 +147,32 @@ describe('group repository leaf writes', () => {
     await repos.group.setGroupDescription('   ');
     expect(db.snapshotAt(`groups/${GROUP_ID}/info/description`)).toBeNull();
     expect(db.snapshotAt(`groups/${GROUP_ID}/info/name`)).toBe('Testgruppe');
+  });
+
+  it('publishes only unassigned guest names when the join setting is saved', async () => {
+    const { db, repos } = await seededDb();
+    await db.update(`groups/${GROUP_ID}`, {
+      'members/guest-free/joinedAt': 1,
+      'members/guest-free/displayName': 'Freier Gast',
+      'members/guest-free/isAlias': true,
+      'members/guest-assigned/joinedAt': 2,
+      'members/guest-assigned/displayName': 'Vorab zugewiesen',
+      'members/guest-assigned/isAlias': true,
+      'uidMembers/uid-assigned': 'guest-assigned',
+    });
+    await repos.group.setJoinClosed(true);
+
+    expect(db.snapshotAt(`groups/${GROUP_ID}/joinOptions`)).toEqual({
+      ready: true,
+      joinClosed: true,
+      guests: { 'guest-free': 'Freier Gast' },
+    });
+    const options: Array<{ ready: boolean; joinClosed: boolean; guests: Record<string, string> }> = [];
+    const unsubscribe = repos.group.subscribeJoinOptions((value) => options.push(value));
+    expect(options).toEqual([
+      { ready: true, joinClosed: true, guests: { 'guest-free': 'Freier Gast' } },
+    ]);
+    unsubscribe();
   });
 
   it('deleteGroup removes only this group subtree', async () => {
@@ -265,6 +294,50 @@ describe('plan repository', () => {
 });
 
 describe('members repository', () => {
+  it('creates a new named membership only when explicitly requested', async () => {
+    const { db, repos } = await seededDb();
+    await expect(repos.members.joinAsNew('uid-new', 'member-new', '  Paul Chrome  ')).resolves.toBeUndefined();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers/uid-new`)).toBe('member-new');
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/member-new`)).toMatchObject({
+      displayName: 'Paul Chrome',
+    });
+
+    db.writes.length = 0;
+    await expect(repos.members.joinAsNew('uid-blank', 'member-blank', '   ')).rejects.toThrow(/must not be empty/);
+    await expect(repos.members.joinAsNew('uid-long', 'member-long', '123456789012345678901')).rejects.toThrow(/at most 20/);
+    expect(db.writes).toHaveLength(0);
+  });
+
+  it('claims a free guest atomically with the required joining name', async () => {
+    const { db, repos } = await seededDb();
+    await repos.members.createAlias('guest-1', 'Vorab angelegt');
+    db.writes.length = 0;
+
+    await repos.members.claimGuest('uid-new', 'guest-1', 'Paul Chrome');
+
+    expect(db.writes).toEqual([{
+      op: 'update',
+      path: `groups/${GROUP_ID}`,
+      updates: {
+        'uidMembers/uid-new': 'guest-1',
+        'members/guest-1/displayName': 'Paul Chrome',
+        'members/guest-1/isAlias': null,
+        'members/guest-1/wasAlias': true,
+        'joinOptions/guests/guest-1': null,
+      },
+    }]);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/guest-1`)).toMatchObject({
+      displayName: 'Paul Chrome',
+      wasAlias: true,
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers/uid-new`)).toBe('guest-1');
+    expect(db.snapshotAt(`groups/${GROUP_ID}/joinOptions/guests/guest-1`)).toBeNull();
+
+    db.writes.length = 0;
+    await expect(repos.members.claimGuest('uid-second', 'guest-1', 'Second Person')).rejects.toThrow(/no longer available/);
+    expect(db.writes).toHaveLength(0);
+  });
+
   it('creates the member once, then preserves joinedAt on renames', async () => {
     const { db, repos } = await seededDb();
     await repos.members.upsertMember('member-1', 'Martina');
@@ -466,6 +539,7 @@ describe('guest claiming and releasing (#59)', () => {
         'members/guest-1/isAlias': null,
         'members/guest-1/wasAlias': true,
         'members/placeholder-1': null,
+        'joinOptions/guests/guest-1': null,
       },
     });
     expect(db.snapshotAt(`groups/${GROUP_ID}/members/guest-1`)).toEqual({
@@ -493,6 +567,7 @@ describe('guest claiming and releasing (#59)', () => {
         'members/guest-1/isAlias': true,
         'members/guest-1/wasAlias': null,
         'uidMembers/uid-new': null,
+        'joinOptions/guests/guest-1': 'Familie Müller',
       },
     });
     expect(db.snapshotAt(`groups/${GROUP_ID}/members/guest-1`)).toEqual({

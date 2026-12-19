@@ -25,6 +25,7 @@ import {
   DEFAULT_TRIP_PARAMS,
   LIMITS,
   type Group,
+  type JoinOptions,
   type Member,
   type Unsubscribe,
 } from '../../data/models';
@@ -198,6 +199,12 @@ export default function GroupScreen({
   const [memberId, setMemberIdState] = useState(() => authenticatedMemberId ?? getOrCreateMemberId());
   const [admins, setAdmins] = useState<Record<string, boolean>>({});
   const [identityReady, setIdentityReady] = useState(!authUid);
+  const [needsJoin, setNeedsJoin] = useState(false);
+  const [joinOptions, setJoinOptions] = useState<JoinOptions | null>(null);
+  const [joinDisplayName, setJoinDisplayName] = useState(
+    () => getStoredDisplayName() ?? '',
+  );
+  const [joinMessage, setJoinMessage] = useState<string | null>(null);
   const [aliasName, setAliasName] = useState('');
   const [recoveryUid, setRecoveryUid] = useState('');
   const [recoveryMemberId, setRecoveryMemberId] = useState('');
@@ -235,8 +242,8 @@ export default function GroupScreen({
   // (nameless): the name prompt must still show for this session even
   // though the members subscription now delivers that record.
   const joinPromptPendingRef = useRef(false);
-  // Guest claiming (#59): this session's handshake created the member
-  // mapping just now (brand-new joiner), so the guest picker may show.
+  // Legacy guest picker state is retained for devices that started the
+  // pre-upgrade handshake; new devices join before creating membership.
   const freshJoinRef = useRef(false);
   // After a successful claim the name prompt shows once, prefilled with
   // the claimed guest name, even on devices with a stored display name.
@@ -259,8 +266,8 @@ export default function GroupScreen({
   const inviteLink = useMemo(() => buildGroupLink(groupId), [groupId]);
   const ownMember = members[memberId];
   const isAdmin = admins[memberId] === true;
-  // Soft join-closed flag: when true, new "join as a new member" joins are
-  // hidden; guests can still be claimed and existing accesses restored.
+  // The persisted group flag drives existing-member settings; new-device
+  // admission uses the separately readable, rules-backed join options.
   const isJoinClosed = Boolean(group?.info?.joinClosed);
   // RTDB signal refined by the browser flag (same combination as the
   // connection pill): `false` = explicitly disconnected, `null` = the
@@ -300,6 +307,7 @@ export default function GroupScreen({
     [mappedMemberIds, memberId, members],
   );
   const showGuestPicker =
+    !needsJoin &&
     Boolean(authUid) &&
     guestPickerPending &&
     identityReady &&
@@ -334,6 +342,11 @@ export default function GroupScreen({
       }
     });
   }, [groupId, identityReady, repositories]);
+
+  useEffect(() => {
+    if (!authUid) return;
+    return repositories.group.subscribeJoinOptions(setJoinOptions);
+  }, [authUid, repositories]);
 
   useEffect(() => {
     if (!identityReady) return;
@@ -432,6 +445,7 @@ export default function GroupScreen({
             setGuestPickerPending(groupId, false);
             setGuestPickerPendingState(false);
             freshJoinRef.current = false;
+            setNeedsJoin(false);
             setMemberIdState(knownId);
             setMemberId(knownId);
             return;
@@ -463,30 +477,10 @@ export default function GroupScreen({
               setMemberIdState(freshId);
               return;
             }
-            try {
-              await repositories.members.registerIdentity(authUid, memberId);
-            } catch (registerError) {
-              const releasedId = peekClaimedGuestMemberId(groupId);
-              if (!releasedId || releasedId !== memberId) throw registerError;
-              setClaimedGuestMemberId(groupId, null);
-              setGuestPickerPending(groupId, false);
-              setGuestPickerPendingState(false);
-              freshJoinRef.current = false;
-              claimedPromptPendingRef.current = false;
-              joinedHandledRef.current = false;
-              joinPromptPendingRef.current = false;
-              const freshId = generateMemberId();
-              setMemberId(freshId);
-              setMemberIdState(freshId);
-              return;
-            }
-            // This effect can rerun when the member snapshot arrives.
-            // Don't reopen the picker after the join decision was handled.
-            if (!joinedHandledRef.current && !joinPromptPendingRef.current) {
-              freshJoinRef.current = true;
-              setGuestPickerPending(groupId, true);
-              setGuestPickerPendingState(true);
-            }
+            freshJoinRef.current = true;
+            setNeedsJoin(true);
+            setIdentityReady(false);
+            return;
           }
         }
         if (!active) return;
@@ -636,6 +630,61 @@ export default function GroupScreen({
     setPromptDismissed(true);
     joinedHandledRef.current = true;
     await runSave(() => repositories.members.upsertMember(memberId));
+  };
+
+  const handlePreJoin = async (guestId?: string): Promise<void> => {
+    if (!authUid || guestPickerBusy) return;
+    const name = joinDisplayName.trim();
+    if (!name) {
+      setJoinMessage('Bitte gib deinen Anzeigenamen ein.');
+      return;
+    }
+    if (name.length > LIMITS.displayNameMaxLength) {
+      setJoinMessage(`Der Anzeigename darf höchstens ${LIMITS.displayNameMaxLength} Zeichen lang sein.`);
+      return;
+    }
+    if (!joinOptions || !joinOptions.ready) {
+      setJoinMessage('Die Gastliste wurde noch nicht eingerichtet. Bitte wende dich an einen Gruppenadministrator.');
+      return;
+    }
+    if (guestId && !Object.prototype.hasOwnProperty.call(joinOptions.guests, guestId)) {
+      setJoinMessage('Dieser Gast ist nicht mehr frei. Bitte lade die Seite neu.');
+      return;
+    }
+    if (!guestId && joinOptions.joinClosed) {
+      setJoinMessage('Diese Gruppe ist geschlossen und nimmt nur noch freie Gastzugänge an.');
+      return;
+    }
+
+    setGuestPickerBusy(true);
+    setJoinMessage(null);
+    try {
+      if (guestId) {
+        await repositories.members.claimGuest(authUid, guestId, name);
+        setClaimedGuestMemberId(groupId, guestId);
+        setMemberId(guestId);
+        setMemberIdState(guestId);
+      } else {
+        await repositories.members.joinAsNew(authUid, memberId, name);
+        setMemberId(memberId);
+      }
+      const savedName = setStoredDisplayName(name);
+      setStoredDisplayNameState(savedName);
+      setDisplayNameDraft(savedName ?? name);
+      setPromptDraft(savedName ?? name);
+      setGuestPickerPending(groupId, false);
+      setGuestPickerPendingState(false);
+      setNeedsJoin(false);
+      setIdentityReady(true);
+      freshJoinRef.current = false;
+      joinedHandledRef.current = true;
+      joinPromptPendingRef.current = false;
+      claimedPromptPendingRef.current = false;
+    } catch {
+      setJoinMessage('Der Beitritt ist fehlgeschlagen. Der Gast könnte bereits vergeben sein oder die Verbindung ist unterbrochen. Bitte versuche es erneut.');
+    } finally {
+      setGuestPickerBusy(false);
+    }
   };
 
   // Guest picker (#59): "join as a new member" — the placeholder created
@@ -840,6 +889,74 @@ export default function GroupScreen({
         </p>
       )}
 
+      {needsJoin && (
+        <section className="panel guest-picker" aria-labelledby="pre-join-heading">
+          <h2 id="pre-join-heading">Der Gruppe beitreten</h2>
+          <p>
+            Gib deinen Namen an und wähle den passenden freien Gastzugang.
+            {joinOptions?.joinClosed
+              ? ' Neue Mitglieder ohne vorab angelegten Gast können dieser Gruppe nicht beitreten.'
+              : ' Alternativ kannst du als neues Mitglied beitreten.'}
+          </p>
+          <label htmlFor="pre-join-display-name">Dein Anzeigename</label>
+          <input
+            id="pre-join-display-name"
+            type="text"
+            maxLength={LIMITS.displayNameMaxLength}
+            autoComplete="nickname"
+            value={joinDisplayName}
+            onChange={(event) => {
+              setJoinDisplayName(event.target.value);
+              setJoinMessage(null);
+            }}
+            placeholder="Vor- und Nachname"
+          />
+          {joinOptions === null ? (
+            <p>Beitrittsoptionen werden geladen …</p>
+          ) : !joinOptions.ready ? (
+            <p>Die Gastliste wurde noch nicht eingerichtet. Bitte wende dich an einen Gruppenadministrator.</p>
+          ) : (
+            <>
+              {Object.keys(joinOptions.guests).length > 0 ? (
+                <>
+                  <p>Freie Gastzugänge:</p>
+                  <ul className="guest-picker-list">
+                    {Object.entries(joinOptions.guests)
+                      .sort(([, nameA], [, nameB]) => nameA.localeCompare(nameB, 'de', { sensitivity: 'base' }))
+                      .map(([guestId, guestName]) => (
+                        <li key={guestId}>
+                          <Button
+                            variant="primary"
+                            type="button"
+                            disabled={guestPickerBusy}
+                            onClick={() => void handlePreJoin(guestId)}
+                          >
+                            Als „{guestName}“ beitreten
+                          </Button>
+                        </li>
+                      ))}
+                  </ul>
+                </>
+              ) : joinOptions.joinClosed ? (
+                <p>Es sind keine freien Gastzugänge mehr verfügbar. Bitte wende dich an einen Gruppenadministrator.</p>
+              ) : null}
+              {!joinOptions.joinClosed && (
+                <Button
+                  variant="secondary"
+                  type="button"
+                  disabled={guestPickerBusy}
+                  onClick={() => void handlePreJoin()}
+                >
+                  Als neues Mitglied beitreten
+                </Button>
+              )}
+            </>
+          )}
+          {guestPickerBusy && <p>Beitritt wird eingerichtet …</p>}
+          {joinMessage && <p role="alert">{joinMessage}</p>}
+        </section>
+      )}
+
       {showGuestPicker && (
         <section className="panel guest-picker" aria-labelledby="guest-picker-heading">
           <h2 id="guest-picker-heading">Bist du bereits als Gast angelegt?</h2>
@@ -909,7 +1026,7 @@ export default function GroupScreen({
             <input
               id="prompt-display-name"
               type="text"
-              maxLength={50}
+              maxLength={LIMITS.displayNameMaxLength}
               value={promptDraft}
               onChange={(event) => setPromptDraft(event.target.value)}
               placeholder="Dein Name in der Gruppe"
@@ -924,7 +1041,7 @@ export default function GroupScreen({
 
       
 
-      <aside className={`group-sidebar${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
+      {!needsJoin && <aside className={`group-sidebar${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
         <div className="group-menu-toolbar">
           <button
             className="mobile-menu-toggle"
@@ -977,7 +1094,7 @@ export default function GroupScreen({
             )}
           </div>
         </div>
-      </aside>
+      </aside>}
 
       {helpOpen && (
         <SectionHelpPanel
@@ -1106,11 +1223,24 @@ export default function GroupScreen({
               Gruppe für neue Zugänge schließen
             </label>
             <p className="muted">
-              Beim Schließen können neue Mitglieder nur noch einen bestehenden
-              Gast beanspruchen oder einen bestehenden Zugang
-              wiederherstellen; das Beitreten als neues Mitglied wird
-              ausgeblendet. Bestehende Mitglieder sind nicht betroffen.
+              Beim Schließen können neue Mitglieder nur noch einen freien
+              Gastzugang beanspruchen. Der Beitritt als neues Mitglied ist
+              gesperrt; bestehende Zugänge bleiben erhalten.
             </p>
+            {joinOptions?.ready === false && (
+              <>
+                <p className="muted">
+                  Die Gastliste für den Pre-Join wurde noch nicht aufgebaut.
+                </p>
+                <Button
+                  variant="secondary"
+                  type="button"
+                  onClick={() => void runSave(() => repositories.group.setJoinClosed(isJoinClosed))}
+                >
+                  Gastliste jetzt aufbauen
+                </Button>
+              </>
+            )}
           </div>
         )}
         <label htmlFor="param-personen">Personen</label>
@@ -1300,7 +1430,7 @@ export default function GroupScreen({
             });
           }}>
             <label htmlFor="alias-name">Person ohne eigenes Konto hinzufügen</label>
-            <input id="alias-name" value={aliasName} maxLength={50} onChange={(event) => setAliasName(event.target.value)} placeholder="z. B. Kind oder Gast" />
+            <input id="alias-name" value={aliasName} maxLength={LIMITS.displayNameMaxLength} onChange={(event) => setAliasName(event.target.value)} placeholder="z. B. Kind oder Gast" />
             <Button variant="primary" type="submit" disabled={!aliasName.trim()}>Person hinzufügen</Button>
           </form>
         )}

@@ -3,6 +3,7 @@ import { requestPasswordReset, secureCurrentAccount } from '../../services/auth'
 import { getFirebaseAuth } from '../../services/auth';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
 import { Button } from '../../components/Button';
+import { LIMITS } from '../../data/models';
 
 // The reset confirmation never reveals whether an account exists for the
 // entered address; only generic format and rate-limit failures differ.
@@ -117,7 +118,7 @@ export default function AccountSecurityPanel({
           <input
             id="account-display-name"
             type="text"
-            maxLength={50}
+            maxLength={LIMITS.displayNameMaxLength}
             value={displayName}
             onChange={(event) => onDisplayNameChange(event.target.value)}
             placeholder="Optional"

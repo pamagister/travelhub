@@ -64,9 +64,9 @@ describe('member identity (jsdom localStorage)', () => {
     expect(setStoredDisplayName(null)).toBeNull();
   });
 
-  it('caps the display name at 50 characters', () => {
+  it('caps the display name at 20 characters', () => {
     const long = 'x'.repeat(80);
-    expect(setStoredDisplayName(long)).toHaveLength(50);
+    expect(setStoredDisplayName(long)).toHaveLength(20);
   });
 
   it('round-trips the guest-picker pending flag and claimed guest per group (#59)', () => {

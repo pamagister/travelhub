@@ -77,6 +77,10 @@ export function membersPath(groupId: string): string {
   return `${groupPath(groupId)}/members`;
 }
 
+export function joinOptionsPath(groupId: string): string {
+  return `${groupPath(groupId)}/joinOptions`;
+}
+
 export function memberPath(groupId: string, memberId: string): string {
   return `${membersPath(groupId)}/${assertPathSegment(memberId, 'member ID')}`;
 }

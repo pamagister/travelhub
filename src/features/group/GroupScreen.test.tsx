@@ -26,6 +26,7 @@ const MEMBER_ID = 'member-1';
 interface StubRepos {
   group: {
     subscribeGroup: GroupRepositories['group']['subscribeGroup'];
+    subscribeJoinOptions: GroupRepositories['group']['subscribeJoinOptions'];
     setName: ReturnType<typeof vi.fn>;
     setGroupDescription: ReturnType<typeof vi.fn>;
     setPersonen: ReturnType<typeof vi.fn>;
@@ -42,6 +43,8 @@ interface StubRepos {
     deleteMember: ReturnType<typeof vi.fn>;
     findMemberId: ReturnType<typeof vi.fn>;
     registerIdentity: ReturnType<typeof vi.fn>;
+    joinAsNew: ReturnType<typeof vi.fn>;
+    claimGuest: ReturnType<typeof vi.fn>;
     subscribeIdentity: ReturnType<typeof vi.fn>;
     claimAlias: ReturnType<typeof vi.fn>;
     releaseAlias: ReturnType<typeof vi.fn>;
@@ -56,6 +59,7 @@ function stubRepos(options: {
   /** Extra member records keyed by id (guest aliases / claimed guests). */
   extraMembers?: Record<string, { displayName?: string; joinedAt: number; isAlias?: boolean; wasAlias?: boolean }>;
   uidMembers?: Record<string, string>;
+  joinOptions?: { ready?: boolean; joinClosed?: boolean; guests?: Record<string, string> };
 } = {}): StubRepos {
   const group = {
     groupId: GROUP_ID,
@@ -70,6 +74,14 @@ function stubRepos(options: {
           updatedAt: 1,
         },
         params: { personen: 9, tage: 7, antialkoholiker: 2 },
+      });
+      return () => {};
+    },
+    subscribeJoinOptions: (callback: (options: { ready: boolean; joinClosed: boolean; guests: Record<string, string> }) => void): Unsubscribe => {
+      callback({
+        ready: options.joinOptions?.ready !== false,
+        joinClosed: options.joinOptions?.joinClosed === true,
+        guests: options.joinOptions?.guests ?? {},
       });
       return () => {};
     },
@@ -109,6 +121,8 @@ function stubRepos(options: {
     deleteMember: vi.fn(async () => {}),
     findMemberId: vi.fn(async () => null),
     registerIdentity: vi.fn(async () => {}),
+    joinAsNew: vi.fn(async () => {}),
+    claimGuest: vi.fn(async () => {}),
     subscribeIdentity: vi.fn(() => () => {}),
     claimAlias: vi.fn(async () => {}),
     releaseAlias: vi.fn(async () => {}),
@@ -291,7 +305,7 @@ describe('GroupScreen', () => {
     expect(members.registerIdentity).not.toHaveBeenCalled();
   });
 
-  it('establishes a nameless new member before subscribing, then still prompts (WP1)', async () => {
+  it('requires a named pre-join decision before creating a new member', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     // No stored display name: brand-new joiner via link.
     const { members, repos } = stubRepos();
@@ -308,36 +322,41 @@ describe('GroupScreen', () => {
       />,
     );
 
-    // Register, nameless upsert, and only then group subscription.
+    expect(
+      await screen.findByRole('heading', { name: 'Der Gruppe beitreten' }),
+    ).toBeInTheDocument();
+    expect(members.registerIdentity).not.toHaveBeenCalled();
+    expect(members.upsertMember).not.toHaveBeenCalled();
+    expect(subscribeGroup).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Als neues Mitglied beitreten' }));
+    expect(await screen.findByText('Bitte gib deinen Anzeigenamen ein.')).toBeInTheDocument();
+    expect(members.joinAsNew).not.toHaveBeenCalled();
+
+    const nameInput = screen.getByLabelText('Dein Anzeigename');
+    fireEvent.change(nameInput, { target: { value: '   ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Als neues Mitglied beitreten' }));
+    expect(await screen.findByText('Bitte gib deinen Anzeigenamen ein.')).toBeInTheDocument();
+    expect(members.joinAsNew).not.toHaveBeenCalled();
+
+    const tooLongName = '123456789012345678901';
+    fireEvent.change(nameInput, { target: { value: tooLongName } });
+    fireEvent.click(screen.getByRole('button', { name: 'Als neues Mitglied beitreten' }));
+    expect(await screen.findByText('Der Anzeigename darf höchstens 20 Zeichen lang sein.')).toBeInTheDocument();
+    expect(members.joinAsNew).not.toHaveBeenCalled();
+
+    const maxLengthName = tooLongName.slice(0, 20);
+    fireEvent.change(nameInput, { target: { value: maxLengthName } });
+    fireEvent.click(screen.getByRole('button', { name: 'Als neues Mitglied beitreten' }));
     await waitFor(() =>
-      expect(members.registerIdentity).toHaveBeenCalledWith(
+      expect(members.joinAsNew).toHaveBeenCalledWith(
         'firebase-uid-first-join',
         MEMBER_ID,
+        maxLengthName,
       ),
     );
-    await waitFor(() =>
-      expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID),
-    );
     await waitFor(() => expect(subscribeGroup).toHaveBeenCalled());
-    expect(members.registerIdentity.mock.invocationCallOrder[0]).toBeLessThan(
-      members.upsertMember.mock.invocationCallOrder[0]!,
-    );
-    expect(members.upsertMember.mock.invocationCallOrder[0]).toBeLessThan(
-      subscribeGroup.mock.invocationCallOrder[0]!,
-    );
-
-    // The optional-name prompt still shows for the new member.
-    expect(
-      await screen.findByRole('heading', { name: 'Dein Anzeigename (optional)' }),
-    ).toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ohne Namen weiter' }),
-    );
-    await waitFor(() =>
-      expect(
-        screen.queryByRole('heading', { name: 'Dein Anzeigename (optional)' }),
-      ).not.toBeInTheDocument(),
-    );
+    expect(screen.queryByRole('button', { name: 'Ohne Namen weiter' })).not.toBeInTheDocument();
   });
 
   it('prompts for a display name on first join and allows skipping', async () => {
@@ -624,7 +643,7 @@ describe('GroupScreen', () => {
     expect(members.registerIdentity).not.toHaveBeenCalled();
   });
 
-  it('defers findMemberId/registerIdentity while disconnected and runs them on reconnect (P3-W02)', async () => {
+  it('defers pre-join onboarding until a fresh identity reconnects (P3-W02)', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem('travelhub:displayName', 'Martina');
     const { members, repos } = stubRepos();
@@ -647,16 +666,11 @@ describe('GroupScreen', () => {
     expect(members.upsertMember).not.toHaveBeenCalled();
 
     connected.set(true);
-    await waitFor(() =>
-      expect(members.registerIdentity).toHaveBeenCalledWith(
-        'firebase-uid-offline',
-        MEMBER_ID,
-      ),
-    );
+    expect(await screen.findByRole('heading', { name: 'Der Gruppe beitreten' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Dein Anzeigename')).toHaveValue('Martina');
     expect(members.findMemberId).toHaveBeenCalledWith('firebase-uid-offline');
-    await waitFor(() =>
-      expect(members.upsertMember).toHaveBeenCalledWith(MEMBER_ID, 'Martina'),
-    );
+    expect(members.registerIdentity).not.toHaveBeenCalled();
+    expect(members.upsertMember).not.toHaveBeenCalled();
   });
 
   it('places the icon-only global disclosure action in the full-width menu toolbar', () => {
@@ -917,12 +931,12 @@ describe('GroupScreen', () => {
     ).toBeInTheDocument();
   });
 
-  it('offers free guests to a fresh joiner and claims the picked alias (#59)', async () => {
+  it('requires an entered name and claims a selected free guest', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     const { members, repos } = stubRepos({
-      withOwnMember: true,
-      extraMembers: {
-        'guest-1': { displayName: 'Familie Müller', joinedAt: 999, isAlias: true },
+      joinOptions: {
+        joinClosed: true,
+        guests: { 'guest-1': 'Familie Müller' },
       },
     });
     render(
@@ -935,19 +949,17 @@ describe('GroupScreen', () => {
       />,
     );
 
-    expect(
-      await screen.findByRole('heading', { name: 'Bist du bereits als Gast angelegt?' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'Dein Anzeigename (optional)' }),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Der Gruppe beitreten' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Dein Anzeigename'), {
+      target: { value: 'Paul Chrome' },
+    });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Familie Müller' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Als „Familie Müller“ beitreten' }));
     await waitFor(() =>
-      expect(members.claimAlias).toHaveBeenCalledWith(
+      expect(members.claimGuest).toHaveBeenCalledWith(
         'firebase-uid-picker',
-        MEMBER_ID,
         'guest-1',
+        'Paul Chrome',
       ),
     );
     await waitFor(() => {
@@ -955,19 +967,16 @@ describe('GroupScreen', () => {
       expect(localStorage.getItem(`travelhub:guestPickerPending:${GROUP_ID}`)).toBeNull();
     });
 
-    // Name prompt follows, prefilled with the claimed guest name.
-    expect(
-      await screen.findByRole('heading', { name: 'Dein Anzeigename (optional)' }),
-    ).toBeInTheDocument();
-    expect(screen.getByDisplayValue('Familie Müller')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Der Gruppe beitreten' })).not.toBeInTheDocument();
+    expect(members.claimAlias).not.toHaveBeenCalled();
   });
 
-  it('skip joins as a new member and the picker does not return (#59)', async () => {
+  it('does not create a member when a closed group has no free guests', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
-    const { repos } = stubRepos({
-      withOwnMember: true,
-      extraMembers: {
-        'guest-1': { displayName: 'Familie Müller', joinedAt: 999, isAlias: true },
+    const { members, repos } = stubRepos({
+      joinOptions: {
+        joinClosed: true,
+        guests: {},
       },
     });
     render(
@@ -980,18 +989,35 @@ describe('GroupScreen', () => {
       />,
     );
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Als neues Mitglied beitreten' }),
+    expect(await screen.findByText('Es sind keine freien Gastzugänge mehr verfügbar. Bitte wende dich an einen Gruppenadministrator.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Als neues Mitglied beitreten' })).not.toBeInTheDocument();
+    expect(members.joinAsNew).not.toHaveBeenCalled();
+    expect(members.claimGuest).not.toHaveBeenCalled();
+  });
+
+  it('fails closed until an admin initializes the pre-join guest list', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    const { members, repos } = stubRepos({
+      joinOptions: {
+        ready: false,
+        joinClosed: true,
+        guests: { 'guest-1': 'Vorab angelegt' },
+      },
+    });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        authUid="firebase-uid-uninitialized"
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
     );
-    await waitFor(() =>
-      expect(
-        screen.queryByRole('heading', { name: 'Bist du bereits als Gast angelegt?' }),
-      ).not.toBeInTheDocument(),
-    );
-    expect(localStorage.getItem(`travelhub:guestPickerPending:${GROUP_ID}`)).toBeNull();
-    expect(
-      screen.getByRole('heading', { name: 'Dein Anzeigename (optional)' }),
-    ).toBeInTheDocument();
+
+    expect(await screen.findByText('Die Gastliste wurde noch nicht eingerichtet. Bitte wende dich an einen Gruppenadministrator.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /beitreten/i })).not.toBeInTheDocument();
+    expect(members.claimGuest).not.toHaveBeenCalled();
+    expect(members.joinAsNew).not.toHaveBeenCalled();
   });
 
   it('does not list guests already linked to another device (#59)', async () => {
@@ -1003,6 +1029,10 @@ describe('GroupScreen', () => {
         'guest-2': { displayName: 'Frei', joinedAt: 2, isAlias: true },
       },
       uidMembers: { 'other-uid': 'guest-1', 'firebase-uid-x': MEMBER_ID },
+      joinOptions: {
+        joinClosed: true,
+        guests: { 'guest-2': 'Frei' },
+      },
     });
     render(
       <GroupScreen
@@ -1014,23 +1044,19 @@ describe('GroupScreen', () => {
       />,
     );
 
-    expect(
-      await screen.findByRole('button', { name: 'Frei' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Gebunden' }),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Als „Frei“ beitreten' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Gebunden/ })).not.toBeInTheDocument();
   });
 
   it('shows a taken message when the claim loses the race (#59)', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     const { members, repos } = stubRepos({
-      withOwnMember: true,
-      extraMembers: {
-        'guest-1': { displayName: 'Familie Müller', joinedAt: 999, isAlias: true },
+      joinOptions: {
+        joinClosed: true,
+        guests: { 'guest-1': 'Familie Müller' },
       },
     });
-    members.claimAlias.mockRejectedValue(new Error('denied'));
+    members.claimGuest.mockRejectedValue(new Error('denied'));
     render(
       <GroupScreen
         groupId={GROUP_ID}
@@ -1041,14 +1067,15 @@ describe('GroupScreen', () => {
       />,
     );
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Familie Müller' }),
-    );
+    fireEvent.change(await screen.findByLabelText('Dein Anzeigename'), {
+      target: { value: 'Paul' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Als „Familie Müller“ beitreten' }));
     expect(
-      await screen.findByText(/bereits übernommen/),
+      await screen.findByText(/Der Beitritt ist fehlgeschlagen/),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Bist du bereits als Gast angelegt?' }),
+      screen.getByRole('heading', { name: 'Der Gruppe beitreten' }),
     ).toBeInTheDocument();
   });
 
@@ -1080,7 +1107,7 @@ describe('GroupScreen', () => {
     expect(members.claimAlias).not.toHaveBeenCalled();
   });
 
-  it('self-heals into a fresh membership after an admin released the claimed guest (#59)', async () => {
+  it('returns to pre-join without creating a member after an admin released the claimed guest', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem(`travelhub:claimedGuest:${GROUP_ID}`, MEMBER_ID);
     const { members, repos } = stubRepos();
@@ -1094,13 +1121,10 @@ describe('GroupScreen', () => {
       />,
     );
 
-    await waitFor(() => expect(members.registerIdentity).toHaveBeenCalled());
-    const registeredId = members.registerIdentity.mock.calls[0][1] as string;
-    expect(registeredId).not.toBe(MEMBER_ID);
-    expect(members.registerIdentity).not.toHaveBeenCalledWith(
-      'firebase-uid-heal',
-      MEMBER_ID,
-    );
+    expect(await screen.findByRole('heading', { name: 'Der Gruppe beitreten' })).toBeInTheDocument();
+    expect(members.registerIdentity).not.toHaveBeenCalled();
+    expect(members.joinAsNew).not.toHaveBeenCalled();
+    expect(members.upsertMember).not.toHaveBeenCalled();
     expect(localStorage.getItem(`travelhub:claimedGuest:${GROUP_ID}`)).toBeNull();
   });
 

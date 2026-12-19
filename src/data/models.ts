@@ -25,7 +25,7 @@ export const SCHEMA_VERSION = 1;
 export const LIMITS = {
   groupNameMaxLength: 100,
   groupDescriptionMaxLength: 100,
-  displayNameMaxLength: 50,
+  displayNameMaxLength: 20,
   personen: { min: 1, max: 200 },
   tage: { min: 1, max: 365 },
   antialkoholiker: { min: 0, max: 200 },
@@ -53,11 +53,10 @@ export interface GroupInfo {
    */
   description?: string;
   /**
-   * When `true`, new joiners can only join by claiming an existing free
-   * guest alias or by admin pre-assignment — the "join as a new member"
-   * skip option is hidden. Missing/`false` means open for new members.
-   * Soft flag: old clients ignore it; never blocks guest claiming or
-   * identity restoration.
+   * When `true`, fresh identities cannot create new member records and
+   * must claim a free guest alias or be pre-assigned by an admin.
+   * Missing/`false` means open for new members. The narrow `joinOptions`
+   * branch exposes the admission state and free guest labels pre-join.
    */
   joinClosed?: boolean;
   schemaVersion: number;
@@ -148,6 +147,14 @@ export interface Member {
   isAlias?: boolean;
   /** Set when a guest alias was claimed by a real user (#59); no UI badge. */
   wasAlias?: boolean;
+}
+
+/** Public, non-member onboarding data only; never includes group content. */
+export interface JoinOptions {
+  /** False until an admin has populated the pre-join guest index. */
+  ready: boolean;
+  joinClosed: boolean;
+  guests: Record<string, string>;
 }
 
 /** Shared bring-list record with contributions from multiple members. */

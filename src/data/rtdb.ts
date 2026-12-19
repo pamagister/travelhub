@@ -7,15 +7,15 @@
  * them against an in-memory fake with no network.
  *
  * Write discipline (§8): every setter writes exactly its own leaf or
- * record path. Multi-leaf writes happen only as one `update()` call at a
- * single record path with leaf-level keys (group creation at the group
- * root, display-name/joinedAt at a member record, name+updatedAt at
- * `info/`, overrides at one item record). Setters sanitize values into
+ * record path. Multi-leaf writes happen only as one `update()` call:
+ * ordinary updates stay within a record, while specific membership
+ * transactions use the group root. Setters sanitize values into
  * the ranges the security rules enforce before writing.
  *
  * Deliberate multi-location exceptions, all one atomic `update()` at
  * the group root: member deletion (no dangling references, see
- * `deleteMember`), every Gruppenkasse money mutation
+ * `deleteMember`), fresh-device admission (named open joins or direct
+ * guest claims), free-guest index maintenance, every Gruppenkasse mutation
  * (expense/settlement record + its append-only booking-log entry in
  * the same update, so money and audit trail can never diverge), and
  * guest claiming/releasing (#59: UID remap + alias flags + placeholder
@@ -43,6 +43,7 @@ import {
   type Expense,
   type ExpenseSettlement,
   type GroupInfo,
+  type JoinOptions,
   type ManualItemInput,
   type Member,
   type BringItem,
@@ -85,6 +86,7 @@ import {
   bookingLogPath,
   expensesPath,
   groupInfoPath,
+  joinOptionsPath,
   groupParamsPath,
   groupPath,
   manualItemPath,
@@ -176,6 +178,22 @@ function sanitizeGroupDescription(description: string): string | null {
 function sanitizeDisplayName(name: string): string | null {
   const trimmed = name.trim().slice(0, LIMITS.displayNameMaxLength);
   return trimmed ? trimmed : null;
+}
+
+function requireDisplayName(name: string): string {
+  if (typeof name !== 'string') {
+    throw new TypeError('Display name must be a string');
+  }
+  const trimmed = name.trim();
+  if (!trimmed) {
+    throw new RangeError('Display name must not be empty');
+  }
+  if (trimmed.length > LIMITS.displayNameMaxLength) {
+    throw new RangeError(
+      `Display name must be at most ${LIMITS.displayNameMaxLength} characters`,
+    );
+  }
+  return trimmed;
 }
 
 /* ------------------------------------------------------------------ */
@@ -539,6 +557,9 @@ export async function createGroupWith(
     'params/personen': params.personen,
     'params/tage': params.tage,
     'params/antialkoholiker': params.antialkoholiker,
+    'joinOptions/ready': true,
+    'joinOptions/joinClosed': false,
+    'joinOptions/guests': {},
   };
   if (description !== null) {
     updates['info/description'] = description;
@@ -621,6 +642,37 @@ export async function importGroupWith(
     throw new TypeError(`Invalid group ID: ${JSON.stringify(groupId)}`);
   }
   const leaves = flattenLeaves(sanitized);
+  const importedMembers =
+    sanitized.members && typeof sanitized.members === 'object' && !Array.isArray(sanitized.members)
+      ? sanitized.members as Record<string, unknown>
+      : {};
+  const importedUidMembers =
+    sanitized.uidMembers && typeof sanitized.uidMembers === 'object' && !Array.isArray(sanitized.uidMembers)
+      ? sanitized.uidMembers as Record<string, unknown>
+      : {};
+  const mappedIds = new Set(
+    Object.values(importedUidMembers)
+      .filter((id): id is string => typeof id === 'string'),
+  );
+  if (options.ownerUid) {
+    mappedIds.add(options.ownerMemberId ?? options.ownerUid);
+  }
+  const guests: Record<string, string> = {};
+  for (const [memberId, rawMember] of Object.entries(
+    importedMembers,
+  )) {
+    if (!rawMember || typeof rawMember !== 'object' || Array.isArray(rawMember)) continue;
+    const member = rawMember as Record<string, unknown>;
+    if (member.isAlias === true && !mappedIds.has(memberId) && typeof member.displayName === 'string') {
+      const name = sanitizeDisplayName(member.displayName);
+      if (name) guests[memberId] = name;
+    }
+  }
+  leaves['joinOptions/joinClosed'] = sanitized.info &&
+    typeof sanitized.info === 'object' &&
+    (sanitized.info as Record<string, unknown>).joinClosed === true;
+  leaves['joinOptions/ready'] = true;
+  leaves['joinOptions/guests'] = guests;
   if (options.ownerUid) {
     const ownerMemberId = options.ownerMemberId ?? options.ownerUid;
     leaves[`members/${ownerMemberId}/joinedAt`] = now;
@@ -703,14 +755,59 @@ export class RtdbGroupRepository implements GroupRepository {
   }
 
   /**
-   * Toggle the soft join-closed flag on `info/joinClosed`. `true` closes
-   * the group to new "join as a new member" joins; `false` reopens it.
-   * Writes only the leaf plus `updatedAt`.
+   * Update the closed flag and rebuild the deliberately limited
+   * pre-join index of free guests. Missing indexes fail closed until an
+   * administrator explicitly initializes them.
    */
   async setJoinClosed(joinClosed: boolean): Promise<void> {
-    await this.db.update(groupInfoPath(this.groupId), {
-      joinClosed: joinClosed === true ? true : null,
-      updatedAt: Date.now(),
+    const [rawMembers, rawUidMembers] = await Promise.all([
+      this.db.once(membersPath(this.groupId)),
+      this.db.once(`${groupPath(this.groupId)}/uidMembers`),
+    ]);
+    const members =
+      rawMembers && typeof rawMembers === 'object' && !Array.isArray(rawMembers)
+        ? rawMembers as Record<string, unknown>
+        : {};
+    const mappedIds = new Set(
+      rawUidMembers && typeof rawUidMembers === 'object' && !Array.isArray(rawUidMembers)
+        ? Object.values(rawUidMembers as Record<string, unknown>)
+            .filter((id): id is string => typeof id === 'string')
+        : [],
+    );
+    const guests: Record<string, string> = {};
+    for (const [memberId, rawMember] of Object.entries(members)) {
+      if (!rawMember || typeof rawMember !== 'object' || Array.isArray(rawMember)) continue;
+      const member = rawMember as Record<string, unknown>;
+      if (member.isAlias === true && !mappedIds.has(memberId) && typeof member.displayName === 'string') {
+        const name = sanitizeDisplayName(member.displayName);
+        if (name) guests[memberId] = name;
+      }
+    }
+    await this.db.update(groupPath(this.groupId), {
+      'info/joinClosed': joinClosed === true ? true : null,
+      'info/updatedAt': Date.now(),
+      'joinOptions/ready': true,
+      'joinOptions/joinClosed': joinClosed === true,
+      'joinOptions/guests': guests,
+    });
+  }
+
+  subscribeJoinOptions(callback: (options: JoinOptions) => void): Unsubscribe {
+    return this.db.onValue(joinOptionsPath(this.groupId), (value) => {
+      const options: JoinOptions = { ready: false, joinClosed: true, guests: {} };
+      if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        callback(options);
+        return;
+      }
+      const raw = value as Record<string, unknown>;
+      options.ready = raw.ready === true;
+      options.joinClosed = raw.ready === true ? raw.joinClosed === true : true;
+      if (raw.guests && typeof raw.guests === 'object' && !Array.isArray(raw.guests)) {
+        for (const [id, name] of Object.entries(raw.guests as Record<string, unknown>)) {
+          if (typeof name === 'string' && name.trim()) options.guests[id] = name;
+        }
+      }
+      callback(options);
     });
   }
 
@@ -943,6 +1040,53 @@ export class RtdbMembersRepository implements MembersRepository {
     await this.db.set(path, memberId);
   }
 
+  async unregisterIdentity(uid: string, memberId: string): Promise<void> {
+    const path = this.identityPath(uid);
+    const existing = await this.db.once(path);
+    if (existing !== memberId) {
+      throw new Error('Firebase UID is not assigned to this member');
+    }
+    await this.db.remove(path);
+  }
+
+  async joinAsNew(uid: string, memberId: string, displayName: string): Promise<void> {
+    const name = requireDisplayName(displayName);
+    await this.registerIdentity(uid, memberId);
+    try {
+      await this.upsertMember(memberId, name);
+    } catch (error) {
+      try {
+        await this.unregisterIdentity(uid, memberId);
+      } catch (rollbackError) {
+        throw new AggregateError(
+          [error, rollbackError],
+          'Member creation failed and the new identity mapping could not be removed',
+        );
+      }
+      throw error;
+    }
+  }
+
+  async claimGuest(uid: string, guestId: string, displayName: string): Promise<void> {
+    const name = requireDisplayName(displayName);
+    const aliasId = assertPathSegment(guestId, 'guest member ID');
+    const identityPathValue = this.identityPath(uid);
+    if (await this.db.once(identityPathValue)) {
+      throw new Error('This Firebase UID already belongs to a group member');
+    }
+    const guestName = await this.db.once(`${joinOptionsPath(this.groupId)}/guests/${aliasId}`);
+    if (typeof guestName !== 'string' || !guestName.trim()) {
+      throw new Error('This guest is no longer available');
+    }
+    await this.db.update(groupPath(this.groupId), {
+      [`uidMembers/${uid}`]: aliasId,
+      [`members/${aliasId}/displayName`]: name,
+      [`members/${aliasId}/isAlias`]: null,
+      [`members/${aliasId}/wasAlias`]: true,
+      [`joinOptions/guests/${aliasId}`]: null,
+    });
+  }
+
   async findMemberId(uid: string): Promise<string | null> {
     const value = await this.db.once(this.identityPath(uid));
     return typeof value === 'string' && value.length > 0 ? value : null;
@@ -993,6 +1137,9 @@ export class RtdbMembersRepository implements MembersRepository {
       [`members/${memberId}`]: null,
       [`survey/${memberId}`]: null,
     };
+    if ((existingMember as Record<string, unknown>).isAlias === true) {
+      updates[`joinOptions/guests/${memberId}`] = null;
+    }
     if (wasAdmin) {
       updates[`admins/${memberId}`] = null;
       updates['admins/_count'] = adminCount - 1;
@@ -1023,10 +1170,12 @@ export class RtdbMembersRepository implements MembersRepository {
   async createAlias(memberId: string, displayName: string): Promise<void> {
     const clean = sanitizeDisplayName(displayName);
     if (!clean) throw new RangeError('Alias name must not be empty');
-    await this.db.update(memberPath(this.groupId, memberId), {
-      displayName: clean,
-      joinedAt: Date.now(),
-      isAlias: true,
+    const safeId = assertPathSegment(memberId, 'member ID');
+    await this.db.update(groupPath(this.groupId), {
+      [`members/${safeId}/displayName`]: clean,
+      [`members/${safeId}/joinedAt`]: Date.now(),
+      [`members/${safeId}/isAlias`]: true,
+      [`joinOptions/guests/${safeId}`]: clean,
     });
   }
 
@@ -1072,6 +1221,7 @@ export class RtdbMembersRepository implements MembersRepository {
       [`members/${aliasMemberId}/isAlias`]: null,
       [`members/${aliasMemberId}/wasAlias`]: true,
       [`members/${placeholderMemberId}`]: null,
+      [`joinOptions/guests/${aliasMemberId}`]: null,
     };
     // The placeholder was created moments ago by the join handshake and
     // is picker-first, so it normally has no assignments; sweep any
@@ -1107,6 +1257,7 @@ export class RtdbMembersRepository implements MembersRepository {
     const updates: Record<string, unknown> = {
       [`members/${memberId}/isAlias`]: true,
       [`members/${memberId}/wasAlias`]: null,
+      [`joinOptions/guests/${memberId}`]: sanitizeDisplayName(member.displayName ?? ''),
     };
     const rawIdentities = await this.db.once(`groups/${this.groupId}/uidMembers`);
     if (rawIdentities && typeof rawIdentities === 'object' && !Array.isArray(rawIdentities)) {

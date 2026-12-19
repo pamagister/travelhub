@@ -12,11 +12,9 @@
  * without any network.
  *
  * Write contract (§8, "written per-record, never whole-document
- * overwrites"): every setter writes only its own leaf/record path (or
- * leaf-level keys of a single `update()` at that record). The only
- * exceptions are group creation (one atomic `update()` carrying the
- * initial `info/` + `params/` leaves at the group root) and group
- * deletion (removing the whole subtree, D10).
+ * overwrites"): setters normally write only their own leaf/record path.
+ * Atomic group-root updates are reserved for group creation/deletion,
+ * membership and guest admission, and coupled money/audit mutations.
  */
 
 import type {
@@ -26,6 +24,7 @@ import type {
   ExpenseSettlement,
   Group,
   GroupInfo,
+  JoinOptions,
   ManualItem,
   ManualItemInput,
   Member,
@@ -58,9 +57,8 @@ export interface GroupDatabase {
   set(path: string, value: unknown): Promise<void>;
   /**
    * One atomic multi-path update at `path`: each key of `updates` is a
-   * relative leaf path below `path`. This is the ONLY way adapters
-   * write more than one leaf at once, and only within a single record
-   * (or, at group creation, the initial info+params leaves).
+   * relative leaf path below `path`. Multi-record updates are used only
+   * for explicit atomic group creation and membership operations.
    */
   update(path: string, updates: Record<string, unknown>): Promise<void>;
   /** Remove the subtree at `path`. */
@@ -85,8 +83,10 @@ export interface GroupRepository {
   setName(name: string): Promise<void>;
   /** Write `info/description` (+ `info/updatedAt`) only; empty removes the leaf. */
   setGroupDescription(description: string): Promise<void>;
-  /** Toggle `info/joinClosed` (+ `info/updatedAt`); `null` removes the leaf (reopens). */
+  /** Update the closed flag and rebuild the minimal pre-join guest index. */
   setJoinClosed(joinClosed: boolean): Promise<void>;
+  /** Rebuild and publish the limited pre-join guest list and closed flag. */
+  subscribeJoinOptions(callback: (options: JoinOptions) => void): Unsubscribe;
   /** Write only the `params/personen` leaf. */
   setPersonen(personen: number): Promise<void>;
   /** Write only the `params/tage` leaf. */
@@ -166,6 +166,12 @@ export interface MembersRepository {
   setCostFactor(memberId: string, costFactor: number): Promise<void>;
   /** Register a new UID mapping without overwriting an established identity. */
   registerIdentity(uid: string, memberId: string): Promise<void>;
+  /** Remove a fresh identity mapping that has no member record yet. */
+  unregisterIdentity(uid: string, memberId: string): Promise<void>;
+  /** Create a named member for a fresh device in an open group. */
+  joinAsNew(uid: string, memberId: string, displayName: string): Promise<void>;
+  /** Atomically map a fresh UID to a free named guest and consume that guest. */
+  claimGuest(uid: string, guestId: string, displayName: string): Promise<void>;
   findMemberId(uid: string): Promise<string | null>;
   /** Subscribe to mapping changes so an admin recovery is applied immediately. */
   subscribeIdentity(uid: string, callback: (memberId: string | null) => void): Unsubscribe;
