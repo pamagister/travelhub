@@ -60,6 +60,18 @@ describe('start status chain', () => {
     expect(noParams[4].status).toBe('Noch keine Buchungen');
   });
 
+  it('shows the handover count without a warning marker when nothing is marked yet', () => {
+    const tiles = computeStartTiles(base);
+    expect(tiles[3]).toMatchObject({
+      label: 'Übergabe',
+      status: '0 von 10 Posten vorgemerkt',
+      done: false,
+    });
+    expect(computeStartTiles({ ...base, handoverMarked: 2 })[3].status).toBe(
+      '✓ 2 von 10 Posten vorgemerkt',
+    );
+  });
+
   it('keeps Rezepte and Einstellungen out of the chain', () => {
     const tiles = computeStartTiles({ ...base, recipesSelected: 4 });
     expect(tiles[5]).toMatchObject({ label: 'Rezepte', status: '4 ausgewählt', chain: false });

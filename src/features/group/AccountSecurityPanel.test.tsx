@@ -21,6 +21,16 @@ vi.mock('../../services/auth', () => ({
 
 const RESET_NEUTRAL_MESSAGE = 'Falls ein Konto mit dieser E-Mail existiert, ist eine E-Mail zum Zurücksetzen unterwegs.';
 
+const renderPanel = () =>
+  render(
+    <AccountSecurityPanel
+      displayName=""
+      onDisplayNameChange={vi.fn()}
+      onSaveDisplayName={vi.fn(async () => undefined)}
+      showNamePrompt={false}
+    />,
+  );
+
 beforeEach(() => {
   mocks.secureCurrentAccount.mockReset();
   mocks.requestPasswordReset.mockReset();
@@ -31,7 +41,7 @@ afterEach(() => cleanup());
 
 describe('AccountSecurityPanel access copy', () => {
   it('shows the securing form without the long explanation (moved to section help)', () => {
-    render(<AccountSecurityPanel />);
+    renderPanel();
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
     expect(screen.getByLabelText(/E-Mail-Adresse/)).toBeInTheDocument();
     expect(screen.queryByText(/Ein frei gewählter Nutzername ohne E-Mail ist nicht möglich/)).not.toBeInTheDocument();
@@ -40,7 +50,7 @@ describe('AccountSecurityPanel access copy', () => {
 
   it('shows the secured state without the multi-device explanation (moved to section help)', () => {
     mocks.currentUser = { uid: 'secured-uid', email: 'account@example.de', isAnonymous: false };
-    render(<AccountSecurityPanel />);
+    renderPanel();
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
     expect(screen.getByText(/Dein Zugang ist abgesichert\./)).toBeInTheDocument();
     expect(screen.queryByText(/Melde dich auf einem anderen Gerät mit derselben E-Mail-Adresse/)).not.toBeInTheDocument();
@@ -48,9 +58,34 @@ describe('AccountSecurityPanel access copy', () => {
   });
 });
 
+describe('AccountSecurityPanel password confirmation', () => {
+  it('requires a matching password confirmation', async () => {
+    renderPanel();
+    fireEvent.click(screen.getByText('🔐 Dein Zugang'));
+    fireEvent.change(screen.getByLabelText(/E-Mail-Adresse/), { target: { value: 'person@example.de' } });
+    fireEvent.change(screen.getByLabelText('Passwort'), { target: { value: 'geheim123' } });
+    fireEvent.change(screen.getByLabelText('Passwort wiederholen'), { target: { value: 'anderes123' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Zugang absichern' }));
+    expect(await screen.findByText('Die Passwörter stimmen nicht überein.')).toBeInTheDocument();
+    expect(mocks.secureCurrentAccount).not.toHaveBeenCalled();
+  });
+
+  it('secures the account when both passwords match', async () => {
+    mocks.secureCurrentAccount.mockResolvedValue(undefined);
+    renderPanel();
+    fireEvent.click(screen.getByText('🔐 Dein Zugang'));
+    fireEvent.change(screen.getByLabelText(/E-Mail-Adresse/), { target: { value: 'person@example.de' } });
+    fireEvent.change(screen.getByLabelText('Passwort'), { target: { value: 'geheim123' } });
+    fireEvent.change(screen.getByLabelText('Passwort wiederholen'), { target: { value: 'geheim123' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Zugang absichern' }));
+    expect(await screen.findByText('Zugang abgesichert. Deine Gruppenidentität bleibt unverändert.')).toBeInTheDocument();
+    expect(mocks.secureCurrentAccount).toHaveBeenCalledWith('person@example.de', 'geheim123');
+  });
+});
+
 describe('AccountSecurityPanel password reset', () => {
   it('requests a reset for the typed email in the anonymous state', async () => {
-    render(<AccountSecurityPanel />);
+    renderPanel();
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
     fireEvent.change(screen.getByLabelText(/E-Mail-Adresse/), { target: { value: 'person@example.de' } });
     fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
@@ -60,7 +95,7 @@ describe('AccountSecurityPanel password reset', () => {
 
   it('requests a reset for the signed-in account email in the secured state', async () => {
     mocks.currentUser = { uid: 'secured-uid', email: 'account@example.de', isAnonymous: false };
-    render(<AccountSecurityPanel />);
+    renderPanel();
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
     expect(screen.queryByLabelText(/E-Mail-Adresse/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
@@ -70,7 +105,7 @@ describe('AccountSecurityPanel password reset', () => {
 
   it('shows no reset button in the secured state without an account email', () => {
     mocks.currentUser = { uid: 'secured-uid', email: null, isAnonymous: false };
-    render(<AccountSecurityPanel />);
+    renderPanel();
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
     expect(screen.queryByRole('button', { name: 'Passwort vergessen?' })).not.toBeInTheDocument();
   });
@@ -80,7 +115,7 @@ describe('AccountSecurityPanel password reset', () => {
     mocks.requestPasswordReset.mockImplementation(
       () => new Promise<void>((resolve) => { resolveReset = resolve; }),
     );
-    render(<AccountSecurityPanel />);
+    renderPanel();
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
     fireEvent.change(screen.getByLabelText(/E-Mail-Adresse/), { target: { value: 'person@example.de' } });
     fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
@@ -91,7 +126,7 @@ describe('AccountSecurityPanel password reset', () => {
   });
 
   it('does not call the auth service for an unplausible email', async () => {
-    render(<AccountSecurityPanel />);
+    renderPanel();
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
     fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
     expect(await screen.findByText('Bitte gib eine gültige E-Mail-Adresse ein.')).toBeInTheDocument();
@@ -100,7 +135,7 @@ describe('AccountSecurityPanel password reset', () => {
 
   it('keeps the neutral confirmation when Firebase reports no such user', async () => {
     mocks.requestPasswordReset.mockRejectedValue(Object.assign(new Error('not found'), { code: 'auth/user-not-found' }));
-    render(<AccountSecurityPanel />);
+    renderPanel();
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
     fireEvent.change(screen.getByLabelText(/E-Mail-Adresse/), { target: { value: 'person@example.de' } });
     fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
@@ -109,7 +144,7 @@ describe('AccountSecurityPanel password reset', () => {
 
   it('shows a generic retry text on rate limiting', async () => {
     mocks.requestPasswordReset.mockRejectedValue(Object.assign(new Error('slow down'), { code: 'auth/too-many-requests' }));
-    render(<AccountSecurityPanel />);
+    renderPanel();
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
     fireEvent.change(screen.getByLabelText(/E-Mail-Adresse/), { target: { value: 'person@example.de' } });
     fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));
@@ -118,7 +153,7 @@ describe('AccountSecurityPanel password reset', () => {
   });
 
   it('clears the reset confirmation when the email changes', async () => {
-    render(<AccountSecurityPanel />);
+    renderPanel();
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
     fireEvent.change(screen.getByLabelText(/E-Mail-Adresse/), { target: { value: 'person@example.de' } });
     fireEvent.click(screen.getByRole('button', { name: 'Passwort vergessen?' }));

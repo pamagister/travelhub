@@ -1061,7 +1061,12 @@ export default function GroupScreen({
 
       {identityReady && section === 'einstellungen' && (
         <>
-          <AccountSecurityPanel />
+          <AccountSecurityPanel
+            displayName={displayNameDraft}
+            onDisplayNameChange={setDisplayNameDraft}
+            onSaveDisplayName={handleDisplayNameSave}
+            showNamePrompt={showNamePrompt}
+          />
           <section className="panel settings-panel" aria-labelledby="group-settings-heading">
         <details className="category-section"><summary className="category-summary"><h2 id="group-settings-heading">🧭 Gruppe und Reise</h2><DisclosureToggle /></summary>
         <label htmlFor="group-name">Gruppenname</label>
@@ -1255,7 +1260,7 @@ export default function GroupScreen({
           </div>
         )}
         {isAdmin && (
-          <form onSubmit={(event) => {
+          <form className="recovery-form" onSubmit={(event) => {
             event.preventDefault();
             const uid = recoveryUid.trim();
             if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid) || !recoveryMemberId) {
@@ -1294,25 +1299,6 @@ export default function GroupScreen({
             <label htmlFor="alias-name">Person ohne eigenes Konto hinzufügen</label>
             <input id="alias-name" value={aliasName} maxLength={50} onChange={(event) => setAliasName(event.target.value)} placeholder="z. B. Kind oder Gast" />
             <Button variant="primary" type="submit" disabled={!aliasName.trim()}>Person hinzufügen</Button>
-          </form>
-        )}
-        {!showNamePrompt && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void handleDisplayNameSave();
-            }}
-          >
-            <label htmlFor="display-name">Dein Anzeigename</label>
-            <input
-              id="display-name"
-              type="text"
-              maxLength={50}
-              value={displayNameDraft}
-              onChange={(event) => setDisplayNameDraft(event.target.value)}
-              placeholder="Optional"
-            />
-            <Button variant="primary" type="submit">Anzeigenamen speichern</Button>
           </form>
         )}
       </details></section>

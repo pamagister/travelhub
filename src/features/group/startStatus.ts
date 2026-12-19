@@ -79,9 +79,9 @@ export function computeStartTiles(input: StartStatusInputs): StartTile[] {
         : `${input.shoppingOpen} offen`;
 
   const uebergabeDone = input.handoverMarked > 0;
-  const uebergabeStatus = `${
-    uebergabeDone ? '✓' : '!'
-  } ${input.handoverMarked} von ${input.handoverTotal} Posten vorgemerkt`;
+  const uebergabeStatus = `${uebergabeDone ? '✓ ' : ''}${
+    input.handoverMarked
+  } von ${input.handoverTotal} Posten vorgemerkt`;
 
   const kasseDone = input.bookingCount > 0 && input.openTransfers === 0;
   const kasseStatus =

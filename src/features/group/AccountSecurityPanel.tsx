@@ -10,10 +10,23 @@ const RESET_NEUTRAL_MESSAGE = 'Falls ein Konto mit dieser E-Mail existiert, ist 
 const RESET_INVALID_EMAIL_MESSAGE = 'Bitte gib eine gültige E-Mail-Adresse ein.';
 const RESET_RETRY_MESSAGE = 'Zu viele Versuche. Bitte versuche es später erneut.';
 
+interface AccountSecurityPanelProps {
+  displayName: string;
+  onDisplayNameChange: (value: string) => void;
+  onSaveDisplayName: () => Promise<void>;
+  showNamePrompt: boolean;
+}
+
 /** Optional conversion of the current anonymous identity to email/password. */
-export default function AccountSecurityPanel() {
+export default function AccountSecurityPanel({
+  displayName,
+  onDisplayNameChange,
+  onSaveDisplayName,
+  showNamePrompt,
+}: AccountSecurityPanelProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [resetMessage, setResetMessage] = useState<string | null>(null);
@@ -24,11 +37,16 @@ export default function AccountSecurityPanel() {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (password !== confirmPassword) {
+      setMessage('Die Passwörter stimmen nicht überein.');
+      return;
+    }
     setBusy(true);
     setMessage(null);
     try {
       await secureCurrentAccount(email, password);
       setPassword('');
+      setConfirmPassword('');
       setMessage('Zugang abgesichert. Deine Gruppenidentität bleibt unverändert.');
     } catch (error) {
       const code = (error as { code?: string }).code;
@@ -76,6 +94,8 @@ export default function AccountSecurityPanel() {
             <input id="account-email" type="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); setResetMessage(null); }} />
             <label htmlFor="account-password">Passwort</label>
             <input id="account-password" type="password" autoComplete="new-password" minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} />
+            <label htmlFor="account-password-confirm">Passwort wiederholen</label>
+            <input id="account-password-confirm" type="password" autoComplete="new-password" minLength={6} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
             <Button variant="primary" type="submit" disabled={busy || resetBusy}>{busy ? 'Wird gespeichert …' : 'Zugang absichern'}</Button>
             <Button variant="primary" type="button" disabled={busy || resetBusy} onClick={() => void handlePasswordReset(email)}>{resetBusy ? 'Reset wird gesendet …' : 'Passwort vergessen?'}</Button>
           </form>
@@ -85,6 +105,26 @@ export default function AccountSecurityPanel() {
           <p>Dein Zugang ist abgesichert.</p>
           {user?.email && <Button variant="primary" type="button" disabled={busy || resetBusy} onClick={() => void handlePasswordReset(user.email ?? '')}>{resetBusy ? 'Reset wird gesendet …' : 'Passwort vergessen?'}</Button>}
         </>
+      )}
+      {!showNamePrompt && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void onSaveDisplayName();
+          }}
+        >
+          <label htmlFor="account-display-name">Dein Anzeigename</label>
+          <input
+            id="account-display-name"
+            type="text"
+            maxLength={50}
+            value={displayName}
+            onChange={(event) => onDisplayNameChange(event.target.value)}
+            placeholder="Optional"
+            autoComplete="nickname"
+          />
+          <Button variant="primary" type="submit">Anzeigenamen speichern</Button>
+        </form>
       )}
       {message && <p role="status" aria-live="polite">{message}</p>}
       {resetMessage && <p role="status" aria-live="polite">{resetMessage}</p>}
