@@ -229,7 +229,7 @@ describe('SurveyScreen', () => {
       screen.getByText(/0\/0 eingepackt · 1\/2 Antworten · Ernährung ✓/),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Ernährung: alles · Gerichte optional: 0 bewertet/),
+      screen.getByText(/Ernährung: alles · Gerichte: 0 bewertet/),
     ).toBeInTheDocument();
     // Getränke werden nur in der Getränke-Kachel gezählt, nicht in
     // der Übersicht (kein "beantwortet"-Akkumulator für Pflichtfragen).

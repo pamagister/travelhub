@@ -339,7 +339,7 @@ export default function SurveyScreen({
           <DisclosureToggle />
         </summary>
         <p>
-          Ernährung: {dietLabel} · Gerichte optional: {dishVoteCount}{' '}
+          Ernährung: {dietLabel} · Gerichte: {dishVoteCount}{' '}
           bewertet
         </p>
         <SurveyStatsPanel
