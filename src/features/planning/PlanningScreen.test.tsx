@@ -246,7 +246,7 @@ describe('checks panel', () => {
     expect(
       screen.getByRole('heading', { name: 'Übersicht' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/! 2 Hinweise offen/)).toBeInTheDocument();
+    expect(screen.getByText(/⚠️ 2 Hinweise offen/)).toBeInTheDocument();
     expect(screen.getByText(/Snacks: geplant 6, erwartet 7\./)).toBeInTheDocument();
     expect(screen.getByText(/Abendessen: geplant 5, erwartet 7\./)).toBeInTheDocument();
     expect(screen.queryByText(/Alles plausibel/)).not.toBeInTheDocument();

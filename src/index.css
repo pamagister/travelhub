@@ -1865,7 +1865,8 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
   gap: 0.75rem;
   padding: 0.65rem 0.85rem;
   font: inherit;
-  color: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
   text-align: left;
   cursor: pointer;
 }
@@ -1884,7 +1885,9 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
   font-weight: 700;
 }
 
-.overview-summary { flex-wrap: wrap; }
+.overview-summary { flex-wrap: nowrap; align-items: flex-start; }
+.overview-summary h2 { flex: 0 0 auto; }
+.overview-summary .disclosure-toggle { flex: 0 0 32px; }
 .overview-summary-line {
   flex: 1 1 auto;
   min-width: 0;
@@ -1923,5 +1926,14 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
   }
 }
 @media (max-width: 520px) {
-  .overview-summary-line { flex-basis: 100%; }
+  .overview-summary-line { font-size: 0.78rem; }
 }
+.bring-item-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+.bring-item-trash { flex: 0 0 auto; margin-left: auto; }

@@ -65,10 +65,10 @@ export function computeStartTiles(input: StartStatusInputs): StartTile[] {
     input.warningCount === 0 && input.tage > 0 && input.personen > 0;
   const planungStatus =
     input.tage <= 0 || input.personen <= 0
-      ? '! Reisezeitraum fehlt'
+      ? '⚠️ Reisezeitraum fehlt'
       : planungDone
         ? '✓ Plausibel'
-        : `! ${input.warningCount} Hinweise offen`;
+        : `⚠️ ${input.warningCount} Hinweise offen`;
 
   const listeDone = input.shoppingTotal > 0 && input.shoppingOpen === 0;
   const listeStatus =

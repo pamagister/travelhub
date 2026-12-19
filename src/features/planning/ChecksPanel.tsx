@@ -57,10 +57,10 @@ export default function ChecksPanel({
 }: ChecksPanelProps) {
   const missingParams = tage <= 0 || personen <= 0;
   const summaryLine = missingParams
-    ? '! Reisezeitraum fehlt'
+    ? '⚠️ Reisezeitraum fehlt'
     : warnings.length === 0
       ? '✓ Plausibel'
-      : `! ${warnings.length} Hinweise offen`;
+      : `⚠️ ${warnings.length} Hinweise offen`;
 
   return (
     <details className="panel checks-panel global-disclosure-exempt">

@@ -54,7 +54,7 @@ describe('start status chain', () => {
   it('does not treat vacuous states as done', () => {
     // No trip params yet: planning stays open despite 0 warnings.
     const noParams = computeStartTiles({ ...base, tage: 0, warningCount: 0 });
-    expect(noParams[1].status).toBe('! Reisezeitraum fehlt');
+    expect(noParams[1].status).toBe('⚠️ Reisezeitraum fehlt');
     // Empty shopping list and empty cash book are not "done".
     expect(noParams[2].status).toBe('Noch nichts geplant');
     expect(noParams[4].status).toBe('Noch keine Buchungen');
