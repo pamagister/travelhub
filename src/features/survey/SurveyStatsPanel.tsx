@@ -13,7 +13,6 @@ import type {
   SurveyDishOption,
 } from './surveyOptions';
 import { computeSurveyStats } from './surveyStats';
-import { DRINK_WEIGHTS } from './surveyWeights';
 
 export interface SurveyStatsPanelProps {
   responses: SurveyResponses;
@@ -45,6 +44,8 @@ function VoteList({
   valueLabel: (count: number) => string;
   emptyLabel: string;
 }) {
+  const maxCount = Math.max(0, ...entries.map((entry) => entry.count));
+
   return (
     <div className="survey-stat-list">
       <h3>{title}</h3>
@@ -55,6 +56,16 @@ function VoteList({
           {entries.map((entry) => (
             <li key={entry.title}>
               <span>{entry.title}</span>
+              <div
+                className="survey-stat-bar"
+                role="img"
+                aria-label={`${entry.title}: ${valueLabel(entry.count)}`}
+              >
+                <span
+                  className="survey-stat-fill"
+                  style={{ width: `${maxCount > 0 ? (entry.count / maxCount) * 100 : 0}%` }}
+                />
+              </div>
               <span>{valueLabel(entry.count)}</span>
             </li>
           ))}
@@ -77,6 +88,10 @@ export default function SurveyStatsPanel({
     beverageOptions,
     dishOptions,
     memberCount,
+  );
+  const maxBeverageWeight = Math.max(
+    0,
+    ...stats.beverages.map((option) => option.weight),
   );
 
   return (
@@ -127,9 +142,6 @@ export default function SurveyStatsPanel({
               <div className="survey-stat-group" key={group}>
                 <h3>{label}</h3>
                 {rows.map((option) => {
-                  const littleWeight = option.little * DRINK_WEIGHTS.little;
-                  const mediumWeight = option.medium * DRINK_WEIGHTS.medium;
-                  const muchWeight = option.much * DRINK_WEIGHTS.much;
                   return (
                     <div className="survey-stat-row" key={option.key}>
                       <span className="survey-stat-label">{option.label}</span>
@@ -138,24 +150,12 @@ export default function SurveyStatsPanel({
                         role="img"
                         aria-label={`${option.label}: ${option.weight} Gewicht aus ${option.answered} Antworten (${option.little} wenig, ${option.medium} mittel, ${option.much} viel)`}
                       >
-                        {option.weight > 0 && littleWeight > 0 && (
-                          <span
-                            className="survey-stat-segment survey-stat-little"
-                            style={{ width: `${(littleWeight / option.weight) * 100}%` }}
-                          />
-                        )}
-                        {option.weight > 0 && mediumWeight > 0 && (
-                          <span
-                            className="survey-stat-segment survey-stat-medium"
-                            style={{ width: `${(mediumWeight / option.weight) * 100}%` }}
-                          />
-                        )}
-                        {option.weight > 0 && muchWeight > 0 && (
-                          <span
-                            className="survey-stat-segment survey-stat-much"
-                            style={{ width: `${(muchWeight / option.weight) * 100}%` }}
-                          />
-                        )}
+                        <span
+                          className="survey-stat-fill"
+                          style={{
+                            width: `${maxBeverageWeight > 0 ? (option.weight / maxBeverageWeight) * 100 : 0}%`,
+                          }}
+                        />
                       </div>
                       <span className="survey-stat-value">{option.weight}</span>
                     </div>

@@ -1477,7 +1477,7 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
 }
 
 .survey-stat-bar {
-  display: flex;
+  display: block;
   height: 0.65rem;
   border: 1px solid var(--color-border-soft);
   border-radius: 999px;
@@ -1485,21 +1485,10 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
   overflow: hidden;
 }
 
-.survey-stat-segment {
+.survey-stat-fill {
   display: block;
   height: 100%;
-}
-
-.survey-stat-little {
   background: var(--color-focus);
-}
-
-.survey-stat-medium {
-  background: var(--color-chart-medium);
-}
-
-.survey-stat-much {
-  background: var(--color-success);
 }
 
 .survey-stat-value {
@@ -1524,9 +1513,10 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
 }
 
 .survey-stat-list li {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(3rem, 5rem) auto;
   gap: 0.5rem;
+  align-items: center;
   font-size: 0.85rem;
 }
 

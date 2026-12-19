@@ -67,20 +67,21 @@ export default function BringListScreen({ repositories, members, memberId, onWri
 
   const activeItems = Object.values(items).filter(item => item.active).sort((a,b) => a.name.localeCompare(b.name, 'de'));
   const inactiveItems = Object.values(items).filter(item => !item.active).sort((a,b) => a.name.localeCompare(b.name, 'de'));
-  const totalRequired = activeItems.reduce((sum, item) => sum + item.requiredQuantity, 0);
-  const totalAssigned = activeItems.reduce(
-    (sum, item) => sum + Object.values(item.assignments).reduce(
-      (itemSum, entry) => itemSum + entry.quantity,
+  const missingItemCount = activeItems.filter((item) => {
+    const assigned = Object.values(item.assignments).reduce(
+      (sum, entry) => sum + entry.quantity,
       0,
-    ),
-    0,
-  );
+    );
+    return assigned < item.requiredQuantity;
+  }).length;
 
   return <section className="panel bring-list-panel" aria-labelledby="bring-list-heading">
     <details className="category-section">
     <summary className="category-summary" aria-label="Mitbringen ein- oder ausklappen">
       <h2 id="bring-list-heading">Mitbringen</h2>
-      <span className="bring-list-total">{totalAssigned} von {totalRequired} eingepackt</span>
+      <span className="bring-list-total">
+        {missingItemCount} {missingItemCount === 1 ? 'Item fehlt' : 'Items fehlen'} noch
+      </span>
       <DisclosureToggle />
     </summary>
     <form className="bring-add-form" onSubmit={event => void addItem(event)}>

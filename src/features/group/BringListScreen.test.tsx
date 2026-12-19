@@ -8,7 +8,7 @@ import BringListScreen from './BringListScreen';
 afterEach(cleanup);
 
 describe('BringListScreen overview', () => {
-  it('shows the summed assigned and required quantities for active items', () => {
+  it('shows the number of active items that are still incomplete', () => {
     const items: Record<string, BringItem> = {
       first: {
         id: 'first',
@@ -66,6 +66,6 @@ describe('BringListScreen overview', () => {
       />,
     );
 
-    expect(screen.getByText('3 von 5 eingepackt')).toBeInTheDocument();
+    expect(screen.getByText('1 Item fehlt noch')).toBeInTheDocument();
   });
 });
