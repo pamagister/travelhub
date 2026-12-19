@@ -70,3 +70,35 @@
 - Settings cards start collapsed. Use the square plus/minus disclosure for cards and the round chevron affordance for nested disclosures such as member details and manual settlement.
 
 - Shared buttons live flat in `src/components/`: `Button` (variants `primary` — including the large `hero` size — `secondary` and `danger`), `IconButton` (square/ghost icon-only, accessible name via its `label` prop) and `TrashButton` (delete preset with `TrashIcon`), with shared glyphs such as `ShareIcon` alongside. Reuse them instead of hand-building `<button>`s or copying feature-local button classes/CSS; a new button look needs a new variant there, not a screen-local copy. Prefer the explicit variant at the call site over relying on ancestor styles (`.panel button`); every button `className` must resolve to a CSS rule or a central component. Feature-specific one-off buttons (group nav, group card, connection pill, mobile menu, shopping-line expand) and the phase-3 toggle/stepper controls may stay local until they are consolidated.
+
+- Group menu order: Start (default landing page), Abstimmung, Einkaufsplanung,
+  Einkaufsliste, Übergabe, Gruppenkasse, Rezepte, Einstellungen. The start page
+  shows only link tiles (section name + one small status line, fixed order,
+  never reordered, always clickable). The first incomplete step of the chain
+  Abstimmung (incl. Mitbringen) → Einkaufsplanung → Einkaufsliste → Übergabe →
+  Gruppenkasse is highlighted as “Als Nächstes” (personal remainder where an
+  action is personal, e.g. own survey answers or open Mitbringen entries;
+  vacuous states — 0 warnings without trip params, empty list, no bookings —
+  are never “done”). Rezepte and Einstellungen stay outside the chain.
+- Workflow sections (Abstimmung, Einkaufsplanung, Einkaufsliste, Übergabe,
+  Gruppenkasse) start with a flat “Übersicht” card: no emoji in the title,
+  always collapsed, exempt from the global expand/collapse
+  (`global-disclosure-exempt`), compact status in a small second line with the
+  toggle on the heading row (never pushed onto its own line). Statistics live
+  inside it as a nested round-chevron sub-expand (also exempt). Start, Rezepte
+  and Einstellungen have no overview card. Planning status uses ✓/⚠️.
+- The lightbulb help button in the menu toolbar (left of the global
+  expand/collapse control) toggles a full-width, in-flow help panel below the
+  toolbar with per-section help; it closes on section change. Area-level
+  explanations belong in the help texts (`src/features/group/sectionHelp.tsx`);
+  field-level hints stay next to their control. The global expand/collapse
+  button is hidden on Start (no disclosures there).
+- A second slim button tile exists only where global list actions belong:
+  Einkaufsliste (filters left, share far right) and Übergabe (short
+  Export/Import left, share + trash equal-sized right). Forms are not button
+  tiles — e.g. the Gruppenkasse booking form stays its own always-visible tile.
+- Mitbringen is the first, expandable (default collapsed) panel inside
+  Abstimmung; its items are always flat rows (own-quantity stepper left,
+  trash right, one line) and never expandable. The former “Deine Angaben”
+  card and progress bar are gone — own completeness shows as a fraction in
+  the Übersicht summary line.
