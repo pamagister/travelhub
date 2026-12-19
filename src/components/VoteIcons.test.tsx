@@ -30,33 +30,39 @@ describe('survey vote icons', () => {
     );
   });
 
-  it('draws the drink quantities centered on the same grid', () => {
-    // The struck-through `none` glyph is kept as a template for later,
-    // even though no selection (nothing rendered) is the default now.
+  it('draws drink quantities as glasses with a liquid level', () => {
+    const glassPath =
+      'M7 3h10l-1 16.2a2 2 0 0 1-1.9 1.7h-4.2a2 2 0 0 1-1.9-1.7L7 3Z';
+    const glassPathOf = (svg: SVGSVGElement): SVGPathElement | null => {
+      const found = Array.from(svg.children).find(
+        (child) =>
+          child.tagName.toLowerCase() === 'path' &&
+          child.getAttribute('d') === glassPath,
+      );
+      return (found as SVGPathElement | undefined) ?? null;
+    };
+
     const none = svgOf(<DrinkQuantityIcon kind="none" />);
-    expect(none.querySelectorAll('circle')).toHaveLength(1);
-    expect(none.querySelector('path')).toHaveAttribute('d', 'M6 18 18 6');
+    expect(none).toHaveAttribute('viewBox', '0 0 24 24');
+    expect(none).toHaveAttribute('aria-hidden', 'true');
+    expect(glassPathOf(none)).not.toBeNull();
+    expect(none.querySelector('rect')).toBeNull();
 
     const little = svgOf(<DrinkQuantityIcon kind="little" />);
-    expect(little.querySelectorAll('circle')).toHaveLength(1);
-    const quarter = little.querySelector('path') as SVGPathElement;
-    expect(quarter).toHaveAttribute(
-      'd',
-      'M12 12 12 4.5a7.5 7.5 0 0 0 -7.5 7.5z',
-    );
-    expect(quarter).toHaveAttribute('fill', 'currentColor');
-    expect(quarter).toHaveAttribute('stroke', 'none');
+    expect(glassPathOf(little)).not.toBeNull();
+    expect(little.querySelector('rect')).toHaveAttribute('y', '17');
+    expect(little.querySelector('rect')).toHaveAttribute('fill', 'currentColor');
 
     const medium = svgOf(<DrinkQuantityIcon kind="medium" />);
-    expect(medium.querySelectorAll('circle')).toHaveLength(1);
-    const half = medium.querySelector('path') as SVGPathElement;
-    expect(half).toHaveAttribute('fill', 'currentColor');
-    expect(half).toHaveAttribute('stroke', 'none');
+    expect(medium.querySelector('rect')).toHaveAttribute('y', '12.5');
 
     const much = svgOf(<DrinkQuantityIcon kind="much" />);
-    expect(much.querySelectorAll('circle')).toHaveLength(1);
-    const filled = much.querySelector('circle') as SVGCircleElement;
-    expect(filled).toHaveAttribute('fill', 'currentColor');
-    expect(filled).toHaveAttribute('stroke', 'none');
+    expect(much.querySelector('rect')).toHaveAttribute('y', '4');
+
+    // All states share the same glass outline; only the fill level differs.
+    for (const icon of [none, little, medium, much]) {
+      expect(icon.querySelectorAll('circle')).toHaveLength(0);
+      expect(icon.querySelectorAll('path')).toHaveLength(2); // clip + outline
+    }
   });
 });

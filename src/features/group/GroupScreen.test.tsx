@@ -130,7 +130,11 @@ function stubRepos(options: {
     shoppingState: { groupId: GROUP_ID, subscribeShoppingState: noopSubscribe },
     shoppingOverrides: { groupId: GROUP_ID, subscribeShoppingOverrides: noopSubscribe },
     bringItems: { groupId: GROUP_ID, subscribeBringItems: noopSubscribe },
-    survey: { groupId: GROUP_ID, subscribeSurvey: noopSubscribe },
+    survey: {
+      groupId: GROUP_ID,
+      subscribeSurvey: noopSubscribe,
+      setDietaryFlag: vi.fn(),
+    },
     expenses: {
       groupId: GROUP_ID,
       subscribeExpenses: noopSubscribe,
@@ -753,7 +757,10 @@ describe('GroupScreen', () => {
         name: 'Start',
       }),
     ).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByText('Als Nächstes')).toBeInTheDocument();
+    expect(screen.queryByText('Als Nächstes')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/0\/0 eingepackt · 0\/1 Antworten · Ernährung offen/),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Frühstück' }),
     ).not.toBeInTheDocument();

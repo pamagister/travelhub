@@ -363,15 +363,32 @@ describe('parseSurveyResponse / parseSurveyResponses', () => {
     expect(parseSurveyResponse(null)).toEqual({});
   });
 
+  it('parses optional dietary flags and drops invalid keys/false values', () => {
+    expect(
+      parseSurveyResponse({
+        dietaryFlags: {
+          coffee: true,
+          lactoseFree: true,
+          glutenFree: false,
+          'bad/key': true,
+          unknown: true,
+        },
+      }),
+    ).toEqual({ dietaryFlags: { coffee: true, lactoseFree: true } });
+    expect(parseSurveyResponse({ dietaryFlags: {} })).toEqual({});
+  });
+
   it('parses the survey root and drops empty or unsafe member nodes', () => {
     expect(
       parseSurveyResponses({
         'member-1': { diet: 'all', beverages: { radler: 'much' } },
         'member-2': {},
+        'member-3': { dietaryFlags: { coffee: true } },
         'bad/key': { dishVotes: { pizza: 'veto' } },
       }),
     ).toEqual({
       'member-1': { diet: 'all', beverages: { radler: 'much' } },
+      'member-3': { dietaryFlags: { coffee: true } },
     });
   });
 });

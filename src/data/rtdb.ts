@@ -50,6 +50,7 @@ import {
   type ShoppingStateEntry,
   type SurveyResponses,
   type SurveyDiet,
+  type SurveyDietaryFlag,
   type DishVote,
   type DrinkPreference,
   type TripParams,
@@ -97,6 +98,7 @@ import {
   settlementsPath,
   surveyBeveragePath,
   surveyDietPath,
+  surveyDietaryFlagPath,
   surveyDishVotePath,
   surveyPath,
   shoppingOverrideItemPath,
@@ -182,6 +184,11 @@ function sanitizeDisplayName(name: string): string | null {
 /* ------------------------------------------------------------------ */
 
 const SURVEY_DIETS: ReadonlySet<string> = new Set(['all', 'vegetarian', 'vegan']);
+const SURVEY_DIETARY_FLAGS: ReadonlySet<string> = new Set([
+  'coffee',
+  'lactoseFree',
+  'glutenFree',
+]);
 const SURVEY_DRINK_PREFERENCES: ReadonlySet<string> = new Set([
   'little',
   'medium',
@@ -197,6 +204,13 @@ function sanitizeSurveyDiet(
     throw new RangeError('Invalid survey diet');
   }
   return diet;
+}
+
+function sanitizeDietaryFlag(flag: SurveyDietaryFlag): SurveyDietaryFlag {
+  if (typeof flag !== 'string' || !SURVEY_DIETARY_FLAGS.has(flag)) {
+    throw new RangeError('Invalid survey dietary flag');
+  }
+  return flag;
 }
 
 function sanitizeDrinkPreference(
@@ -1231,6 +1245,20 @@ export class RtdbSurveyRepository implements SurveyRepository {
       return;
     }
     await this.db.set(path, clean);
+  }
+
+  async setDietaryFlag(
+    memberId: string,
+    flag: SurveyDietaryFlag,
+    value: boolean,
+  ): Promise<void> {
+    const clean = sanitizeDietaryFlag(flag);
+    const path = surveyDietaryFlagPath(this.groupId, memberId, clean);
+    if (!value) {
+      await this.db.remove(path);
+      return;
+    }
+    await this.db.set(path, true);
   }
 
   async setBeveragePreference(

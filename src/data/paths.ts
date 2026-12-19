@@ -174,6 +174,16 @@ export function surveyDietPath(
 ): string {
   return `${surveyMemberPath(groupId, memberId)}/diet`;
 }
+export function surveyDietaryFlagPath(
+  groupId: string,
+  memberId: string,
+  flag: string,
+): string {
+  return `${surveyMemberPath(groupId, memberId)}/dietaryFlags/${assertPathSegment(
+    flag,
+    'dietary flag',
+  )}`;
+}
 export function surveyBeveragePath(
   groupId: string,
   memberId: string,

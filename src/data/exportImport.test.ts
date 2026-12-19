@@ -153,6 +153,7 @@ function validGroup(): Record<string, unknown> {
         diet: 'vegan',
         beverages: { bier: 'much' },
         dishVotes: { pizza: 'prefer' },
+        dietaryFlags: { coffee: true, glutenFree: true },
       },
       'member-2': { beverages: { radler: 'little' } },
     },
@@ -268,6 +269,7 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
           diet: 'normal',
           beverages: { bier: 'much', 'bad/key': 'little', __proto__: 'prefer' },
           dishVotes: { pizza: 'maybe' },
+          dietaryFlags: { coffee: true, 'bad/key': true, glutenFree: false },
         },
         'bad/key': { dishVotes: { pizza: 'veto' } },
         'member-2': {},
@@ -310,7 +312,12 @@ describe('sanitizeGroupExport + flattenLeaves', () => {
     });
     expect(
       sanitizeGroupExport(createGroupExportEnvelope(dirty), 5555).survey,
-    ).toEqual({ 'member-1': { beverages: { bier: 'much' } } });
+    ).toEqual({
+      'member-1': {
+        beverages: { bier: 'much' },
+        dietaryFlags: { coffee: true },
+      },
+    });
 
     const flat = flattenLeaves(sanitized);
     expect(flat['info/name']).toBe('Ostsee-Törn');

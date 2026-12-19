@@ -11,7 +11,9 @@ const base: StartStatusInputs = {
   memberCount: 2,
   ownAnswered: 0,
   ownTotal: 13,
-  bringOpenItems: 0,
+  packedBringItems: 0,
+  activeBringItems: 0,
+  ownDietAnswered: false,
   warningCount: 3,
   tage: 7,
   personen: 4,
@@ -45,10 +47,31 @@ describe('start status chain', () => {
   });
 
   it('keeps Abstimmung open while Mitbringen entries are uncovered', () => {
-    const tiles = computeStartTiles({ ...base, ownAnswered: 13, bringOpenItems: 2 });
+    const tiles = computeStartTiles({
+      ...base,
+      ownAnswered: 13,
+      packedBringItems: 3,
+      activeBringItems: 5,
+    });
     expect(tiles[0].done).toBe(false);
-    expect(tiles[0].status).toContain('2 Mitbring-Einträge offen');
+    expect(tiles[0].status).toContain('3/5 eingepackt');
     expect(nextStepSection(tiles)).toBe('umfrage');
+  });
+
+  it('shows the exact survey overview line and counts only eligible persons', () => {
+    const tiles = computeStartTiles({
+      ...base,
+      respondents: 2,
+      memberCount: 3,
+      packedBringItems: 7,
+      activeBringItems: 8,
+      ownDietAnswered: true,
+    });
+    expect(tiles[0]).toMatchObject({
+      label: 'Abstimmung',
+      status: '7/8 eingepackt · 2/3 Antworten · Ernährung ✓',
+      done: false,
+    });
   });
 
   it('does not treat vacuous states as done', () => {

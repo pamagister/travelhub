@@ -376,6 +376,12 @@ export function sanitizeGroupSubtree(
     if (response.diet !== undefined) {
       record.diet = response.diet;
     }
+    if (response.dietaryFlags) {
+      const dietaryFlags = filterSafeKeys(response.dietaryFlags);
+      if (Object.keys(dietaryFlags).length > 0) {
+        record.dietaryFlags = dietaryFlags;
+      }
+    }
     if (response.beverages) {
       const beverages = filterSafeKeys(response.beverages);
       if (Object.keys(beverages).length > 0) {

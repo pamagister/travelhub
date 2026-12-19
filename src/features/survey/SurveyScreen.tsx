@@ -18,6 +18,7 @@ import type {
   DishVote,
   DrinkPreference,
   SurveyDiet,
+  SurveyDietaryFlag,
   SurveyResponses,
 } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
@@ -34,6 +35,7 @@ import {
   type SurveyDishOption,
 } from './surveyOptions';
 import SurveyStatsPanel from './SurveyStatsPanel';
+import { surveyOverviewStatus } from './overviewStatus';
 import { filterSurveyResponses, computeSurveyStats } from './surveyStats';
 
 export interface SurveyScreenProps {
@@ -63,6 +65,17 @@ const BEVERAGE_GROUPS: readonly {
   { group: 'bier', label: 'Bier' },
   { group: 'wein', label: 'Wein' },
   { group: 'drinks', label: 'Drinks' },
+];
+
+/** Optional extras in the Ernährung card; toggles, not mandatory answers. */
+const DIETARY_FLAGS: readonly {
+  key: SurveyDietaryFlag;
+  label: string;
+  emoji: string;
+}[] = [
+  { key: 'coffee', label: 'Kaffee', emoji: '☕' },
+  { key: 'lactoseFree', label: 'Laktosefrei', emoji: '🥛' },
+  { key: 'glutenFree', label: 'glutenfrei', emoji: '🌾' },
 ];
 
 interface DishVoteRowProps {
@@ -200,6 +213,14 @@ export default function SurveyScreen({
     return assigned >= item.requiredQuantity;
   }).length;
 
+  const overviewStatus = surveyOverviewStatus({
+    packedBringItems,
+    activeBringItems: activeBringItems.length,
+    respondentCount,
+    eligibleCount,
+    dietAnswered: own.diet !== undefined,
+  });
+
   const query = search.trim().toLocaleLowerCase('de-DE');
   const visibleDishes = useMemo(() => {
     const filtered = dishOptions.filter((dish) => {
@@ -239,6 +260,12 @@ export default function SurveyScreen({
 
   const setDiet = (diet: SurveyDiet | null): void =>
     runWrite(() => repositories.survey.setDiet(memberId, diet));
+
+  const setDietaryFlag = (
+    flag: SurveyDietaryFlag,
+    value: boolean,
+  ): void =>
+    runWrite(() => repositories.survey.setDietaryFlag(memberId, flag, value));
 
   const setBeverage = (
     option: SurveyBeverageOption,
@@ -331,9 +358,7 @@ export default function SurveyScreen({
           <div className="overview-summary-copy">
             <h2 id="survey-overview-heading">Übersicht</h2>
             <span className="overview-summary-line">
-              {loaded
-                ? `${packedBringItems}/${activeBringItems.length} eingepackt · ${respondentCount}/${eligibleCount} Antworten · Ernährung ${own.diet === undefined ? 'offen' : '✓'}`
-                : 'lädt …'}
+              {loaded ? overviewStatus : 'lädt …'}
             </span>
           </div>
           <DisclosureToggle />
@@ -386,7 +411,31 @@ export default function SurveyScreen({
             </button>
           ))}
         </div>
-        <p className="hint">Erneut tippen setzt die Auswahl zurück.</p>
+        <div
+          className="survey-diet-extra"
+          role="group"
+          aria-label="Zusätzliche Angaben (optional)"
+        >
+          {DIETARY_FLAGS.map(({ key, label, emoji }) => {
+            const selected = own.dietaryFlags?.[key] === true;
+            return (
+              <button
+                key={key}
+                type="button"
+                className={`diet-toggle ${selected ? 'is-selected' : ''}`}
+                aria-pressed={selected}
+                disabled={!loaded}
+                onClick={() => setDietaryFlag(key, !selected)}
+              >
+                {emoji} {label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="hint">
+          Zusatzangaben sind optional. Erneut tippen setzt die Auswahl
+          zurück.
+        </p>
       </details>
 
       <details className="panel category-section">

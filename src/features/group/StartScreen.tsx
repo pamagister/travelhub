@@ -2,8 +2,10 @@
  * Group start page: link tiles to every section, each with one
  * small status line derived live from the same repositories the
  * sections use. The first incomplete step of the workflow chain
- * (see `startStatus.ts`) is highlighted as "Als Nächstes"; tiles
- * stay in fixed menu order and remain clickable at all times.
+ * (see `startStatus.ts`) is highlighted as next; tiles stay in fixed
+ * menu order and remain clickable at all times. The Abstimmung tile
+ * shows the same status line as the survey "Übersicht" card, counting
+ * only eligible persons (unclaimed guest aliases are excluded).
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -33,7 +35,7 @@ import {
   getSurveyBeverageOptions,
   getSurveyDishOptions,
 } from '../survey/surveyOptions';
-import { computeSurveyStats } from '../survey/surveyStats';
+import { computeSurveyStats, filterSurveyResponses } from '../survey/surveyStats';
 import { computeStartTiles, nextStepSection } from './startStatus';
 
 export interface StartScreenProps {
@@ -51,6 +53,11 @@ export interface StartScreenProps {
   params: TripParams;
   memberId: string;
   memberCount: number;
+  /**
+   * Member IDs that count as persons. Unclaimed guest aliases are not
+   * real people and must not inflate/deflate the "X/Y Antworten" counter.
+   */
+  eligibleMemberIds?: readonly string[];
   /** Section ids are the group menu ids; the caller switches section. */
   onOpenSection: (section: string) => void;
 }
@@ -61,6 +68,7 @@ export default function StartScreen({
   params,
   memberId,
   memberCount,
+  eligibleMemberIds,
   onOpenSection,
 }: StartScreenProps) {
   const [selections, setSelections] = useState<PlanSelections>(EMPTY_SELECTIONS);
@@ -81,23 +89,41 @@ export default function StartScreen({
   useEffect(() => repositories.expenses.subscribeExpenses(setExpenses), [repositories]);
   useEffect(() => repositories.expenses.subscribeSettlements(setSettlements), [repositories]);
 
+  const eligibleSet = useMemo(
+    () => (eligibleMemberIds ? new Set(eligibleMemberIds) : null),
+    [eligibleMemberIds],
+  );
+  // Guest aliases without a device mapping are not respondents; their
+  // (possibly stale) votes are filtered out of every count instead of
+  // being counted as an extra person.
+  const visibleResponses = useMemo(
+    () => (eligibleSet ? filterSurveyResponses(responses, eligibleSet) : responses),
+    [eligibleSet, responses],
+  );
+  const eligibleCount = eligibleMemberIds?.length ?? memberCount;
+
   const tiles = useMemo(() => {
     const beverageOptions = getSurveyBeverageOptions(catalog);
     const dishOptions = getSurveyDishOptions(catalog);
-    const stats = computeSurveyStats(responses, beverageOptions, dishOptions, memberCount);
-    const own = responses[memberId] ?? {};
+    const stats = computeSurveyStats(
+      visibleResponses,
+      beverageOptions,
+      dishOptions,
+      eligibleCount,
+    );
+    const own = visibleResponses[memberId] ?? {};
     const ownBeverages = own.beverages ?? {};
     const ownAnswered =
       (own.diet !== undefined ? 1 : 0) +
       beverageOptions.filter((option) => ownBeverages[option.key] !== undefined).length;
 
-    const bringOpenItems = Object.values(bringItems).filter((item) => {
-      if (!item.active) return false;
+    const activeBringItems = Object.values(bringItems).filter((item) => item.active);
+    const packedBringItems = activeBringItems.filter((item) => {
       const assigned = Object.values(item.assignments).reduce(
         (sum, entry) => sum + entry.quantity,
         0,
       );
-      return assigned < item.requiredQuantity;
+      return assigned >= item.requiredQuantity;
     }).length;
 
     const catalogForCalc = {
@@ -165,10 +191,12 @@ export default function StartScreen({
 
     return computeStartTiles({
       respondents: stats.respondentCount,
-      memberCount,
+      memberCount: eligibleCount,
       ownAnswered,
       ownTotal: 1 + beverageOptions.length,
-      bringOpenItems,
+      packedBringItems,
+      activeBringItems: activeBringItems.length,
+      ownDietAnswered: own.diet !== undefined,
       warningCount: calculation.warnings.length,
       tage: params.tage,
       personen: params.personen,
@@ -180,7 +208,7 @@ export default function StartScreen({
       openTransfers,
       recipesSelected,
     });
-  }, [catalog, params, selections, responses, bringItems, overrides, manualItems, shoppingState, expenses, settlements, memberId, memberCount]);
+  }, [catalog, params, selections, responses, visibleResponses, eligibleSet, eligibleCount, bringItems, overrides, manualItems, shoppingState, expenses, settlements, memberId, memberCount, eligibleMemberIds]);
 
   const next = nextStepSection(tiles);
 
@@ -197,9 +225,6 @@ export default function StartScreen({
           <span className="start-tile-text">
             <span className="start-tile-title-line">
               <span className="start-tile-label">{tile.label}</span>
-              {tile.section === next && (
-                <span className="start-tile-next">Als Nächstes</span>
-              )}
             </span>
             <span className="start-tile-status">{tile.status}</span>
           </span>

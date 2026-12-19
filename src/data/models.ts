@@ -189,6 +189,12 @@ export type ShoppingState = Record<string, ShoppingStateEntry>;
 /** Personal diet preference; missing means "not answered". */
 export type SurveyDiet = 'all' | 'vegetarian' | 'vegan';
 
+/**
+ * Optional personal extras in the Ernährung card. These are toggles, not
+ * mandatory answers, so a missing flag means "not set" (not "no").
+ */
+export type SurveyDietaryFlag = 'coffee' | 'lactoseFree' | 'glutenFree';
+
 /** Beverage amount preference; missing means no selection (weight 0). */
 export type DrinkPreference = 'little' | 'medium' | 'much';
 
@@ -198,6 +204,7 @@ export type DishVote = 'prefer' | 'veto';
 /** One member's personal survey answers. Sparse maps: neutral/cleared leaves are missing. */
 export interface SurveyResponse {
   diet?: SurveyDiet;
+  dietaryFlags?: Partial<Record<SurveyDietaryFlag, boolean>>;
   beverages?: Record<string, DrinkPreference>;
   dishVotes?: Record<string, DishVote>;
 }

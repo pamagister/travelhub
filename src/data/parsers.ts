@@ -28,6 +28,7 @@ import {
   type ShoppingState,
   type ShoppingStateEntry,
   type SurveyDiet,
+  type SurveyDietaryFlag,
   type SurveyResponse,
   type SurveyResponses,
   type DishVote,
@@ -627,6 +628,11 @@ export function parseBookingLog(value: unknown): Record<string, BookingLogEntry>
 /* ------------------------------------------------------------------ */
 
 const SURVEY_DIETS: ReadonlySet<string> = new Set(['all', 'vegetarian', 'vegan']);
+const SURVEY_DIETARY_FLAGS: ReadonlySet<string> = new Set([
+  'coffee',
+  'lactoseFree',
+  'glutenFree',
+]);
 const SURVEY_DRINK_PREFERENCES: ReadonlySet<string> = new Set([
   'little',
   'medium',
@@ -655,6 +661,26 @@ function parseEnumMap<T extends string>(
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
+/** Parse a sparse boolean flag map, keeping only valid keys/true values. */
+function parseBooleanFlagMap(
+  value: unknown,
+  allowed: ReadonlySet<string>,
+): Partial<Record<string, boolean>> | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const result: Record<string, boolean> = {};
+  for (const [key, raw] of Object.entries(value)) {
+    if (!isSafeIdKey(key) || typeof raw !== 'boolean' || !allowed.has(key)) {
+      continue;
+    }
+    if (raw) {
+      result[key] = true;
+    }
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
 /** Parse one `survey/{memberId}` node; missing/invalid -> empty response. */
 export function parseSurveyResponse(value: unknown): SurveyResponse {
   if (!isRecord(value)) {
@@ -670,6 +696,15 @@ export function parseSurveyResponse(value: unknown): SurveyResponse {
   );
   if (beverages) {
     response.beverages = beverages;
+  }
+  const dietaryFlags = parseBooleanFlagMap(
+    value.dietaryFlags,
+    SURVEY_DIETARY_FLAGS,
+  );
+  if (dietaryFlags) {
+    response.dietaryFlags = dietaryFlags as Partial<
+      Record<SurveyDietaryFlag, boolean>
+    >;
   }
   const dishVotes = parseEnumMap<DishVote>(
     value.dishVotes,
@@ -694,6 +729,7 @@ export function parseSurveyResponses(value: unknown): SurveyResponses {
     const response = parseSurveyResponse(raw);
     if (
       response.diet !== undefined ||
+      response.dietaryFlags !== undefined ||
       response.beverages !== undefined ||
       response.dishVotes !== undefined
     ) {

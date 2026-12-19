@@ -95,6 +95,19 @@ function createSurveyRepo(initial: SurveyResponses = {}) {
         emit();
       },
     ),
+    setDietaryFlag: vi.fn(
+      async (
+        memberId: string,
+        flag: 'coffee' | 'lactoseFree' | 'glutenFree',
+        value: boolean,
+      ) => {
+        const own = ensure(memberId);
+        own.dietaryFlags ??= {};
+        if (value) own.dietaryFlags[flag] = true;
+        else delete own.dietaryFlags[flag];
+        emit();
+      },
+    ),
   };
 
   return { repo: repo as unknown as SurveyRepo, calls: repo };
@@ -113,6 +126,7 @@ function createSilentSurveyRepo() {
     setDiet: vi.fn(),
     setBeveragePreference: vi.fn(),
     setDishVote: vi.fn(),
+    setDietaryFlag: vi.fn(),
   };
   return {
     repo: repo as unknown as SurveyRepo,
@@ -359,6 +373,50 @@ describe('SurveyScreen', () => {
     expect(
       screen.getByRole('button', { name: 'Vegetarisch' }),
     ).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('toggles optional dietary flags and restores saved ones', async () => {
+    const { repo, calls } = createSurveyRepo({
+      'member-1': { diet: 'all', dietaryFlags: { coffee: true, glutenFree: true } },
+    });
+    render(
+      <SurveyScreen
+        repositories={{ survey: repo, bringItems: createBringItemsRepo() }}
+        catalog={catalog}
+        memberId="member-1"
+        memberCount={1}
+        onWriteError={() => {}}
+      />,
+    );
+
+    openSurveyPanel('Ernährung');
+    expect(screen.getByRole('button', { name: /Kaffee/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(
+      screen.getByRole('button', { name: /glutenfrei/ }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('button', { name: /Laktosefrei/ }),
+    ).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(screen.getByRole('button', { name: /Laktosefrei/ }));
+    await waitFor(() =>
+      expect(calls.setDietaryFlag).toHaveBeenCalledWith(
+        'member-1',
+        'lactoseFree',
+        true,
+      ),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Kaffee/ }));
+    await waitFor(() =>
+      expect(calls.setDietaryFlag).toHaveBeenLastCalledWith(
+        'member-1',
+        'coffee',
+        false,
+      ),
+    );
   });
 
   it('stores a wenig beverage preference and clears it on re-tap', async () => {

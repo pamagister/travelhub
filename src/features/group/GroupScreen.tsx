@@ -995,6 +995,7 @@ export default function GroupScreen({
           params={group?.params ?? DEFAULT_TRIP_PARAMS}
           memberId={memberId}
           memberCount={Object.keys(members).length}
+          eligibleMemberIds={eligibleMemberIds}
           onOpenSection={(nextSection) => {
             setSection(nextSection as GroupSection);
             setMobileMenuOpen(false);

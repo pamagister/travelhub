@@ -36,6 +36,7 @@ import type {
   ShoppingStateEntry,
   SurveyResponses,
   SurveyDiet,
+  SurveyDietaryFlag,
   DrinkPreference,
   DishVote,
   TripParams,
@@ -246,6 +247,12 @@ export interface SurveyRepository {
   ): Unsubscribe;
   /** Write or clear the own diet leaf (`null` removes it). */
   setDiet(memberId: string, diet: SurveyDiet | null): Promise<void>;
+  /** Write or clear one optional dietary flag (`false` removes it). */
+  setDietaryFlag(
+    memberId: string,
+    flag: SurveyDietaryFlag,
+    value: boolean,
+  ): Promise<void>;
   /** Write or clear one beverage preference leaf (`null` removes it). */
   setBeveragePreference(
     memberId: string,

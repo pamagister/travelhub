@@ -11,6 +11,8 @@
  * by anyone). All other steps are group-wide derived states.
  */
 
+import { surveyOverviewStatus } from '../survey/overviewStatus';
+
 export interface StartStatusInputs {
   /** Members with at least one survey answer. */
   respondents: number;
@@ -18,8 +20,12 @@ export interface StartStatusInputs {
   /** Own Ernährung+Getränke answers (diet counts 1). */
   ownAnswered: number;
   ownTotal: number;
-  /** Active Mitbringen entries not yet fully covered. */
-  bringOpenItems: number;
+  /** Active Mitbringen entries that are fully covered. */
+  packedBringItems: number;
+  /** All active Mitbringen entries. */
+  activeBringItems: number;
+  /** Own Ernährung answered (anything other than `undefined`). */
+  ownDietAnswered: boolean;
   /** Plausibility warning count from the planning calculation. */
   warningCount: number;
   tage: number;
@@ -48,18 +54,21 @@ export interface StartTile {
 }
 
 export function computeStartTiles(input: StartStatusInputs): StartTile[] {
+  const bringOpenItems = Math.max(
+    0,
+    input.activeBringItems - input.packedBringItems,
+  );
+  const abstimmungStatus = surveyOverviewStatus({
+    packedBringItems: input.packedBringItems,
+    activeBringItems: input.activeBringItems,
+    respondentCount: input.respondents,
+    eligibleCount: input.memberCount,
+    dietAnswered: input.ownDietAnswered,
+  });
   const abstimmungDone =
     input.ownTotal > 0 &&
     input.ownAnswered >= input.ownTotal &&
-    input.bringOpenItems === 0;
-  const abstimmungStatus = [
-    `${input.respondents}/${input.memberCount} Antworten`,
-    input.bringOpenItems > 0
-      ? `${input.bringOpenItems} Mitbring-Einträge offen`
-      : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+    bringOpenItems === 0;
 
   const planungDone =
     input.warningCount === 0 && input.tage > 0 && input.personen > 0;
