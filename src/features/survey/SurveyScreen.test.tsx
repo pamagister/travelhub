@@ -229,9 +229,14 @@ describe('SurveyScreen', () => {
       screen.getByText(/0\/0 eingepackt · 1\/2 Antworten · Ernährung ✓/),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Ernährung: alles · Getränke: 1 von 12 gewählt/),
+      screen.getByText(/Ernährung: alles · Gerichte optional: 0 bewertet/),
     ).toBeInTheDocument();
+    // Getränke werden nur in der Getränke-Kachel gezählt, nicht in
+    // der Übersicht (kein "beantwortet"-Akkumulator für Pflichtfragen).
     expect(screen.getByText('1 von 12 gewählt')).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Getränke: 1 von 12 gewählt/),
+    ).not.toBeInTheDocument();
   });
 
   it('starts neutral per dish, writes a favourite and clears it on re-tap', async () => {

@@ -339,9 +339,8 @@ export default function SurveyScreen({
           <DisclosureToggle />
         </summary>
         <p>
-          Ernährung: {dietLabel} · Getränke: {answeredDrinkCount} von{' '}
-          {beverageOptions.length} gewählt · Gerichte optional:{' '}
-          {dishVoteCount} bewertet
+          Ernährung: {dietLabel} · Gerichte optional: {dishVoteCount}{' '}
+          bewertet
         </p>
         <SurveyStatsPanel
           responses={visibleResponses}
