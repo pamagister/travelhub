@@ -103,17 +103,17 @@ export default function BringListScreen({ repositories, members, memberId, onWri
           </div>
         </div>
         <div className="bring-item-controls">
-          <ValueStepper
-            label={`${item.name}: eigene Menge`}
-            value={item.assignments[memberId]?.quantity ?? 0}
-            step={1}
-            onChange={(value) => repositories.bringItems.setBringAssignment(item.id, memberId, value > 0 ? value : null).catch(onWriteError)}
-          />
           <TrashButton
             className="bring-item-trash"
             label={`${item.name} ausblenden`}
             title="Eintrag ausblenden"
             onClick={() => void repositories.bringItems.setBringItemActive(item.id, false).catch(onWriteError)}
+          />
+          <ValueStepper
+            label={`${item.name}: eigene Menge`}
+            value={item.assignments[memberId]?.quantity ?? 0}
+            step={1}
+            onChange={(value) => repositories.bringItems.setBringAssignment(item.id, memberId, value > 0 ? value : null).catch(onWriteError)}
           />
         </div>
       </article>;

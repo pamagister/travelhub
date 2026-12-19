@@ -287,12 +287,14 @@ export default function SurveyScreen({
           className="category-summary overview-summary"
           aria-label="Übersicht ein- oder ausklappen"
         >
-          <h2 id="survey-overview-heading">Übersicht</h2>
-          <span className="overview-summary-line">
-            {loaded
-              ? `${respondentCount}/${memberCount} Antworten · deine Angaben ${answeredMainCount}/${mainTotal}`
-              : 'lädt …'}
-          </span>
+          <div className="overview-summary-copy">
+            <h2 id="survey-overview-heading">Übersicht</h2>
+            <span className="overview-summary-line">
+              {loaded
+                ? `${respondentCount}/${memberCount} Antworten · deine Angaben ${answeredMainCount}/${mainTotal}`
+                : 'lädt …'}
+            </span>
+          </div>
           <DisclosureToggle />
         </summary>
         <p>

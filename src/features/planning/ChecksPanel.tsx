@@ -68,8 +68,10 @@ export default function ChecksPanel({
         className="category-summary overview-summary"
         aria-label="Übersicht ein- oder ausklappen"
       >
-        <h2 id="checks-heading">Übersicht</h2>
-        <span className="overview-summary-line">{summaryLine}</span>
+        <div className="overview-summary-copy">
+          <h2 id="checks-heading">Übersicht</h2>
+          <span className="overview-summary-line">{summaryLine}</span>
+        </div>
         <DisclosureToggle />
       </summary>
       {missingParams ? (

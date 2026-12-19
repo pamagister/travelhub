@@ -195,12 +195,14 @@ export default function StartScreen({
           onClick={() => onOpenSection(tile.section)}
         >
           <span className="start-tile-text">
-            <span className="start-tile-label">{tile.label}</span>
+            <span className="start-tile-title-line">
+              <span className="start-tile-label">{tile.label}</span>
+              {tile.section === next && (
+                <span className="start-tile-next">Als Nächstes</span>
+              )}
+            </span>
             <span className="start-tile-status">{tile.status}</span>
           </span>
-          {tile.section === next && (
-            <span className="start-tile-next">Als Nächstes</span>
-          )}
         </button>
       ))}
     </div>

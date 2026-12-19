@@ -590,7 +590,7 @@ export default function ExpensesScreen({
     <div className="gruppenkasse">
       <section className="panel" aria-labelledby="gruppenkasse-heading">
         <details className="category-section global-disclosure-exempt">
-        <summary className="category-summary overview-summary" aria-label="Übersicht ein- oder ausklappen"><h2 id="gruppenkasse-heading">Übersicht</h2><span className="overview-summary-line">Gesamt {formatCents(totalCents)} in {bookingCountText(expenseList.length)}</span><DisclosureToggle /></summary>
+        <summary className="category-summary overview-summary" aria-label="Übersicht ein- oder ausklappen"><div className="overview-summary-copy"><h2 id="gruppenkasse-heading">Übersicht</h2><span className="overview-summary-line">Gesamt {formatCents(totalCents)} in {bookingCountText(expenseList.length)}</span></div><DisclosureToggle /></summary>
         <div className="gruppenkasse-summary overview-details">
           <p>
             Dein Saldo:{' '}

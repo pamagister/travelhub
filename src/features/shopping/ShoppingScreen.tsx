@@ -785,10 +785,12 @@ export default function ShoppingScreen({
             className="category-summary overview-summary"
             aria-label="Übersicht ein- oder ausklappen"
           >
-            <h2 id="shopping-heading">Übersicht</h2>
-            <span className="overview-summary-line">
-              {shoppingTitleSummary(totals, params.personen, params.tage)}
-            </span>
+            <div className="overview-summary-copy">
+              <h2 id="shopping-heading">Übersicht</h2>
+              <span className="overview-summary-line">
+                {shoppingTitleSummary(totals, params.personen, params.tage)}
+              </span>
+            </div>
             <DisclosureToggle />
           </summary>
           <div className="overview-details">

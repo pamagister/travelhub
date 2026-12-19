@@ -330,7 +330,7 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
     <div className="screen-content handover-screen">
       <section className="panel handover-overview">
         <details className="category-section global-disclosure-exempt">
-        <summary className="category-summary overview-summary" aria-label="Übersicht ein- oder ausklappen"><h2>Übersicht</h2><span className="overview-summary-line">{nonZeroCount} von {rows.length} Posten vorgemerkt</span><DisclosureToggle /></summary>
+        <summary className="category-summary overview-summary" aria-label="Übersicht ein- oder ausklappen"><div className="overview-summary-copy"><h2>Übersicht</h2><span className="overview-summary-line">{nonZeroCount} von {rows.length} Posten vorgemerkt</span></div><DisclosureToggle /></summary>
         {rows.length === 0 && <p>Im Katalog sind keine Artikel enthalten.</p>}
         {groupedRows.flatMap(([category, items]) => {
           const count = items.filter((item) => item.quantity > 0).length;
