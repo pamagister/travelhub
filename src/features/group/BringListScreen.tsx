@@ -67,11 +67,20 @@ export default function BringListScreen({ repositories, members, memberId, onWri
 
   const activeItems = Object.values(items).filter(item => item.active).sort((a,b) => a.name.localeCompare(b.name, 'de'));
   const inactiveItems = Object.values(items).filter(item => !item.active).sort((a,b) => a.name.localeCompare(b.name, 'de'));
+  const totalRequired = activeItems.reduce((sum, item) => sum + item.requiredQuantity, 0);
+  const totalAssigned = activeItems.reduce(
+    (sum, item) => sum + Object.values(item.assignments).reduce(
+      (itemSum, entry) => itemSum + entry.quantity,
+      0,
+    ),
+    0,
+  );
 
   return <section className="panel bring-list-panel" aria-labelledby="bring-list-heading">
     <details className="category-section">
     <summary className="category-summary" aria-label="Mitbringen ein- oder ausklappen">
       <h2 id="bring-list-heading">Mitbringen</h2>
+      <span className="bring-list-total">{totalAssigned} von {totalRequired} eingepackt</span>
       <DisclosureToggle />
     </summary>
     <form className="bring-add-form" onSubmit={event => void addItem(event)}>
@@ -95,12 +104,16 @@ export default function BringListScreen({ repositories, members, memberId, onWri
         <div className="bring-item-head">
           <div className="bring-item-title">
             <h3>{item.name}</h3>
-            <p className="bring-item-progress">
-              <span aria-label={complete ? 'Vollständig' : 'Noch offen'}>{complete ? '✓' : '!'}</span>
-              <span>{assigned} / {item.requiredQuantity} {item.unit}</span>
-              {contributors.length > 0 && <span className="bring-item-contributors">({contributors.join(', ')})</span>}
-            </p>
+            {contributors.length > 0 && <p className="bring-item-contributors">
+              {contributors.join(', ')}
+            </p>}
           </div>
+          <span
+            className={`bring-item-status${complete ? ' is-complete' : ''}`}
+            aria-label={`${assigned} von ${item.requiredQuantity} ${item.unit} eingepackt`}
+          >
+            {assigned} von {item.requiredQuantity} eingepackt
+          </span>
         </div>
         <div className="bring-item-controls">
           <TrashButton

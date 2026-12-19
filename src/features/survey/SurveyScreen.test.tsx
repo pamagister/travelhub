@@ -10,7 +10,7 @@ import {
 } from '@testing-library/react';
 
 import { CatalogRepository } from '../../data/catalog';
-import type { SurveyResponses } from '../../data/models';
+import type { BringItem, SurveyResponses } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import {
   getSurveyDishOptions,
@@ -37,6 +37,7 @@ function uniqueDinner(): SurveyDishOption {
   )!;
 }
 type SurveyRepo = Pick<GroupRepositories, 'survey'>['survey'];
+type BringItemsRepo = Pick<GroupRepositories['bringItems'], 'subscribeBringItems'>;
 
 function createSurveyRepo(initial: SurveyResponses = {}) {
   let state: SurveyResponses = initial;
@@ -119,12 +120,21 @@ function createSilentSurveyRepo() {
   };
 }
 
+function createBringItemsRepo(initial: Record<string, BringItem> = {}): BringItemsRepo {
+  return {
+    subscribeBringItems: (callback) => {
+      callback(initial);
+      return () => {};
+    },
+  };
+}
+
 describe('SurveyScreen', () => {
   it('shows personal progress separately and starts all answer panels collapsed', () => {
     const { repo } = createSurveyRepo();
     const { container } = render(
       <SurveyScreen
-        repositories={{ survey: repo }}
+        repositories={{ survey: repo, bringItems: createBringItemsRepo() }}
         catalog={catalog}
         memberId="member-1"
         memberCount={1}
@@ -136,7 +146,7 @@ describe('SurveyScreen', () => {
     expect(ownPanel?.tagName).toBe('DETAILS');
     if (!ownPanel) throw new Error('Übersicht panel missing');
     expect(
-      within(ownPanel).getByText(/deine Angaben 0\/\d+/),
+      within(ownPanel).getByText(/0\/0 eingepackt · 0\/1 Antworten · 0\/\d+ beantwortet/),
     ).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
 
@@ -147,11 +157,58 @@ describe('SurveyScreen', () => {
     answerPanels.forEach((panel) => expect(panel).not.toHaveAttribute('open'));
   });
 
+  it('shows a compact count of packed bring-list items in the overview', () => {
+    const { repo } = createSurveyRepo();
+    const items: Record<string, BringItem> = {
+      packed: {
+        id: 'packed',
+        name: 'Powerbank',
+        requiredQuantity: 1,
+        unit: 'Stück',
+        active: true,
+        createdBy: 'member-1',
+        createdAt: 1,
+        assignments: { 'member-1': { memberId: 'member-1', quantity: 1 } },
+      },
+      open: {
+        id: 'open',
+        name: 'Geschirrtücher',
+        requiredQuantity: 3,
+        unit: 'Stück',
+        active: true,
+        createdBy: 'member-1',
+        createdAt: 2,
+        assignments: { 'member-1': { memberId: 'member-1', quantity: 1 } },
+      },
+      hidden: {
+        id: 'hidden',
+        name: 'Ausgeblendet',
+        requiredQuantity: 1,
+        unit: 'Stück',
+        active: false,
+        createdBy: 'member-1',
+        createdAt: 3,
+        assignments: {},
+      },
+    };
+    render(
+      <SurveyScreen
+        repositories={{ survey: repo, bringItems: createBringItemsRepo(items) }}
+        catalog={catalog}
+        memberId="member-1"
+        memberCount={1}
+        onWriteError={() => {}}
+      />,
+    );
+
+    expect(screen.getByText(/1\/2 eingepackt · 0\/1 Antworten/)).toBeInTheDocument();
+  });
+
   it('starts neutral per dish, writes a favourite and clears it on re-tap', async () => {
     const { repo, calls } = createSurveyRepo();
     render(
       <SurveyScreen
-        repositories={{ survey: repo }}
+        repositories={{ survey: repo, bringItems: createBringItemsRepo() }}
         catalog={catalog}
         memberId="member-1"
         memberCount={2}
@@ -206,7 +263,7 @@ describe('SurveyScreen', () => {
     const { repo, calls } = createSurveyRepo();
     render(
       <SurveyScreen
-        repositories={{ survey: repo }}
+        repositories={{ survey: repo, bringItems: createBringItemsRepo() }}
         catalog={catalog}
         memberId="member-1"
         memberCount={1}
@@ -246,7 +303,7 @@ describe('SurveyScreen', () => {
     const { repo } = createSurveyRepo({ 'member-1': { diet: 'vegan' } });
     render(
       <SurveyScreen
-        repositories={{ survey: repo }}
+        repositories={{ survey: repo, bringItems: createBringItemsRepo() }}
         catalog={catalog}
         memberId="member-1"
         memberCount={1}
@@ -273,7 +330,7 @@ describe('SurveyScreen', () => {
     const { repo, calls } = createSurveyRepo();
     render(
       <SurveyScreen
-        repositories={{ survey: repo }}
+        repositories={{ survey: repo, bringItems: createBringItemsRepo() }}
         catalog={catalog}
         memberId="member-1"
         memberCount={1}
@@ -316,7 +373,7 @@ describe('SurveyScreen', () => {
     const { repo, calls } = createSurveyRepo();
     render(
       <SurveyScreen
-        repositories={{ survey: repo }}
+        repositories={{ survey: repo, bringItems: createBringItemsRepo() }}
         catalog={catalog}
         memberId="member-1"
         memberCount={1}
@@ -364,7 +421,7 @@ describe('SurveyScreen', () => {
     const silent = createSilentSurveyRepo();
     render(
       <SurveyScreen
-        repositories={{ survey: silent.repo }}
+        repositories={{ survey: silent.repo, bringItems: createBringItemsRepo() }}
         catalog={catalog}
         memberId="member-1"
         memberCount={1}
@@ -390,7 +447,10 @@ describe('SurveyScreen', () => {
     const onWriteError = vi.fn();
     render(
       <SurveyScreen
-        repositories={{ survey: failing as unknown as SurveyRepo }}
+        repositories={{
+          survey: failing as unknown as SurveyRepo,
+          bringItems: createBringItemsRepo(),
+        }}
         catalog={catalog}
         memberId="member-1"
         memberCount={1}
@@ -415,7 +475,7 @@ describe('SurveyScreen', () => {
     });
     render(
       <SurveyScreen
-        repositories={{ survey: repo }}
+        repositories={{ survey: repo, bringItems: createBringItemsRepo() }}
         catalog={catalog}
         memberId="member-1"
         memberCount={1}

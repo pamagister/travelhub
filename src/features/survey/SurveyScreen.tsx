@@ -14,6 +14,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type {
+  BringItem,
   DishVote,
   DrinkPreference,
   SurveyDiet,
@@ -36,7 +37,9 @@ import SurveyStatsPanel from './SurveyStatsPanel';
 import { computeSurveyStats } from './surveyStats';
 
 export interface SurveyScreenProps {
-  repositories: Pick<GroupRepositories, 'survey'>;
+  repositories: Pick<GroupRepositories, 'survey'> & {
+    bringItems: Pick<GroupRepositories['bringItems'], 'subscribeBringItems'>;
+  };
   catalog: PlanningCatalog;
   memberId: string;
   memberCount: number;
@@ -116,6 +119,7 @@ export default function SurveyScreen({
   mitbringenSlot,
 }: SurveyScreenProps) {
   const [responses, setResponses] = useState<SurveyResponses>({});
+  const [bringItems, setBringItems] = useState<Record<string, BringItem>>({});
   const [loaded, setLoaded] = useState(false);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<DishFilter>('all');
@@ -138,6 +142,10 @@ export default function SurveyScreen({
       }),
     [repositories],
   );
+  useEffect(
+    () => repositories.bringItems.subscribeBringItems(setBringItems),
+    [repositories],
+  );
 
   const own = responses[memberId] ?? {};
   const ownBeverages = own.beverages ?? {};
@@ -158,6 +166,14 @@ export default function SurveyScreen({
     dishOptions,
     memberCount,
   ).respondentCount;
+  const activeBringItems = Object.values(bringItems).filter((item) => item.active);
+  const packedBringItems = activeBringItems.filter((item) => {
+    const assigned = Object.values(item.assignments).reduce(
+      (sum, entry) => sum + entry.quantity,
+      0,
+    );
+    return assigned >= item.requiredQuantity;
+  }).length;
 
   const query = search.trim().toLocaleLowerCase('de-DE');
   const visibleDishes = useMemo(() => {
@@ -291,7 +307,7 @@ export default function SurveyScreen({
             <h2 id="survey-overview-heading">Übersicht</h2>
             <span className="overview-summary-line">
               {loaded
-                ? `${respondentCount}/${memberCount} Antworten · deine Angaben ${answeredMainCount}/${mainTotal}`
+                ? `${packedBringItems}/${activeBringItems.length} eingepackt · ${respondentCount}/${memberCount} Antworten · ${answeredMainCount}/${mainTotal} beantwortet`
                 : 'lädt …'}
             </span>
           </div>
