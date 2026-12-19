@@ -683,6 +683,26 @@ describe('GroupScreen', () => {
       .not.toBeNull();
   });
 
+  it('scrolls to the top when opening section help', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true });
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hilfe zu Start' }));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    expect(screen.getByRole('heading', { name: /Start/ })).toBeInTheDocument();
+    scrollTo.mockRestore();
+  });
+
   it('collapses a mixed disclosure state before expanding all cards', () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem('travelhub:displayName', 'Martina');

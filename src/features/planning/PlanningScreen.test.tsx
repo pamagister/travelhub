@@ -286,7 +286,26 @@ describe('checks panel', () => {
     const snackItems = screen
       .getByRole('heading', { name: 'Snacks und Fingerfood' })
       .closest('section');
-    expect(snackItems?.querySelector('details')).toHaveAttribute('open');
+    expect(snackItems?.querySelector('details')).not.toHaveAttribute('open');
+    const beverages = screen.getByRole('heading', { name: 'Getränke' }).closest('section');
+    expect(beverages?.querySelector('details')).not.toHaveAttribute('open');
+    const drinks = screen.getByRole('heading', { name: 'Drinks' }).closest('section');
+    expect(drinks?.querySelector('details')).not.toHaveAttribute('open');
+    const nonFood = screen.getByRole('heading', { name: 'Non-Food' }).closest('section');
+    expect(nonFood?.querySelector('details')).not.toHaveAttribute('open');
+
+    const categoryHeadings = Array.from(
+      document.querySelectorAll('.planning > section h2'),
+    ).map((heading) => heading.textContent?.trim());
+    expect(categoryHeadings).toEqual([
+      '🥣 Frühstück',
+      '🥪 Zwischenmahlzeit',
+      '🍽️ Abendessen',
+      '🍿 Snacks und Fingerfood',
+      '🥤 Getränke',
+      '🍹 Drinks',
+      '🧻 Non-Food',
+    ]);
     expect(screen.queryByText(/Snacks und Kleinkram/)).not.toBeInTheDocument();
   });
 });

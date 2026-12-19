@@ -36,7 +36,7 @@ export default function SnackBeveragesSection({
   }
   return (
     <section className="panel" aria-labelledby="snack-items-heading">
-      <details className="category-section" open>
+      <details className="category-section">
         <summary
           className="category-summary"
           aria-label="Snacks und Fingerfood ein- oder ausklappen"

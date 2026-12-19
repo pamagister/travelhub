@@ -140,6 +140,17 @@ afterEach(() => {
 });
 
 describe('ExpensesScreen booking', () => {
+  it('places payer below amount and date in the right column', () => {
+    const { container } = renderScreen();
+    const grid = container.querySelector('.expense-booking-grid');
+    expect(grid).not.toBeNull();
+    expect(
+      Array.from(grid?.children ?? []).map((field) => field.querySelector('label')?.textContent),
+    ).toEqual(['Betrag (€)', 'Kategorie', 'Bezahlt von', 'Tag']);
+    expect(container.querySelector('#expense-payer')?.closest('.expense-booking-grid')).toBe(grid);
+    expect(container.querySelector('#expense-date')?.closest('.expense-booking-grid')).toBe(grid);
+  });
+
   it('renders the empty cash desk with all panels', () => {
     renderScreen();
     expect(screen.getByRole('heading', { name: 'Übersicht' })).toBeTruthy();

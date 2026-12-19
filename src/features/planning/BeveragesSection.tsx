@@ -132,7 +132,7 @@ export default function BeveragesSection({
 }: BeveragesSectionProps) {
   return (
     <section className="panel" aria-labelledby="beverages-heading">
-      <details className="category-section" open>
+      <details className="category-section">
         <summary
           className="category-summary"
           aria-label="Getränke ein- oder ausklappen"

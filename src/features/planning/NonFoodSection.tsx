@@ -51,7 +51,7 @@ export default function NonFoodSection({
   }
   return (
     <section className="panel" aria-labelledby="nonfood-heading">
-      <details className="category-section" open>
+      <details className="category-section">
         <summary
           className="category-summary"
           aria-label="Non-Food ein- oder ausklappen"

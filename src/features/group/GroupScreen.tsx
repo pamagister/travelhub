@@ -938,7 +938,10 @@ export default function GroupScreen({
             <button
               type="button"
               className="section-help-toggle"
-              onClick={() => setHelpOpen((open) => !open)}
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setHelpOpen((open) => !open);
+              }}
               aria-expanded={helpOpen}
               aria-controls="section-help-panel"
               aria-label={`Hilfe zu ${GROUP_SECTIONS.find((item) => item.id === section)?.label ?? ''}`}

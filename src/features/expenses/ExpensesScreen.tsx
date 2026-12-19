@@ -621,7 +621,7 @@ export default function ExpensesScreen({
               kannst du Ausgaben buchen.
             </p>
           )}
-          <div className="form-grid expense-form-grid">
+          <div className="form-grid expense-booking-grid">
             <div>
               <label htmlFor="expense-amount">Betrag (€)</label>
               <input
@@ -655,6 +655,22 @@ export default function ExpensesScreen({
               </datalist>
             </div>
             <div>
+              <label htmlFor="expense-payer">Bezahlt von</label>
+              <select
+                id="expense-payer"
+                value={effectivePayerId}
+                onChange={(event) => setPayerId(event.target.value)}
+                disabled={saving || noMembers}
+              >
+                {formPersonIds.map((personId) => (
+                  <option key={personId} value={personId}>
+                    {resolveLabel(personId)}
+                    {personId === memberId ? ' (du)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
               <label htmlFor="expense-date">Tag</label>
               <input
                 id="expense-date"
@@ -677,21 +693,6 @@ export default function ExpensesScreen({
             onChange={(event) => setDescription(event.target.value)}
             disabled={saving || noMembers}
           />
-
-          <label htmlFor="expense-payer">Bezahlt von</label>
-          <select
-            id="expense-payer"
-            value={effectivePayerId}
-            onChange={(event) => setPayerId(event.target.value)}
-            disabled={saving || noMembers}
-          >
-            {formPersonIds.map((personId) => (
-              <option key={personId} value={personId}>
-                {resolveLabel(personId)}
-                {personId === memberId ? ' (du)' : ''}
-              </option>
-            ))}
-          </select>
 
           <fieldset className="expense-participants">
             <legend>Teilnehmende Personen (Standard: alle)</legend>

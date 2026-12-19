@@ -265,22 +265,16 @@ function PlanningScreen({
         </details>
       </section>
 
-      <BeveragesSection
-        items={beverageItems}
-        values={selections.beverages}
-        onValueChange={setBeverageValue}
-      />
-
       <SnackBeveragesSection
         items={beverageItems}
         values={selections.beverages}
         onValueChange={setBeverageValue}
       />
 
-      <NonFoodSection
-        items={nonFoodItems}
-        values={effectiveNonFood}
-        onValueChange={handleNonFoodCount}
+      <BeveragesSection
+        items={beverageItems}
+        values={selections.beverages}
+        onValueChange={setBeverageValue}
       />
 
       <section className="panel" aria-labelledby="drinks-heading">
@@ -299,6 +293,12 @@ function PlanningScreen({
           {renderRecipes('drinkRounds', byKind('drink'), handleDrinkRounds)}
         </details>
       </section>
+
+      <NonFoodSection
+        items={nonFoodItems}
+        values={effectiveNonFood}
+        onValueChange={handleNonFoodCount}
+      />
 
     </div>
   );
