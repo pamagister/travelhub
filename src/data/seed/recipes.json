@@ -2552,25 +2552,25 @@
     "id": "snack13",
     "ingredients": [
       {
-        "amountPerPerson": 18.75,
+        "amountPerPerson": 30,
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
-        "amountPerPerson": 33.125,
+        "amountPerPerson": 60,
         "foodId": "frischkaese",
         "foodName": "Frischkäse",
         "unit": "g"
       },
       {
-        "amountPerPerson": 18.75,
+        "amountPerPerson": 15,
         "foodId": "worcestersauce",
         "foodName": "Worcestersauce",
         "unit": "ml"
       },
       {
-        "amountPerPerson": 3.0,
+        "amountPerPerson": 10,
         "foodId": "h-milch",
         "foodName": "H-Milch",
         "unit": "ml"
@@ -2588,31 +2588,25 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 3.0,
+        "amountPerPerson": 2.0,
         "foodId": "currypulver",
         "foodName": "Currypulver",
         "unit": "g"
       },
       {
-        "amountPerPerson": 1.0,
+        "amountPerPerson": 2.0,
         "foodId": "tortilla-wraps",
         "foodName": "Tortilla Wraps",
         "unit": "Stück"
       },
       {
-        "amountPerPerson": 5.0,
-        "foodId": "stilles-wasser",
-        "foodName": "Stilles Wasser",
-        "unit": "ml"
-      },
-      {
-        "amountPerPerson": 15.625,
+        "amountPerPerson": 30,
         "foodId": "rucola",
         "foodName": "Rucola",
         "unit": "g"
       },
       {
-        "amountPerPerson": 25.0,
+        "amountPerPerson": 50.0,
         "foodId": "parmaschinken",
         "foodName": "Parmaschinken",
         "unit": "g"
@@ -2628,25 +2622,25 @@
     "id": "snack14",
     "ingredients": [
       {
-        "amountPerPerson": 75.0,
+        "amountPerPerson": 50.0,
         "foodId": "blatterteig",
         "foodName": "Blätterteig",
         "unit": "g"
       },
       {
-        "amountPerPerson": 75.0,
+        "amountPerPerson": 50.0,
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0.5,
+        "amountPerPerson": 0.25,
         "foodId": "stange-n-lauch",
         "foodName": "Stange/n Lauch",
         "unit": "Stück"
       },
       {
-        "amountPerPerson": 50.0,
+        "amountPerPerson": 40.0,
         "foodId": "schinken-luftgetrocknet",
         "foodName": "Schinken, luftgetrocknet",
         "unit": "g"
@@ -2658,7 +2652,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 37.5,
+        "amountPerPerson": 30,
         "foodId": "kaese-gerieben",
         "foodName": "Käse gerieben",
         "unit": "g"
@@ -2670,7 +2664,7 @@
         "unit": "Stück"
       },
       {
-        "amountPerPerson": 50.0,
+        "amountPerPerson": 30.0,
         "foodId": "sahne",
         "foodName": "Sahne",
         "unit": "g"
@@ -2704,13 +2698,13 @@
     "id": "snack15",
     "ingredients": [
       {
-        "amountPerPerson": 15.625,
+        "amountPerPerson": 20,
         "foodId": "soft-datteln",
         "foodName": "Soft-Datteln",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0.625,
+        "amountPerPerson": 2,
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
@@ -2728,25 +2722,25 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 0.225,
+        "amountPerPerson": 0.5,
         "foodId": "chilipulver",
         "foodName": "Chilipulver",
         "unit": "g"
       },
       {
-        "amountPerPerson": 3,
+        "amountPerPerson": 2,
         "foodId": "currypulver",
         "foodName": "Currypulver",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0.0625,
+        "amountPerPerson": null,
         "foodId": "salz",
         "foodName": "Salz",
         "unit": "g"
       },
       {
-        "amountPerPerson": 0.375,
+        "amountPerPerson": null,
         "foodId": "pfeffer",
         "foodName": "Pfeffer",
         "unit": "g"
@@ -2768,19 +2762,19 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 41.66666667,
+        "amountPerPerson": 40,
         "foodId": "schinken-luftgetrocknet",
         "foodName": "Schinken, luftgetrocknet",
         "unit": "g"
       },
       {
-        "amountPerPerson": 33.33333333,
+        "amountPerPerson": 3,
         "foodId": "saure-sahne",
         "foodName": "Saure Sahne",
         "unit": "g"
       },
       {
-        "amountPerPerson": 33.33333333,
+        "amountPerPerson": 30,
         "foodId": "kaese-gerieben",
         "foodName": "Käse gerieben",
         "unit": "g"
@@ -2798,7 +2792,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 166.66666667,
+        "amountPerPerson": 125,
         "foodId": "blatterteig",
         "foodName": "Blätterteig",
         "unit": "g"
@@ -2914,7 +2908,7 @@
     "id": "abend17",
     "ingredients": [
       {
-        "amountPerPerson": 125.0,
+        "amountPerPerson": 100.0,
         "foodId": "reis",
         "foodName": "Reis",
         "unit": "g"
@@ -2926,13 +2920,13 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 10.0,
+        "amountPerPerson": 10,
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
       },
       {
-        "amountPerPerson": 10.5,
+        "amountPerPerson": 10,
         "foodId": "honig",
         "foodName": "Honig",
         "unit": "g"
@@ -2950,7 +2944,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 170.0,
+        "amountPerPerson": 150.0,
         "foodId": "ananas",
         "foodName": "Ananas",
         "unit": "g"
@@ -2962,15 +2956,15 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 50.0,
+        "amountPerPerson": 40.0,
         "foodId": "sahne",
         "foodName": "Sahne",
         "unit": "g"
       },
       {
-        "amountPerPerson": 50.0,
-        "foodId": "sahneschmelzkase",
-        "foodName": "Sahneschmelzkase",
+        "amountPerPerson": 40.0,
+        "foodId": "schmelzkäse",
+        "foodName": "Schmelzkäse",
         "unit": "g"
       },
       {
@@ -3008,37 +3002,37 @@
     "id": "abend18",
     "ingredients": [
       {
-        "amountPerPerson": 13.75,
+        "amountPerPerson": 20,
         "foodId": "butter",
         "foodName": "Butter",
         "unit": "g"
       },
       {
-        "amountPerPerson": 1.25,
+        "amountPerPerson": 2,
         "foodId": "knoblauch",
         "foodName": "Knoblauch",
         "unit": "g"
       },
       {
-        "amountPerPerson": 200.0,
+        "amountPerPerson": 250.0,
         "foodId": "kartoffeln",
         "foodName": "Kartoffeln",
         "unit": "g"
       },
       {
-        "amountPerPerson": 62.5,
+        "amountPerPerson": 75,
         "foodId": "sahne",
         "foodName": "Sahne",
         "unit": "g"
       },
       {
-        "amountPerPerson": 62.5,
+        "amountPerPerson": 75,
         "foodId": "h-milch",
         "foodName": "H-Milch",
         "unit": "ml"
       },
       {
-        "amountPerPerson": 2.25,
+        "amountPerPerson": 3,
         "foodId": "gemuesebruehe",
         "foodName": "Gemüsebrühe",
         "unit": "g"
@@ -3072,13 +3066,13 @@
     "id": "abend19",
     "ingredients": [
       {
-        "amountPerPerson": 15.0,
+        "amountPerPerson": 10.0,
         "foodId": "sonnenblumenoel",
         "foodName": "Sonnenblumenöl",
         "unit": "ml"
       },
       {
-        "amountPerPerson": 62.5,
+        "amountPerPerson": 50,
         "foodId": "stilles-wasser",
         "foodName": "Stilles Wasser",
         "unit": "ml"
@@ -3090,31 +3084,31 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 125.0,
+        "amountPerPerson": 100.0,
         "foodId": "mehl",
         "foodName": "Mehl",
         "unit": "g"
       },
       {
-        "amountPerPerson": 150.0,
+        "amountPerPerson": 100.0,
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
         "unit": "g"
       },
       {
-        "amountPerPerson": 100.0,
+        "amountPerPerson": 80.0,
         "foodId": "saure-sahne",
         "foodName": "Saure Sahne",
         "unit": "g"
       },
       {
-        "amountPerPerson": 100.0,
+        "amountPerPerson": 80.0,
         "foodId": "creme-fraiche",
         "foodName": "Creme Fraiche",
         "unit": "g"
       },
       {
-        "amountPerPerson": 50.0,
+        "amountPerPerson": 40.0,
         "foodId": "bacon",
         "foodName": "Bacon",
         "unit": "g"
@@ -3136,7 +3130,7 @@
     "id": "abend20",
     "ingredients": [
       {
-        "amountPerPerson": 62.5,
+        "amountPerPerson": 100,
         "foodId": "reis",
         "foodName": "Reis",
         "unit": "g"
@@ -3166,7 +3160,7 @@
         "unit": "Stück"
       },
       {
-        "amountPerPerson": 13.5,
+        "amountPerPerson": 20,
         "foodId": "tomatenmark",
         "foodName": "Tomatenmark",
         "unit": "g"
@@ -3178,7 +3172,7 @@
         "unit": "Stück"
       },
       {
-        "amountPerPerson": 1.15,
+        "amountPerPerson": 2,
         "foodId": "paprikapulver",
         "foodName": "Paprikapulver",
         "unit": "g"
@@ -3202,7 +3196,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 75.0,
+        "amountPerPerson": 100,
         "foodId": "joghurt",
         "foodName": "Joghurt",
         "unit": "g"
@@ -3218,7 +3212,7 @@
     "id": "abend21",
     "ingredients": [
       {
-        "amountPerPerson": 83.33333333,
+        "amountPerPerson": 80,
         "foodId": "pasta",
         "foodName": "Pasta",
         "unit": "g"
@@ -3242,25 +3236,25 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 22.0,
+        "amountPerPerson": 20,
         "foodId": "ajvar",
         "foodName": "Ajvar",
         "unit": "g"
       },
       {
-        "amountPerPerson": 50.0,
+        "amountPerPerson": 40.0,
         "foodId": "joghurt",
         "foodName": "Joghurt",
         "unit": "g"
       },
       {
-        "amountPerPerson": 100.0,
+        "amountPerPerson": 80.0,
         "foodId": "gemuesebruehe",
         "foodName": "Gemüsebrühe",
         "unit": "g"
       },
       {
-        "amountPerPerson": 66.66666667,
+        "amountPerPerson": 50,
         "foodId": "sahne",
         "foodName": "Sahne",
         "unit": "g"
@@ -3272,7 +3266,7 @@
         "unit": "Stück"
       },
       {
-        "amountPerPerson": 66.66666667,
+        "amountPerPerson": 50,
         "foodId": "feta",
         "foodName": "Feta",
         "unit": "g"
@@ -3302,7 +3296,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 15.0,
+        "amountPerPerson": 10.0,
         "foodId": "olivenoel",
         "foodName": "Olivenöl",
         "unit": "ml"

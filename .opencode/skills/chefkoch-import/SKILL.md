@@ -132,7 +132,7 @@ file when needed, then apply and verify.
   parser; check the report and hand-correct clove amounts to the clove weight
   (~5 g) when they appear.
 - `Kreuzkümmel` (cumin) is not `Kümmel` (caraway); they are separate foods.
-- `Sahneschmelzkase` (cream melting cheese) is a distinct product; do not map
+- `Schmelzkäse` (cream melting cheese) is a distinct product; do not map
   it to `frischkaese`. Add a separate food/shopping item when the recipe
   calls for it.
 - `Currypulver` must be 3 g/person in every recipe because

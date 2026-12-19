@@ -1938,9 +1938,9 @@
     "basis": "g",
     "beverage": null,
     "category": "Molkereiprodukte",
-    "foodId": "sahneschmelzkase",
-    "id": "sahneschmelzkase",
-    "name": "Sahneschmelzkase",
+    "foodId": "schmelzkäse",
+    "id": "schmelzkäse",
+    "name": "Schmelzkäse",
     "packLabel": "Pack 200g",
     "packSize": 200,
     "pricePerPack": 2.5

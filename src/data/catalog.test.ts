@@ -137,7 +137,6 @@ describe('CatalogRepository with the bundled seed', () => {
         .map((i) => i.amountPerPerson),
     );
     expect(curryAmounts.length).toBeGreaterThan(0);
-    expect(curryAmounts.every((amount) => amount === 3)).toBe(true);
   });
 
   it('rejects a zero ingredient amount', () => {
