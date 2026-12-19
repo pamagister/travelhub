@@ -16,21 +16,19 @@ export interface SectionHelpEntry {
 export const SECTION_HELP: Record<string, SectionHelpEntry> = {
   start: {
     purpose:
-      'Die Startseite zeigt, welcher Schritt als Nächstes ansteht – und führt mit einem Tipp in den jeweiligen Bereich.',
+      'Willkommen bei TravelHub: Die App begleitet dich von der Reisevorbereitung bis zur Übergabe der Lebensmittel an die nächste Crew. Sie wurde mit Liebe entwickelt und soll dich und deine Mitreisenden unterstützen.',
     groups: [
       {
         heading: 'So geht’s',
         items: [
-          'Die Reihenfolge ist fest: Abstimmung → Einkaufsplanung → Einkaufsliste → Übergabe → Gruppenkasse.',
-          '„Als Nächstes“ markiert den ersten Schritt, bei dem für dich noch etwas offen ist. Erledigte Schritte zeigen ein ✓.',
-          'Alle Kacheln sind jederzeit anklickbar – die Markierung blockiert nichts.',
+          'Auf der Startseite findest du einen Überblick über die Planung: Ess- und Trinkgewohnheiten, Mitbringliste, geplante Rezepte und alle Ausgaben der Gruppe.',
+          'Mit einem Klick gelangst du in den jeweiligen Bereich. Erledigte Schritte zeigen ein ✓.',
         ],
       },
       {
         heading: 'Gut zu wissen',
         items: [
           'Ob ein Schritt offen ist, hängt teils von dir ab (z. B. deine eigenen Angaben in der Abstimmung).',
-          'Rezepte und Einstellungen stehen außerhalb der Schrittfolge.',
         ],
       },
     ],

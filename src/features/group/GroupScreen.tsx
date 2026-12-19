@@ -480,11 +480,13 @@ export default function GroupScreen({
               setMemberIdState(freshId);
               return;
             }
-            // Brand-new joiner: offer the guest picker until an explicit
-            // claim/skip decision (persisted per device + group, #59).
-            freshJoinRef.current = true;
-            setGuestPickerPending(groupId, true);
-            setGuestPickerPendingState(true);
+            // This effect can rerun when the member snapshot arrives.
+            // Don't reopen the picker after the join decision was handled.
+            if (!joinedHandledRef.current && !joinPromptPendingRef.current) {
+              freshJoinRef.current = true;
+              setGuestPickerPending(groupId, true);
+              setGuestPickerPendingState(true);
+            }
           }
         }
         if (!active) return;
