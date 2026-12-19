@@ -5,10 +5,13 @@
  * result.warnings) with German texts showing expected vs. actual
  * numbers. Calc warning codes stay English in `calc/`; the mapping
  * to German lives here in the UI layer (D12). Warnings never block
- * anything — with no warnings the panel shows a success message and a
- * green check in the heading; otherwise an exclamation marker appears.
+ * anything. The panel is the planning section's "Übersicht" card:
+ * collapsed second line carries the plausibility status, the card
+ * is exempt from the global disclosure toggle, and children (the
+ * statistics sub-expand) render at the end of the expanded card.
  */
 
+import type { ReactNode } from 'react';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
 import type { CalcWarning, CalcWarningCode } from '../../calc/types';
 import { formatNumber } from './format';
@@ -40,24 +43,42 @@ export function warningText(warning: CalcWarning): string {
 
 export interface ChecksPanelProps {
   warnings: readonly CalcWarning[];
+  tage: number;
+  personen: number;
+  /** Rendered inside the expanded card (statistics sub-expand). */
+  children?: ReactNode;
 }
 
-export default function ChecksPanel({ warnings }: ChecksPanelProps) {
+export default function ChecksPanel({
+  warnings,
+  tage,
+  personen,
+  children,
+}: ChecksPanelProps) {
+  const missingParams = tage <= 0 || personen <= 0;
+  const summaryLine = missingParams
+    ? '! Reisezeitraum fehlt'
+    : warnings.length === 0
+      ? '✓ Plausibel'
+      : `! ${warnings.length} Hinweise offen`;
+
   return (
-    <details className="panel checks-panel">
+    <details className="panel checks-panel global-disclosure-exempt">
       <summary
-        className="category-summary"
-        aria-label="Plausibilitätsprüfung ein- oder ausklappen"
+        className="category-summary overview-summary"
+        aria-label="Übersicht ein- oder ausklappen"
       >
-        <h2 id="checks-heading">
-          <span className="checks-status" aria-hidden="true">
-            {warnings.length === 0 ? '✅' : '⚠️'}
-          </span>{' '}
-          Plausibilitätsprüfung
-        </h2>
+        <h2 id="checks-heading">Übersicht</h2>
+        <span className="overview-summary-line">{summaryLine}</span>
         <DisclosureToggle />
       </summary>
-      {warnings.length === 0 ? (
+      {missingParams ? (
+        <p>
+          Reisezeitraum fehlt: Lege unter „Einstellungen“ Personen und
+          Tage fest, dann prüft die Planung die Auswahl gegen die
+          Reisetage.
+        </p>
+      ) : warnings.length === 0 ? (
         <>
           <p className="checks-ok">Alles plausibel.</p>
           <p>Die eingetragenen Mengen passen zu den Reisetagen.</p>
@@ -69,6 +90,7 @@ export default function ChecksPanel({ warnings }: ChecksPanelProps) {
           ))}
         </ul>
       )}
+      {children}
     </details>
   );
 }

@@ -719,19 +719,19 @@ describe('share-as-text (P5-W04)', () => {
 });
 
 describe('compact title summary (#35)', () => {
-  it('shows only the emoji summary under the heading, no Statistik panel', () => {
+  it('shows only the compact summary in the Übersicht card, no Statistik panel', () => {
     renderShopping();
-    expect(screen.getByRole('heading', { name: 'Einkaufsliste' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Übersicht' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Statistik' })).not.toBeInTheDocument();
     // 2×200g Käse à 2 € + 1 kg loose milk à 1 €/kg = 5 €; 1,5 kg -> 2 kg.
     // (4000 + 2500 + 500) kJ / (2×2) = 1.750 kJ/person/day, no Getränke here.
-    expect(screen.getByText(/🔥 1\.750 kJ\s+💵 5 €\s+⚖️ 2 kg/)).toBeInTheDocument();
+    expect(screen.getByText(/1\.750 kJ\s+·\s+5 €\s+·\s+2 kg/)).toBeInTheDocument();
   });
 
   it('shows — for kJ when personen/tage are 0', () => {
     renderShopping({ params: { personen: 0, tage: 0, antialkoholiker: 0 } });
     // With 0 persons every recipe amount is 0, so price/weight are 0 too.
-    expect(screen.getByText(/🔥 — kJ\s+💵 0 €\s+⚖️ 0 kg/)).toBeInTheDocument();
+    expect(screen.getByText(/— kJ\s+·\s+0 €\s+·\s+0 kg/)).toBeInTheDocument();
   });
 
   it('excludes the Getränke segment from the per-person-day kJ value', () => {
@@ -775,6 +775,6 @@ describe('compact title summary (#35)', () => {
       2,
     );
     // (10000 - (1200 + 800)) / 4 = 2000 kJ/person/day without Getränke.
-    expect(summary).toBe('🔥 2.000 kJ  💵 322 €  ⚖️ 90 kg');
+    expect(summary).toBe('2.000 kJ  ·  322 €  ·  90 kg');
   });
 });

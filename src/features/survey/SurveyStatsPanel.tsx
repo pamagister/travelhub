@@ -7,7 +7,7 @@
  */
 
 import type { SurveyResponses } from '../../data/models';
-import { DisclosureToggle } from '../../components/DisclosureToggle';
+import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
 import type {
   SurveyBeverageOption,
   SurveyDishOption,
@@ -21,6 +21,8 @@ export interface SurveyStatsPanelProps {
   dishOptions: readonly SurveyDishOption[];
   memberCount: number;
   loaded: boolean;
+  /** Nested round sub-expand inside the Übersicht card (no own panel). */
+  nested?: boolean;
 }
 
 const BEVERAGE_GROUPS: readonly {
@@ -68,6 +70,7 @@ export default function SurveyStatsPanel({
   dishOptions,
   memberCount,
   loaded,
+  nested = false,
 }: SurveyStatsPanelProps) {
   const stats = computeSurveyStats(
     responses,
@@ -77,16 +80,27 @@ export default function SurveyStatsPanel({
   );
 
   return (
-    <details className="panel survey-stats-panel">
+    <details
+      className={nested ? 'overview-subexpand global-disclosure-exempt' : 'panel survey-stats-panel'}
+    >
       <summary
-        className="category-summary"
+        className={nested ? 'overview-subexpand-summary' : 'category-summary'}
         aria-label="Statistik ein- oder ausklappen"
       >
-        <h2>📊 Statistik</h2>
-        <span className="survey-stats-summary">
-          {loaded ? `${stats.respondentCount} Antworten` : 'lädt …'}
-        </span>
-        <DisclosureToggle />
+        {nested ? (
+          <>
+            <h3>Statistik</h3>
+            <ChevronDisclosureToggle />
+          </>
+        ) : (
+          <>
+            <h2>📊 Statistik</h2>
+            <span className="survey-stats-summary">
+              {loaded ? `${stats.respondentCount} Antworten` : 'lädt …'}
+            </span>
+            <DisclosureToggle />
+          </>
+        )}
       </summary>
 
       <p className="hint">Anonym zusammengefasst – ohne Namen.</p>

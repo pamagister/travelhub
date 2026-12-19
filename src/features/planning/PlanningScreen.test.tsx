@@ -215,12 +215,12 @@ describe('beverages', () => {
 });
 
 describe('statistics at the bottom', () => {
-  it('renders Statistik last, after the Drinks section', () => {
+  it('renders Statistik inside the Übersicht card, before the Drinks section', () => {
     renderPlanning({ breakfast: { frueh3: 1 }, snacks: {}, dinners: {}, drinkRounds: {}, beverages: {}, nonFood: {} });
-    const statsHeading = screen.getByRole('heading', { name: '📊 Statistik' });
+    const statsHeading = screen.getByRole('heading', { name: 'Statistik' });
     const drinksHeading = screen.getByRole('heading', { name: 'Drinks' });
     const follows = Node.DOCUMENT_POSITION_FOLLOWING;
-    expect(drinksHeading.compareDocumentPosition(statsHeading) & follows).toBeTruthy();
+    expect(statsHeading.compareDocumentPosition(drinksHeading) & follows).toBeTruthy();
     expect(
       screen.getByRole('heading', { name: 'Energie nach Quelle (kJ pro Person und Tag)' }),
     ).toBeInTheDocument();
@@ -244,8 +244,9 @@ describe('checks panel', () => {
   it('shows German snack/dinner/water warnings for the fixture-like state', () => {
     renderPlanning(fixtureLike);
     expect(
-      screen.getByRole('heading', { name: 'Plausibilitätsprüfung' }),
-    ).toHaveTextContent('⚠️');
+      screen.getByRole('heading', { name: 'Übersicht' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/! 2 Hinweise offen/)).toBeInTheDocument();
     expect(screen.getByText(/Snacks: geplant 6, erwartet 7\./)).toBeInTheDocument();
     expect(screen.getByText(/Abendessen: geplant 5, erwartet 7\./)).toBeInTheDocument();
     expect(screen.queryByText(/Alles plausibel/)).not.toBeInTheDocument();
@@ -262,8 +263,9 @@ describe('checks panel', () => {
     });
     expect(screen.getByText(/Alles plausibel/)).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Plausibilitätsprüfung' }),
-    ).toHaveTextContent('✅');
+      screen.getByRole('heading', { name: 'Übersicht' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/✓ Plausibel/)).toBeInTheDocument();
     expect(screen.queryByText(/Snacks: geplant/)).not.toBeInTheDocument();
   });
 

@@ -142,8 +142,8 @@ function VorcrewInput({
 }
 
 /**
- * Compact one-line summary under the "Einkaufsliste" heading, e.g.
- * "🔥 8.430 kJ  💵 322 € ⚖️ 90 kg" (all values rounded to whole
+ * Compact one-line summary in the Übersicht card, e.g.
+ * "8.430 kJ  ·  322 €  ·  90 kg" (all values rounded to whole
  * numbers). The kJ value is energy per person per day without Getränke
  * (total minus the alcoholic/non-alcoholic drink segments); without a
  * per-day divisor it shows `—`.
@@ -162,10 +162,10 @@ export function shoppingTitleSummary(
       : null;
   const whole = (value: number) => formatNumber(Math.round(value), 0);
   return [
-    `🔥 ${kjPerPersonDay === null ? '—' : whole(kjPerPersonDay)} kJ`,
-    `💵 ${whole(totals.totalPrice)} €`,
-    `⚖️ ${whole(totals.totalWeightKg)} kg`,
-  ].join('  ');
+    `${kjPerPersonDay === null ? '—' : whole(kjPerPersonDay)} kJ`,
+    `${whole(totals.totalPrice)} €`,
+    `${whole(totals.totalWeightKg)} kg`,
+  ].join('  ·  ');
 }
 
 export default function ShoppingScreen({
@@ -391,6 +391,20 @@ export default function ShoppingScreen({
       ),
     [groupName, shareGroups, isCompletedKey, overrides],
   );
+
+  const listCounts = useMemo(() => {
+    let open = 0;
+    let done = 0;
+    const countKey = (itemKey: string) => {
+      if (isCompletedKey(itemKey)) done += 1;
+      else open += 1;
+    };
+    for (const group of groups) {
+      group.generated.forEach((line) => countKey(line.itemId));
+      group.manual.forEach((item) => countKey(manualShoppingStateKey(item.id)));
+    }
+    return { open, done, total: open + done };
+  }, [groups, isCompletedKey]);
 
   const visibleLineCount = useMemo(() => {
     let count = 0;
@@ -766,42 +780,64 @@ export default function ShoppingScreen({
   return (
     <div className="shopping">
       <section className="panel shopping-overview" aria-labelledby="shopping-heading">
-        <div className="shopping-heading-row">
-          <h2 id="shopping-heading">Einkaufsliste</h2>
+        <details className="category-section global-disclosure-exempt">
+          <summary
+            className="category-summary overview-summary"
+            aria-label="Übersicht ein- oder ausklappen"
+          >
+            <h2 id="shopping-heading">Übersicht</h2>
+            <span className="overview-summary-line">
+              {shoppingTitleSummary(totals, params.personen, params.tage)}
+            </span>
+            <DisclosureToggle />
+          </summary>
+          <div className="overview-details">
+            <p>
+              Offen {listCounts.open} · Erledigt {listCounts.done}
+              {listCounts.total > 0 &&
+                ` (${formatNumber(Math.round((listCounts.done / listCounts.total) * 100), 0)} %)`}
+            </p>
+            <p>Ausgeschlossen {excludedLines.length}</p>
+            {totals.missingPriceItems.length > 0 && (
+              <p>{totals.missingPriceItems.length} Positionen ohne Preis</p>
+            )}
+            {totals.missingWeightItems.length > 0 && (
+              <p>{totals.missingWeightItems.length} Positionen ohne Gewicht</p>
+            )}
+          </div>
+          {localError && (
+            <p className="error" role="alert">
+              {localError}
+            </p>
+          )}
+        </details>
+      </section>
+
+      <section className="panel panel-slim shopping-actions-panel">
+        <div className="shopping-actions-row">
+          <div
+            className="shopping-filter"
+            role="group"
+            aria-label="Filter"
+          >
+            {FILTERS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={filter === option.id}
+                onClick={() => setFilter(option.id)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
           <IconButton
             label="Liste teilen"
-            className="icon-button-push"
+            className="shopping-share-button"
             onClick={() => void handleShare()}
           >
             <ShareIcon />
           </IconButton>
-        </div>
-        <p className="shopping-title-summary">
-          {shoppingTitleSummary(totals, params.personen, params.tage)}
-        </p>
-        {localError && (
-          <p className="error" role="alert">
-            {localError}
-          </p>
-        )}
-      </section>
-
-      <section className="panel shopping-actions-panel">
-        <div
-          className="shopping-filter"
-          role="group"
-          aria-label="Filter"
-        >
-          {FILTERS.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={filter === option.id}
-              onClick={() => setFilter(option.id)}
-            >
-              {option.label}
-            </button>
-          ))}
         </div>
         <div className="shopping-share">
           {shareText === null && (

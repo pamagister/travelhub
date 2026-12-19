@@ -71,7 +71,6 @@ export default function AccountSecurityPanel() {
         <summary className="category-summary"><h2 id="account-security-heading">🔐 Dein Zugang</h2><DisclosureToggle /></summary>
       {anonymous ? (
         <>
-          <p>Du nutzt TravelHub derzeit anonym. Optional kannst du deinen Zugang mit E-Mail und Passwort absichern, damit du ihn nach dem Löschen von Browserdaten selbst wiederherstellen kannst – ohne Absicherung geht der Zugang sonst verloren. Ein frei gewählter Nutzername ohne E-Mail ist nicht möglich. Ein Gruppenadmin kann deinen Zugang über die Geräte-ID unten wieder einer bestehenden Mitgliedschaft zuordnen.</p>
           <form onSubmit={(event) => void submit(event)}>
             <label htmlFor="account-email">E-Mail-Adresse (nur zur Anmeldung)</label>
             <input id="account-email" type="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); setResetMessage(null); }} />
@@ -83,7 +82,7 @@ export default function AccountSecurityPanel() {
         </>
       ) : (
         <>
-          <p>Dein Zugang ist abgesichert. Melde dich auf einem anderen Gerät mit derselben E-Mail-Adresse und demselben Passwort an und öffne danach den Einladungslink der gewünschten Gruppe erneut – deine bestehende Mitgliedschaft wird dann wiedergefunden. Die Gruppenliste des ersten Geräts wird nicht übertragen, und die Anmeldung ersetzt auf dem zweiten Gerät den bisherigen anonymen Zugang. Dein Passwort kannst du bei Bedarf per E-Mail zurücksetzen.</p>
+          <p>Dein Zugang ist abgesichert.</p>
           {user?.email && <Button variant="primary" type="button" disabled={busy || resetBusy} onClick={() => void handlePasswordReset(user.email ?? '')}>{resetBusy ? 'Reset wird gesendet …' : 'Passwort vergessen?'}</Button>}
         </>
       )}

@@ -590,16 +590,23 @@ export default function ExpensesScreen({
     <div className="gruppenkasse">
       <section className="panel" aria-labelledby="gruppenkasse-heading">
         <details className="category-section global-disclosure-exempt">
-        <summary className="category-summary" aria-label="Gruppenkasse ein- oder ausklappen"><h2 id="gruppenkasse-heading">💶 Gruppenkasse</h2><DisclosureToggle /></summary>
-        <div className="gruppenkasse-summary">
+        <summary className="category-summary overview-summary" aria-label="Übersicht ein- oder ausklappen"><h2 id="gruppenkasse-heading">Übersicht</h2><span className="overview-summary-line">Gesamt {formatCents(totalCents)} in {bookingCountText(expenseList.length)}</span><DisclosureToggle /></summary>
+        <div className="gruppenkasse-summary overview-details">
           <p>
-            <strong>Gesamt ausgegeben: {formatCents(totalCents)}</strong> in{' '}
-            {bookingCountText(expenseList.length)}
+            Dein Saldo:{' '}
+            {(() => {
+              const ownBalance = balanceById.get(memberId)?.balanceCents ?? 0;
+              return ownBalance > 0
+                ? `bekommst ${formatCents(ownBalance)}`
+                : ownBalance < 0
+                  ? `schuldest ${formatCents(-ownBalance)}`
+                  : 'ausgeglichen';
+            })()}
           </p>
-          <p className="gruppenkasse-note">
-            Die ganze Gruppe sieht dieselbe Kasse. Buchungen können bearbeitet
-            werden, bleiben aber als Log-Eintrag sichtbar. Quittungen am besten
-            aufbewahren.
+          <p>Offene Überweisungen: {simplifiedTransfers.length}</p>
+          <p>
+            Pro Person:{' '}
+            {formatCents(Math.round(totalCents / Math.max(1, memberEntries.length)))}
           </p>
         </div>
         </details>

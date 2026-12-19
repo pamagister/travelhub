@@ -69,8 +69,7 @@ export default function BringListScreen({ repositories, members, memberId, onWri
   const inactiveItems = Object.values(items).filter(item => !item.active).sort((a,b) => a.name.localeCompare(b.name, 'de'));
 
   return <section className="panel bring-list-panel" aria-labelledby="bring-list-heading">
-    <h2 id="bring-list-heading">Wer bringt was?</h2>
-    <p>Tragt ein, was benötigt wird. Mehrere Personen können Teilmengen übernehmen.</p>
+    <h2 id="bring-list-heading">Mitbringen</h2>
     <form className="bring-add-form" onSubmit={event => void addItem(event)}>
       <label htmlFor="bring-name">Gegenstand</label>
       <input id="bring-name" value={name} maxLength={100} onChange={event => setName(event.target.value)} placeholder="z. B. Badesachen, Spiele, Grillkohle" required />
@@ -88,15 +87,18 @@ export default function BringListScreen({ repositories, members, memberId, onWri
         const amount = item.assignments[personId]?.quantity ?? 0;
         return amount > 0 ? [`${amount}x ${person.displayName || 'Ohne Namen'}`] : [];
       });
-      return <article className="bring-item" key={item.id}>
+      return <details className="bring-item category-section" key={item.id}>
+        <summary className="category-summary bring-item-summary" aria-label={`${item.name} ein- oder ausklappen`}>
+          <h3>{item.name}</h3>
+          <span className="bring-item-progress">
+            <span aria-label={complete ? 'Vollständig' : 'Noch offen'}>{complete ? '✓' : '!'}</span>
+            <span>{assigned} / {item.requiredQuantity} {item.unit}</span>
+          </span>
+          <DisclosureToggle />
+        </summary>
         <div className="bring-item-head">
           <div className="bring-item-title">
-            <h3>{item.name}</h3>
-            <p className="bring-item-progress">
-              <span aria-label={complete ? 'Vollständig' : 'Noch offen'}>{complete ? '✓' : 'ℹ️'}</span>
-              <span>{assigned} / {item.requiredQuantity} {item.unit}</span>
-              {contributors.length > 0 && <span className="bring-item-contributors">({contributors.join(', ')})</span>}
-            </p>
+            {contributors.length > 0 && <p className="bring-item-contributors">Übernommen: {contributors.join(', ')}</p>}
           </div>
           <TrashButton
             label={`${item.name} ausblenden`}
@@ -112,7 +114,7 @@ export default function BringListScreen({ repositories, members, memberId, onWri
             onChange={(value) => repositories.bringItems.setBringAssignment(item.id, memberId, value > 0 ? value : null).catch(onWriteError)}
           />
         </div>
-      </article>;
+      </details>;
     })}
     {inactiveItems.length > 0 && <details><summary className="disclosure-summary"><span>Ausgeblendete Einträge ({inactiveItems.length})</span><DisclosureToggle /></summary>
       {inactiveItems.map(item => <p key={item.id}>{item.name} <Button variant="primary" type="button" onClick={() => void repositories.bringItems.setBringItemActive(item.id, true).catch(onWriteError)}>Wiederherstellen</Button></p>)}

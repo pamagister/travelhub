@@ -68,15 +68,6 @@ export default function RecipeInstructionsScreen({
 
   return (
     <div className="recipe-instructions">
-      <section className="panel instructions-overview" aria-labelledby="instructions-heading">
-        <details className="category-section global-disclosure-exempt">
-          <summary className="category-summary" aria-label="Rezept-Anleitungen ein- oder ausklappen">
-            <h2 id="instructions-heading">📖 Rezept-Anleitungen</h2>
-            <DisclosureToggle />
-          </summary>
-          <p>Nur die ausgewählten Gerichte und Drinks – mit Zutaten und Zubereitung. Die Auswahl selbst erfolgt unter „Einkaufsplanung“.</p>
-        </details>
-      </section>
       {totalSelected === 0 ? (
         <section className="panel"><p>Noch keine Gerichte ausgewählt.</p></section>
       ) : groups.map((group) => (

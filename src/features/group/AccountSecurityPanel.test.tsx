@@ -30,24 +30,21 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('AccountSecurityPanel access copy', () => {
-  it('explains no username without email and loss without securing in the anonymous state', () => {
+  it('shows the securing form without the long explanation (moved to section help)', () => {
     render(<AccountSecurityPanel />);
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
-    expect(screen.getByText(/Ein frei gewählter Nutzername ohne E-Mail ist nicht möglich/)).toBeInTheDocument();
-    expect(screen.getByText(/ohne Absicherung geht der Zugang sonst verloren/)).toBeInTheDocument();
-    expect(screen.getByText(/Ein Gruppenadmin kann deinen Zugang über die Geräte-ID unten wieder einer bestehenden Mitgliedschaft zuordnen/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/E-Mail-Adresse/)).toBeInTheDocument();
+    expect(screen.queryByText(/Ein frei gewählter Nutzername ohne E-Mail ist nicht möglich/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/ohne Absicherung geht der Zugang sonst verloren/)).not.toBeInTheDocument();
   });
 
-  it('describes the multi-device flow in the secured state', () => {
+  it('shows the secured state without the multi-device explanation (moved to section help)', () => {
     mocks.currentUser = { uid: 'secured-uid', email: 'account@example.de', isAnonymous: false };
     render(<AccountSecurityPanel />);
     fireEvent.click(screen.getByText('🔐 Dein Zugang'));
-    expect(screen.getByText(/Melde dich auf einem anderen Gerät mit derselben E-Mail-Adresse und demselben Passwort an/)).toBeInTheDocument();
-    expect(screen.getByText(/öffne danach den Einladungslink der gewünschten Gruppe erneut/)).toBeInTheDocument();
-    expect(screen.getByText(/deine bestehende Mitgliedschaft wird dann wiedergefunden/)).toBeInTheDocument();
-    expect(screen.getByText(/Die Gruppenliste des ersten Geräts wird nicht übertragen/)).toBeInTheDocument();
-    expect(screen.getByText(/die Anmeldung ersetzt auf dem zweiten Gerät den bisherigen anonymen Zugang/)).toBeInTheDocument();
-    expect(screen.getByText(/Dein Passwort kannst du bei Bedarf per E-Mail zurücksetzen/)).toBeInTheDocument();
+    expect(screen.getByText(/Dein Zugang ist abgesichert\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Melde dich auf einem anderen Gerät mit derselben E-Mail-Adresse/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Passwort vergessen?' })).toBeInTheDocument();
   });
 });
 

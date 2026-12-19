@@ -330,19 +330,36 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
     <div className="screen-content handover-screen">
       <section className="panel handover-overview">
         <details className="category-section global-disclosure-exempt">
-        <summary className="category-summary"><h2>Übergabe</h2><DisclosureToggle /></summary>
-        <p>Bestand zur Übergabe: {rows.length} Artikel. Mengen an den tatsächlichen Bestand anpassen; Änderungen werden sofort gespeichert und vom Einkaufsbedarf abgezogen.</p>{rows.length === 0 && <p>Im Katalog sind keine Artikel enthalten.</p>}
+        <summary className="category-summary overview-summary" aria-label="Übersicht ein- oder ausklappen"><h2>Übersicht</h2><span className="overview-summary-line">{nonZeroCount} von {rows.length} Posten vorgemerkt</span><DisclosureToggle /></summary>
+        {rows.length === 0 && <p>Im Katalog sind keine Artikel enthalten.</p>}
+        {groupedRows.flatMap(([category, items]) => {
+          const count = items.filter((item) => item.quantity > 0).length;
+          return count > 0 ? [{ category, count }] : [];
+        }).length > 0 && (
+          <div className="overview-details">
+            {groupedRows.flatMap(([category, items]) => {
+              const count = items.filter((item) => item.quantity > 0).length;
+              return count > 0 ? [{ category, count }] : [];
+            }).map(({ category, count }) => (
+              <p key={category}>{category}: {count}</p>
+            ))}
+          </div>
+        )}
         </details>
       </section>
-      <section className="panel handover-action-panel">
+      <section className="panel panel-slim handover-action-panel">
         <div className="handover-actions">
-          <Button variant="primary" type="button" onClick={exportFile}>Übergabe als JSON exportieren</Button>
-          <Button variant="secondary" type="button" onClick={() => fileRef.current?.click()}>Übergabe importieren</Button>
-          <IconButton label="Liste kopieren" title="Übergabe als Text teilen" className="icon-button-push" onClick={() => void handleCopy()}>
-            <ShareIcon />
-          </IconButton>
-          <TrashButton className="handover-trash-button" label="Gesamten Bestand auf 0 setzen" disabled={nonZeroCount === 0} onClick={() => setConfirmingTrash(true)} />
-          <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(event) => void importFile(event.target.files?.[0])} />
+          <div className="handover-actions-left">
+            <Button variant="primary" type="button" onClick={exportFile}>Export</Button>
+            <Button variant="secondary" type="button" onClick={() => fileRef.current?.click()}>Import</Button>
+            <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(event) => void importFile(event.target.files?.[0])} />
+          </div>
+          <div className="handover-actions-right">
+            <IconButton label="Liste kopieren" title="Übergabe als Text teilen" onClick={() => void handleCopy()}>
+              <ShareIcon />
+            </IconButton>
+            <TrashButton label="Gesamten Bestand auf 0 setzen" disabled={nonZeroCount === 0} onClick={() => setConfirmingTrash(true)} />
+          </div>
         </div>
         {confirmingTrash && (
           <div role="alertdialog" aria-label="Bestand auf 0 setzen">
@@ -396,11 +413,6 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
           </details>
         </section>
       ))}
-      <section className="panel">
-        <h2>Hinweis zum Import</h2>
-        <p>Importierte Mengen werden zu bereits vorhandenem Vorcrew-Bestand addiert. Mehrere Übergaben lassen sich dadurch nacheinander importieren. Um stattdessen nur den Bestand aus einer Datei zu übernehmen, zuerst mit dem Papierkorb-Button oben alles auf 0 setzen und dann importieren. Artikel werden über ihre stabile Katalog-ID zugeordnet, sonst über den exakt übereinstimmenden Namen (mit einfacher kg/L-Umrechnung) — was nicht zugeordnet werden kann, wird als neue Position angelegt.</p>
-        {Object.keys(manualItems).length > 0 && <p>Zusätzliche manuell angelegte Einkaufspositionen ({Object.keys(manualItems).length}) sind ebenfalls in der Übergabeliste enthalten.</p>}
-      </section>
     </div>
   );
 }

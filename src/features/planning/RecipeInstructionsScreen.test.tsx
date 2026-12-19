@@ -52,8 +52,8 @@ describe('RecipeInstructionsScreen (#9)', () => {
     );
 
     expect(
-      screen.getByText('📖 Rezept-Anleitungen'),
-    ).toBeInTheDocument();
+      screen.queryByRole('heading', { name: /Rezept-Anleitungen/ }),
+    ).not.toBeInTheDocument();
     // Selected: basic breakfast, restaurant pseudo-item, gin tonic.
     expect(screen.getByText(/Kaffee \(ggf\./)).toBeInTheDocument();
     expect(screen.getByText(/2× geplant/)).toBeInTheDocument();

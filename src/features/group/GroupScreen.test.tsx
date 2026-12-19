@@ -668,6 +668,12 @@ describe('GroupScreen', () => {
       />,
     );
 
+    // The global expand button is hidden on Start (no disclosures there).
+    expect(
+      screen.queryByRole('button', { name: 'Alle Karten auf- oder zuklappen' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Einkaufsplanung' }));
+
     const toggle = screen.getByRole('button', {
       name: 'Alle Karten auf- oder zuklappen',
     });
@@ -690,6 +696,7 @@ describe('GroupScreen', () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole('button', { name: 'Einkaufsplanung' }));
     const breakfast = screen.getByRole('heading', { name: 'Frühstück' }).closest('details');
     expect(breakfast).not.toBeNull();
     expect(breakfast).not.toHaveAttribute('open');
@@ -720,22 +727,25 @@ describe('GroupScreen', () => {
       />,
     );
 
-    // Default: Auswahl (planning).
+    // Default: Start page with link tiles.
     expect(
       screen.getByRole('button', {
-        name: 'Einkaufsplanung',
+        name: 'Start',
       }),
     ).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Als Nächstes')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Frühstück' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einkaufsplanung' }));
     expect(
       screen.getByRole('heading', { name: 'Frühstück' }),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'Einkaufsliste' }),
-    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Einkaufsliste' }));
     expect(
-      screen.getByRole('heading', { name: 'Einkaufsliste' }),
+      screen.getByRole('heading', { name: 'Übersicht' }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Frühstück' }),
@@ -743,7 +753,7 @@ describe('GroupScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Gruppenkasse' }));
     expect(
-      screen.getByText('💶 Gruppenkasse'),
+      screen.getByRole('heading', { name: 'Übersicht' }),
     ).toBeInTheDocument();
     expect(
       screen.getByText('📋 Buchungslog'),
@@ -753,10 +763,10 @@ describe('GroupScreen', () => {
     ).not.toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Rezept-Anleitungen' }),
+      screen.getByRole('button', { name: 'Rezepte' }),
     );
     expect(
-      screen.getByText('📖 Rezept-Anleitungen'),
+      screen.getByText('Noch keine Gerichte ausgewählt.'),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Einkaufsliste' }),
@@ -776,7 +786,7 @@ describe('GroupScreen', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('opens Umfrage below Wer bringt was?', () => {
+  it('opens Abstimmung with Mitbringen as first block', () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem('travelhub:displayName', 'Martina');
     const { repos } = stubRepos({ withOwnMember: true });
@@ -789,20 +799,22 @@ describe('GroupScreen', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Wer bringt was?' }));
     expect(
-      screen.getByRole('heading', { name: 'Wer bringt was?' }),
-    ).toBeInTheDocument();
+      screen.queryByRole('button', { name: 'Wer bringt was?' }),
+    ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Umfrage' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Abstimmung' }));
     expect(
-      screen.getByRole('heading', { name: 'Deine Angaben' }),
+      screen.getByRole('heading', { name: 'Übersicht' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Mitbringen' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Statistik/ }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { name: 'Wer bringt was?' }),
+      screen.queryByRole('heading', { name: 'Deine Angaben' }),
     ).not.toBeInTheDocument();
   });
 

@@ -132,12 +132,13 @@ describe('SurveyScreen', () => {
       />,
     );
 
-    const ownPanel = screen.getByRole('region', { name: 'Deine Angaben' });
-    expect(ownPanel.tagName).toBe('SECTION');
-    expect(ownPanel.querySelector('details')).toBeNull();
+    const ownPanel = screen.getByRole('heading', { name: 'Übersicht' }).closest('details');
+    expect(ownPanel?.tagName).toBe('DETAILS');
+    if (!ownPanel) throw new Error('Übersicht panel missing');
     expect(
-      within(ownPanel).getByText(/Ernährung & Getränke: 0 von \d+ Angaben/),
+      within(ownPanel).getByText(/deine Angaben 0\/\d+/),
     ).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
 
     const answerPanels = container.querySelectorAll(
       '.survey-screen > details.category-section',

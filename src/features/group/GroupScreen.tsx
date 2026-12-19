@@ -65,6 +65,9 @@ import BringListScreen from './BringListScreen';
 import SurveyScreen from '../survey/SurveyScreen';
 import ExpensesScreen from '../expenses/ExpensesScreen';
 import RecipeInstructionsScreen from '../planning/RecipeInstructionsScreen';
+import StartScreen from './StartScreen';
+import { SectionHelpPanel } from './sectionHelp';
+import HelpIcon from '../../components/HelpIcon';
 import AccountSecurityPanel from './AccountSecurityPanel';
 import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashButton from '../../components/TrashButton';
@@ -105,28 +108,29 @@ type ParamField = keyof typeof PARAM_RANGES;
  * instructions page and settings/members/export/delete.
  */
 type GroupSection =
+  | 'start'
   | 'auswahl'
   | 'einkaufsliste'
   | 'uebergabe'
-  | 'mitbringen'
   | 'umfrage'
   | 'kasse'
   | 'anleitungen'
   | 'einstellungen';
 
 const GROUP_SECTIONS: readonly { id: GroupSection; label: string; icon: string }[] = [
+  { id: 'start', label: 'Start', icon: 'home' },
   { id: 'auswahl', label: 'Einkaufsplanung', icon: 'calendar' },
   { id: 'einkaufsliste', label: 'Einkaufsliste', icon: 'shopping' },
   { id: 'uebergabe', label: 'Übergabe', icon: 'bring' },
-  { id: 'mitbringen', label: 'Wer bringt was?', icon: 'bring' },
-  { id: 'umfrage', label: 'Umfrage', icon: 'poll' },
+  { id: 'umfrage', label: 'Abstimmung', icon: 'poll' },
   { id: 'kasse', label: 'Gruppenkasse', icon: 'wallet' },
-  { id: 'anleitungen', label: 'Rezept-Anleitungen', icon: 'book' },
+  { id: 'anleitungen', label: 'Rezepte', icon: 'book' },
   { id: 'einstellungen', label: 'Einstellungen', icon: 'settings' },
 ];
 
 function NavIcon({ name }: { name: string }) {
   const paths: Record<string, ReactNode> = {
+    home: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z" /></>,
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
     shopping: <><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 8H6" /><circle cx="10" cy="21" r="1" /><circle cx="18" cy="21" r="1" /></>,
     bring: <><path d="M4 7h16l-1 14H5L4 7Z" /><path d="M9 7V5a3 3 0 0 1 6 0v2M8 12h8" /></>,
@@ -214,8 +218,9 @@ export default function GroupScreen({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
-  const [section, setSection] = useState<GroupSection>('auswahl');
+  const [section, setSection] = useState<GroupSection>('start');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const [storedDisplayName, setStoredDisplayNameState] = useState<
     string | null
@@ -923,12 +928,25 @@ export default function GroupScreen({
           </button>
           <nav id="group-navigation" className="group-nav" aria-label="Gruppenmenü">
             {GROUP_SECTIONS.map((item) => (
-              <button key={item.id} type="button" aria-current={section === item.id ? 'page' : undefined} onClick={() => { setSection(item.id); setMobileMenuOpen(false); }}>
+              <button key={item.id} type="button" aria-current={section === item.id ? 'page' : undefined} onClick={() => { setSection(item.id); setMobileMenuOpen(false); setHelpOpen(false); }}>
                 <NavIcon name={item.icon} /><span>{item.label}</span>
                 {section === item.id && <i aria-hidden="true" />}
               </button>
             ))}
           </nav>
+          <div className="group-menu-actions">
+            <button
+              type="button"
+              className="section-help-toggle"
+              onClick={() => setHelpOpen((open) => !open)}
+              aria-expanded={helpOpen}
+              aria-controls="section-help-panel"
+              aria-label={`Hilfe zu ${GROUP_SECTIONS.find((item) => item.id === section)?.label ?? ''}`}
+              title={`Hilfe zu ${GROUP_SECTIONS.find((item) => item.id === section)?.label ?? ''}`}
+            >
+              <HelpIcon />
+            </button>
+            {section !== 'start' && (
           <button
             type="button"
             className="global-disclosure-toggle"
@@ -940,11 +958,35 @@ export default function GroupScreen({
               <path d="M8 11.5 4.706 8.878 3.29 10.294 8 14l4.706-3.706-1.416-1.416L8 11.5Zm0-7L11.294 7.122l1.416-1.416L8 2 3.294 5.706l1.416 1.416L8 4.5Z" />
             </svg>
           </button>
+            )}
+          </div>
         </div>
       </aside>
 
+      {helpOpen && (
+        <SectionHelpPanel
+          section={section}
+          label={GROUP_SECTIONS.find((item) => item.id === section)?.label ?? ''}
+        />
+      )}
+
       {/* Content sections (and their subscriptions) only mount once the
           join handshake established membership (WP1 member-only reads). */}
+      {identityReady && section === 'start' && (
+        <StartScreen
+          repositories={repositories}
+          catalog={catalog}
+          params={group?.params ?? DEFAULT_TRIP_PARAMS}
+          memberId={memberId}
+          memberCount={Object.keys(members).length}
+          onOpenSection={(nextSection) => {
+            setSection(nextSection as GroupSection);
+            setMobileMenuOpen(false);
+            setHelpOpen(false);
+          }}
+        />
+      )}
+
       {identityReady && section === 'auswahl' && (
         <PlanningScreen
           repositories={repositories}
@@ -975,10 +1017,6 @@ export default function GroupScreen({
         />
       )}
 
-      {identityReady && section === 'mitbringen' && (
-        <BringListScreen repositories={repositories} members={members} memberId={memberId} onWriteError={handlePlanningWriteError} />
-      )}
-
       {identityReady && section === 'umfrage' && (
         <SurveyScreen
           repositories={repositories}
@@ -986,6 +1024,9 @@ export default function GroupScreen({
           memberId={memberId}
           memberCount={Object.keys(members).length}
           onWriteError={handlePlanningWriteError}
+          mitbringenSlot={
+            <BringListScreen repositories={repositories} members={members} memberId={memberId} onWriteError={handlePlanningWriteError} />
+          }
         />
       )}
 

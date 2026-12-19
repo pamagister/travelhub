@@ -203,7 +203,14 @@ function PlanningScreen({
 
   return (
     <div className="planning">
-      <ChecksPanel warnings={warnings} />
+      <ChecksPanel warnings={warnings} tage={params.tage} personen={params.personen}>
+        <StatsPanel
+          totals={calculation.totals}
+          personen={params.personen}
+          tage={params.tage}
+          nested
+        />
+      </ChecksPanel>
 
       <section className="panel" aria-labelledby="breakfast-heading">
         <details className="category-section">
@@ -293,11 +300,6 @@ function PlanningScreen({
         </details>
       </section>
 
-      <StatsPanel
-        totals={calculation.totals}
-        personen={params.personen}
-        tage={params.tage}
-      />
     </div>
   );
 }

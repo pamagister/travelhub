@@ -14,10 +14,11 @@
  * non-alcoholic/alcoholic drinks (energy and costs) and Restaurantbesuche
  * (energy) / Non-Food (costs) when present so the segments always sum to
  * the displayed total. Energy is shown per person per day (whole kJ).
- * The panel is rendered at the bottom of the planning screen.
+ * The panel is rendered as a nested sub-expand inside the planning
+ * screen's Übersicht card.
  */
 
-import { DisclosureToggle } from '../../components/DisclosureToggle';
+import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
 import type { TripTotals } from '../../calc/types';
 import { formatNumber } from '../planning/format';
 
@@ -25,6 +26,8 @@ export interface StatsPanelProps {
   totals: TripTotals;
   personen: number;
   tage: number;
+  /** Nested round sub-expand inside the Übersicht card (no own panel). */
+  nested?: boolean;
 }
 
 /** Energy target in kJ per person per day (§9/D8). */
@@ -119,6 +122,7 @@ export default function StatsPanel({
   totals,
   personen,
   tage,
+  nested = false,
 }: StatsPanelProps) {
   const hasPerPersonDay = personen > 0 && tage > 0;
   const missingPriceCount = totals.missingPriceItems.length;
@@ -154,13 +158,24 @@ export default function StatsPanel({
   ];
 
   return (
-    <details className="panel stats-panel">
+    <details
+      className={nested ? 'overview-subexpand global-disclosure-exempt' : 'panel stats-panel'}
+    >
       <summary
-        className="category-summary"
+        className={nested ? 'overview-subexpand-summary' : 'category-summary'}
         aria-label="Statistik ein- oder ausklappen"
       >
-        <h2 id="stats-heading">📊 Statistik</h2>
-        <DisclosureToggle />
+        {nested ? (
+          <>
+            <h3>Statistik</h3>
+            <ChevronDisclosureToggle />
+          </>
+        ) : (
+          <>
+            <h2 id="stats-heading">📊 Statistik</h2>
+            <DisclosureToggle />
+          </>
+        )}
       </summary>
       <p>
         Gesamtpreis:{' '}

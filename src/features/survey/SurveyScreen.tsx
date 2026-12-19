@@ -11,7 +11,7 @@
  * aggregates all responses anonymously.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type {
   DishVote,
@@ -33,6 +33,7 @@ import {
   type SurveyDishOption,
 } from './surveyOptions';
 import SurveyStatsPanel from './SurveyStatsPanel';
+import { computeSurveyStats } from './surveyStats';
 
 export interface SurveyScreenProps {
   repositories: Pick<GroupRepositories, 'survey'>;
@@ -40,6 +41,8 @@ export interface SurveyScreenProps {
   memberId: string;
   memberCount: number;
   onWriteError: () => void;
+  /** Mitbringen block, rendered as first item below the Übersicht card. */
+  mitbringenSlot?: ReactNode;
 }
 
 type DishFilter = 'all' | 'favorites' | 'vetoes';
@@ -110,6 +113,7 @@ export default function SurveyScreen({
   memberId,
   memberCount,
   onWriteError,
+  mitbringenSlot,
 }: SurveyScreenProps) {
   const [responses, setResponses] = useState<SurveyResponses>({});
   const [loaded, setLoaded] = useState(false);
@@ -148,6 +152,12 @@ export default function SurveyScreen({
   const dishVoteCount = dishOptions.filter(
     (option) => ownDishVotes[option.id] !== undefined,
   ).length;
+  const respondentCount = computeSurveyStats(
+    responses,
+    beverageOptions,
+    dishOptions,
+    memberCount,
+  ).respondentCount;
 
   const query = search.trim().toLocaleLowerCase('de-DE');
   const visibleDishes = useMemo(() => {
@@ -272,41 +282,35 @@ export default function SurveyScreen({
 
   return (
     <div className="survey-screen">
-      <SurveyStatsPanel
-        responses={responses}
-        beverageOptions={beverageOptions}
-        dishOptions={dishOptions}
-        memberCount={memberCount}
-        loaded={loaded}
-      />
-
-      <section className="panel survey-own-panel" aria-labelledby="survey-own-heading">
-        <h2 id="survey-own-heading">Deine Angaben</h2>
-        <p className="hint">
-          Du bearbeitest nur deine eigenen Angaben. Oben zählt die Statistik
-          anonym alle zusammen.
-        </p>
-        <div
-          className="survey-progress"
-          role="progressbar"
-          aria-label={`Ernährung und Getränke: ${answeredMainCount} von ${mainTotal} Angaben`}
-          aria-valuemin={0}
-          aria-valuemax={mainTotal}
-          aria-valuenow={answeredMainCount}
+      <details className="panel survey-overview global-disclosure-exempt" aria-labelledby="survey-overview-heading">
+        <summary
+          className="category-summary overview-summary"
+          aria-label="Übersicht ein- oder ausklappen"
         >
-          <div className="survey-progress-track">
-            <span
-              className="survey-progress-fill"
-              style={{
-                width: `${mainTotal > 0 ? (answeredMainCount / mainTotal) * 100 : 0}%`,
-              }}
-            />
-          </div>
-          <span className="survey-progress-text">
-            Ernährung &amp; Getränke: {answeredMainCount} von {mainTotal} Angaben
+          <h2 id="survey-overview-heading">Übersicht</h2>
+          <span className="overview-summary-line">
+            {loaded
+              ? `${respondentCount}/${memberCount} Antworten · deine Angaben ${answeredMainCount}/${mainTotal}`
+              : 'lädt …'}
           </span>
-        </div>
-      </section>
+          <DisclosureToggle />
+        </summary>
+        <p>
+          Ernährung: {own.diet === undefined ? 'offen' : '✓'} · Getränke:{' '}
+          {answeredDrinkCount}/{beverageOptions.length} · Gerichte optional:{' '}
+          {dishVoteCount} bewertet
+        </p>
+        <SurveyStatsPanel
+          responses={responses}
+          beverageOptions={beverageOptions}
+          dishOptions={dishOptions}
+          memberCount={memberCount}
+          loaded={loaded}
+          nested
+        />
+      </details>
+
+      {mitbringenSlot}
 
       <details className="panel category-section">
         <summary className="category-summary">

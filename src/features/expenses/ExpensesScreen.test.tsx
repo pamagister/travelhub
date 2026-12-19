@@ -142,12 +142,13 @@ afterEach(() => {
 describe('ExpensesScreen booking', () => {
   it('renders the empty cash desk with all panels', () => {
     renderScreen();
-    expect(screen.getByText('💶 Gruppenkasse')).toBeTruthy();
-    expect(screen.getByText(/Gesamt ausgegeben: 0,00 €/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Übersicht' })).toBeTruthy();
+    expect(screen.getByText(/Gesamt 0,00 €/)).toBeTruthy();
     expect(screen.getByText(/in 0 Buchungen/)).toBeTruthy();
+    expect(screen.getByText(/Dein Saldo: ausgeglichen/)).toBeTruthy();
     expect(
-      screen.getByText(/Buchungen können bearbeitet werden, bleiben aber als Log-Eintrag sichtbar\./),
-    ).toBeTruthy();
+      screen.queryByText(/Buchungen können bearbeitet werden, bleiben aber als Log-Eintrag sichtbar\./),
+    ).not.toBeInTheDocument();
     expect(screen.getByText('Noch keine Ausgaben gebucht.')).toBeTruthy();
     expect(screen.getByText('Alle Salden sind ausgeglichen.')).toBeTruthy();
     expect(screen.getByText('📋 Buchungslog')).toBeTruthy();
@@ -208,7 +209,7 @@ describe('ExpensesScreen booking', () => {
         element?.tagName === 'LI' && ((element.textContent ?? '').replace(/\s+/g, ' ')).includes('Ben — schuldet 8,17 €'),
       ),
     ).toBeTruthy();
-    expect(screen.getByText(/Gesamt ausgegeben: 24,50 €/)).toBeTruthy();
+    expect(screen.getByText(/Gesamt 24,50 €/)).toBeTruthy();
     expect(input('#expense-amount').value).toBe('');
   });
 
