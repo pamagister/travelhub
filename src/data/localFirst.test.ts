@@ -14,7 +14,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Unsubscribe } from './models';
 import { FakeGroupDatabase, type RecordedWrite } from './fakeGroupDatabase';
-import { LocalFirstGroupDatabase } from './localFirst';
+import {
+  LocalFirstGroupDatabase,
+  type LocalFirstGroupDatabaseOptions,
+} from './localFirst';
 import {
   createMemoryLocalFirstStore,
   type LocalFirstStore,
@@ -42,7 +45,10 @@ interface Harness {
 
 let tickNow = 1000;
 
-function makeHarness(delayWindowMs = 10_000): Harness {
+function makeHarness(
+  delayWindowMs = 10_000,
+  decoratorOptions: Partial<LocalFirstGroupDatabaseOptions> = {},
+): Harness {
   const inner = new FakeGroupDatabase();
   const store = createMemoryLocalFirstStore();
   const online = { value: true };
@@ -50,25 +56,44 @@ function makeHarness(delayWindowMs = 10_000): Harness {
   let connectedCallback: ((connected: boolean) => void) | null = null;
   const control: {
     failWrite: ((write: RecordedWrite) => boolean) | null;
-  } = { failWrite: null };
+    permissionDenied: boolean;
+    hangWrite: ((write: RecordedWrite) => boolean) | null;
+  } = { failWrite: null, permissionDenied: false, hangWrite: null };
 
   const maybeFail = (write: RecordedWrite): void => {
     if (control.failWrite?.(write)) {
-      throw new Error(`simulated remote failure for ${write.path}`);
+      const error = new Error(`simulated remote failure for ${write.path}`) as Error & {
+        code?: string;
+      };
+      if (control.permissionDenied) {
+        error.code = 'PERMISSION_DENIED';
+        error.message = 'PERMISSION_DENIED: Permission denied';
+      }
+      throw error;
+    }
+  };
+
+  const maybeHang = async (write: RecordedWrite): Promise<void> => {
+    if (control.hangWrite?.(write)) {
+      // Never settles, like a socket that hangs instead of rejecting.
+      await new Promise<void>(() => undefined);
     }
   };
 
   const flaky: GroupDatabase = {
     set: async (path, value) => {
       maybeFail({ op: 'set', path, value });
+      await maybeHang({ op: 'set', path, value });
       await inner.set(path, value);
     },
     update: async (path, updates) => {
       maybeFail({ op: 'update', path, updates });
+      await maybeHang({ op: 'update', path, updates });
       await inner.update(path, updates);
     },
     remove: async (path) => {
       maybeFail({ op: 'remove', path });
+      await maybeHang({ op: 'remove', path });
       await inner.remove(path);
     },
     once: (path) => inner.once(path),
@@ -97,6 +122,7 @@ function makeHarness(delayWindowMs = 10_000): Harness {
         },
         isOnline: () => online.value,
         delayWindowMs,
+        ...decoratorOptions,
         now: () => ++tickNow,
         onFlushError: (error, entry) => {
           errors.push({ error, entry });
@@ -114,9 +140,18 @@ function makeHarness(delayWindowMs = 10_000): Harness {
 
 function failControl(harness: Harness): {
   failWrite: ((write: RecordedWrite) => boolean) | null;
+  permissionDenied: boolean;
+  hangWrite: ((write: RecordedWrite) => boolean) | null;
 } {
-  return (harness as Harness & { control: { failWrite: ((w: RecordedWrite) => boolean) | null } })
-    .control;
+  return (
+    harness as Harness & {
+      control: {
+        failWrite: ((w: RecordedWrite) => boolean) | null;
+        permissionDenied: boolean;
+        hangWrite: ((w: RecordedWrite) => boolean) | null;
+      };
+    }
+  ).control;
 }
 
 /** Drain pending microtasks deterministically (no real timers). */
@@ -578,6 +613,163 @@ describe('LocalFirstGroupDatabase', () => {
     expect(harness.inner.writes).toEqual([
       { op: 'set', path: SELECTION_PATH, value: 5 },
     ]);
+    db.dispose();
+  });
+
+  it('syncs later non-overlapping entries past a permanently denied head entry', async () => {
+    const harness = makeHarness(10_000, { retryDelayMs: 60_000 });
+    harness.online.value = false;
+    const db = harness.makeDecorator();
+    const control = failControl(harness);
+    control.permissionDenied = true;
+    control.failWrite = (write) => write.path === NAME_PATH;
+
+    await db.set(NAME_PATH, 'Poison');
+    await db.set(EXPENSE_PATH, { amount: 12 });
+    harness.online.value = true;
+    await db.flushOutbox();
+    await settle();
+
+    // The denied entry stays queued (and reported), but the expense
+    // behind it synced in the same flush instead of wedging forever.
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: EXPENSE_PATH, value: { amount: 12 } },
+    ]);
+    expect(harness.errors.map((entry) => entry.entry.path)).toContain(NAME_PATH);
+    const outbox = await harness.store.listOutbox();
+    expect(outbox.map((entry) => entry.path)).toEqual([NAME_PATH]);
+    expect(outbox[0]?.attempts).toBe(1);
+    db.dispose();
+  });
+
+  it('holds overlapping entries behind a failed entry in the same flush', async () => {
+    const harness = makeHarness(10_000, { retryDelayMs: 60_000 });
+    harness.online.value = false;
+    const db = harness.makeDecorator();
+    const control = failControl(harness);
+    control.failWrite = (write) => write.path === NAME_PATH;
+
+    await db.set(NAME_PATH, 'Poison');
+    // Whole-subtree write at the ancestor path overlaps the failed leaf.
+    await db.set(INFO_PATH, { name: 'Later' });
+    harness.online.value = true;
+    await db.flushOutbox();
+    await settle();
+
+    expect(harness.inner.writes).toEqual([]);
+    expect(await harness.store.listOutbox()).toHaveLength(2);
+    db.dispose();
+  });
+
+  it('retries automatically after a failed flush without a new trigger', async () => {
+    const harness = makeHarness(10_000, { retryDelayMs: 20 });
+    const db = harness.makeDecorator();
+    const control = failControl(harness);
+    let attempts = 0;
+    control.failWrite = () => {
+      attempts += 1;
+      return attempts === 1;
+    };
+
+    await db.set(EXPENSE_PATH, { amount: 12 });
+    await settle();
+    expect(harness.inner.writes).toEqual([]);
+    expect(await harness.store.listOutbox()).toHaveLength(1);
+
+    // No new write, no explicit flush: the retry timer must sync it.
+    const deadline = Date.now() + 5_000;
+    while ((await harness.store.listOutbox()).length > 0 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(await harness.store.listOutbox()).toHaveLength(0);
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: EXPENSE_PATH, value: { amount: 12 } },
+    ]);
+    db.dispose();
+  });
+
+  it('dead-letters an old repeatedly denied entry and keeps syncing', async () => {
+    const harness = makeHarness(10_000, {
+      retryDelayMs: 60_000,
+      maxAttempts: 2,
+      deadLetterAfterMs: 0,
+    });
+    harness.online.value = false;
+    const db = harness.makeDecorator();
+    const control = failControl(harness);
+    control.permissionDenied = true;
+    control.failWrite = (write) => write.path === NAME_PATH;
+
+    await db.set(NAME_PATH, 'Poison');
+    await db.set(EXPENSE_PATH, { amount: 12 });
+    harness.online.value = true;
+
+    await db.flushOutbox();
+    await settle();
+    expect((await harness.store.listOutbox()).map((e) => e.path)).toEqual([NAME_PATH]);
+
+    // Second denial reaches maxAttempts: the entry is dropped, not
+    // retried forever; the expense already synced past it.
+    await db.flushOutbox();
+    await settle();
+    expect(await harness.store.listOutbox()).toHaveLength(0);
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: EXPENSE_PATH, value: { amount: 12 } },
+    ]);
+    db.dispose();
+  });
+
+  it('does not dead-letter before the minimum age even after repeated denials', async () => {
+    const harness = makeHarness(10_000, {
+      retryDelayMs: 60_000,
+      maxAttempts: 1,
+      deadLetterAfterMs: 3_600_000,
+    });
+    harness.online.value = false;
+    const db = harness.makeDecorator();
+    const control = failControl(harness);
+    control.permissionDenied = true;
+    control.failWrite = () => true;
+
+    await db.set(EXPENSE_PATH, { amount: 12 });
+    harness.online.value = true;
+    await db.flushOutbox();
+    await settle();
+
+    // Fresh entry: protected by the age grace period (auth may simply
+    // not have been restored yet when the first flushes ran).
+    expect(await harness.store.listOutbox()).toHaveLength(1);
+    db.dispose();
+  });
+
+  it('times out a hanging replay instead of wedging the flusher', async () => {
+    const harness = makeHarness(10_000, {
+      retryDelayMs: 60_000,
+      replayTimeoutMs: 30,
+    });
+    const db = harness.makeDecorator();
+    const control = failControl(harness);
+    control.hangWrite = (write) => write.path === EXPENSE_PATH;
+
+    await db.set(EXPENSE_PATH, { amount: 12 });
+    await settle();
+
+    // The flush settles (via the replay timeout), the entry stays
+    // queued, and once the remote recovers a later flush syncs it.
+    const deadline = Date.now() + 5_000;
+    while (harness.errors.length === 0 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(harness.errors).toHaveLength(1);
+    expect(await harness.store.listOutbox()).toHaveLength(1);
+
+    control.hangWrite = null;
+    await db.flushOutbox();
+    await settle();
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: EXPENSE_PATH, value: { amount: 12 } },
+    ]);
+    expect(await harness.store.listOutbox()).toHaveLength(0);
     db.dispose();
   });
 });

@@ -59,7 +59,7 @@ export default function App() {
     getBrowserOnline(),
   );
   const databaseRef = useRef<GroupDatabase | null>(null);
-  const authInFlightRef = useRef(false);
+  const authPromiseRef = useRef<ReturnType<typeof ensureAnonymousUser> | null>(null);
 
   useEffect(() => {
     const onHashChange = () => setRoute(currentRoute());
@@ -109,25 +109,39 @@ export default function App() {
   // and no UID is known yet. Offline, a locally known group can be
   // opened without waiting for this (see the render gate below).
   useEffect(() => {
-    if (!browserOnline || authUid || authInFlightRef.current) {
+    if (!browserOnline || authUid) {
       return;
     }
-    let active = true;
-    authInFlightRef.current = true;
-    void ensureAnonymousUser()
+    // Share one in-flight sign-in promise across effect re-runs and
+    // remounts: never abandon its result. (The previous boolean guard
+    // plus an `active` cleanup flag could drop the resolved user when
+    // the effect re-ran — e.g. a browser online flip — while sign-in
+    // was still pending, leaving fresh joiners stuck on the auth gate
+    // forever even though Firebase had answered successfully.)
+    authPromiseRef.current ??= ensureAnonymousUser();
+    const promise = authPromiseRef.current;
+    void promise
       .then((user) => {
-        if (active) {
-          setAuthUid(user.uid);
-          setAuthError(null);
+        if (authPromiseRef.current === promise) {
+          authPromiseRef.current = null;
         }
+        setAuthUid(user.uid);
+        setAuthError(null);
+        // Auth readiness is a flush trigger: writes queued before the
+        // identity was restored (e.g. the startup outbox flush) may
+        // have been denied unauthenticated and would otherwise wait
+        // for the next write/reconnect.
+        const db = databaseRef.current as
+          | (GroupDatabase & { flushOutbox?: () => Promise<void> })
+          | null;
+        void db?.flushOutbox?.().catch(() => undefined);
       })
       .catch(() => {
-        if (active) setAuthError('Die pseudonyme Anmeldung ist fehlgeschlagen. Bitte prüfe die Firebase-Authentifizierung.');
-      })
-      .finally(() => {
-        authInFlightRef.current = false;
+        if (authPromiseRef.current === promise) {
+          authPromiseRef.current = null;
+        }
+        setAuthError('Die pseudonyme Anmeldung ist fehlgeschlagen. Bitte prüfe die Firebase-Authentifizierung.');
       });
-    return () => { active = false; };
   }, [authUid, browserOnline]);
 
   const navigateToGroup = useCallback((groupId: string) => {

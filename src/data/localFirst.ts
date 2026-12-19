@@ -24,12 +24,30 @@
  * - The outbox flush (`flushOutbox`) is single-flight, FIFO, triggered
  *   at construction, on reconnect/browser-online, and after each
  *   write while online. An entry is deleted only after the remote
- *   acknowledges it; the first error stops the flush (order is
- *   preserved), reports through `onFlushError`, and leaves the
- *   remaining entries for the next trigger. Replay is idempotent
- *   because every op is an absolute leaf write (last-write-wins per
- *   leaf, same as RTDB today). A socket that hangs instead of
- *   rejecting merely leaves its entry queued.
+ *   acknowledges it. Replay is idempotent because every op is an
+ *   absolute leaf write (last-write-wins per leaf, same as RTDB today).
+ *   On failure the entry stays queued and is reported through
+ *   `onFlushError`, but the flush continues with later entries that do
+ *   not overlap the failed path — one permanently rejected entry (a
+ *   "poison pill", e.g. queued before a rules change) must not wedge
+ *   sync for the whole device, which previously blocked even group
+ *   creation behind it while the UI looked fine locally. Entries on
+ *   overlapping paths are still skipped in that flush, preserving
+ *   per-path order. Each replay is bounded by a timeout
+ *   (`replayTimeoutMs`): a write that never settles counts as failed
+ *   (entry stays queued, safe because replay is idempotent) instead
+ *   of wedging the single-flight flush for the whole session. A flush
+ *   that ends with failures schedules an automatic retry
+ *   (`retryDelayMs`) so transient causes (e.g. the startup flush
+ *   racing anonymous-auth restoration) recover without a new write.
+ *   `PERMISSION_DENIED` failures increment a persisted attempt
+ *   counter; once an entry has failed that way at least
+ *   `maxAttempts` times AND is at least `deadLetterAfterMs` old, it
+ *   is dead-lettered (dropped from the outbox, reported once more via
+ *   `onFlushError`) so a device wedged by a stale entry heals itself
+ *   instead of retrying a write the server will never accept. The
+ *   minimum age keeps freshly queued writes safe while auth or
+ *   connectivity is still settling.
  * - Delayable ops (WP3/Q4/Q7/Q8): leaf `set`/`remove` ops under
  *   `selections/**`, `shoppingState/**`, `shoppingOverrides/**`
  *   and `survey/**` (the stepper/toggle-driven paths) are coalesced per path
@@ -92,10 +110,32 @@ export interface LocalFirstGroupDatabaseOptions {
    */
   delayWindowMs?: number;
   /**
-   * Called when a flush stops on a rejected entry. Entries stay
-   * queued for the next trigger; the original UI write already
-   * resolved locally, so this is the surfacing path for genuine
-   * server rejections (the app logs them; see `App.tsx`).
+   * Per-entry replay timeout (ms); defaults to `REPLAY_TIMEOUT_MS`
+   * (15 s). A replay that does not settle in time counts as failed.
+   */
+  replayTimeoutMs?: number;
+  /**
+   * Delay before an automatic retry flush after a flush that ended
+   * with failures; defaults to `RETRY_DELAY_MS` (30 s).
+   */
+  retryDelayMs?: number;
+  /**
+   * `PERMISSION_DENIED` attempts after which an entry may be
+   * dead-lettered (see `deadLetterAfterMs`); defaults to
+   * `MAX_PERMISSION_ATTEMPTS` (5).
+   */
+  maxAttempts?: number;
+  /**
+   * Minimum entry age (ms) before `PERMISSION_DENIED` dead-lettering
+   * applies; defaults to `DEAD_LETTER_AFTER_MS` (10 min).
+   */
+  deadLetterAfterMs?: number;
+  /**
+   * Called when a flush entry is rejected (or dead-lettered). The
+   * entry stays queued for the next trigger unless dead-lettered;
+   * the original UI write already resolved locally, so this is the
+   * surfacing path for genuine server rejections (the app logs
+   * them; see `App.tsx`).
    */
   onFlushError?: (error: unknown, entry: OutboxEntry) => void;
 }
@@ -111,6 +151,27 @@ interface GroupState {
 
 /** Fixed replay window for delayable ops (WP3/Q7): at most one write per path per window. */
 export const DELAYABLE_WINDOW_MS = 10_000;
+
+/** Max time one outbox replay may take before it counts as failed. */
+export const REPLAY_TIMEOUT_MS = 15_000;
+
+/** Delay before the automatic retry flush after a failed flush. */
+export const RETRY_DELAY_MS = 30_000;
+
+/** `PERMISSION_DENIED` attempts before an entry may be dead-lettered. */
+export const MAX_PERMISSION_ATTEMPTS = 5;
+
+/** Minimum age before a repeatedly denied entry may be dead-lettered. */
+export const DEAD_LETTER_AFTER_MS = 10 * 60_000;
+
+/** True for an RTDB `PERMISSION_DENIED` rejection from the SDK. */
+function isPermissionDeniedError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const code = (error as { code?: unknown }).code;
+  if (code === 'PERMISSION_DENIED') return true;
+  const message = (error as { message?: unknown }).message;
+  return typeof message === 'string' && message.toLowerCase().includes('permission denied');
+}
 
 /** Root segments (below `groups/{groupId}`) whose leaf writes are delayable (Q8). */
 const DELAYABLE_ROOTS: ReadonlySet<string> = new Set([
@@ -309,6 +370,8 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
   private inFlightEntry: OutboxEntry | null = null;
   /** Active fixed delay window timer, or `null` when none is running. */
   private delayTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Pending automatic retry after a flush with failures, or `null`. */
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
   /** Set by bypass triggers while it is (or becomes) the running flush mode. */
   private bypassRequested = false;
 
@@ -367,6 +430,7 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
   /** Unsubscribe connectivity signals and all remote subscriptions. */
   dispose(): void {
     this.clearDelayTimer();
+    this.clearRetryTimer();
     this.unsubscribeFlushBypass();
     this.unsubscribeConnected();
     this.unsubscribeBrowserOnline();
@@ -504,6 +568,7 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
     if (bypass) {
       this.bypassRequested = true;
       this.clearDelayTimer();
+      this.clearRetryTimer();
     }
     if (this.flushPromise) {
       return this.flushPromise;
@@ -520,10 +585,13 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
         }
         // A delayable op appended while this flush was finishing may
         // have skipped scheduling (a bypass flush was running); start
-        // its window now. After a failure (`drained` false) the entry
-        // instead waits for the next trigger, as before.
+        // its window now. After a failure (`drained` false) schedule
+        // the automatic retry so transient causes (e.g. auth not yet
+        // restored at startup) recover without a new write/trigger.
         if (drained) {
           this.scheduleDelayFlushIfPending();
+        } else {
+          this.scheduleRetryFlush();
         }
       }
     })();
@@ -590,25 +658,58 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
     }
   }
 
+  /** Schedule one automatic retry flush after failures (never extended). */
+  private scheduleRetryFlush(): void {
+    if (this.retryTimer !== null || this.pending.length === 0) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      this.retryTimer = null;
+      if (this.isOnlineNow()) {
+        void this.flushOutboxInternal(true).catch(() => undefined);
+      }
+    }, this.options.retryDelayMs ?? RETRY_DELAY_MS);
+    (timer as unknown as { unref?: () => void }).unref?.();
+    this.retryTimer = timer;
+  }
+
+  private clearRetryTimer(): void {
+    if (this.retryTimer !== null) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+  }
+
   /**
-   * Next entry the running flush may replay, or `-1`. In bypass mode
-   * that is the FIFO head. Otherwise delayable entries are held
+   * Next entry the running flush may replay, or `-1`. Entries on
+   * paths that already failed in this flush (`blockedPaths`) are
+   * skipped — per-path order is preserved, but unrelated entries
+   * still sync past a poisoned head. In bypass mode the eligible
+   * FIFO head goes first. Otherwise delayable entries are held
    * (skipped) — except that an immediate entry must never overtake
    * an earlier overlapping delayable entry on the same/ancestor
    * path, so the earliest such delayable entry goes first.
    */
-  private nextEligibleIndex(): number {
+  private nextEligibleIndex(blockedPaths: readonly string[] = []): number {
+    const blocked = (path: string): boolean =>
+      blockedPaths.some((failed) => pathsOverlap(path, failed));
     if (this.bypassRequested || this.pending.length === 0) {
-      return this.pending.length > 0 ? 0 : -1;
+      for (let i = 0; i < this.pending.length; i += 1) {
+        if (!blocked(this.pending[i]!.path)) {
+          return i;
+        }
+      }
+      return -1;
     }
     for (let i = 0; i < this.pending.length; i += 1) {
       const entry = this.pending[i]!;
-      if (isDelayableOp(entry.op, entry.path)) {
+      if (blocked(entry.path) || isDelayableOp(entry.op, entry.path)) {
         continue;
       }
       for (let j = 0; j < i; j += 1) {
         const earlier = this.pending[j]!;
         if (
+          !blocked(earlier.path) &&
           isDelayableOp(earlier.op, earlier.path) &&
           pathsOverlap(earlier.path, entry.path)
         ) {
@@ -844,26 +945,39 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
     }
   }
 
-  /** Returns `true` when no eligible entry remains, `false` on failure. */
+  /**
+   * Replay eligible entries until none remain. A failed entry stays
+   * queued and blocks only overlapping paths for the rest of this
+   * flush; later non-overlapping entries still sync (see the module
+   * doc). Returns `true` when everything eligible was acknowledged,
+   * `false` when at least one entry failed (caller schedules a retry).
+   */
   private async doFlush(): Promise<boolean> {
     await this.ensureOutboxLoaded();
+    const blockedPaths: string[] = [];
+    let hadFailure = false;
     for (;;) {
-      const index = this.nextEligibleIndex();
+      const index = this.nextEligibleIndex(blockedPaths);
       if (index < 0) {
-        return true;
+        return !hadFailure;
       }
       const entry = this.pending[index]!;
       this.inFlightEntry = entry;
       try {
-        await this.replay(entry);
+        await this.replayWithTimeout(entry);
       } catch (error) {
         this.inFlightEntry = null;
+        hadFailure = true;
+        const deadLettered = await this.recordFailure(entry, error);
+        if (!deadLettered) {
+          blockedPaths.push(entry.path);
+        }
         try {
           this.options.onFlushError?.(error, entry);
         } catch {
           // A throwing error handler must not break the flush loop.
         }
-        return false;
+        continue;
       }
       this.inFlightEntry = null;
       const at = this.pending.indexOf(entry);
@@ -875,6 +989,71 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
       } catch {
         // Entry is gone from memory; a stale stored copy would replay
         // idempotently on the next session.
+      }
+    }
+  }
+
+  /**
+   * Account for a failed replay. `PERMISSION_DENIED` failures count
+   * attempts (persisted); an entry denied at least `maxAttempts`
+   * times and older than `deadLetterAfterMs` is dead-lettered —
+   * removed from the queue so it can never wedge the device — and
+   * `true` is returned. All other failures keep the entry queued.
+   */
+  private async recordFailure(entry: OutboxEntry, error: unknown): Promise<boolean> {
+    if (!isPermissionDeniedError(error)) {
+      return false;
+    }
+    entry.attempts = (entry.attempts ?? 0) + 1;
+    try {
+      await this.store.putOutbox(entry);
+    } catch {
+      // Ignore: the in-memory counter still applies this session.
+    }
+    const maxAttempts = this.options.maxAttempts ?? MAX_PERMISSION_ATTEMPTS;
+    const minAge = this.options.deadLetterAfterMs ?? DEAD_LETTER_AFTER_MS;
+    if (entry.attempts < maxAttempts || this.now() - entry.enqueuedAt < minAge) {
+      return false;
+    }
+    const at = this.pending.indexOf(entry);
+    if (at >= 0) {
+      this.pending.splice(at, 1);
+    }
+    try {
+      await this.store.deleteOutbox(entry.opId);
+    } catch {
+      // Ignore: a stale stored copy would be dead-lettered again
+      // after its persisted attempts on a later flush.
+    }
+    return true;
+  }
+
+  /**
+   * Replay one entry, bounded by `replayTimeoutMs`. A timeout counts
+   * as a failure (entry stays queued); the underlying write may
+   * still land later, which is safe because replay is idempotent.
+   */
+  private async replayWithTimeout(entry: OutboxEntry): Promise<void> {
+    const timeoutMs = this.options.replayTimeoutMs ?? REPLAY_TIMEOUT_MS;
+    const replayPromise = this.replay(entry);
+    if (!(timeoutMs > 0)) {
+      await replayPromise;
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error(
+          `TravelHub: sync of ${entry.op} ${entry.path} timed out after ${timeoutMs}ms`,
+        ));
+      }, timeoutMs);
+      (timer as unknown as { unref?: () => void }).unref?.();
+    });
+    try {
+      await Promise.race([replayPromise, timeoutPromise]);
+    } finally {
+      if (timer !== undefined) {
+        clearTimeout(timer);
       }
     }
   }

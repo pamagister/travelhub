@@ -40,6 +40,11 @@ export interface OutboxEntry {
    */
   payload: unknown;
   enqueuedAt: number;
+  /**
+   * Persisted count of `PERMISSION_DENIED` replay failures (drives
+   * dead-lettering in `localFirst.ts`); absent until the first denial.
+   */
+  attempts?: number;
 }
 
 /** Persistent surface the local-first decorator depends on. */
