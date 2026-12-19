@@ -89,6 +89,26 @@ interface DishTally {
   veto: number;
 }
 
+/**
+ * Keep only the responses of eligible persons. Unclaimed guest
+ * aliases are not real people: they must not inflate the respondent
+ * count (and stale votes from an earlier claim must not leak into the
+ * statistics). A claimed guest is a normal member and stays listed by
+ * the caller's eligible-ID set.
+ */
+export function filterSurveyResponses(
+  responses: SurveyResponses,
+  eligibleMemberIds: ReadonlySet<string>,
+): SurveyResponses {
+  const result: SurveyResponses = {};
+  for (const [memberId, response] of Object.entries(responses)) {
+    if (eligibleMemberIds.has(memberId)) {
+      result[memberId] = response;
+    }
+  }
+  return result;
+}
+
 export function computeSurveyStats(
   responses: SurveyResponses,
   beverageOptions: readonly SurveyBeverageOption[],

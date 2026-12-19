@@ -146,7 +146,7 @@ describe('SurveyScreen', () => {
     expect(ownPanel?.tagName).toBe('DETAILS');
     if (!ownPanel) throw new Error('Übersicht panel missing');
     expect(
-      within(ownPanel).getByText(/0\/0 eingepackt · 0\/1 Antworten · 0\/\d+ beantwortet/),
+      within(ownPanel).getByText(/0\/0 eingepackt · 0\/1 Antworten · Ernährung offen/),
     ).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
 
@@ -202,6 +202,36 @@ describe('SurveyScreen', () => {
     );
 
     expect(screen.getByText(/1\/2 eingepackt · 0\/1 Antworten/)).toBeInTheDocument();
+  });
+
+  it('counts only eligible members and labels drinks as gewählt', () => {
+    const { repo } = createSurveyRepo({
+      'member-1': { diet: 'all', beverages: { bier: 'much' } },
+      'member-2': {},
+      // Unclaimed guest alias: must not count as a third person,
+      // even though it has answers (e.g. stale from an earlier claim).
+      'guest-alias': { diet: 'vegan', beverages: { bier: 'much' } },
+    });
+    render(
+      <SurveyScreen
+        repositories={{ survey: repo, bringItems: createBringItemsRepo() }}
+        catalog={catalog}
+        memberId="member-1"
+        memberCount={3}
+        eligibleMemberIds={['member-1', 'member-2']}
+        onWriteError={() => {}}
+      />,
+    );
+
+    // One of two persons answered — the guest is excluded, so the
+    // counter does not jump to 2/3 because of the alias.
+    expect(
+      screen.getByText(/0\/0 eingepackt · 1\/2 Antworten · Ernährung ✓/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Ernährung: alles · Getränke: 1 von 12 gewählt/),
+    ).toBeInTheDocument();
+    expect(screen.getByText('1 von 12 gewählt')).toBeInTheDocument();
   });
 
   it('starts neutral per dish, writes a favourite and clears it on re-tap', async () => {

@@ -49,24 +49,24 @@
  *   minimum age keeps freshly queued writes safe while auth or
  *   connectivity is still settling.
  * - Delayable ops (WP3/Q4/Q7/Q8): leaf `set`/`remove` ops under
- *   `selections/**`, `shoppingState/**`, `shoppingOverrides/**`
- *   and `survey/**` (the stepper/toggle-driven paths) are coalesced per path
- *   (last value wins, same queue slot) and replayed in a fixed
- *   10 s window that starts with the first queued delayable op and
- *   is never extended by newer ops. They resolve locally
- *   immediately; only the remote replay waits. Everything else —
- *   group create/delete, `info`, `params`, members/admins/
- *   `uidMembers`, `manualItems`, `bringItems`, `survey`, expenses,
- *   settlements, `bookingLog` and every `update()` op (including
- *   multi-location/root updates, whose fields must not be
- *   coalesced away) — flushes immediately. An immediate op may
- *   overtake still-held delayable ops on disjoint paths, but never
- *   an overlapping one: the earliest overlapping delayable op is
- *   flushed first, preserving same-path order. The window is
- *   bypassed (flush now) on `pagehide`, on `visibilitychange` to
- *   `hidden`, on reconnect, at construction, and by an explicit
- *   `flushOutbox()` call; while offline no timer runs and the
- *   reconnect flush applies. The persisted outbox remains the
+ *   `selections/**`, `shoppingState/**` and
+ *   `shoppingOverrides/**` are coalesced per path (last value wins,
+ *   same queue slot) and replayed in a fixed 1 s window that starts
+ *   with the first queued delayable op and is never extended by newer
+ *   ops. They resolve locally immediately; only the remote replay
+ *   waits. Everything else — group create/delete, `info`, `params`,
+ *   members/admins/`uidMembers`, `manualItems`, `bringItems`, `survey`
+ *   (votes are written through immediately, see
+ *   `SURVEY_IMMEDIATE_WRITE`), expenses, settlements, `bookingLog` and
+ *   every `update()` op (including multi-location/root updates, whose
+ *   fields must not be coalesced away) — flushes immediately. An
+ *   immediate op may overtake still-held delayable ops on disjoint
+ *   paths, but never an overlapping one: the earliest overlapping
+ *   delayable op is flushed first, preserving same-path order. The
+ *   window is bypassed (flush now) on `pagehide`, on
+ *   `visibilitychange` to `hidden`, on reconnect, at construction, and
+ *   by an explicit `flushOutbox()` call; while offline no timer runs
+ *   and the reconnect flush applies. The persisted outbox remains the
  *   fallback if the page dies before the bypass flush completes.
  *
  * Known limitations: a poison-pill entry (one the server always
@@ -105,7 +105,7 @@ export interface LocalFirstGroupDatabaseOptions {
   now?: () => number;
   /**
    * Fixed delay window (ms) for delayable ops; defaults to
-   * `DELAYABLE_WINDOW_MS` (10 s). Tests shrink it or drive it with
+   * `DELAYABLE_WINDOW_MS` (1 s). Tests shrink it or drive it with
    * fake timers.
    */
   delayWindowMs?: number;
@@ -149,8 +149,8 @@ interface GroupState {
   loaded: Promise<void>;
 }
 
-/** Fixed replay window for delayable ops (WP3/Q7): at most one write per path per window. */
-export const DELAYABLE_WINDOW_MS = 10_000;
+/** Fixed replay window (Q8) for delayable ops: at most one write per path per window. */
+export const DELAYABLE_WINDOW_MS = 1_000;
 
 /** Max time one outbox replay may take before it counts as failed. */
 export const REPLAY_TIMEOUT_MS = 15_000;
@@ -173,12 +173,18 @@ function isPermissionDeniedError(error: unknown): boolean {
   return typeof message === 'string' && message.toLowerCase().includes('permission denied');
 }
 
-/** Root segments (below `groups/{groupId}`) whose leaf writes are delayable (Q8). */
+/**
+ * Root segments (below `groups/{groupId}`) whose leaf writes are delayable (Q8).
+ *
+ * `survey` is intentionally absent: a vote is a user intent that must
+ * reach the database on the next flush, so the coalescing window must
+ * never hold it back (a closed tab or a stalled window could otherwise
+ * leave it in the outbox while the UI already shows it).
+ */
 const DELAYABLE_ROOTS: ReadonlySet<string> = new Set([
   'selections',
   'shoppingState',
   'shoppingOverrides',
-  'survey',
 ]);
 
 const MISSING: unique symbol = Symbol('localFirstMissing');

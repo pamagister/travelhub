@@ -273,6 +273,17 @@ export default function GroupScreen({
     () => new Set(Object.values(uidMembers)),
     [uidMembers],
   );
+  // Persons who count in the survey: every member except an unclaimed
+  // guest alias. A claimed guest (`wasAlias`, mapped to this device's
+  // UID) is a real member and stays included; a free alias without a
+  // `uidMembers` mapping is not a person and must not shift the
+  // "X/Y Antworten" counter.
+  const eligibleMemberIds = useMemo(() => {
+    const ids = Object.entries(members)
+      .filter(([id, member]) => !(member.isAlias === true && !mappedMemberIds.has(id)))
+      .map(([id]) => id);
+    return ids.includes(memberId) ? ids : [...ids, memberId];
+  }, [memberId, members, mappedMemberIds]);
   const freeGuestEntries = useMemo(
     () =>
       Object.entries(members)
@@ -1026,6 +1037,7 @@ export default function GroupScreen({
           catalog={catalog}
           memberId={memberId}
           memberCount={Object.keys(members).length}
+          eligibleMemberIds={eligibleMemberIds}
           onWriteError={handlePlanningWriteError}
           mitbringenSlot={
             <BringListScreen repositories={repositories} members={members} memberId={memberId} onWriteError={handlePlanningWriteError} />

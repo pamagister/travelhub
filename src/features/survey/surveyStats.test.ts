@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { SurveyResponses } from '../../data/models';
 import type { SurveyBeverageOption, SurveyDishOption } from './surveyOptions';
-import { computeSurveyStats } from './surveyStats';
+import { computeSurveyStats, filterSurveyResponses } from './surveyStats';
 
 const beverages: SurveyBeverageOption[] = [
   { key: 'bier', label: 'Bier', group: 'bier' },
@@ -107,6 +107,25 @@ describe('computeSurveyStats', () => {
       answered: 4,
       weight: 9,
     });
+  });
+
+  it('filters out responses of members who are not eligible persons', () => {
+    const responses: SurveyResponses = {
+      'member-1': { diet: 'all' },
+      'member-2': { beverages: { bier: 'much' } },
+      // Unclaimed guest alias with stale votes from an earlier claim:
+      // must not count as a third respondent.
+      'guest-alias': { diet: 'vegan', beverages: { bier: 'much' } },
+    };
+    const eligible = new Set(['member-1', 'member-2']);
+
+    const filtered = filterSurveyResponses(responses, eligible);
+
+    expect(Object.keys(filtered)).toEqual(['member-1', 'member-2']);
+    const stats = computeSurveyStats(filtered, beverages, dishes, 2);
+    expect(stats.respondentCount).toBe(2);
+    expect(stats.diet.vegan).toBe(0);
+    expect(stats.beverages.find((option) => option.key === 'bier')!.answered).toBe(1);
   });
 
   it('keeps catalog order for ties and handles empty input', () => {

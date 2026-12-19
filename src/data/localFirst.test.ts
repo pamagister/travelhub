@@ -46,7 +46,7 @@ interface Harness {
 let tickNow = 1000;
 
 function makeHarness(
-  delayWindowMs = 10_000,
+  delayWindowMs = 1_000,
   decoratorOptions: Partial<LocalFirstGroupDatabaseOptions> = {},
 ): Harness {
   const inner = new FakeGroupDatabase();
@@ -379,7 +379,7 @@ describe('LocalFirstGroupDatabase', () => {
 
   it('coalesces rapid same-path delayable writes into one remote write after the window', async () => {
     vi.useFakeTimers();
-    const harness = makeHarness();
+    const harness = makeHarness(10_000);
     const db = harness.makeDecorator();
 
     await db.set(SELECTION_PATH, 1);
@@ -403,23 +403,25 @@ describe('LocalFirstGroupDatabase', () => {
     db.dispose();
   });
 
-  it('coalesces rapid survey vote writes into one remote write after the window', async () => {
+  it('flushes survey votes immediately instead of holding them in the delay window', async () => {
     vi.useFakeTimers();
     const harness = makeHarness();
     const db = harness.makeDecorator();
 
     await db.set(SURVEY_PATH, 'prefer');
-    await db.set(SURVEY_PATH, 'veto');
-    await db.remove(SURVEY_PATH);
     await settle();
+    // No 10 s wait: the vote reaches the remote right away.
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: SURVEY_PATH, value: 'prefer' },
+    ]);
+    expect(await harness.store.listOutbox()).toHaveLength(0);
 
-    expect(harness.inner.writes).toHaveLength(0);
-    expect(await harness.store.listOutbox()).toHaveLength(1);
-
-    await vi.advanceTimersByTimeAsync(10_000);
+    // A rapid follow-up is not coalesced away either.
+    await db.set(SURVEY_PATH, 'veto');
     await settle();
     expect(harness.inner.writes).toEqual([
-      { op: 'remove', path: SURVEY_PATH },
+      { op: 'set', path: SURVEY_PATH, value: 'prefer' },
+      { op: 'set', path: SURVEY_PATH, value: 'veto' },
     ]);
     expect(await harness.store.listOutbox()).toHaveLength(0);
     db.dispose();
@@ -427,7 +429,7 @@ describe('LocalFirstGroupDatabase', () => {
 
   it('does not extend the fixed window when a newer delayable op arrives', async () => {
     vi.useFakeTimers();
-    const harness = makeHarness();
+    const harness = makeHarness(10_000);
     const db = harness.makeDecorator();
 
     await db.set(SELECTION_PATH, 1);
@@ -447,7 +449,7 @@ describe('LocalFirstGroupDatabase', () => {
 
   it('flushes immediate ops without waiting, ahead of held delayable ops on other paths', async () => {
     vi.useFakeTimers();
-    const harness = makeHarness();
+    const harness = makeHarness(10_000);
     const db = harness.makeDecorator();
 
     await db.set(SELECTION_PATH, 4);
@@ -543,7 +545,7 @@ describe('LocalFirstGroupDatabase', () => {
 
   it('coalesces set-then-remove and remove-then-set on the same path (last op wins)', async () => {
     vi.useFakeTimers();
-    const harness = makeHarness();
+    const harness = makeHarness(10_000);
     const db = harness.makeDecorator();
     const record = { completed: true };
 
@@ -572,7 +574,7 @@ describe('LocalFirstGroupDatabase', () => {
 
   it('keeps the latest value when a newer op coalesces into a failed delayable entry', async () => {
     vi.useFakeTimers();
-    const harness = makeHarness();
+    const harness = makeHarness(10_000);
     const db = harness.makeDecorator();
     const control = failControl(harness);
     control.failWrite = (write) => write.path === SELECTION_PATH;

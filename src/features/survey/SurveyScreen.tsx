@@ -34,7 +34,7 @@ import {
   type SurveyDishOption,
 } from './surveyOptions';
 import SurveyStatsPanel from './SurveyStatsPanel';
-import { computeSurveyStats } from './surveyStats';
+import { filterSurveyResponses, computeSurveyStats } from './surveyStats';
 
 export interface SurveyScreenProps {
   repositories: Pick<GroupRepositories, 'survey'> & {
@@ -43,6 +43,12 @@ export interface SurveyScreenProps {
   catalog: PlanningCatalog;
   memberId: string;
   memberCount: number;
+  /**
+   * Member IDs that count as persons. Unclaimed guest aliases are not
+   * real people and must not inflate or deflate the respondent counts
+   * (a claimed guest is a real member again and stays listed).
+   */
+  eligibleMemberIds?: readonly string[];
   onWriteError: () => void;
   /** Mitbringen block, rendered as first item below the Übersicht card. */
   mitbringenSlot?: ReactNode;
@@ -115,6 +121,7 @@ export default function SurveyScreen({
   catalog,
   memberId,
   memberCount,
+  eligibleMemberIds,
   onWriteError,
   mitbringenSlot,
 }: SurveyScreenProps) {
@@ -151,20 +158,38 @@ export default function SurveyScreen({
   const ownBeverages = own.beverages ?? {};
   const ownDishVotes = own.dishVotes ?? {};
 
+  const eligibleSet = useMemo(
+    () => (eligibleMemberIds ? new Set(eligibleMemberIds) : null),
+    [eligibleMemberIds],
+  );
+  // Guest aliases without a device mapping are not respondents; their
+  // (possibly stale) votes are filtered out of every count and the
+  // statistics instead of being counted as a third person.
+  const visibleResponses = useMemo(
+    () => (eligibleSet ? filterSurveyResponses(responses, eligibleSet) : responses),
+    [eligibleSet, responses],
+  );
+  const eligibleCount = eligibleMemberIds?.length ?? memberCount;
+
   const answeredDrinkCount = beverageOptions.filter(
     (option) => ownBeverages[option.key] !== undefined,
   ).length;
-  const answeredMainCount =
-    (own.diet !== undefined ? 1 : 0) + answeredDrinkCount;
-  const mainTotal = 1 + beverageOptions.length;
+  const dietLabel =
+    own.diet === undefined
+      ? 'offen'
+      : own.diet === 'all'
+        ? 'alles'
+        : own.diet === 'vegetarian'
+          ? 'vegetarisch'
+          : 'vegan';
   const dishVoteCount = dishOptions.filter(
     (option) => ownDishVotes[option.id] !== undefined,
   ).length;
   const respondentCount = computeSurveyStats(
-    responses,
+    visibleResponses,
     beverageOptions,
     dishOptions,
-    memberCount,
+    eligibleCount,
   ).respondentCount;
   const activeBringItems = Object.values(bringItems).filter((item) => item.active);
   const packedBringItems = activeBringItems.filter((item) => {
@@ -307,22 +332,22 @@ export default function SurveyScreen({
             <h2 id="survey-overview-heading">Übersicht</h2>
             <span className="overview-summary-line">
               {loaded
-                ? `${packedBringItems}/${activeBringItems.length} eingepackt · ${respondentCount}/${memberCount} Antworten · ${answeredMainCount}/${mainTotal} beantwortet`
+                ? `${packedBringItems}/${activeBringItems.length} eingepackt · ${respondentCount}/${eligibleCount} Antworten · Ernährung ${own.diet === undefined ? 'offen' : '✓'}`
                 : 'lädt …'}
             </span>
           </div>
           <DisclosureToggle />
         </summary>
         <p>
-          Ernährung: {own.diet === undefined ? 'offen' : '✓'} · Getränke:{' '}
-          {answeredDrinkCount}/{beverageOptions.length} · Gerichte optional:{' '}
+          Ernährung: {dietLabel} · Getränke: {answeredDrinkCount} von{' '}
+          {beverageOptions.length} gewählt · Gerichte optional:{' '}
           {dishVoteCount} bewertet
         </p>
         <SurveyStatsPanel
-          responses={responses}
+          responses={visibleResponses}
           beverageOptions={beverageOptions}
           dishOptions={dishOptions}
-          memberCount={memberCount}
+          memberCount={eligibleCount}
           loaded={loaded}
           nested
         />
@@ -369,7 +394,7 @@ export default function SurveyScreen({
         <summary className="category-summary">
           <h2>Getränke</h2>
           <span className="survey-section-hint">
-            {answeredDrinkCount} von {beverageOptions.length} beantwortet
+            {answeredDrinkCount} von {beverageOptions.length} gewählt
           </span>
           <DisclosureToggle />
         </summary>
