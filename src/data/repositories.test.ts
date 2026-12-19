@@ -167,6 +167,52 @@ describe('group repository leaf writes', () => {
   });
 });
 
+describe('bring-list repository', () => {
+  it('creates item fields without replacing existing member assignments', async () => {
+    const { db, repos } = await seededDb();
+    const itemPath = `groups/${GROUP_ID}/bringItems/default-dish-towels`;
+    await db.set(itemPath, {
+      name: 'Geschirrtücher',
+      requiredQuantity: 3,
+      unit: 'Stück',
+      active: true,
+      createdBy: 'member-1',
+      createdAt: 1000,
+      assignments: {
+        'member-2': { memberId: 'member-2', quantity: 3 },
+      },
+    });
+    db.writes.length = 0;
+
+    await repos.bringItems.createBringItem({
+      id: 'default-dish-towels',
+      name: 'Geschirrtücher',
+      requiredQuantity: 3,
+      unit: 'Stück',
+      active: true,
+      createdBy: 'member-1',
+      createdAt: 2000,
+    });
+
+    expect(db.writes).toEqual([{
+      op: 'update',
+      path: itemPath,
+      updates: {
+        name: 'Geschirrtücher',
+        requiredQuantity: 3,
+        unit: 'Stück',
+        active: true,
+        createdBy: 'member-1',
+        createdAt: 2000,
+      },
+    }]);
+    expect(db.snapshotAt(`${itemPath}/assignments/member-2`)).toEqual({
+      memberId: 'member-2',
+      quantity: 3,
+    });
+  });
+});
+
 describe('plan repository', () => {
   it('selection and beverage writes are single leaves', async () => {
     const { db, repos } = await seededDb();

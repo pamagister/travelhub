@@ -1035,7 +1035,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 button.secondary-action:disabled { opacity: 0.6; cursor: default; }
 
 /* Group workspace with a persistent desktop sidebar and collapsible mobile navigation. */
-.group-shell { width: min(100%, 1440px); max-width: none; min-height: 100svh; margin: 0 auto; padding: 0 36px 36px; display: grid; grid-template-columns: 225px minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: start; gap: 0 30px; box-sizing: border-box; }
+.group-shell { width: min(100%, 1440px); max-width: none; min-height: 100svh; margin: 0 auto; padding: 0 36px 36px; display: grid; grid-template-columns: 225px minmax(0, 1fr); grid-template-rows: auto auto auto; align-content: start; gap: 0 30px; box-sizing: border-box; }
 .group-header { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-height: 88px; justify-content: center; margin-bottom: 24px; padding: 10px 0 12px; border-bottom: 1px solid var(--color-border-soft); }
 .group-header-row { display: flex; align-items: center; gap: 15px; }
 .group-header h1 { color: var(--color-text); font-size: 23px; letter-spacing: -.7px; }

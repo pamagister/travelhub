@@ -1188,10 +1188,13 @@ export class RtdbBringItemsRepository implements BringItemsRepository {
   async createBringItem(item: Omit<BringItem, 'assignments'>): Promise<void> {
     const name = item.name.trim().slice(0, 100);
     if (!name) throw new RangeError('Bring item name must not be empty');
-    await this.db.set(bringItemPath(this.groupId, item.id), {
-      name, requiredQuantity: Math.max(1, Math.min(10000, Math.round(item.requiredQuantity))),
-      unit: item.unit.trim().slice(0, 30) || 'Stück', active: true,
-      createdBy: item.createdBy, createdAt: item.createdAt,
+    await this.db.update(bringItemPath(this.groupId, item.id), {
+      name,
+      requiredQuantity: Math.max(1, Math.min(10000, Math.round(item.requiredQuantity))),
+      unit: item.unit.trim().slice(0, 30) || 'Stück',
+      active: true,
+      createdBy: item.createdBy,
+      createdAt: item.createdAt,
     });
   }
   async setBringItemActive(itemId: string, active: boolean): Promise<void> {
@@ -1579,4 +1582,3 @@ export function repositoriesForGroup(
     expenses: new RtdbExpensesRepository(db, groupId),
   };
 }
-
