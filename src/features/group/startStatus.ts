@@ -77,7 +77,7 @@ export function computeStartTiles(input: StartStatusInputs): StartTile[] {
       ? '⚠️ Reisezeitraum fehlt'
       : planungDone
         ? '✓ Plausibel'
-        : `❗ ${input.warningCount} Hinweise offen`;
+        : `⚠️ ${input.warningCount} Hinweise offen`;
 
   const listeDone = input.shoppingTotal > 0 && input.shoppingOpen === 0;
   const listeStatus =
