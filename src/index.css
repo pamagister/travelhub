@@ -1890,7 +1890,7 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
 }
 .section-help-toggle:hover { color: var(--color-primary); background: var(--color-primary-soft); }
 .section-help-toggle[aria-expanded='true'] { color: var(--color-primary); background: var(--color-primary-soft); }
-.section-help-toggle svg { display: block; width: 26px; height: 26px; }
+.section-help-toggle svg { display: block; width: 36px; height: 36px; }
 
 .section-help-panel h2 { margin: 0 0 0.25rem; }
 .section-help-panel h3 { margin: 0.6rem 0 0.2rem; font-size: 0.95rem; }
