@@ -1338,7 +1338,7 @@ button.secondary-action:disabled { opacity: 0.6; cursor: default; }
 }
 .mobile-menu-toggle { display: none; }
 .sidebar-bottom { display: none; }
-.global-disclosure-toggle {
+button.global-disclosure-toggle {
   display: inline-flex;
   flex: 0 0 42px;
   align-items: center;
@@ -1354,9 +1354,9 @@ button.secondary-action:disabled { opacity: 0.6; cursor: default; }
   background: transparent;
   cursor: pointer;
 }
-.global-disclosure-toggle:hover { color: var(--color-primary); background: var(--color-primary-soft); }
-.global-disclosure-toggle svg { display: block; width: 22px; height: 22px; fill: currentColor; }
-.global-disclosure-toggle span { display: none; }
+button.global-disclosure-toggle:hover { color: var(--color-primary); background: var(--color-primary-soft); }
+button.global-disclosure-toggle svg { display: block; flex: none; width: 22px; height: 22px; fill: currentColor; }
+button.global-disclosure-toggle span { display: none; }
 .group-shell > :not(.group-header):not(.group-sidebar) { grid-column: 1 / -1; }
 .handover-inventory-overview { margin-bottom: 0; }
 .handover-category-panel .handover-category { margin: 0; }
@@ -1888,7 +1888,10 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
   flex: 0 0 auto;
 }
 .group-menu-actions .global-disclosure-toggle { margin-left: 0; }
-.section-help-toggle {
+/* `button.` prefix ties the generic `.group-shell button` specificity
+   and, being later, wins without !important — as with `.icon-button`.
+   Without it the generic padding squeezes the icon SVG via flex shrink. */
+button.section-help-toggle {
   display: inline-flex;
   flex: 0 0 42px;
   align-items: center;
@@ -1903,9 +1906,9 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
   background: transparent;
   cursor: pointer;
 }
-.section-help-toggle:hover { color: var(--color-primary); background: var(--color-primary-soft); }
-.section-help-toggle[aria-expanded='true'] { color: var(--color-primary); background: var(--color-primary-soft); }
-.section-help-toggle svg { display: block; width: 36px; height: 36px; }
+button.section-help-toggle:hover { color: var(--color-primary); background: var(--color-primary-soft); }
+button.section-help-toggle[aria-expanded='true'] { color: var(--color-primary); background: var(--color-primary-soft); }
+button.section-help-toggle svg { display: block; flex: none; width: 36px; height: 36px; }
 
 .section-help-panel h2 { margin: 0 0 0.25rem; }
 .section-help-panel h3 { margin: 0.6rem 0 0.2rem; font-size: 0.95rem; }
