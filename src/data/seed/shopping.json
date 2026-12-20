@@ -1999,5 +1999,60 @@
     "packLabel": "Pack 50g",
     "packSize": 50,
     "pricePerPack": 2.5
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Gewürze",
+    "foodId": "backkakao",
+    "id": "backkakao",
+    "name": "Backkakao",
+    "packLabel": "Pack 100g",
+    "packSize": 100,
+    "pricePerPack": 1.99
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Snacks",
+    "foodId": "schokostreusel",
+    "id": "schokostreusel",
+    "name": "Schokostreusel",
+    "packLabel": "Pack 200g",
+    "packSize": 200,
+    "pricePerPack": 2.49
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Obst",
+    "foodId": "kokosraspel",
+    "id": "kokosraspel",
+    "name": "Kokosraspel",
+    "packLabel": "Pack 100g",
+    "packSize": 100,
+    "pricePerPack": 1.99
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Snacks",
+    "foodId": "schokoglasur",
+    "id": "schokoglasur",
+    "name": "Schokoglasur",
+    "packLabel": "Pack 250g",
+    "packSize": 250,
+    "pricePerPack": 2.99
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Gewürze",
+    "foodId": "puderzucker",
+    "id": "puderzucker",
+    "name": "Puderzucker",
+    "packLabel": "Pack 250g",
+    "packSize": 250,
+    "pricePerPack": 1.49
   }
 ]

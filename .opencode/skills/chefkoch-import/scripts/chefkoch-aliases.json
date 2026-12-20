@@ -61,7 +61,9 @@
     "1 Pck. Vanillezucker": { "foodId": "vanillezucker" },
     "weizenmehl": { "foodId": "mehl" },
     "zimtpulver": { "foodId": "zimt" },
-    "etwas Fett für die Form": { "foodId": "butter" }
+    "etwas Fett für die Form": { "foodId": "butter" },
+    "Fett für die Form": { "foodId": "butter" },
+    "Margarine": { "foodId": "butter" }
   },
   "synonyms": {
     "salatgurke": "gurken",
@@ -115,7 +117,8 @@
     "saure-sahne": 5.0,
     "gemuesebruehe": 3.0,
     "honig": 7.0,
-    "ajvar": 5.5
+    "ajvar": 5.5,
+    "backpulver": 4.0
   },
   "defaultTlGrams": 1.0,
   "containerGrams": {

@@ -1703,5 +1703,60 @@
     "kcalPer100": 300,
     "name": "Kardamompulver",
     "proteinPer100": 10
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 57.9,
+    "fatPer100": 13.7,
+    "fibrePer100": 33.1,
+    "gramsPerBasis": 1,
+    "id": "backkakao",
+    "kcalPer100": 228,
+    "name": "Backkakao",
+    "proteinPer100": 19.6
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 60,
+    "fatPer100": 30,
+    "fibrePer100": 5,
+    "gramsPerBasis": 1,
+    "id": "schokostreusel",
+    "kcalPer100": 500,
+    "name": "Schokostreusel",
+    "proteinPer100": 6
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 23,
+    "fatPer100": 65,
+    "fibrePer100": 16,
+    "gramsPerBasis": 1,
+    "id": "kokosraspel",
+    "kcalPer100": 660,
+    "name": "Kokosraspel",
+    "proteinPer100": 7
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 60,
+    "fatPer100": 25,
+    "fibrePer100": 3,
+    "gramsPerBasis": 1,
+    "id": "schokoglasur",
+    "kcalPer100": 450,
+    "name": "Schokoglasur",
+    "proteinPer100": 5
+  },
+  {
+    "basis": "g",
+    "carbsPer100": 100,
+    "fatPer100": 0,
+    "fibrePer100": 0,
+    "gramsPerBasis": 1,
+    "id": "puderzucker",
+    "kcalPer100": 400,
+    "name": "Puderzucker",
+    "proteinPer100": 0
   }
 ]

@@ -3637,5 +3637,83 @@
     "kind": "snack",
     "scaleWithPersons": false,
     "title": "Supersaftiger Apfelkuchen"
+  },
+  {
+    "category": "gebaech",
+    "countOnly": false,
+    "description": "Dieser saftige Schokokuchen begeistert mit intensiv schokoladigem Geschmack.",
+    "id": "gebaech4",
+    "ingredients": [
+      {
+        "amountPerPerson": 200.0,
+        "foodId": "butter",
+        "foodName": "Butter",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 200.0,
+        "foodId": "zucker",
+        "foodName": "Zucker",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 3.0,
+        "foodId": "eier",
+        "foodName": "Eier",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 250.0,
+        "foodId": "mehl",
+        "foodName": "Mehl",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 8.0,
+        "foodId": "backpulver",
+        "foodName": "Backpulver",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 200.0,
+        "foodId": "h-milch",
+        "foodName": "H-Milch",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": 45.0,
+        "foodId": "backkakao",
+        "foodName": "Backkakao",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "schokostreusel",
+        "foodName": "Schokostreusel",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 45.0,
+        "foodId": "kokosraspel",
+        "foodName": "Kokosraspel",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 150.0,
+        "foodId": "schokoglasur",
+        "foodName": "Schokoglasur",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "puderzucker",
+        "foodName": "Puderzucker",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Die Butter mit dem Zucker schaumig schlagen. Danach die Eier unterrühren. Anschließend Backpulver, Milch, Backkakao, Schokostreusel und Kokosraspel hinzugeben. Alles zu einem gleichmäßigen Teig verrühren. Dann das Mehl kurz unterrühren, sodass es gerade keine Mehlnester mehr gibt. Die Masse in eine gefettete 26er Springform gießen.\n2. Bei 180 °C Ober-/Unterhitze im vorgeheizten Backofen 60 Min. backen.\n3. Nach der Backzeit, den Kuchen in der Form 10–15 Minuten abkühlen lassen. Dann aus der Backform lösen.\n4. Wenn der Kuchen vollständig ausgekühlt ist, nach Belieben glasieren oder mit Puderzucker bestäuben.",
+    "kind": "snack",
+    "scaleWithPersons": false,
+    "title": "Saftiger Schokokuchen"
   }
 ]

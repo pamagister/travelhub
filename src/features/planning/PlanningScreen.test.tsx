@@ -163,7 +163,23 @@ describe('recipe detail', () => {
     expect(within(row).getByText('Mehl: 500 g')).toBeInTheDocument();
     expect(within(row).getByText('Vanillezucker: 8 g')).toBeInTheDocument();
     expect(within(row).getByText('Sonnenblumenöl: 100 ml')).toBeInTheDocument();
+    expect(within(row).getByText('🔥 2.074 kJ 🥚 15 g 🧈 17 g 🌾 70 g')).toBeInTheDocument();
+    expect(within(row).getByLabelText(/pro Portion/)).toBeInTheDocument();
     expect(within(row).queryByText(/Zutaten für 9 Personen/)).not.toBeInTheDocument();
+  });
+
+  it('shows the chocolate cake with 250 g flour and per-person nutrition', () => {
+    renderPlanning();
+    const section = screen.getByRole('heading', { name: 'Gebäck' }).closest('section');
+    if (!section) throw new Error('Gebäck section missing');
+    const row = within(section as HTMLElement).getByText('Saftiger Schokokuchen').closest('li');
+    if (!row) throw new Error('No Saftiger Schokokuchen row');
+    expect(within(row).getByText('Zutaten (Rezeptmenge)')).toBeInTheDocument();
+    expect(within(row).getByText('Mehl: 250 g')).toBeInTheDocument();
+    expect(within(row).getByText('Butter: 200 g')).toBeInTheDocument();
+    expect(within(row).getByText('Puderzucker')).toBeInTheDocument();
+    expect(within(row).getByText('🔥 2.254 kJ 🥚 9 g 🧈 31 g 🌾 61 g')).toBeInTheDocument();
+    expect(within(row).getByLabelText(/pro Portion/)).toBeInTheDocument();
   });
 
   it('lists Restaurantbesuch first in Abendessen, expandable with kJ hint', () => {

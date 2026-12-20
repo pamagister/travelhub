@@ -80,16 +80,30 @@ function RecipeRow({
   const ingredientPeople = scalesWithPersons
     ? (isDrink ? drinkerCount : personCount)
     : 1;
+  // Unscaled recipes store the absolute recipe amount. The planning display
+  // still shows nutrition per person, so divide the full recipe by the
+  // group/trip person count. Scaled recipes are already per portion/person.
+  const nutritionPeople = scalesWithPersons ? 1 : personCount;
+  const displayNutrition = nutrition && nutritionPeople > 0
+    ? {
+        kj: nutrition.kj / nutritionPeople,
+        protein: nutrition.protein / nutritionPeople,
+        fat: nutrition.fat / nutritionPeople,
+        carbs: nutrition.carbs / nutritionPeople,
+      }
+    : nutrition;
+  const nutritionScope = !scalesWithPersons && personCount > 0
+    ? 'portion'
+    : !scalesWithPersons
+      ? 'recipe'
+      : isDrink
+        ? 'drinker'
+        : 'portion';
   const ingredientLabel = !scalesWithPersons
     ? 'Zutaten (Rezeptmenge)'
     : isDrink
       ? `Zutaten für ${formatNumber(ingredientPeople, 0)} Trinker`
       : `Zutaten für ${formatNumber(ingredientPeople, 0)} Personen`;
-  const nutritionScope = !scalesWithPersons
-    ? 'recipe'
-    : isDrink
-      ? 'drinker'
-      : 'portion';
 
   return (
     <li className="recipe-row">
@@ -98,7 +112,7 @@ function RecipeRow({
           <details className="recipe-detail">
             <summary className="recipe-title">{recipe.title}</summary>
             {recipe.description && <p>{recipe.description}</p>}
-            {nutrition && <RecipeNutritionLine nutrition={nutrition} scope={nutritionScope} />}
+            {displayNutrition && <RecipeNutritionLine nutrition={displayNutrition} scope={nutritionScope} />}
             <h4>{ingredientLabel}</h4>
             <ul>
               {recipe.ingredients.map((ingredient, index) => {
