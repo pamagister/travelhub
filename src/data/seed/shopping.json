@@ -410,6 +410,17 @@
     "pricePerPack": 1.3
   },
   {
+    "basis": "Stück",
+    "beverage": null,
+    "category": "Backwaren",
+    "foodId": "pinsa",
+    "id": "pinsa",
+    "name": "Pinsa",
+    "packLabel": "Stück a 230g",
+    "packSize": 1,
+    "pricePerPack": 1.8
+  },
+  {
     "basis": "g",
     "beverage": null,
     "category": "Backwaren",

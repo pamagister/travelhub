@@ -924,6 +924,17 @@
     "proteinPer100": 16.5
   },
   {
+    "basis": "Stück",
+    "carbsPer100": 48,
+    "fatPer100": 2,
+    "fibrePer100": 2,
+    "gramsPerBasis": 230,
+    "id": "pinsa",
+    "kcalPer100": 260,
+    "name": "Pinsa",
+    "proteinPer100": 9
+  },
+  {
     "basis": "ml",
     "carbsPer100": 3.5,
     "fatPer100": 0,

@@ -54,7 +54,10 @@
     "große Paprikaschote": { "foodId": "paprika" },
     "n. b. krauter": { "foodId": "kraeuter-der-provence" },
     "kleine zwiebel": { "foodId": "zwiebeln" },
-    "cocktailtomaten": { "foodId": "tomaten" }
+    "cocktailtomaten": { "foodId": "tomaten" },
+    "kirschtomaten": { "foodId": "tomaten" },
+    "pinsa": { "foodId": "pinsa" },
+    "pinsa boden": { "foodId": "pinsa" }
   },
   "synonyms": {
     "salatgurke": "gurken",
@@ -65,6 +68,7 @@
     "zitrone": "zitronen"
   },
   "pieceGrams": {
+    "pinsa": 230,
     "zwiebeln": 150,
     "tomaten": 120,
     "karotten": 100,

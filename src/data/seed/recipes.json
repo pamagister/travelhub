@@ -2810,6 +2810,88 @@
   },
   {
     "countOnly": false,
+    "description": "Knusprige Pinsa mit Pesto, Mozzarella, Parmaschinken und Rucola – schnell und einfach gemacht.",
+    "id": "snack17",
+    "ingredients": [
+      {
+        "amountPerPerson": 0.5,
+        "foodId": "pinsa",
+        "foodName": "Pinsa",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 25,
+        "foodId": "pesto",
+        "foodName": "Pesto",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 12.5,
+        "foodId": "parmaschinken",
+        "foodName": "Parmaschinken",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 25,
+        "foodId": "rucola",
+        "foodName": "Rucola",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 62.5,
+        "foodId": "mozzarella",
+        "foodName": "Mozzarella",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 62.5,
+        "foodId": "tomaten",
+        "foodName": "Tomaten",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 20,
+        "foodId": "parmesan",
+        "foodName": "Parmesan",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 20,
+        "foodId": "walnuss",
+        "foodName": "Walnuss",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "basilikum",
+        "foodName": "Basilikum",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 5,
+        "foodId": "olivenoel",
+        "foodName": "Olivenöl",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": null,
+        "foodId": "pfeffer",
+        "foodName": "Pfeffer",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Backofen auf 220 °C (Ober-/Unterhitze) vorheizen.\n2. Die Pinsa-Fladen auf ein Backblech legen. Mit dem Basilikum-Pesto bestreichen. Dann mit frisch geriebenem Parmesan bestreuen. Die Pinsa ca. 5–8 min. backen, bis der Rand knusprig ist und der Parmesan leicht schmilzt.\n3. Mozzarella in Stücke zupfen, mit Parmaschinken, Rucola und Kirschtomaten auf der warmen Pinsa verteilen.\n4. Frische Basilikumblätter und Walnüsse darauf verteilen. Mit Olivenöl beträufeln und mit Salz & Pfeffer würzen. Sofort servieren.",
+    "kind": "snack",
+    "title": "Pinsa mit Rucola und Mozzarella"
+  },
+  {
+    "countOnly": false,
     "description": "Paprikaschoten mit Hackfleisch-Möhren-Sauce gefüllt und mit Feta überbacken.",
     "id": "abend16",
     "ingredients": [
