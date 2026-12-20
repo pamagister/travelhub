@@ -191,6 +191,14 @@ export interface MembersRepository {
    * to a former guest and restore it to a free alias (`isAlias`).
    */
   releaseAlias(memberId: string): Promise<void>;
+  /**
+   * Admin-only rename of a free guest alias that has not been claimed by
+   * a real user yet. Updates the member display name and the pre-join
+   * guest index atomically so the picker cannot show a stale name.
+   * Rejects claimed guests (`isAlias !== true`) and aliases that are
+   * still mapped to a Firebase UID.
+   */
+  renameGuestAlias(memberId: string, displayName: string): Promise<void>;
   /** All UID -> member mappings (member-only read); lets the UI tell free guests from pre-assigned ones. */
   subscribeUidMembers(callback: (uidMembers: Record<string, string>) => void): Unsubscribe;
   setAdmin(memberId: string, enabled: boolean): Promise<void>;

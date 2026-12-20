@@ -17,6 +17,7 @@ import {
   useRef,
   useState,
   type FocusEvent,
+  type FormEvent,
   type ReactNode,
 } from 'react';
 
@@ -258,6 +259,9 @@ export default function GroupScreen({
   const [guestPickerMessage, setGuestPickerMessage] = useState<string | null>(null);
   const [guestPickerBusy, setGuestPickerBusy] = useState(false);
   const [memberReleaseId, setMemberReleaseId] = useState<string | null>(null);
+  const [guestRenameId, setGuestRenameId] = useState<string | null>(null);
+  const [guestRenameDraft, setGuestRenameDraft] = useState('');
+  const [guestRenameBusy, setGuestRenameBusy] = useState(false);
 
   const handlePlanningWriteError = useCallback(() => {
     setError('Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut.');
@@ -845,6 +849,25 @@ export default function GroupScreen({
     });
   };
 
+  const handleGuestRenameSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+    targetMemberId: string,
+  ): Promise<void> => {
+    event.preventDefault();
+    const name = guestRenameDraft.trim();
+    if (!name || guestRenameBusy || guestRenameId !== targetMemberId) return;
+    setGuestRenameBusy(true);
+    try {
+      await runSave(async () => {
+        await repositories.members.renameGuestAlias(targetMemberId, name);
+        setGuestRenameId(null);
+        setGuestRenameDraft('');
+      });
+    } finally {
+      setGuestRenameBusy(false);
+    }
+  };
+
   return (
     <main className="group-shell">
       <header className="group-header">
@@ -1308,7 +1331,7 @@ export default function GroupScreen({
       </details></section>
           <section className="panel settings-panel" aria-labelledby="members-heading">
         <details className="category-section"><summary className="category-summary"><h2 id="members-heading">👥 Mitglieder</h2><DisclosureToggle /></summary>
-        <p>{isAdmin ? 'Du bist Administrator dieser Gruppe und kannst Mitglieder verwalten sowie verlorene Gerätezugänge wiederherstellen.' : 'Du bist Mitglied dieser Gruppe. Administratorrechte hast du derzeit nicht.'}</p>
+        <p>{isAdmin ? 'Du bist Administrator dieser Gruppe und kannst Mitglieder verwalten sowie verlorene Gerätezugänge wiederherstellen. Freie Gastzugänge (noch nicht übernommen) können dabei umbenannt werden.' : 'Du bist Mitglied dieser Gruppe. Administratorrechte hast du derzeit nicht.'}</p>
         {memberEntries.length === 0 ? (
           <p>Noch keine Mitglieder.</p>
         ) : (
@@ -1343,6 +1366,34 @@ export default function GroupScreen({
                         }} /> : <span>{String(member.costFactor ?? 1).replace('.', ',')}</span>}
                       <span className="muted">(0 = kostenfrei, 1 = voller Anteil)</span>
                     </div>
+                    {isAdmin && memberIdKey !== memberId && member.isAlias === true && (
+                      <form className="guest-rename-form" onSubmit={(event) => void handleGuestRenameSubmit(event, memberIdKey)}>
+                        <label htmlFor={`guest-rename-${memberIdKey}`}>Gastname ändern</label>
+                        <input
+                          id={`guest-rename-${memberIdKey}`}
+                          value={guestRenameId === memberIdKey ? guestRenameDraft : (member.displayName ?? '')}
+                          maxLength={LIMITS.displayNameMaxLength}
+                          onChange={(event) => {
+                            setGuestRenameId(memberIdKey);
+                            setGuestRenameDraft(event.target.value);
+                          }}
+                          disabled={guestRenameBusy}
+                          autoComplete="off"
+                        />
+                        <Button
+                          variant="primary"
+                          type="submit"
+                          disabled={
+                            guestRenameBusy ||
+                            guestRenameId !== memberIdKey ||
+                            !guestRenameDraft.trim() ||
+                            guestRenameDraft.trim() === (member.displayName ?? '')
+                          }
+                        >
+                          {guestRenameBusy ? 'Wird gespeichert …' : 'Speichern'}
+                        </Button>
+                      </form>
+                    )}
                     {isAdmin && memberIdKey !== memberId && member.wasAlias && (
                       <span className="member-actions">
                         <Button variant="primary" type="button" onClick={() => setMemberReleaseId(memberIdKey)}>Verknüpfung trennen & Gast freigeben</Button>

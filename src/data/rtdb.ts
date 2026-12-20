@@ -1270,6 +1270,35 @@ export class RtdbMembersRepository implements MembersRepository {
     await this.db.update(groupPath(this.groupId), updates);
   }
 
+  /**
+   * Admin-only rename of a free guest alias that has not been claimed by
+   * a real user yet. Writes the member display name and the pre-join
+   * guest index in one atomic update so the picker and the admin list
+   * never disagree. Claimed guests (`isAlias !== true`, e.g. `wasAlias`)
+   * and aliases still linked to a Firebase UID are rejected.
+   */
+  async renameGuestAlias(memberId: string, displayName: string): Promise<void> {
+    const clean = sanitizeDisplayName(displayName);
+    if (!clean) throw new RangeError('Guest name must not be empty');
+    const member = parseMember(await this.db.once(memberPath(this.groupId, memberId)));
+    if (!member) throw new Error('Cannot rename a missing member');
+    if (member.isAlias !== true || member.wasAlias === true) {
+      throw new Error('Only an unclaimed guest alias can be renamed');
+    }
+    const rawIdentities = await this.db.once(`groups/${this.groupId}/uidMembers`);
+    if (rawIdentities && typeof rawIdentities === 'object' && !Array.isArray(rawIdentities)) {
+      for (const assignedMemberId of Object.values(rawIdentities as Record<string, unknown>)) {
+        if (assignedMemberId === memberId) {
+          throw new Error('This guest is already linked to a device');
+        }
+      }
+    }
+    await this.db.update(groupPath(this.groupId), {
+      [`members/${memberId}/displayName`]: clean,
+      [`joinOptions/guests/${memberId}`]: clean,
+    });
+  }
+
   subscribeUidMembers(
     callback: (uidMembers: Record<string, string>) => void,
   ): Unsubscribe {

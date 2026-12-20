@@ -578,6 +578,40 @@ describe('guest claiming and releasing (#59)', () => {
     expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers/uid-new`)).toBeNull();
   });
 
+  it('renames an unclaimed guest alias in one atomic update', async () => {
+    const { db, repos } = await seededGuest();
+    db.writes.length = 0;
+
+    await repos.members.renameGuestAlias('guest-1', 'Familie Schmidt');
+
+    expect(db.writes).toEqual([{
+      op: 'update',
+      path: `groups/${GROUP_ID}`,
+      updates: {
+        'members/guest-1/displayName': 'Familie Schmidt',
+        'joinOptions/guests/guest-1': 'Familie Schmidt',
+      },
+    }]);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/guest-1`)).toMatchObject({
+      displayName: 'Familie Schmidt',
+      isAlias: true,
+    });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/joinOptions/guests/guest-1`)).toBe('Familie Schmidt');
+  });
+
+  it('rejects claimed or device-mapped guests and empty names without writing', async () => {
+    const { db, repos } = await seededGuest();
+    await repos.members.claimAlias('uid-new', 'placeholder-1', 'guest-1');
+    await repos.members.createAlias('guest-2', 'Anderer Gast');
+    await repos.members.assignIdentity('uid-other', 'guest-2');
+    db.writes.length = 0;
+
+    await expect(repos.members.renameGuestAlias('guest-1', 'Neuer Name')).rejects.toThrow(/Only an unclaimed guest alias/);
+    await expect(repos.members.renameGuestAlias('guest-2', 'Neuer Name')).rejects.toThrow(/already linked/);
+    await expect(repos.members.renameGuestAlias('guest-2', '   ')).rejects.toThrow(/must not be empty/);
+    expect(db.writes).toHaveLength(0);
+  });
+
   it('rejects unavailable guests and wrong placeholders without writing', async () => {
     const { db, repos } = await seededGuest();
     await repos.members.upsertMember('member-real', 'Echt');

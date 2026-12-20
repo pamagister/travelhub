@@ -48,6 +48,7 @@ interface StubRepos {
     subscribeIdentity: ReturnType<typeof vi.fn>;
     claimAlias: ReturnType<typeof vi.fn>;
     releaseAlias: ReturnType<typeof vi.fn>;
+    renameGuestAlias: ReturnType<typeof vi.fn>;
   };
   repos: GroupRepositories;
 }
@@ -126,6 +127,7 @@ function stubRepos(options: {
     subscribeIdentity: vi.fn(() => () => {}),
     claimAlias: vi.fn(async () => {}),
     releaseAlias: vi.fn(async () => {}),
+    renameGuestAlias: vi.fn(async () => {}),
     subscribeUidMembers: (callback: (m: Record<string, string>) => void): Unsubscribe => {
       callback(options.uidMembers ?? { 'firebase-uid': MEMBER_ID });
       return () => {};
@@ -1191,6 +1193,69 @@ describe('GroupScreen', () => {
     await waitFor(() =>
       expect(members.releaseAlias).toHaveBeenCalledWith('member-2'),
     );
+  });
+
+  it('lets an admin rename an unclaimed guest alias', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { members, repos } = stubRepos({
+      withOwnMember: true,
+      asAdmin: true,
+      extraMembers: {
+        'guest-1': { displayName: 'Familie Müller', joinedAt: 789, isAlias: true },
+      },
+    });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
+    fireEvent.click(
+      screen.getByText('Familie Müller', { selector: 'span' }).closest('summary') as HTMLElement,
+    );
+
+    const input = screen.getByLabelText('Gastname ändern');
+    fireEvent.change(input, { target: { value: 'Familie Schmidt' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+    await waitFor(() =>
+      expect(members.renameGuestAlias).toHaveBeenCalledWith(
+        'guest-1',
+        'Familie Schmidt',
+      ),
+    );
+  });
+
+  it('does not offer a rename for a claimed guest', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({
+      withOwnMember: true,
+      asAdmin: true,
+      extraMembers: {
+        'guest-1': { displayName: 'Familie Müller', joinedAt: 789, wasAlias: true },
+      },
+    });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
+    fireEvent.click(
+      screen.getByText('Familie Müller', { selector: 'span' }).closest('summary') as HTMLElement,
+    );
+    expect(screen.queryByLabelText('Gastname ändern')).not.toBeInTheDocument();
   });
 });
 

@@ -237,6 +237,18 @@ button.button-danger:disabled {
   flex-shrink: 0;
 }
 
+/* Admin-only inline rename for an unclaimed guest alias. */
+.guest-rename-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+}
+.guest-rename-form input {
+  width: 100%;
+}
+
 /* QR invite code (#59): fixed white card so the code stays scannable
    regardless of the surrounding panel tint. */
 .invite-qr {
