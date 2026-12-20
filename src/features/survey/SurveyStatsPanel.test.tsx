@@ -46,5 +46,16 @@ describe('SurveyStatsPanel bars', () => {
     expect(widths[2]).toBe(100);
     expect(widths[3]).toBe(50);
     expect(fills.every((fill) => fill?.className === 'survey-stat-fill')).toBe(true);
+
+    // Average sits before the bar, cumulative sum alone behind it.
+    const firstRow = container.querySelector('.survey-stat-row');
+    expect(Array.from(firstRow?.children ?? []).map((child) => child.className)).toEqual([
+      'survey-stat-label',
+      'survey-stat-average',
+      'survey-stat-bar',
+      'survey-stat-value',
+    ]);
+    expect(firstRow?.querySelector('.survey-stat-average')?.textContent).toBe('Ø 1,5');
+    expect(firstRow?.querySelector('.survey-stat-value')?.textContent).toBe('3');
   });
 });

@@ -157,6 +157,8 @@ export interface ShoppingLine {
  * Drinks are split into alcoholic and non-alcoholic so both show energy.
  */
 export interface EnergyBreakdown {
+  /** Lines in the `Backwaren` category. */
+  backwaren: number;
   /** Lines in the `Grundnahrungsmittel` category. */
   grundnahrungsmittel: number;
   /** Lines in the `Obst` category. */
@@ -189,6 +191,8 @@ export interface EnergyBreakdown {
  * stay honest.
  */
 export interface CostBreakdown {
+  /** Lines in the `Backwaren` category. */
+  backwaren: number;
   grundnahrungsmittel: number;
   /** Lines in the `Obst` category. */
   obst: number;

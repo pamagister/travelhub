@@ -743,6 +743,7 @@ describe('compact title summary (#35)', () => {
         kjPerPersonDayExDrinks: 0,
         restaurantKj: 0,
         energyBreakdown: {
+          backwaren: 0,
           grundnahrungsmittel: 0,
           obst: 0,
           gemuese: 0,
@@ -755,6 +756,7 @@ describe('compact title summary (#35)', () => {
           restaurant: 0,
         },
         costBreakdown: {
+          backwaren: 0,
           grundnahrungsmittel: 0,
           obst: 0,
           gemuese: 0,

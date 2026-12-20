@@ -437,6 +437,7 @@ export function calculateTrip(
   const missingPriceItems: string[] = [];
   const missingWeightItems: string[] = [];
   const energyBreakdown: EnergyBreakdown = {
+    backwaren: 0,
     grundnahrungsmittel: 0,
     obst: 0,
     gemuese: 0,
@@ -449,6 +450,7 @@ export function calculateTrip(
     restaurant: restaurantKj,
   };
   const costBreakdown: CostBreakdown = {
+    backwaren: 0,
     grundnahrungsmittel: 0,
     obst: 0,
     gemuese: 0,
@@ -463,7 +465,9 @@ export function calculateTrip(
   for (const line of lines) {
     totalKj += line.lineKj;
     totalKjExDrinks += line.lineKjExDrinks;
-    if (line.category === 'Grundnahrungsmittel') {
+    if (line.category === 'Backwaren') {
+      energyBreakdown.backwaren += line.lineKj;
+    } else if (line.category === 'Grundnahrungsmittel') {
       energyBreakdown.grundnahrungsmittel += line.lineKj;
     } else if (line.category === 'Obst') {
       energyBreakdown.obst += line.lineKj;
@@ -488,7 +492,9 @@ export function calculateTrip(
       missingPriceItems.push(line.itemId);
     } else {
       totalPrice += line.linePrice;
-      if (line.category === 'Grundnahrungsmittel') {
+      if (line.category === 'Backwaren') {
+        costBreakdown.backwaren += line.linePrice;
+      } else if (line.category === 'Grundnahrungsmittel') {
         costBreakdown.grundnahrungsmittel += line.linePrice;
       } else if (line.category === 'Obst') {
         costBreakdown.obst += line.linePrice;

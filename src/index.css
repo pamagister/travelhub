@@ -1510,10 +1510,20 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
 
 .survey-stat-row {
   display: grid;
-  grid-template-columns: minmax(5rem, 40%) 1fr auto;
+  /* Fixed-width value columns (Ø before the bar, cumulative sum behind it,
+     reserved for two digits) so differing digit counts cannot shift the
+     bar lengths against each other. */
+  grid-template-columns: minmax(5rem, 38%) 3.6rem minmax(3rem, 1fr) 2ch;
   gap: 0.5rem;
   align-items: center;
   font-size: 0.85rem;
+}
+
+.survey-stat-average {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .survey-stat-label {
@@ -1541,6 +1551,7 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
 .survey-stat-value {
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .survey-stat-lists {
@@ -1620,10 +1631,14 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  margin-top: 0.7rem;
+  margin-top: 1.2rem;
 }
 
-.survey-beverage-group > h3,
+.survey-beverage-group > h3 {
+  margin: 0 0 0.15rem;
+  font-size: 1.1rem;
+}
+
 .survey-dish-group h4 {
   margin: 0;
   font-size: 0.95rem;

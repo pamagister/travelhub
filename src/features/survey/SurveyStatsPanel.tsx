@@ -162,6 +162,9 @@ export default function SurveyStatsPanel({
                   return (
                     <div className="survey-stat-row" key={option.key}>
                       <span className="survey-stat-label">{option.label}</span>
+                      <span className="survey-stat-average">
+                        Ø {formatAverage(option.average)}
+                      </span>
                       <div
                         className="survey-stat-bar"
                         role="img"
@@ -174,9 +177,7 @@ export default function SurveyStatsPanel({
                           }}
                         />
                       </div>
-                      <span className="survey-stat-value">
-                        {option.weight} (Ø {formatAverage(option.average)})
-                      </span>
+                      <span className="survey-stat-value">{option.weight}</span>
                     </div>
                   );
                 })}

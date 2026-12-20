@@ -12,7 +12,8 @@ const TOTALS: TripTotals = {
   kjPerPersonDayExDrinks: 180,
   restaurantKj: 1000,
   energyBreakdown: {
-    grundnahrungsmittel: 4000,
+    backwaren: 1000,
+    grundnahrungsmittel: 3000,
     obst: 1000,
     gemuese: 500,
     molkerei: 1000,
@@ -24,7 +25,8 @@ const TOTALS: TripTotals = {
     restaurant: 1000,
   },
   costBreakdown: {
-    grundnahrungsmittel: 20,
+    backwaren: 5,
+    grundnahrungsmittel: 15,
     obst: 5,
     gemuese: 5,
     molkerei: 10,
@@ -45,18 +47,23 @@ afterEach(() => cleanup());
 
 describe('StatsPanel breakdown bars', () => {
   it('renders compact energy (per person/day) and cost bars with values and shares', () => {
-    render(<StatsPanel totals={TOTALS} personen={10} tage={5} />);
+    const { container } = render(<StatsPanel totals={TOTALS} personen={10} tage={5} />);
 
     expect(
       screen.getByRole('heading', { name: 'Energie nach Quelle (kJ pro Person und Tag)' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Kosten nach Quelle' })).toBeInTheDocument();
 
-    // Energy per person per day: 80 kJ (36 %); five segments
+    // Energy per person per day: 60 kJ (27 %); six segments
     // give 20 kJ (9 %) and four give 10 kJ (5 %).
-    expect(screen.getByText('80 kJ (36 %)')).toBeInTheDocument();
-    expect(screen.getAllByText('20 kJ (9 %)')).toHaveLength(5);
+    expect(screen.getByText('60 kJ (27 %)')).toBeInTheDocument();
+    expect(screen.getAllByText('20 kJ (9 %)')).toHaveLength(6);
     expect(screen.getAllByText('10 kJ (5 %)')).toHaveLength(4);
+    // Backwaren is its own segment and leads both legends.
+    expect(screen.getAllByText('Backwaren')).toHaveLength(2);
+    for (const list of container.querySelectorAll('.stats-breakdown-list')) {
+      expect(list.querySelector('li')?.textContent).toContain('Backwaren');
+    }
     expect(screen.getByText('Restaurantbesuche')).toBeInTheDocument();
     expect(screen.getAllByText('Molkereiprodukte')).toHaveLength(2);
     expect(screen.getAllByText('Fleisch & Wurst')).toHaveLength(2);
@@ -73,7 +80,8 @@ describe('StatsPanel breakdown bars', () => {
     expect(screen.getAllByText('Grundnahrungsmittel')).toHaveLength(2);
     expect(screen.getAllByText('Obst')).toHaveLength(2);
     expect(screen.getAllByText('Gemüse')).toHaveLength(2);
-    expect(screen.getByText('20,00 € (20 %)')).toBeInTheDocument();
+    expect(screen.getByText('15,00 € (15 %)')).toBeInTheDocument();
+    expect(screen.getAllByText('5,00 € (5 %)')).toHaveLength(3);
   });
 
   it('omits the bars when there is nothing to break down', () => {
@@ -83,6 +91,7 @@ describe('StatsPanel breakdown bars', () => {
       totalPrice: 0,
       restaurantKj: 0,
       energyBreakdown: {
+        backwaren: 0,
         grundnahrungsmittel: 0,
         obst: 0,
         gemuese: 0,
@@ -95,6 +104,7 @@ describe('StatsPanel breakdown bars', () => {
         restaurant: 0,
       },
       costBreakdown: {
+        backwaren: 0,
         grundnahrungsmittel: 0,
         obst: 0,
         gemuese: 0,
