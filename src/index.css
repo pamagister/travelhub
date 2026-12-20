@@ -1908,7 +1908,7 @@ button.section-help-toggle {
 }
 button.section-help-toggle:hover { color: var(--color-primary); background: var(--color-primary-soft); }
 button.section-help-toggle[aria-expanded='true'] { color: var(--color-primary); background: var(--color-primary-soft); }
-button.section-help-toggle svg { display: block; flex: none; width: 29px; height: 29px; }
+button.section-help-toggle svg { display: block; flex: none; width: 26px; height: 26px; }
 
 .section-help-panel h2 { margin: 0 0 0.25rem; }
 .section-help-panel h3 { margin: 0.6rem 0 0.2rem; font-size: 0.95rem; }
