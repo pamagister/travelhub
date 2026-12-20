@@ -401,10 +401,12 @@ def main(argv=None) -> int:
     ap.add_argument("--id", help="recipe id (default: next numbered id for the kind)")
     ap.add_argument("--title", help="recipe title (default: recipe name, no meal prefix)")
     ap.add_argument("--description", help="recipe description (default: first sentence of Chefkoch abstract)")
-    ap.add_argument("--persons", type=int, help="persons override for per-person normalization (default: parsed yield)")
+    ap.add_argument("--persons", type=float, help="persons override for normalization/absolute scaling (default: parsed yield)")
     ap.add_argument("--file", help="parse a local HTML file instead of fetching the URL")
     ap.add_argument("--apply", action="store_true", help="write changes (default: dry-run report only)")
     ap.add_argument("--create-foods", action="store_true", help="create stub foods for unmatched ingredients")
+    ap.add_argument("--category", help="optional recipe category (e.g. 'gebaech')")
+    ap.add_argument("--absolute", action="store_true", help="store absolute recipe amounts for the target yield instead of per-person amounts (sets scaleWithPersons false)")
     args = ap.parse_args(argv)
 
     root = find_repo_root()
@@ -418,10 +420,14 @@ def main(argv=None) -> int:
     node = parse_recipe_block(html)
     name = clean_title(node.get("name", "Untitled recipe"))
     yield_raw = str((node.get("recipeYield") or ["1"])[0])
-    m = re.search(r"\d+", yield_raw)
-    persons = args.persons or (int(m.group()) if m else 1)
+    m = re.search(r"\d+(?:\.\d+)?", yield_raw)
+    parsed_yield = float(m.group()) if m else 1.0
+    if parsed_yield <= 0:
+        parsed_yield = 1.0
+    target_persons = args.persons if args.persons is not None else parsed_yield
+    persons = target_persons
     kind = args.kind or ("snack" if re.search(r"salat|snack", name, re.I) else "dinner")
-    if kind == "drink" and not args.persons:
+    if kind == "drink" and args.persons is None:
         persons = None  # drinks are per-drinker; amount field switches below
 
     report: list[str] = []
@@ -478,8 +484,10 @@ def main(argv=None) -> int:
                 per_value = None  # unknown quantity -> null in the seed
             elif kind == "drink":
                 per_value = round8(total)
+            elif args.absolute:
+                per_value = round8(total * (target_persons / parsed_yield))
             else:
-                per_value = round8(total / persons)
+                per_value = round8(total / (persons or 1))
             key = food["id"]
             entry = {
                 "foodName": food["name"], "foodId": food["id"],
@@ -542,6 +550,10 @@ def main(argv=None) -> int:
         "id": recipe_id, "ingredients": ingredients,
         "instructions": instructions, "kind": kind, "title": title,
     }
+    if args.category:
+        recipe["category"] = args.category
+    if args.absolute:
+        recipe["scaleWithPersons"] = False
     recipes.append(recipe)
 
     # Counts are derived from the arrays; printed for the report only.
@@ -556,7 +568,7 @@ def main(argv=None) -> int:
         "beverageLines": sum(1 for s in shopping if s.get("beverage") is not None),
     }
 
-    print(f"Recipe: {title}  (id={recipe_id}, kind={kind}, persons={persons})")
+    print(f"Recipe: {title}  (id={recipe_id}, kind={kind}, persons={persons}{', absolute' if args.absolute else ''}{', category=' + args.category if args.category else ''})")
     print(f"Source: {args.url}")
     print("\n".join(report))
     print(f"\nCounts after import: {new_counts}")

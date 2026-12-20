@@ -112,6 +112,39 @@ describe('aggregation', () => {
     expect(result.totals.kjPerPersonDay).toBeCloseTo(14000 / 50);
   });
 
+  it('sums fractional counts and treats scaleWithPersons false recipes as absolute', () => {
+    const catalog = riceCatalog({
+      recipes: [
+        makeRecipe({
+          id: 'scaled',
+          kind: 'snack',
+          ingredients: [
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 50, unit: 'g' },
+          ],
+        }),
+        makeRecipe({
+          id: 'plain',
+          kind: 'snack',
+          scaleWithPersons: false,
+          ingredients: [
+            { foodName: 'Rice', foodId: 'rice', amountPerPerson: 30, unit: 'g' },
+          ],
+        }),
+      ],
+    });
+    const result = calculateTrip(
+      makeInput({ snacks: { scaled: 1, plain: 2.5 } }),
+      catalog,
+    );
+    expect(result.lines).toHaveLength(1);
+    // scaled: 50 g/person × 10 persons × 1; plain: 30 g per recipe × 2.5.
+    expect(result.lines[0]?.totalBasis).toBeCloseTo(575);
+    expect(result.lines[0]?.sources).toEqual([
+      { sourceId: 'scaled', kind: 'recipe', label: 'scaled', count: 1, amountBasis: 500 },
+      { sourceId: 'plain', kind: 'recipe', label: 'plain', count: 2.5, amountBasis: 75 },
+    ]);
+  });
+
   it('sums several recipes feeding the same shopping item', () => {
     const catalog = riceCatalog({
       recipes: [
@@ -904,7 +937,7 @@ describe('restaurant visits and source breakdowns', () => {
     ],
   };
 
-  it('books 3000 kcal per person per restaurant visit into energy only', () => {
+  it('books 3000 kJ per person per restaurant visit into energy only', () => {
     const result = calculateTrip(
       makeInput({
         breakfast: { main1: 1 },
@@ -915,7 +948,7 @@ describe('restaurant visits and source breakdowns', () => {
       }),
       catalog,
     );
-    const restaurantKj = 2 * 10 * 3000 * 4.184;
+    const restaurantKj = 2 * 10 * 3000;
     expect(result.totals.restaurantKj).toBeCloseTo(restaurantKj);
     expect(result.totals.energyBreakdown.restaurant).toBeCloseTo(restaurantKj);
     // No shopping line, price or weight for the visit itself.

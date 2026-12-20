@@ -271,6 +271,28 @@ function PlanningScreen({
         onValueChange={setBeverageValue}
       />
 
+      {catalog.recipes.some((recipe) => recipe.category === 'gebaech') && (
+        <section className="panel" aria-labelledby="gebaech-heading">
+          <details className="category-section">
+            <summary
+              className="category-summary"
+              aria-label="Gebäck ein- oder ausklappen"
+            >
+              <h2 id="gebaech-heading">
+                <span aria-hidden="true">{CATEGORY_ICONS.Gebäck} </span>
+                Gebäck
+              </h2>
+              <DisclosureToggle />
+            </summary>
+            {renderRecipes(
+              'snacks',
+              catalog.recipes.filter((recipe) => recipe.category === 'gebaech'),
+              handleSnackCount,
+            )}
+          </details>
+        </section>
+      )}
+
       <BeveragesSection
         items={beverageItems}
         values={selections.beverages}

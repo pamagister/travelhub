@@ -32,6 +32,14 @@ file when needed, then apply and verify.
    Omit it and the script guesses (salad/snack keywords → `snack`, default `dinner`).
    The recipe id is derived from the kind (`snack11`, `abend13`, `frueh7`, …);
    override with `--id` and `--title`, description with `--description`.
+   `--category` adds an optional display category (e.g. `gebaech` for baked
+   goods within snacks). `--absolute` stores the ingredient amounts as the
+   absolute recipe quantity for the target yield and sets
+   `scaleWithPersons: false` (the app then does not multiply by the trip's
+   person count); without it amounts are per person and the recipe scales
+   normally. `--persons` accepts decimals (e.g. `0.5`) and is the target
+   yield in `--absolute` mode; the script also parses decimal JSON-LD
+   yields such as `0.5 Portionen`.
    Generated titles are the plain recipe name — no meal prefix like
    `Abendessen 12:` (the UI grouping headings provide the category). The
    parsed name often includes a source author suffix ("… von <name>");
@@ -59,8 +67,8 @@ file when needed, then apply and verify.
      zero amounts; see `AGENTS.md` "Recipe ingredient quantities").
      `null` is correct for spices/herbs seasoned to taste. For fresh
      ingredients, vegetables and liquids without an amount, replace the
-     `null` with a realistic per-person estimate by hand before/after
-     applying — the script cannot estimate those.
+     `null` with a realistic estimate by hand before/after
+     applying. For a normal per-person recipe this is a per-person amount; for an `--absolute` recipe (`scaleWithPersons: false`) it is a realistic total for the recipe's own yield, not per trip person. The script cannot estimate those.
      Maintainer exception: `Currypulver` without an amount is budgeted
      by the script at 3 g per person.
    - `UNMATCHED` lines with near candidates: add an entry to
@@ -113,8 +121,11 @@ file when needed, then apply and verify.
 - Dev mode only: never add import fetching to the app/UI.
 - Keep changes surgical: the script writes only the three seed JSON files.
   Review the diff before testing.
-- Every amount is stored **per person** (`amountPerPerson`); the script
-  divides by the recipe yield parsed from Chefkoch (`Für 4 Portionen`).
+- Normal recipes store amounts **per person** (`amountPerPerson`); the
+  script divides by the recipe yield parsed from Chefkoch (`Für 4
+  Portionen`). With `--absolute`, the amounts are the absolute recipe
+  quantity for the target yield and the recipe sets `scaleWithPersons:
+  false`, so the app does not multiply by the trip's person count.
 - Amounts without a quantity are `null` (unknown), never `0` — see
   `AGENTS.md` "Recipe ingredient quantities", including the hand-estimate
   rule for fresh ingredients and the Currypulver exception (3 g/person).
@@ -148,3 +159,16 @@ file when needed, then apply and verify.
 - Unit/container words like "Becher" need explicit weights in the config
   (e.g. Saure Sahne/Creme Fraiche 200 g per cup); a bare "öl" must map to a
   shopping-backed oil, not a canned tuna.
+
+## Learnings from this batch (2026-12-20)
+
+- New `gebaech` category (baked goods within snacks) is imported with
+  `--absolute --category gebaech`; the recipe stores absolute totals and
+  `scaleWithPersons: false`, so the app shows "Zutaten (Rezeptmenge)" and
+  does not scale with the trip's person count. The Gebäck section is
+  rendered after "Snacks und Fingerfood".
+- Decimal yields now parse (`0.5`); `--persons` is a float and `--absolute`
+  scales the parsed total to the target yield before storing it.
+- `backpulver` packet = 5 g (matches the seed shopping pack), `vanillezucker`
+  packet = 8 g; `weizenmehl` -> `mehl`, `zimtpulver` -> `zimt`, and
+  "etwas Fett für die Form" -> `butter` are learned aliases.

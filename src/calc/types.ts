@@ -178,7 +178,7 @@ export interface EnergyBreakdown {
   alkoholfrei: number;
   /** `Getränke` lines that are alcoholic (beer, wine, prosecco, spirits, aperol…). */
   alkoholisch: number;
-  /** Booked restaurant-visit energy (3000 kcal per person per visit). */
+  /** Booked restaurant-visit energy (3000 kJ per person per visit). */
   restaurant: number;
 }
 

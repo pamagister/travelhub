@@ -77,6 +77,14 @@ export interface RecipeIngredient {
 export interface Recipe {
   id: string;
   kind: RecipeKind;
+  /** Optional display category, e.g. `gebaech` for baked goods within snacks. */
+  category?: string | null;
+  /**
+   * When false the ingredient amounts are the absolute recipe quantity
+   * (for the recipe's own yield) and are not multiplied by the trip's
+   * person count. Missing/`true` keeps the historical per-person behavior.
+   */
+  scaleWithPersons?: boolean;
   /** Dish name as shown in the UI, e.g. "Brötchen …" (no meal prefix; the grouping headings provide the category). */
   title: string;
   description: string | null;
@@ -90,12 +98,12 @@ export interface Recipe {
 export const RESTAURANT_VISIT_ID = 'restaurantbesuch';
 
 /**
- * Energy booked for one restaurant visit, per person (kcal). A restaurant
+ * Energy booked for one restaurant visit, per person (kJ). A restaurant
  * evening (starter, main, dessert, drinks) is deliberately booked generously
  * so the per-person-per-day energy balance (target 8,400 kJ) also balances
  * on restaurant days. It creates no shopping line, price or weight.
  */
-export const RESTAURANT_KCAL_PER_PERSON = 3000;
+export const RESTAURANT_KJ_PER_PERSON = 3000;
 
 /**
  * Shopping items in the `Getränke` category that contain alcohol, for the

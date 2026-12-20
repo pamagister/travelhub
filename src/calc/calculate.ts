@@ -28,13 +28,13 @@
  * not the whole Getränke category).
  *
  * Restaurant visits (`restaurantbesuch`, count-only) book a flat
- * 3,000 kcal per person per visit (`RESTAURANT_KCAL_PER_PERSON`) into
+ * 3,000 kJ per person per visit (`RESTAURANT_KJ_PER_PERSON`) into
  * the energy totals only — no shopping line, price or weight — so the
  * per-person-per-day energy balance also closes on restaurant evenings.
  */
 
 import {
-  RESTAURANT_KCAL_PER_PERSON,
+  RESTAURANT_KJ_PER_PERSON,
   RESTAURANT_VISIT_ID,
   foodKjPerBasis,
   isAlcoholicShoppingItem,
@@ -237,6 +237,12 @@ export function calculateTrip(
       continue;
     }
     const isDrink = recipe.kind === 'drink';
+    const scalesWithPersons = recipe.scaleWithPersons !== false;
+    const people = scalesWithPersons
+      ? isDrink
+        ? drinkers
+        : personen
+      : 1;
     for (const ingredient of recipe.ingredients) {
       if (ingredient.foodId === null) {
         continue;
@@ -253,7 +259,7 @@ export function calculateTrip(
       const rawAmount = isDrink
         ? ingredient.amountPerDrinker
         : ingredient.amountPerPerson;
-      if (rawAmount === null && (isDrink ? drinkers > 0 : personen > 0)) {
+      if (rawAmount === null && people > 0) {
         // Unknown quantity (e.g. seasoning to taste): no grams are
         // added, but the item must appear on the shopping list.
         addUnknownContribution(item.id, {
@@ -264,9 +270,7 @@ export function calculateTrip(
         });
         continue;
       }
-      const amount = isDrink
-        ? nonNegative(rawAmount) * drinkers * count
-        : nonNegative(rawAmount) * personen * count;
+      const amount = nonNegative(rawAmount) * people * count;
       addContribution(item.id, amount, isDrink, {
         sourceId: recipe.id,
         kind: 'recipe',
@@ -429,7 +433,7 @@ export function calculateTrip(
   // Restaurant energy is booked flat per person per visit and only feeds
   // the energy totals (and its breakdown segment), never a shopping line.
   const restaurantKj =
-    restaurantVisits * personen * RESTAURANT_KCAL_PER_PERSON * 4.184;
+    restaurantVisits * personen * RESTAURANT_KJ_PER_PERSON;
   let totalKj = restaurantKj;
   let totalKjExDrinks = restaurantKj;
   let totalPrice = 0;

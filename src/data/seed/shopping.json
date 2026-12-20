@@ -1966,5 +1966,38 @@
     "packLabel": "Glas 400g",
     "packSize": 400,
     "pricePerPack": 2.5
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Öl und Saucen",
+    "foodId": "vanillezucker",
+    "id": "vanillezucker",
+    "name": "Vanillezucker",
+    "packLabel": "Pack 200g",
+    "packSize": 200,
+    "pricePerPack": 1.99
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Grundnahrungsmittel",
+    "foodId": "frischhefe",
+    "id": "frischhefe",
+    "name": "Frischhefe",
+    "packLabel": "Pack 42g",
+    "packSize": 42,
+    "pricePerPack": 1.5
+  },
+  {
+    "basis": "g",
+    "beverage": null,
+    "category": "Gewürze",
+    "foodId": "kardamompulver",
+    "id": "kardamompulver",
+    "name": "Kardamompulver",
+    "packLabel": "Pack 50g",
+    "packSize": 50,
+    "pricePerPack": 2.5
   }
 ]

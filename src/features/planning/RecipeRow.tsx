@@ -5,7 +5,7 @@
  */
 import { memo } from 'react';
 import {
-  RESTAURANT_KCAL_PER_PERSON,
+  RESTAURANT_KJ_PER_PERSON,
   foodKjPerBasis,
   type Food,
   type Recipe,
@@ -49,19 +49,22 @@ export function recipeNutrition(recipe: Recipe, foodsById: ReadonlyMap<string, F
   return { kj, protein, fat, carbs };
 }
 
+export type NutritionScope = 'portion' | 'recipe' | 'drinker';
+
 /**
  * Emoji-only nutrition line per portion, e.g. "🔥 850 kJ 🥚 23 g 🧈 10 g 🌾 55 g".
  * The aria-label spells the values out for screen readers.
  */
-export function RecipeNutritionLine({ nutrition }: { nutrition: RecipeNutrition }) {
+export function RecipeNutritionLine({ nutrition, scope = 'portion' }: { nutrition: RecipeNutrition; scope?: NutritionScope }) {
   const kj = formatNumber(Math.round(nutrition.kj), 0);
   const protein = formatNumber(Math.round(nutrition.protein), 0);
   const fat = formatNumber(Math.round(nutrition.fat), 0);
   const carbs = formatNumber(Math.round(nutrition.carbs), 0);
+  const scopeLabel = scope === 'recipe' ? 'pro Rezept' : scope === 'drinker' ? 'pro Trinker' : 'pro Portion';
   return (
     <p
       className="recipe-energy"
-      aria-label={`${kj} Kilojoule, ${protein} Gramm Protein, ${fat} Gramm Fett, ${carbs} Gramm Kohlenhydrate pro Portion`}
+      aria-label={`${kj} Kilojoule, ${protein} Gramm Protein, ${fat} Gramm Fett, ${carbs} Gramm Kohlenhydrate ${scopeLabel}`}
     >
       {`🔥 ${kj} kJ 🥚 ${protein} g 🧈 ${fat} g 🌾 ${carbs} g`}
     </p>
@@ -72,11 +75,21 @@ function RecipeRow({
   recipe, count, onCountChange, foodsById, personCount = 4, drinkerCount = personCount,
 }: RecipeRowProps) {
   const isDrink = recipe.kind === 'drink';
+  const scalesWithPersons = recipe.scaleWithPersons !== false;
   const nutrition = recipe.countOnly ? null : recipeNutrition(recipe, foodsById);
-  const ingredientPeople = isDrink ? drinkerCount : personCount;
-  const ingredientLabel = isDrink
-    ? `Zutaten für ${formatNumber(ingredientPeople, 0)} Trinker`
-    : `Zutaten für ${formatNumber(ingredientPeople, 0)} Personen`;
+  const ingredientPeople = scalesWithPersons
+    ? (isDrink ? drinkerCount : personCount)
+    : 1;
+  const ingredientLabel = !scalesWithPersons
+    ? 'Zutaten (Rezeptmenge)'
+    : isDrink
+      ? `Zutaten für ${formatNumber(ingredientPeople, 0)} Trinker`
+      : `Zutaten für ${formatNumber(ingredientPeople, 0)} Personen`;
+  const nutritionScope = !scalesWithPersons
+    ? 'recipe'
+    : isDrink
+      ? 'drinker'
+      : 'portion';
 
   return (
     <li className="recipe-row">
@@ -85,7 +98,7 @@ function RecipeRow({
           <details className="recipe-detail">
             <summary className="recipe-title">{recipe.title}</summary>
             {recipe.description && <p>{recipe.description}</p>}
-            {nutrition && <RecipeNutritionLine nutrition={nutrition} />}
+            {nutrition && <RecipeNutritionLine nutrition={nutrition} scope={nutritionScope} />}
             <h4>{ingredientLabel}</h4>
             <ul>
               {recipe.ingredients.map((ingredient, index) => {
@@ -115,7 +128,7 @@ function RecipeRow({
           <details className="recipe-detail">
             <summary className="recipe-title">{recipe.title}</summary>
             <p className="hint">
-              {`Wird mit ${formatNumber(RESTAURANT_KCAL_PER_PERSON, 0)} kcal pro Person (${formatNumber(RESTAURANT_KCAL_PER_PERSON * 4.184, 0)} kJ) in der Energiebilanz verbucht – kein Einkauf, keine Zutaten.`}
+              {`Wird mit ${formatNumber(RESTAURANT_KJ_PER_PERSON, 0)} kJ pro Person in der Energiebilanz verbucht – kein Einkauf, keine Zutaten.`}
             </p>
           </details>
         )}

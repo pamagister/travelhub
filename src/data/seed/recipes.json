@@ -3463,5 +3463,179 @@
     "instructions": "1. Die Kartoffeln waschen und knapp mit Wasser bedeckt 15 Minuten vorgaren, abgießen und ausdampfen lassen.\n2. Paprika (oder anderes Sommergemüse) waschen, putzen und in Rauten schneiden, rote Zwiebeln schälen und vierteln, Knoblauch schälen und fein schneiden. Die Tomaten waschen und halbieren oder vierteln.\n3. Die Basilikumblätter von den Stängeln zupfen, grob hacken und mit der Crème fraîche mit dem Pürierstab oder Mixer pürieren.\n4. In einer Pfanne (mit passendem Deckel - das spart auch viel Energie) Olivenöl erhitzen, die gewürfelten Kartoffeln im Öl rundum anbraten. Paprika, Zwiebeln und Knoblauch untermischen, salzen und rund 5 Minuten braten. Die Kräutercreme und Tomaten untermischen, mit Salz abschmecken.\n5. Mozzarella in Scheiben schneiden und auf dem Gemüse verteilen. Den Deckel auf die Pfanne legen und den Käse 2 Minuten schmelzen lassen.",
     "kind": "dinner",
     "title": "Mediterrane Kartoffelpfanne"
+  },
+  {
+    "category": "gebaech",
+    "countOnly": false,
+    "description": "Ein einfacheres Rezept für saftige Quarkbällchen wirst du nirgends finden.",
+    "id": "gebaech1",
+    "ingredients": [
+      {
+        "amountPerPerson": 500.0,
+        "foodId": "mehl",
+        "foodName": "Mehl",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 500.0,
+        "foodId": "quark",
+        "foodName": "Quark",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.0,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 250.0,
+        "foodId": "zucker",
+        "foodName": "Zucker",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 5.0,
+        "foodId": "backpulver",
+        "foodName": "Backpulver",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 8.0,
+        "foodId": "vanillezucker",
+        "foodName": "Vanillezucker",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 4.0,
+        "foodId": "eier",
+        "foodName": "Eier",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 100,
+        "foodId": "sonnenblumenoel",
+        "foodName": "Sonnenblumenöl",
+        "unit": "ml"
+      }
+    ],
+    "instructions": "1. Das Öl in einem Topf erhitzen.\n2. Währenddessen aus den übrigen Zutaten einen Rührteig herstellen und mit 2 Teelöffeln den Teig als Bällchen in das heiße Öl geben und goldbraun ausbacken.  Tipp: Nicht zu viele Bällchen auf einmal in das Fett geben, da der Teig noch aufgeht und sich die Bällchen von selbst drehen, wenn sie braun und gar werden.",
+    "kind": "snack",
+    "scaleWithPersons": false,
+    "title": "Quarkbällchen"
+  },
+  {
+    "category": "gebaech",
+    "countOnly": false,
+    "description": "Schwedische Zimtschnecken - Kanelbullar.",
+    "id": "gebaech2",
+    "ingredients": [
+      {
+        "amountPerPerson": 225.0,
+        "foodId": "butter",
+        "foodName": "Butter",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 500.0,
+        "foodId": "h-milch",
+        "foodName": "H-Milch",
+        "unit": "ml"
+      },
+      {
+        "amountPerPerson": 50.0,
+        "foodId": "frischhefe",
+        "foodName": "Frischhefe",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 250.0,
+        "foodId": "zucker",
+        "foodName": "Zucker",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.0,
+        "foodId": "salz",
+        "foodName": "Salz",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.0,
+        "foodId": "kardamompulver",
+        "foodName": "Kardamompulver",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1020,
+        "foodId": "mehl",
+        "foodName": "Mehl",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 6.0,
+        "foodId": "zimt",
+        "foodName": "Zimt",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1.0,
+        "foodId": "eier",
+        "foodName": "Eier",
+        "unit": "Stück"
+      }
+    ],
+    "instructions": "1. Die Butter oder Margarine schmelzen. Die Milch hinzufügen und auf ungefähr 37 Grad erwärmen. Die Hefe in der Milch auflösen. Danach Zucker, Salz, Kardamom und fast das ganze Mehl hineinrühren. Den Teig kneten, bis er geschmeidig wird. Falls nötig: noch etwas mehr Mehl hinzufügen. Anschließend den Teig mit einem Handtuch abdecken und für rund 30 bis 40 Minuten aufgehen lassen.\n2. Den Teig auf einer mehligen Arbeitsfläche durchkneten. Dann in drei Teile aufteilen und jeweils eine dünne, rechteckige Fläche ausrollen. Diese mit weicher Margarine oder Butter (am besten Raumtemperatur) bestreichen. Zucker und Zimt mischen und den Teig damit dick bestreuen, diese zu einer Rolle wickeln. In ungefähr 4 cm dicke Scheiben schneiden. Die Stücke mit der geschnittenen Seite nach unten auf das Backblech legen.  Den Teig so noch einmal aufgehen lassen. Er wird in 30 Minuten ungefähr doppelt so groß.\n3. Den Ofen auf 250 - 275 °C Ober-/Unterhitze aufheizen.\n4. Die Kanelbullar (Zimtschnecken) mit verschlagenem Ei bepinseln. Anschließend mit Zucker bestreuen.\n5. Auf der mittleren Stufe im vorgeheizten Backofen etwa 5 - 8 Minuten backen. Unter einem Handtuch abkühlen lassen.",
+    "kind": "snack",
+    "scaleWithPersons": false,
+    "title": "Zimtschnecken - Kanelbullar"
+  },
+  {
+    "category": "gebaech",
+    "countOnly": false,
+    "description": "Dieser saftige Apfelkuchen begeistert mit satten 1,5 kg Äpfeln, die von weichem Rührteig zusammengehalten werden.",
+    "id": "gebaech3",
+    "ingredients": [
+      {
+        "amountPerPerson": 185.0,
+        "foodId": "butter",
+        "foodName": "Butter",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 175.0,
+        "foodId": "zucker",
+        "foodName": "Zucker",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 3.0,
+        "foodId": "eier",
+        "foodName": "Eier",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 2.5,
+        "foodId": "backpulver",
+        "foodName": "Backpulver",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 250.0,
+        "foodId": "mehl",
+        "foodName": "Mehl",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 1500.0,
+        "foodId": "aepfel",
+        "foodName": "Äpfel",
+        "unit": "g"
+      }
+    ],
+    "instructions": "1. Den Boden und die Ränder einer 26-er Springform sorgfältig einfetten.\n2. Für den Rührteig Margarine oder Butter, Zucker und Eier zu einer glatten Masse verrühren. Backpulver und Mehl vermischen und kurz unterrühren.\n3. Äpfel schälen, entkernen und in große Stücke schneiden (je nach Größe der Äpfel z. B. achteln). Äpfel zügig unter den Rührteig heben, die Masse in die Springform füllen und glattstreichen.\n4. Den Kuchen im vorgeheizten Backofen bei 200 °C Ober-/Unterhitze auf der unteren Schiene 50 bis 55 Minuten backen. Nach 45 Minuten mit der Butter bestreichen, mit Zucker oder Zimt-Zucker bestreuen und fertig backen. Falls der Kuchen schon früher braun werden sollte, für die restliche Backzeit mit Backpapier abdecken. Dazu passt eine Portion Schlagsahne.",
+    "kind": "snack",
+    "scaleWithPersons": false,
+    "title": "Supersaftiger Apfelkuchen"
   }
 ]

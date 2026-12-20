@@ -53,8 +53,12 @@ describe('surveyOptions', () => {
 
   it('derives all snack and dinner recipes, including restaurantbesuch', () => {
     const dishes = getSurveyDishOptions(catalog);
-    expect(dishes.filter((dish) => dish.group === 'snack')).toHaveLength(17);
-    expect(dishes.filter((dish) => dish.group === 'dinner')).toHaveLength(23);
+    expect(dishes.filter((dish) => dish.group === 'snack')).toHaveLength(
+      catalog.recipes.filter((recipe) => recipe.kind === 'snack').length,
+    );
+    expect(dishes.filter((dish) => dish.group === 'dinner')).toHaveLength(
+      catalog.recipes.filter((recipe) => recipe.kind === 'dinner').length,
+    );
     expect(dishes.some((dish) => dish.id === 'restaurantbesuch')).toBe(true);
     expect(dishes.find((dish) => dish.id === 'restaurantbesuch')?.title).toBe(
       catalog.recipes.find((recipe) => recipe.id === 'restaurantbesuch')?.title,

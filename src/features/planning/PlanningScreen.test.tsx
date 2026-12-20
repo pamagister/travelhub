@@ -80,6 +80,16 @@ describe('steppers', () => {
     expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh3', 0);
   });
 
+  it('accepts fractional counts manually while the buttons step by 1', () => {
+    const plan = renderPlanning();
+    const input = screen.getByLabelText('Müsli mit Früchten Anzahl');
+    fireEvent.change(input, { target: { value: '0.5' } });
+    expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh3', 0.5);
+    expect(input).toHaveValue(0.5);
+    fireEvent.click(screen.getByRole('button', { name: 'Müsli mit Früchten erhöhen' }));
+    expect(plan.setSelection).toHaveBeenCalledWith('breakfast', 'frueh3', 1.5);
+  });
+
   it('writes drink rounds and restaurantbesuch', () => {
     const plan = renderPlanning();
     fireEvent.change(screen.getByLabelText('Gin Tonic Anzahl'), { target: { value: '4' } });
@@ -142,7 +152,21 @@ describe('recipe detail', () => {
     expect(within(row).queryByRole('list')).not.toBeInTheDocument();
   });
 
-  it('lists Restaurantbesuch first in Abendessen, expandable with kcal hint', () => {
+  it('shows gebäck recipes as unscaled recipe quantities', () => {
+    renderPlanning();
+    const heading = screen.getByRole('heading', { name: 'Gebäck' });
+    const section = heading.closest('section');
+    expect(section).not.toBeNull();
+    const row = within(section as HTMLElement).getByText('Quarkbällchen').closest('li');
+    if (!row) throw new Error('No Quarkbällchen row');
+    expect(within(row).getByText('Zutaten (Rezeptmenge)')).toBeInTheDocument();
+    expect(within(row).getByText('Mehl: 500 g')).toBeInTheDocument();
+    expect(within(row).getByText('Vanillezucker: 8 g')).toBeInTheDocument();
+    expect(within(row).getByText('Sonnenblumenöl: 100 ml')).toBeInTheDocument();
+    expect(within(row).queryByText(/Zutaten für 9 Personen/)).not.toBeInTheDocument();
+  });
+
+  it('lists Restaurantbesuch first in Abendessen, expandable with kJ hint', () => {
     renderPlanning();
     const section = screen.getByRole('heading', { name: 'Abendessen' }).closest('section');
     if (!section) throw new Error('dinners section missing');
@@ -153,7 +177,7 @@ describe('recipe detail', () => {
     const details = row.querySelector('details.recipe-detail');
     expect(details).not.toBeNull();
     expect(details?.querySelector('summary.recipe-title')?.textContent).toBe('Restaurantbesuch');
-    expect(within(row).getByText(/3\.000 kcal pro Person/)).toBeInTheDocument();
+    expect(within(row).getByText(/3\.000 kJ pro Person/)).toBeInTheDocument();
     expect(within(row).getByText(/kein Einkauf/)).toBeInTheDocument();
   });
 });
@@ -297,15 +321,19 @@ describe('checks panel', () => {
     const categoryHeadings = Array.from(
       document.querySelectorAll('.planning > section h2'),
     ).map((heading) => heading.textContent?.trim());
-    expect(categoryHeadings).toEqual([
+    const expectedHeadings = [
       '🥣 Frühstück',
       '🥪 Zwischenmahlzeit',
       '🍽️ Abendessen',
       '🍿 Snacks und Fingerfood',
+      ...(catalog.recipes.some((recipe) => recipe.category === 'gebaech')
+        ? ['🥐 Gebäck']
+        : []),
       '🥤 Getränke',
       '🍹 Drinks',
       '🧻 Non-Food',
-    ]);
+    ];
+    expect(categoryHeadings).toEqual(expectedHeadings);
     expect(screen.queryByText(/Snacks und Kleinkram/)).not.toBeInTheDocument();
   });
 });

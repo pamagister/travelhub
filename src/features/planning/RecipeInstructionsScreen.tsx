@@ -2,7 +2,7 @@
  * Compact, collapsed cooking instructions for selected recipes/drinks.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { RESTAURANT_KCAL_PER_PERSON, type Recipe } from '../../data/catalog';
+import { RESTAURANT_KJ_PER_PERSON, type Recipe } from '../../data/catalog';
 import { DEFAULT_TRIP_PARAMS, EMPTY_SELECTIONS, type PlanSelections, type TripParams } from '../../data/models';
 import type { SelectionBucket } from '../../data/paths';
 import type { GroupRepositories } from '../../data/repositories';
@@ -30,14 +30,24 @@ function bucketForKind(kind: Recipe['kind']): SelectionBucket {
 
 interface KindGroup {
   heading: string;
-  kinds: readonly Recipe['kind'][];
+  match: (recipe: Recipe) => boolean;
 }
 
 const KIND_GROUPS: readonly KindGroup[] = [
-  { heading: 'Frühstück', kinds: ['breakfast-basic', 'breakfast-main', 'breakfast-addon'] },
-  { heading: 'Zwischenmahlzeit', kinds: ['snack'] },
-  { heading: 'Abendessen', kinds: ['dinner'] },
-  { heading: 'Drinks', kinds: ['drink'] },
+  {
+    heading: 'Frühstück',
+    match: (recipe) =>
+      recipe.kind === 'breakfast-basic' ||
+      recipe.kind === 'breakfast-main' ||
+      recipe.kind === 'breakfast-addon',
+  },
+  {
+    heading: 'Zwischenmahlzeit',
+    match: (recipe) => recipe.kind === 'snack' && recipe.category !== 'gebaech',
+  },
+  { heading: 'Gebäck', match: (recipe) => recipe.category === 'gebaech' },
+  { heading: 'Abendessen', match: (recipe) => recipe.kind === 'dinner' },
+  { heading: 'Drinks', match: (recipe) => recipe.kind === 'drink' },
 ];
 
 export default function RecipeInstructionsScreen({
@@ -60,7 +70,7 @@ export default function RecipeInstructionsScreen({
     heading: group.heading,
     // Restaurantbesuch (count-only) first, like in the planning list.
     recipes: catalog.recipes
-      .filter((recipe) => group.kinds.includes(recipe.kind) && countFor(recipe) > 0)
+      .filter((recipe) => group.match(recipe) && countFor(recipe) > 0)
       .sort((a, b) => Number(b.countOnly) - Number(a.countOnly)),
   })).filter((group) => group.recipes.length > 0);
   const totalSelected = groups.reduce((sum, group) => sum + group.recipes.length, 0);
@@ -80,8 +90,21 @@ export default function RecipeInstructionsScreen({
             <ul className="recipe-list">
               {group.recipes.map((recipe) => {
                 const isDrink = recipe.kind === 'drink';
-                const ingredientPeople = isDrink ? drinkers : params.personen;
+                const scalesWithPersons = recipe.scaleWithPersons !== false;
+                const ingredientPeople = scalesWithPersons
+                  ? (isDrink ? drinkers : params.personen)
+                  : 1;
                 const nutrition = recipe.countOnly ? null : recipeNutrition(recipe, foodsById);
+                const ingredientLabel = !scalesWithPersons
+                  ? 'Zutaten (Rezeptmenge)'
+                  : isDrink
+                    ? `Zutaten für ${formatNumber(ingredientPeople, 0)} Trinker`
+                    : `Zutaten für ${formatNumber(ingredientPeople, 0)} Personen`;
+                const nutritionScope = !scalesWithPersons
+                  ? 'recipe'
+                  : isDrink
+                    ? 'drinker'
+                    : 'portion';
                 return (
                   <li key={recipe.id} className="recipe-row">
                     <details className="recipe-detail">
@@ -91,13 +114,11 @@ export default function RecipeInstructionsScreen({
                           {isDrink ? `${formatNumber(countFor(recipe), 0)}× Runden geplant` : `${formatNumber(countFor(recipe), 0)}× geplant`}
                         </span>
                       </summary>
-                      {recipe.countOnly ? <p className="hint">{`Kein Rezept – wird mit ${formatNumber(RESTAURANT_KCAL_PER_PERSON, 0)} kcal pro Person in der Energiebilanz verbucht (kein Einkauf).`}</p> : (
+                      {recipe.countOnly ? <p className="hint">{`Kein Rezept – wird mit ${formatNumber(RESTAURANT_KJ_PER_PERSON, 0)} kJ pro Person in der Energiebilanz verbucht (kein Einkauf).`}</p> : (
                         <>
                           {recipe.description && <p>{recipe.description}</p>}
-                          {nutrition && <RecipeNutritionLine nutrition={nutrition} />}
-                          <h4>{isDrink
-                            ? `Zutaten für ${formatNumber(ingredientPeople, 0)} Trinker`
-                            : `Zutaten für ${formatNumber(ingredientPeople, 0)} Personen`}</h4>
+                          {nutrition && <RecipeNutritionLine nutrition={nutrition} scope={nutritionScope} />}
+                          <h4>{ingredientLabel}</h4>
                           <ul>
                             {recipe.ingredients.map((ingredient, index) => {
                               const baseAmount = isDrink

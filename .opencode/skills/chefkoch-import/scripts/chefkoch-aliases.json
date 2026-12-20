@@ -57,7 +57,11 @@
     "cocktailtomaten": { "foodId": "tomaten" },
     "kirschtomaten": { "foodId": "tomaten" },
     "pinsa": { "foodId": "pinsa" },
-    "pinsa boden": { "foodId": "pinsa" }
+    "pinsa boden": { "foodId": "pinsa" },
+    "1 Pck. Vanillezucker": { "foodId": "vanillezucker" },
+    "weizenmehl": { "foodId": "mehl" },
+    "zimtpulver": { "foodId": "zimt" },
+    "etwas Fett für die Form": { "foodId": "butter" }
   },
   "synonyms": {
     "salatgurke": "gurken",
@@ -93,7 +97,9 @@
     "creme-fraiche": 200,
     "gemuesebruehe": 3.0,
     "basilikum": 10,
-    "mozzarella": 100
+    "mozzarella": 100,
+    "backpulver": 5,
+    "vanillezucker": 8
   },
   "cloveGrams": {
     "knoblauch": 5

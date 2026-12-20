@@ -27,14 +27,16 @@ export function formatNumber(value: number, maximumFractionDigits = 2): string {
 
 /**
  * Sanitize a recipe/drink count for the steppers: NaN (e.g. from a
- * cleared number input) becomes 0, fractions are truncated, and the
- * result is clamped into the UI range 0..99.
+ * cleared number input) becomes 0, fractions are allowed (e.g. 0.5
+ * portions) and rounded to two decimals, and the result is clamped
+ * into the UI range 0..99. The +/- buttons still step by 1.
  */
 export function sanitizeCount(value: number): number {
   if (!Number.isFinite(value)) {
     return 0;
   }
-  return Math.min(99, Math.max(0, Math.trunc(value)));
+  const rounded = Math.round(value * 100) / 100;
+  return Math.min(99, Math.max(0, rounded));
 }
 
 
