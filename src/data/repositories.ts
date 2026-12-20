@@ -170,7 +170,12 @@ export interface MembersRepository {
   unregisterIdentity(uid: string, memberId: string): Promise<void>;
   /** Create a named member for a fresh device in an open group. */
   joinAsNew(uid: string, memberId: string, displayName: string): Promise<void>;
-  /** Atomically map a fresh UID to a free named guest and consume that guest. */
+  /**
+   * Map a fresh UID to a free named guest and consume that guest, as two
+   * sequential writes (mapping first) — the security rules bind the
+   * member/guest leaves via the pre-write mapping, so one atomic
+   * multi-location update is denied (see `rtdb.ts`).
+   */
   claimGuest(uid: string, guestId: string, displayName: string): Promise<void>;
   findMemberId(uid: string): Promise<string | null>;
   /** Subscribe to mapping changes so an admin recovery is applied immediately. */
@@ -181,9 +186,10 @@ export interface MembersRepository {
   deleteMember(memberId: string, currentMemberId: string): Promise<void>;
   createAlias(memberId: string, displayName: string): Promise<void>;
   /**
-   * Self-service guest claim (#59): atomically remap `uid` from the
-   * auto-created placeholder member to a free guest alias, clear its
-   * `isAlias` flag, mark `wasAlias`, and delete the placeholder.
+   * Self-service guest claim (#59): remap `uid` from the auto-created
+   * placeholder member to a free guest alias, clear its `isAlias` flag,
+   * mark `wasAlias`, and delete the placeholder (two sequential writes,
+   * like {@link claimGuest}).
    */
   claimAlias(uid: string, placeholderMemberId: string, aliasMemberId: string): Promise<void>;
   /**

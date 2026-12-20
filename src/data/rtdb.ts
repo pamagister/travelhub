@@ -1078,8 +1078,14 @@ export class RtdbMembersRepository implements MembersRepository {
     if (typeof guestName !== 'string' || !guestName.trim()) {
       throw new Error('This guest is no longer available');
     }
+    // Two sequential writes, not one atomic update: the member and
+    // guest-index rules bind via the pre-write `uidMembers` mapping
+    // (`newData.parent()` does not see a sibling `uidMembers` leaf
+    // written by the same multi-location update), while the mapping's
+    // own rule is root-based. Mapping first, then the transformation +
+    // guest-index consumption while the alias is still flagged.
+    await this.db.set(identityPathValue, aliasId);
     await this.db.update(groupPath(this.groupId), {
-      [`uidMembers/${uid}`]: aliasId,
       [`members/${aliasId}/displayName`]: name,
       [`members/${aliasId}/isAlias`]: null,
       [`members/${aliasId}/wasAlias`]: true,
@@ -1218,10 +1224,7 @@ export class RtdbMembersRepository implements MembersRepository {
 
     const updates: Record<string, unknown> = {
       [`uidMembers/${uid}`]: aliasMemberId,
-      [`members/${aliasMemberId}/isAlias`]: null,
-      [`members/${aliasMemberId}/wasAlias`]: true,
       [`members/${placeholderMemberId}`]: null,
-      [`joinOptions/guests/${aliasMemberId}`]: null,
     };
     // The placeholder was created moments ago by the join handshake and
     // is picker-first, so it normally has no assignments; sweep any
@@ -1238,12 +1241,21 @@ export class RtdbMembersRepository implements MembersRepository {
       }
     }
 
-    // One atomic multi-location update: remap + flag flips + placeholder
-    // removal either all land or none does. `survey/{placeholder}` is
-    // deliberately not swept (its delete rule is admin-only and would
-    // deny the whole commit for a non-admin claimant); the picker runs
-    // before any survey interaction, so no answers can exist yet.
+    // Two sequential updates: remap + placeholder removal first (their
+    // rules are root-based), then the flag flips + guest-index
+    // consumption — the member/guest rules bind via the pre-write
+    // `uidMembers` mapping, and `newData.parent()` does not see a
+    // sibling mapping written by the same update (see `claimGuest`).
+    // `survey/{placeholder}` is deliberately not swept (its delete rule
+    // is admin-only and would deny the commit for a non-admin
+    // claimant); the picker runs before any survey interaction, so no
+    // answers can exist yet.
     await this.db.update(groupPath(this.groupId), updates);
+    await this.db.update(groupPath(this.groupId), {
+      [`members/${aliasMemberId}/isAlias`]: null,
+      [`members/${aliasMemberId}/wasAlias`]: true,
+      [`joinOptions/guests/${aliasMemberId}`]: null,
+    });
   }
 
   async releaseAlias(memberId: string): Promise<void> {

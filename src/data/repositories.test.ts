@@ -308,24 +308,32 @@ describe('members repository', () => {
     expect(db.writes).toHaveLength(0);
   });
 
-  it('claims a free guest atomically with the required joining name', async () => {
+  it('claims a free guest in two writes with the required joining name', async () => {
     const { db, repos } = await seededDb();
     await repos.members.createAlias('guest-1', 'Vorab angelegt');
     db.writes.length = 0;
 
     await repos.members.claimGuest('uid-new', 'guest-1', 'Paul Chrome');
 
-    expect(db.writes).toEqual([{
-      op: 'update',
-      path: `groups/${GROUP_ID}`,
-      updates: {
-        'uidMembers/uid-new': 'guest-1',
-        'members/guest-1/displayName': 'Paul Chrome',
-        'members/guest-1/isAlias': null,
-        'members/guest-1/wasAlias': true,
-        'joinOptions/guests/guest-1': null,
+    // Mapping first, then transformation + guest-index consumption: the
+    // rules bind via the pre-write mapping, so one atomic update is denied.
+    expect(db.writes).toEqual([
+      {
+        op: 'set',
+        path: `groups/${GROUP_ID}/uidMembers/uid-new`,
+        value: 'guest-1',
       },
-    }]);
+      {
+        op: 'update',
+        path: `groups/${GROUP_ID}`,
+        updates: {
+          'members/guest-1/displayName': 'Paul Chrome',
+          'members/guest-1/isAlias': null,
+          'members/guest-1/wasAlias': true,
+          'joinOptions/guests/guest-1': null,
+        },
+      },
+    ]);
     expect(db.snapshotAt(`groups/${GROUP_ID}/members/guest-1`)).toMatchObject({
       displayName: 'Paul Chrome',
       wasAlias: true,
@@ -525,23 +533,32 @@ describe('guest claiming and releasing (#59)', () => {
     return { db, repos, aliasBefore };
   }
 
-  it('claims atomically in one group-root update and preserves the alias record', async () => {
+  it('claims in two group-root updates and preserves the alias record', async () => {
     const { db, repos, aliasBefore } = await seededGuest();
 
     await repos.members.claimAlias('uid-new', 'placeholder-1', 'guest-1');
 
-    expect(db.writes).toHaveLength(1);
-    expect(db.writes[0]).toEqual({
-      op: 'update',
-      path: `groups/${GROUP_ID}`,
-      updates: {
-        'uidMembers/uid-new': 'guest-1',
-        'members/guest-1/isAlias': null,
-        'members/guest-1/wasAlias': true,
-        'members/placeholder-1': null,
-        'joinOptions/guests/guest-1': null,
+    // Remap + placeholder removal first, then flag flips + guest-index
+    // consumption (rules bind via the pre-write mapping; see claimGuest).
+    expect(db.writes).toEqual([
+      {
+        op: 'update',
+        path: `groups/${GROUP_ID}`,
+        updates: {
+          'uidMembers/uid-new': 'guest-1',
+          'members/placeholder-1': null,
+        },
       },
-    });
+      {
+        op: 'update',
+        path: `groups/${GROUP_ID}`,
+        updates: {
+          'members/guest-1/isAlias': null,
+          'members/guest-1/wasAlias': true,
+          'joinOptions/guests/guest-1': null,
+        },
+      },
+    ]);
     expect(db.snapshotAt(`groups/${GROUP_ID}/members/guest-1`)).toEqual({
       displayName: 'Familie Müller',
       joinedAt: aliasBefore.joinedAt,

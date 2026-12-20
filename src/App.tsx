@@ -37,6 +37,7 @@ import {
   subscribeBrowserOnline,
   subscribeConnected,
 } from './sync/connection';
+import { Button } from './components/Button';
 import { getFirebaseDatabase } from './services/firebase';
 import { ensureAnonymousUser, restoreAccount } from './services/auth';
 import { getLocalGroup } from './storage/groupRegistry';
@@ -55,6 +56,13 @@ export default function App() {
   const [route, setRoute] = useState<Route>(() => currentRoute());
   const [authUid, setAuthUid] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  // Outbox flush failures (#72): the local-first write already resolved
+  // optimistically, so a server rejection (e.g. PERMISSION_DENIED) would
+  // otherwise only show in the console while the UI looks synced. The
+  // banner names the failed entry so retries of the same entry do not
+  // resurrect it after the user dismisses it.
+  const [syncError, setSyncError] = useState<{ opId: string; text: string } | null>(null);
+  const dismissedSyncOpRef = useRef<string | null>(null);
   const [browserOnline, setBrowserOnline] = useState<boolean>(() =>
     getBrowserOnline(),
   );
@@ -72,8 +80,9 @@ export default function App() {
       // Local-first decorator (Phase 4, P4-W04): every repository now
       // reads from the persistent cache and queues writes offline.
       // The store falls back to memory when IndexedDB is unavailable.
-      // Flush failures (e.g. genuine rule rejections) are logged, not
-      // surfaced in the UI — the queued entry retries on reconnect.
+      // Flush failures (e.g. genuine rule rejections) surface as a
+      // dismissible warning banner (#72) — the queued entry retries on
+      // reconnect.
       databaseRef.current = new LocalFirstGroupDatabase(
         new RtdbGroupDatabase(getFirebaseDatabase()),
         createLocalFirstStore(),
@@ -84,6 +93,12 @@ export default function App() {
               `TravelHub: queued change could not be synced (${entry.op} ${entry.path}); it will retry on reconnect.`,
               error,
             );
+            if (dismissedSyncOpRef.current !== entry.opId) {
+              setSyncError({
+                opId: entry.opId,
+                text: 'Eine Änderung konnte nicht mit dem Server synchronisiert werden. Bitte prüfe deine Verbindung und versuche es später erneut.',
+              });
+            }
           },
         },
       );
@@ -202,12 +217,29 @@ export default function App() {
     storedMemberId !== null &&
     getLocalGroup(route.groupId) !== undefined;
 
+  const syncBanner = syncError ? (
+    <p className="error" role="alert">
+      {syncError.text}{' '}
+      <Button
+        variant="secondary"
+        onClick={() => {
+          dismissedSyncOpRef.current = syncError.opId;
+          setSyncError(null);
+        }}
+      >
+        Schließen
+      </Button>
+    </p>
+  ) : null;
+
   if (
     route.kind === 'group' &&
     groupRepositories &&
     (authUid || canOpenLocalGroup)
   ) {
     return (
+      <>
+        {syncBanner}
       <GroupScreen
         key={route.groupId}
         groupId={route.groupId}
@@ -218,11 +250,13 @@ export default function App() {
         onNavigateHome={navigateHome}
         catalog={catalog}
       />
+      </>
     );
   }
 
   return (
     <>
+      {syncBanner}
       {route.kind === 'group' && (
         <p className="error" role="alert">
           {!browserOnline && !authUid
