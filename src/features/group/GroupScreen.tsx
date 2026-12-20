@@ -785,6 +785,7 @@ export default function GroupScreen({
   };
 
   const handleDeleteGroup = async (): Promise<void> => {
+    if (!isAdmin) return;
     setError(null);
     setDeleting(true);
     try {
@@ -1498,28 +1499,30 @@ export default function GroupScreen({
         </Button>
         {exportMessage && <p aria-live="polite">{exportMessage}</p>}
       </details></section>
-          <section className="panel danger settings-panel" aria-labelledby="delete-heading">
-        <details className="category-section"><summary className="category-summary"><h2 id="delete-heading">🗑️ Gruppe löschen</h2><DisclosureToggle /></summary>
-        <p>
-          Das Löschen entfernt diese Gruppe unwiderruflich für alle, die
-          den Link haben.
-        </p>
-        {confirmingDelete ? (
-          <div role="alertdialog" aria-label="Löschen bestätigen">
-            <p>Gruppe wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.</p>
-            <Button variant="danger" type="button" onClick={() => void handleDeleteGroup()} disabled={deleting}>
-              Ja, löschen
-            </Button>{' '}
-            <Button variant="secondary" type="button" onClick={() => setConfirmingDelete(false)} disabled={deleting}>
-              Abbrechen
-            </Button>
-          </div>
-        ) : (
-          <Button variant="danger" type="button" onClick={() => setConfirmingDelete(true)}>
-            Gruppe löschen
-          </Button>
-        )}
-      </details></section>
+          {isAdmin && (
+            <section className="panel danger settings-panel" aria-labelledby="delete-heading">
+              <details className="category-section"><summary className="category-summary"><h2 id="delete-heading">🗑️ Gruppe löschen</h2><DisclosureToggle /></summary>
+                <p>
+                  Das Löschen entfernt diese Gruppe unwiderruflich für alle, die
+                  den Link haben.
+                </p>
+                {confirmingDelete ? (
+                  <div role="alertdialog" aria-label="Löschen bestätigen">
+                    <p>Gruppe wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.</p>
+                    <Button variant="danger" type="button" onClick={() => void handleDeleteGroup()} disabled={deleting}>
+                      Ja, löschen
+                    </Button>{' '}
+                    <Button variant="secondary" type="button" onClick={() => setConfirmingDelete(false)} disabled={deleting}>
+                      Abbrechen
+                    </Button>
+                  </div>
+                ) : (
+                  <Button variant="danger" type="button" onClick={() => setConfirmingDelete(true)}>
+                    Gruppe löschen
+                  </Button>
+                )}
+              </details></section>
+          )}
         </>
       )}
 

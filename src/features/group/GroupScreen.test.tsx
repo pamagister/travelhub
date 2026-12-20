@@ -387,10 +387,34 @@ describe('GroupScreen', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('deletes the group only after the German confirmation', async () => {
+  it('does not expose group deletion to non-admin members', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem('travelhub:displayName', 'Martina');
     const { group, repos } = stubRepos({ withOwnMember: true });
+
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    expect(
+      screen.queryByRole('heading', { name: '🗑️ Gruppe löschen' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Gruppe löschen' }),
+    ).not.toBeInTheDocument();
+    expect(group.deleteGroup).not.toHaveBeenCalled();
+  });
+
+  it('deletes the group only after the German confirmation as an admin', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { group, repos } = stubRepos({ withOwnMember: true, asAdmin: true });
     const onNavigateHome = vi.fn();
     render(
       <GroupScreen
