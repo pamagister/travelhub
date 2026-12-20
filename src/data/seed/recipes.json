@@ -2698,6 +2698,12 @@
     "id": "snack15",
     "ingredients": [
       {
+        "amountPerPerson": 75,
+        "foodId": "baguette",
+        "foodName": "Baguette",
+        "unit": "g"
+      },
+      {
         "amountPerPerson": 20,
         "foodId": "soft-datteln",
         "foodName": "Soft-Datteln",

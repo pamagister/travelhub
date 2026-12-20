@@ -368,7 +368,7 @@
   {
     "basis": "g",
     "beverage": null,
-    "category": "Grundnahrungsmittel",
+    "category": "Backwaren",
     "foodId": "vollkornbrot",
     "id": "vollkornbrot",
     "name": "Vollkornbrot",
@@ -379,7 +379,7 @@
   {
     "basis": "g",
     "beverage": null,
-    "category": "Grundnahrungsmittel",
+    "category": "Backwaren",
     "foodId": "toastbrot",
     "id": "toastbrot",
     "name": "Toastbrot",
@@ -390,7 +390,7 @@
   {
     "basis": "g",
     "beverage": null,
-    "category": "Grundnahrungsmittel",
+    "category": "Backwaren",
     "foodId": "broetchen",
     "id": "broetchen",
     "name": "Brötchen",
@@ -401,7 +401,7 @@
   {
     "basis": "g",
     "beverage": null,
-    "category": "Grundnahrungsmittel",
+    "category": "Backwaren",
     "foodId": "baguette",
     "id": "baguette",
     "name": "Baguette",
@@ -412,7 +412,7 @@
   {
     "basis": "g",
     "beverage": null,
-    "category": "Grundnahrungsmittel",
+    "category": "Backwaren",
     "foodId": "zwieback-knaeckebrot-o-ae",
     "id": "zwieback-knaeckebrot-o-ae",
     "name": "Zwieback, Knäckebrot o.Ä.",

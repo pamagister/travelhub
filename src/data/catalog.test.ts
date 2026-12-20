@@ -162,4 +162,19 @@ describe('CatalogRepository with the bundled seed', () => {
     // Batch total in Excel column B is 5 eggs for 4 persons -> 1.25/person.
     expect(eggs?.amountPerPerson).toBe(1.25);
   });
+
+  it('places bakery products in Backwaren and keeps the new baguette snack ingredient', () => {
+    const repo = CatalogRepository.loadBundled();
+    for (const name of [
+      'Vollkornbrot',
+      'Toastbrot',
+      'Brötchen',
+      'Baguette',
+      'Zwieback, Knäckebrot o.Ä.',
+    ]) {
+      expect(repo.shoppingItems.find((item) => item.name === name)?.category).toBe('Backwaren');
+    }
+    const snack = repo.getRecipeById('snack15');
+    expect(snack?.ingredients.some((ingredient) => ingredient.foodId === 'baguette')).toBe(true);
+  });
 });
