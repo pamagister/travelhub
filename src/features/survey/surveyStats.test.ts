@@ -20,11 +20,13 @@ describe('computeSurveyStats', () => {
     const responses: SurveyResponses = {
       'member-1': {
         diet: 'vegetarian',
+        dietaryFlags: { lactoseFree: true, nutAllergy: true },
         beverages: { bier: 'much', 'wein-rot': 'little' },
         dishVotes: { pizza: 'prefer', salat: 'veto' },
       },
       'member-2': {
         diet: 'vegan',
+        dietaryFlags: { lactoseFree: true, glutenFree: true },
         beverages: { bier: 'little', 'wein-rot': 'medium' },
         dishVotes: { pizza: 'prefer' },
       },
@@ -50,6 +52,11 @@ describe('computeSurveyStats', () => {
       vegan: 1,
       unanswered: 2,
     });
+    expect(stats.dietaryFlags).toEqual({
+      lactoseFree: 2,
+      glutenFree: 1,
+      nutAllergy: 1,
+    });
 
     const beer = stats.beverages.find((option) => option.key === 'bier')!;
     expect(beer).toEqual({
@@ -61,6 +68,8 @@ describe('computeSurveyStats', () => {
       much: 1,
       answered: 3,
       weight: 6,
+      // Average per person in the whole group: 6 / 5 persons, not /3 answered.
+      average: 1.2,
     });
     const wine = stats.beverages.find((option) => option.key === 'wein-rot')!;
     expect(wine).toMatchObject({
@@ -149,6 +158,8 @@ describe('computeSurveyStats', () => {
     });
     expect(empty.beverages.every((option) => option.answered === 0)).toBe(true);
     expect(empty.beverages.every((option) => option.weight === 0)).toBe(true);
+    expect(empty.beverages.every((option) => option.average === 0)).toBe(true);
+    expect(empty.dietaryFlags).toEqual({ lactoseFree: 0, glutenFree: 0, nutAllergy: 0 });
     expect(empty.dishes.every((dish) => dish.prefer === 0 && dish.veto === 0)).toBe(
       true,
     );

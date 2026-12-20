@@ -5,12 +5,21 @@ import {
   getSurveyBeverageOptions,
   getSurveyDishOptions,
   SURVEY_BEER_IDS,
+  SURVEY_NON_ALCOHOLIC_OPTIONS,
   SURVEY_WINE_OPTIONS,
 } from './surveyOptions';
 
 const catalog = CatalogRepository.loadBundled();
 
 describe('surveyOptions', () => {
+  it('offers Kaffee/Saft/Cola/Softdrinks as the topmost non-alcoholic group', () => {
+    const beverages = getSurveyBeverageOptions(catalog);
+    expect(beverages.slice(0, 4)).toEqual([...SURVEY_NON_ALCOHOLIC_OPTIONS]);
+    expect(
+      beverages.filter((option) => option.group === 'alkoholfrei').map((o) => o.label),
+    ).toEqual(['Kaffee', 'Saft', 'Cola', 'Softdrinks']);
+  });
+
   it('resolves the three beer shopping ids with catalog labels', () => {
     const beverages = getSurveyBeverageOptions(catalog);
     expect(

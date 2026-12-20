@@ -1,7 +1,7 @@
 /**
  * Pure survey option derivation from the bundled catalog (Phase 2,
- * P2-W01/W02). No seed changes: beer lines come from the shopping
- * catalog, wine has survey-only keys (incl. Prosecco), drinks are the
+ * P2-W01/W02). No seed changes: the non-alcoholic group and wine have
+ * survey-only keys, beer lines come from the shopping catalog, drinks are the
  * `drink` recipes, and dishes are all `snack`/`dinner` recipes —
  * including the count-only `restaurantbesuch` pseudo-item, which is a
  * votable dinner row by maintainer decision.
@@ -12,7 +12,7 @@ import {
 } from '../../data/paths';
 import type { Recipe, ShoppingItem } from '../../data/catalog';
 
-export type SurveyBeverageGroup = 'bier' | 'wein' | 'drinks';
+export type SurveyBeverageGroup = 'alkoholfrei' | 'bier' | 'wein' | 'drinks';
 
 export interface SurveyBeverageOption {
   key: string;
@@ -48,6 +48,18 @@ const SURVEY_BEER_LABELS: Record<(typeof SURVEY_BEER_IDS)[number], string> = {
   radler: 'Radler',
 };
 
+/**
+ * Non-alcoholic options, topmost group. Survey-only keys (like wine):
+ * there is no generic Saft/Softdrinks shopping item to resolve against,
+ * and `kaffee`/`cola` coinciding with shopping ids is harmless.
+ */
+export const SURVEY_NON_ALCOHOLIC_OPTIONS: readonly SurveyBeverageOption[] = [
+  { key: 'kaffee', label: 'Kaffee', group: 'alkoholfrei' },
+  { key: 'saft', label: 'Saft', group: 'alkoholfrei' },
+  { key: 'cola', label: 'Cola', group: 'alkoholfrei' },
+  { key: 'softdrinks', label: 'Softdrinks', group: 'alkoholfrei' },
+];
+
 /** Survey-only wine keys; `prosecco` reuses the existing shopping id. */
 export const SURVEY_WINE_OPTIONS: readonly SurveyBeverageOption[] = [
   { key: 'wein-rot', label: 'Rotwein', group: 'wein' },
@@ -80,10 +92,14 @@ function beerOptions(catalog: SurveyCatalog): SurveyBeverageOption[] {
   });
 }
 
-/** All beverage options grouped beer -> wine -> drinks, catalog order inside groups. */
+/** All beverage options grouped alkoholfrei -> beer -> wine -> drinks, catalog order inside groups. */
 export function getSurveyBeverageOptions(
   catalog: SurveyCatalog,
 ): SurveyBeverageOption[] {
+  const alkoholfrei = SURVEY_NON_ALCOHOLIC_OPTIONS.map((option) => ({
+    ...option,
+    key: safeKey(option.key, 'non-alcoholic key'),
+  }));
   const wine = SURVEY_WINE_OPTIONS.map((option) => ({
     ...option,
     key: safeKey(option.key, 'wine key'),
@@ -95,7 +111,7 @@ export function getSurveyBeverageOptions(
       label: recipe.title,
       group: 'drinks' as const,
     }));
-  return [...beerOptions(catalog), ...wine, ...drinks];
+  return [...alkoholfrei, ...beerOptions(catalog), ...wine, ...drinks];
 }
 
 /** All votable dishes: snacks (Zwischenmahlzeit) then dinners (Abendessen). */

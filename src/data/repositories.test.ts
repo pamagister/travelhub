@@ -797,24 +797,24 @@ describe('survey repository', () => {
 
   it('writes and clears one optional dietary flag leaf', async () => {
     const { db, repos } = await seededDb();
-    await repos.survey.setDietaryFlag('member-1', 'coffee', true);
+    await repos.survey.setDietaryFlag('member-1', 'nutAllergy', true);
     await repos.survey.setDietaryFlag('member-1', 'glutenFree', true);
     expect(
       db.snapshotAt(`groups/${GROUP_ID}/survey/member-1/dietaryFlags`),
-    ).toEqual({ coffee: true, glutenFree: true });
+    ).toEqual({ nutAllergy: true, glutenFree: true });
     expect(db.writes.at(-1)).toEqual({
       op: 'set',
       path: `groups/${GROUP_ID}/survey/member-1/dietaryFlags/glutenFree`,
       value: true,
     });
 
-    await repos.survey.setDietaryFlag('member-1', 'coffee', false);
+    await repos.survey.setDietaryFlag('member-1', 'nutAllergy', false);
     expect(
       db.snapshotAt(`groups/${GROUP_ID}/survey/member-1/dietaryFlags`),
     ).toEqual({ glutenFree: true });
     expect(db.writes.at(-1)).toEqual({
       op: 'remove',
-      path: `groups/${GROUP_ID}/survey/member-1/dietaryFlags/coffee`,
+      path: `groups/${GROUP_ID}/survey/member-1/dietaryFlags/nutAllergy`,
     });
   });
 
@@ -846,12 +846,12 @@ describe('survey repository', () => {
     const unsubscribe = repos.survey.subscribeSurvey((responses) => seen.push(responses));
     db.set(`groups/${GROUP_ID}/survey/member-1/diet`, 'normal');
     db.set(`groups/${GROUP_ID}/survey/member-1/beverages/bier`, 'much');
-    db.set(`groups/${GROUP_ID}/survey/member-1/dietaryFlags/coffee`, true);
+    db.set(`groups/${GROUP_ID}/survey/member-1/dietaryFlags/nutAllergy`, true);
     db.set(`groups/${GROUP_ID}/survey/member-2/diet`, 'vegan');
     expect(seen.at(-1)).toEqual({
       'member-1': {
         beverages: { bier: 'much' },
-        dietaryFlags: { coffee: true },
+        dietaryFlags: { nutAllergy: true },
       },
       'member-2': { diet: 'vegan' },
     });

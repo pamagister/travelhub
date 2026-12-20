@@ -40,7 +40,7 @@ export const SECTION_HELP: Record<string, SectionHelpEntry> = {
       {
         heading: 'So geht’s',
         items: [
-          'Ernährung und Getränke sind deine 13 Pflichtangaben – sie steuern die Planung.',
+          'Ernährung und Getränke sind deine 17 Pflichtangaben – sie steuern die Planung.',
           'Gerichte sind optional: Favorit oder Veto, ohne Wertung gilt neutral.',
           'Bei Mitbringen übernimmst du Teilmengen der ausgeschriebenen Gegenstände.',
         ],

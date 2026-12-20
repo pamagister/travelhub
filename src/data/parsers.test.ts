@@ -367,14 +367,14 @@ describe('parseSurveyResponse / parseSurveyResponses', () => {
     expect(
       parseSurveyResponse({
         dietaryFlags: {
-          coffee: true,
+          nutAllergy: true,
           lactoseFree: true,
           glutenFree: false,
           'bad/key': true,
           unknown: true,
         },
       }),
-    ).toEqual({ dietaryFlags: { coffee: true, lactoseFree: true } });
+    ).toEqual({ dietaryFlags: { nutAllergy: true, lactoseFree: true } });
     expect(parseSurveyResponse({ dietaryFlags: {} })).toEqual({});
   });
 
@@ -383,12 +383,12 @@ describe('parseSurveyResponse / parseSurveyResponses', () => {
       parseSurveyResponses({
         'member-1': { diet: 'all', beverages: { radler: 'much' } },
         'member-2': {},
-        'member-3': { dietaryFlags: { coffee: true } },
+        'member-3': { dietaryFlags: { nutAllergy: true } },
         'bad/key': { dishVotes: { pizza: 'veto' } },
       }),
     ).toEqual({
       'member-1': { diet: 'all', beverages: { radler: 'much' } },
-      'member-3': { dietaryFlags: { coffee: true } },
+      'member-3': { dietaryFlags: { nutAllergy: true } },
     });
   });
 });

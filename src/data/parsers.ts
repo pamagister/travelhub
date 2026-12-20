@@ -629,9 +629,9 @@ export function parseBookingLog(value: unknown): Record<string, BookingLogEntry>
 
 const SURVEY_DIETS: ReadonlySet<string> = new Set(['all', 'vegetarian', 'vegan']);
 const SURVEY_DIETARY_FLAGS: ReadonlySet<string> = new Set([
-  'coffee',
   'lactoseFree',
   'glutenFree',
+  'nutAllergy',
 ]);
 const SURVEY_DRINK_PREFERENCES: ReadonlySet<string> = new Set([
   'little',

@@ -28,10 +28,19 @@ const BEVERAGE_GROUPS: readonly {
   group: SurveyBeverageOption['group'];
   label: string;
 }[] = [
+  { group: 'alkoholfrei', label: 'Alkoholfreie Getränke' },
   { group: 'bier', label: 'Bier' },
   { group: 'wein', label: 'Wein' },
   { group: 'drinks', label: 'Drinks' },
 ];
+
+/** German average formatting, at most 2 decimals (1,5 not 1.50). */
+function formatAverage(average: number): string {
+  return average.toLocaleString('de-DE', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
+}
 
 function VoteList({
   title,
@@ -121,7 +130,10 @@ export default function SurveyStatsPanel({
       <p className="hint">Anonym zusammengefasst – ohne Namen.</p>
       <p className="hint">
         Getränke werden gewichtet (keine Auswahl 0, Wenig 1, Mittel 2,
-        Viel 3); die Zahl ist die Summe über alle Antworten.
+        Viel 3); die Zahl ist die Summe über alle Antworten. Ø =
+        Durchschnitt pro Person, Basis ist die Gesamtzahl der Personen
+        in der Gruppe (n wie bei „m/n Antworten“): Gewicht ÷{' '}
+        {memberCount}.
       </p>
 
       {stats.respondentCount === 0 ? (
@@ -133,6 +145,11 @@ export default function SurveyStatsPanel({
             <strong>{stats.diet.vegetarian}</strong> vegetarisch,{' '}
             <strong>{stats.diet.vegan}</strong> vegan,{' '}
             <strong>{stats.diet.unanswered}</strong> ohne Angabe
+          </p>
+          <p>
+            Laktosefrei: <strong>{stats.dietaryFlags.lactoseFree}</strong>,{' '}
+            Glutenfrei: <strong>{stats.dietaryFlags.glutenFree}</strong>,{' '}
+            Nussallergie: <strong>{stats.dietaryFlags.nutAllergy}</strong>
           </p>
 
           {BEVERAGE_GROUPS.map(({ group, label }) => {
@@ -148,7 +165,7 @@ export default function SurveyStatsPanel({
                       <div
                         className="survey-stat-bar"
                         role="img"
-                        aria-label={`${option.label}: ${option.weight} Gewicht aus ${option.answered} Antworten (${option.little} wenig, ${option.medium} mittel, ${option.much} viel)`}
+                        aria-label={`${option.label}: ${option.weight} Gewicht aus ${option.answered} Antworten (${option.little} wenig, ${option.medium} mittel, ${option.much} viel), Durchschnitt ${formatAverage(option.average)} pro Person bei ${memberCount} Personen`}
                       >
                         <span
                           className="survey-stat-fill"
@@ -157,7 +174,9 @@ export default function SurveyStatsPanel({
                           }}
                         />
                       </div>
-                      <span className="survey-stat-value">{option.weight}</span>
+                      <span className="survey-stat-value">
+                        {option.weight} (Ø {formatAverage(option.average)})
+                      </span>
                     </div>
                   );
                 })}

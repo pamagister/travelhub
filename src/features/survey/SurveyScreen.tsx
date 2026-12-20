@@ -62,6 +62,7 @@ const BEVERAGE_GROUPS: readonly {
   group: SurveyBeverageOption['group'];
   label: string;
 }[] = [
+  { group: 'alkoholfrei', label: 'Alkoholfreie Getränke' },
   { group: 'bier', label: 'Bier' },
   { group: 'wein', label: 'Wein' },
   { group: 'drinks', label: 'Drinks' },
@@ -73,9 +74,9 @@ const DIETARY_FLAGS: readonly {
   label: string;
   emoji: string;
 }[] = [
-  { key: 'coffee', label: 'Kaffee', emoji: '☕' },
   { key: 'lactoseFree', label: 'Laktosefrei', emoji: '🥛' },
-  { key: 'glutenFree', label: 'glutenfrei', emoji: '🌾' },
+  { key: 'glutenFree', label: 'Glutenfrei', emoji: '🌾' },
+  { key: 'nutAllergy', label: 'Nussallergie', emoji: '🥜' },
 ];
 
 interface DishVoteRowProps {

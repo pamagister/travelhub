@@ -39,6 +39,19 @@ export interface SurveyBeverageCounts {
   answered: number;
   /** Sum of drink weights (1/2/3) across all answers for this option. */
   weight: number;
+  /**
+   * Average weight per person in the whole group:
+   * `weight / memberCount` (n as in "m/n Antworten"), not per answered.
+   * 0 when there are no persons.
+   */
+  average: number;
+}
+
+/** Counts of the optional Ernährung dietary flags (true values only). */
+export interface SurveyDietaryFlagCounts {
+  lactoseFree: number;
+  glutenFree: number;
+  nutAllergy: number;
 }
 
 export interface SurveyDishCounts {
@@ -54,6 +67,7 @@ export interface SurveyStats {
   respondentCount: number;
   memberCount: number;
   diet: SurveyDietCounts;
+  dietaryFlags: SurveyDietaryFlagCounts;
   beverages: SurveyBeverageCounts[];
   dishes: SurveyDishCounts[];
   topFavourites: SurveyDishCounts[];
@@ -127,6 +141,11 @@ export function computeSurveyStats(
 
   let respondentCount = 0;
   const diet = { all: 0, vegetarian: 0, vegan: 0 };
+  const dietaryFlags: SurveyDietaryFlagCounts = {
+    lactoseFree: 0,
+    glutenFree: 0,
+    nutAllergy: 0,
+  };
 
   for (const response of Object.values(responses)) {
     let answered = false;
@@ -138,6 +157,18 @@ export function computeSurveyStats(
       answered = true;
     } else if (response.diet === 'vegan') {
       diet.vegan += 1;
+      answered = true;
+    }
+
+    const flags = response.dietaryFlags ?? {};
+    if (flags.lactoseFree === true) dietaryFlags.lactoseFree += 1;
+    if (flags.glutenFree === true) dietaryFlags.glutenFree += 1;
+    if (flags.nutAllergy === true) dietaryFlags.nutAllergy += 1;
+    if (
+      flags.lactoseFree === true ||
+      flags.glutenFree === true ||
+      flags.nutAllergy === true
+    ) {
       answered = true;
     }
 
@@ -179,6 +210,7 @@ export function computeSurveyStats(
       much: tally.much,
       answered: tally.little + tally.medium + tally.much,
       weight: tally.weight,
+      average: memberCount > 0 ? tally.weight / memberCount : 0,
     };
   });
 
@@ -210,6 +242,7 @@ export function computeSurveyStats(
       ...diet,
       unanswered: Math.max(0, memberCount - diet.all - diet.vegetarian - diet.vegan),
     },
+    dietaryFlags,
     beverages,
     dishes,
     topFavourites,

@@ -200,7 +200,7 @@ export type SurveyDiet = 'all' | 'vegetarian' | 'vegan';
  * Optional personal extras in the Ernährung card. These are toggles, not
  * mandatory answers, so a missing flag means "not set" (not "no").
  */
-export type SurveyDietaryFlag = 'coffee' | 'lactoseFree' | 'glutenFree';
+export type SurveyDietaryFlag = 'lactoseFree' | 'glutenFree' | 'nutAllergy';
 
 /** Beverage amount preference; missing means no selection (weight 0). */
 export type DrinkPreference = 'little' | 'medium' | 'much';

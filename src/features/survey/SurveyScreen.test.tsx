@@ -98,7 +98,7 @@ function createSurveyRepo(initial: SurveyResponses = {}) {
     setDietaryFlag: vi.fn(
       async (
         memberId: string,
-        flag: 'coffee' | 'lactoseFree' | 'glutenFree',
+        flag: 'nutAllergy' | 'lactoseFree' | 'glutenFree',
         value: boolean,
       ) => {
         const own = ensure(memberId);
@@ -247,9 +247,9 @@ describe('SurveyScreen', () => {
     ).toBeInTheDocument();
     // Getränke werden nur in der Getränke-Kachel gezählt, nicht in
     // der Übersicht (kein "beantwortet"-Akkumulator für Pflichtfragen).
-    expect(screen.getByText('1 von 12 gewählt')).toBeInTheDocument();
+    expect(screen.getByText('1 von 16 gewählt')).toBeInTheDocument();
     expect(
-      screen.queryByText(/Getränke: 1 von 12 gewählt/),
+      screen.queryByText(/Getränke: 1 von 16 gewählt/),
     ).not.toBeInTheDocument();
   });
 
@@ -377,7 +377,7 @@ describe('SurveyScreen', () => {
 
   it('toggles optional dietary flags and restores saved ones', async () => {
     const { repo, calls } = createSurveyRepo({
-      'member-1': { diet: 'all', dietaryFlags: { coffee: true, glutenFree: true } },
+      'member-1': { diet: 'all', dietaryFlags: { nutAllergy: true, glutenFree: true } },
     });
     render(
       <SurveyScreen
@@ -390,12 +390,12 @@ describe('SurveyScreen', () => {
     );
 
     openSurveyPanel('Ernährung');
-    expect(screen.getByRole('button', { name: /Kaffee/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Nussallergie/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     expect(
-      screen.getByRole('button', { name: /glutenfrei/ }),
+      screen.getByRole('button', { name: /Glutenfrei/ }),
     ).toHaveAttribute('aria-pressed', 'true');
     expect(
       screen.getByRole('button', { name: /Laktosefrei/ }),
@@ -409,11 +409,11 @@ describe('SurveyScreen', () => {
         true,
       ),
     );
-    fireEvent.click(screen.getByRole('button', { name: /Kaffee/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Nussallergie/ }));
     await waitFor(() =>
       expect(calls.setDietaryFlag).toHaveBeenLastCalledWith(
         'member-1',
-        'coffee',
+        'nutAllergy',
         false,
       ),
     );
