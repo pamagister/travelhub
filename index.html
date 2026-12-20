@@ -8,6 +8,21 @@
     <meta name="theme-color" content="#2e4295" />
     <meta name="description" content="TravelHub: Gruppenreisen planen, Einkaufslisten erstellen und gemeinsam abhaken." />
     <title>TravelHub</title>
+    <script>
+      (() => {
+        try {
+          const preference = localStorage.getItem('travelhub:theme');
+          const dark = preference === 'dark'
+            || (preference !== 'light'
+              && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          const theme = dark ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          const themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) themeColor.content = dark ? '#111827' : '#2e4295';
+        } catch {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

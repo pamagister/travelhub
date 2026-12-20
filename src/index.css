@@ -51,6 +51,48 @@
   background: var(--color-surface);
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary: #a5b4fc;
+  --color-primary-hover: #b8c1ff;
+  --color-primary-active: #cbd2ff;
+  --color-primary-soft: #20284a;
+  --color-primary-soft-hover: #293259;
+  --color-primary-soft-border: #47578a;
+  --color-focus: #c7d2fe;
+
+  --color-surface: #111827;
+  --color-surface-soft: #1f2937;
+  --color-border: #374151;
+  --color-border-soft: #2b3444;
+  --color-border-control: #64748b;
+  --color-overlay: #020617cc;
+
+  --shadow-menu: 0 5px 12px #00000040;
+  --shadow-card: 0 18px 45px #00000055;
+  --shadow-modal: 0 25px 80px #00000080;
+
+  --color-text: #f3f4f6;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #9ca3af;
+
+  --color-danger: #f87171;
+  --color-danger-bg: #3b2024;
+  --color-danger-bg-hover: #4a262b;
+  --color-danger-border: #7f1d1d;
+  --color-success: #86efac;
+  --color-success-soft: #16271c;
+  --color-success-bg: #1e3a2a;
+  --color-success-border: #365b42;
+  --color-neutral: #94a3b8;
+  --color-neutral-soft: #1f2937;
+  --color-neutral-border: #475569;
+  --color-warning: #fbbf24;
+  --color-chart-medium: #f59e0b;
+  --color-accent-gold: #e2b873;
+}
+
 body {
   margin: 0;
 }
@@ -107,10 +149,14 @@ body {
   font-size: 0.9rem;
 }
 
-.panel input {
+.panel input,
+.panel select,
+.panel textarea {
   padding: 0.5rem;
   border: 1px solid var(--color-border-control);
   border-radius: 0.375rem;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   width: 100%;
   box-sizing: border-box;
@@ -260,7 +306,7 @@ button.button-danger:disabled {
   padding: 0.75rem;
   width: fit-content;
   max-width: 100%;
-  background: var(--color-surface);
+  background: #ffffff;
   border: 1px solid var(--color-border);
   border-radius: 0.5rem;
 }
@@ -272,7 +318,7 @@ button.button-danger:disabled {
 }
 
 .invite-qr figcaption {
-  color: var(--color-text-muted);
+  color: #475569;
   font-size: 0.85rem;
   text-align: center;
 }
@@ -1463,6 +1509,47 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
 .settings-panel .category-section > summary { border: 0; }
 .account-security-panel { gap: 0; padding: 0.65rem 1rem; align-self: start; height: fit-content; }
 .account-security-panel .category-summary { min-height: 2rem; }
+.theme-settings-panel { gap: 0; padding: 0.65rem 1rem; }
+.theme-settings-panel .category-summary { min-height: 2rem; }
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.theme-options legend {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.theme-options label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.theme-options label:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.theme-options input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+@media (max-width: 420px) {
+  .theme-options { grid-template-columns: 1fr; }
+}
 .gruppenkasse .expense-balance-list + .expense-view-toggle { margin-top: 1rem; }
 .gruppenkasse .expense-manual-settlement { margin-top: 0.75rem; }
 .gruppenkasse .expense-manual-settlement > summary { cursor: pointer; list-style: none; }

@@ -71,6 +71,7 @@ import StartScreen from './StartScreen';
 import { SectionHelpPanel } from './sectionHelp';
 import HelpIcon from '../../components/HelpIcon';
 import AccountSecurityPanel from './AccountSecurityPanel';
+import ThemeSettingsPanel from './ThemeSettingsPanel';
 import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashButton from '../../components/TrashButton';
 import { Button } from '../../components/Button';
@@ -1211,6 +1212,7 @@ export default function GroupScreen({
             onSaveDisplayName={handleDisplayNameSave}
             showNamePrompt={showNamePrompt}
           />
+          <ThemeSettingsPanel />
           <section className="panel settings-panel" aria-labelledby="group-settings-heading">
         <details className="category-section"><summary className="category-summary"><h2 id="group-settings-heading">🧭 Gruppe und Reise</h2><DisclosureToggle /></summary>
         <label htmlFor="group-name">Gruppenname</label>
