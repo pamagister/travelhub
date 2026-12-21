@@ -716,7 +716,7 @@ describe('GroupScreen', () => {
     expect(
       screen.queryByRole('button', { name: 'Alle Karten auf- oder zuklappen' }),
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Einkaufsplanung' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menüplanung' }));
 
     const toggle = screen.getByRole('button', {
       name: 'Alle Karten auf- oder zuklappen',
@@ -760,7 +760,7 @@ describe('GroupScreen', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Einkaufsplanung' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menüplanung' }));
     const breakfast = screen.getByRole('heading', { name: 'Frühstück' }).closest('details');
     expect(breakfast).not.toBeNull();
     expect(breakfast).not.toHaveAttribute('open');
@@ -805,7 +805,7 @@ describe('GroupScreen', () => {
       screen.queryByRole('heading', { name: 'Frühstück' }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Einkaufsplanung' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menüplanung' }));
     expect(
       screen.getByRole('heading', { name: 'Frühstück' }),
     ).toBeInTheDocument();

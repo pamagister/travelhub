@@ -1,7 +1,7 @@
 /**
  * Pure status derivation for the group start page: one tile per
  * section with a single small status line, plus the workflow chain
- * (Abstimmung → Einkaufsplanung → Einkaufsliste → Übergabe →
+ * (Abstimmung → Menüplanung → Einkaufsliste → Übergabe →
  * Gruppenkasse) whose first incomplete step is "next". Rezepte and
  * Einstellungen are informational only (never a step, never done).
  *
@@ -110,7 +110,7 @@ export function computeStartTiles(input: StartStatusInputs): StartTile[] {
     },
     {
       section: 'auswahl',
-      label: 'Einkaufsplanung',
+      label: 'Menüplanung',
       status: planungStatus,
       done: planungDone,
       chain: true,

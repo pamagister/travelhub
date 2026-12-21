@@ -38,7 +38,7 @@ lassen sich manuell ergänzen. Bereits vorhandene Mengen („Vorcrew“ bzw.
 ## Funktionen
 
 Von der Reisevorbereitung bis zur Übergabe an die nächste Crew begleitet
-die App die Gruppe in fünf Bereichen — Abstimmung, Einkaufsplanung,
+die App die Gruppe in fünf Bereichen — Abstimmung, Menüplanung,
 Einkaufsliste, Übergabe und Gruppenkasse — plus Rezepten und Einstellungen.
 
 ### Abstimmung
@@ -50,7 +50,7 @@ Einkaufsliste, Übergabe und Gruppenkasse — plus Rezepten und Einstellungen.
 - **Mitbringen:** gemeinsame Liste mit Teilmengen-Zusagen,
   Fortschrittsanzeige und Wiederherstellung ausgeblendeter Einträge
 
-### Einkaufsplanung
+### Menüplanung
 
 - Reiseplanung mit Personen, Tagen und Antialkoholikern
 - Rezeptauswahl für Frühstück (inkl. Add-ons), Snacks, Abendessen und

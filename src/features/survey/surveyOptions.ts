@@ -34,7 +34,7 @@ export interface SurveyCatalog {
   readonly shoppingItems: readonly ShoppingItem[];
 }
 
-/** Beer shopping ids from the Einkaufsplanung beverage section. */
+/** Beer shopping ids from the Menüplanung beverage section. */
 export const SURVEY_BEER_IDS = [
   'bier',
   'bier-alkoholfrei',

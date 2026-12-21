@@ -23,7 +23,7 @@ Gruppenmitglieder können gemeinsame Planungsdaten sehen, insbesondere Anzeigena
 Firebase Analytics und Werbetracking sind nicht eingebunden. TravelHub setzt keine eigenen Werbe- oder Analyse-Cookies.
 
 ## Zwecke und Rechtsgrundlagen
-Die Verarbeitung dient der Bereitstellung von Gruppenmitgliedschaften, gemeinsamer Planung und Synchronisierung, Zugangswiederherstellung und Betriebssicherheit. Soweit die DSGVO anwendbar ist, kommen insbesondere Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung angeforderter Funktionen) und Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren und funktionsfähigen Betrieb) in Betracht. Die konkrete Rechtsgrundlage hängt vom Einzelfall und der Datenart ab.
+Die Verarbeitung dient der Bereitstellung von Gruppenmitgliedschaften, gemeinsamer Planung und Synchronisierung, Zugangswiederherstellung und Betriebssicherheit.
 
 ## Speicherdauer und Löschung
 Gruppendaten bleiben gespeichert, solange die Gruppe besteht. Ein Gruppenadministrator kann die gesamte Gruppe einschließlich ihrer Daten löschen. Ein Administrator kann einzelne Mitglieder entfernen; dabei werden das Mitgliedsprofil, die Umfrageantworten, Gerätezuordnungen und Mitbringzusagen dieses Mitglieds gelöscht. Historische Kassenbuchungen und das Buchungsprotokoll können aus Nachvollziehbarkeitsgründen weiterhin Namens- und Kostenanteils-Snapshots enthalten. Mitglieder können sich mit einem Löschungsanliegen an den Gruppenadministrator oder den Verantwortlichen wenden.
@@ -31,8 +31,3 @@ Gruppendaten bleiben gespeichert, solange die Gruppe besteht. Ein Gruppenadminis
 Die optionale E-Mail-Verknüpfung kann in den Einstellungen unter „Dein Zugang“ entfernt werden. Dadurch wird die E-Mail-/Passwort-Anmeldung vom aktuellen pseudonymen Firebase-Konto getrennt; die Gruppenidentität auf diesem Gerät bleibt bestehen. Danach ist die Wiederherstellung dieses Zugangs über diese E-Mail-Adresse auf einem anderen Gerät nicht mehr möglich.
 
 Lokale Einträge wie die Liste zuletzt geöffneter Gruppen können durch Löschen der Website-Daten im Browser entfernt werden. Das löscht keine synchronisierten Gruppendaten. Backups und gesetzliche Aufbewahrungspflichten bei Anbietern können dazu führen, dass Daten nicht in jedem System unmittelbar endgültig gelöscht werden.
-
-## Rechte und Kontakt
-Soweit die DSGVO anwendbar ist, bestehen insbesondere Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit sowie Widerspruch. Außerdem besteht ein Beschwerderecht bei einer Datenschutzaufsichtsbehörde. Anfragen: [pamagister@gmail.com](mailto:pamagister@gmail.com).
-
-TravelHub bleibt kostenlos. Freiwillige PayPal-Unterstützung ist keine Nutzungsvoraussetzung und vermittelt keine zusätzlichen Funktionen oder Ansprüche.

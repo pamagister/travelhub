@@ -123,7 +123,7 @@ type GroupSection =
 
 const GROUP_SECTIONS: readonly { id: GroupSection; label: string; icon: string }[] = [
   { id: 'start', label: 'Start', icon: 'home' },
-  { id: 'auswahl', label: 'Einkaufsplanung', icon: 'calendar' },
+  { id: 'auswahl', label: 'Menüplanung', icon: 'calendar' },
   { id: 'einkaufsliste', label: 'Einkaufsliste', icon: 'shopping' },
   { id: 'uebergabe', label: 'Übergabe', icon: 'bring' },
   { id: 'umfrage', label: 'Abstimmung', icon: 'poll' },

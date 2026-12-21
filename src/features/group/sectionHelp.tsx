@@ -56,7 +56,7 @@ export const SECTION_HELP: Record<string, SectionHelpEntry> = {
   },
   auswahl: {
     purpose:
-      'Die Einkaufsplanung legt fest, was wann gegessen und getrunken wird – daraus entsteht die Einkaufsliste.',
+      'Die Menüplanung legt fest, was wann gegessen und getrunken wird – daraus entsteht die Einkaufsliste.',
     groups: [
       {
         heading: 'So geht’s',
@@ -152,7 +152,7 @@ export const SECTION_HELP: Record<string, SectionHelpEntry> = {
       {
         heading: 'Gut zu wissen',
         items: [
-          'Ausgewählt wird in der Einkaufsplanung; hier erscheint nur diese Auswahl.',
+          'Ausgewählt wird in der Menüplanung; hier erscheint nur diese Auswahl.',
           'Zutaten ohne Menge („nach Geschmack“) werden ohne Zahl angezeigt.',
         ],
       },

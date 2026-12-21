@@ -72,16 +72,16 @@
 
 - Shared buttons live flat in `src/components/`: `Button` (variants `primary` — including the large `hero` size — `secondary` and `danger`), `IconButton` (square/ghost icon-only, accessible name via its `label` prop) and `TrashButton` (delete preset with `TrashIcon`), with shared glyphs such as `ShareIcon` alongside. Reuse them instead of hand-building `<button>`s or copying feature-local button classes/CSS; a new button look needs a new variant there, not a screen-local copy. Prefer the explicit variant at the call site over relying on ancestor styles (`.panel button`); every button `className` must resolve to a CSS rule or a central component. Feature-specific one-off buttons (group nav, group card, connection pill, mobile menu, shopping-line expand) and the phase-3 toggle/stepper controls may stay local until they are consolidated.
 
-- Group menu order: Start (default landing page), Abstimmung, Einkaufsplanung,
+- Group menu order: Start (default landing page), Abstimmung, Menüplanung,
   Einkaufsliste, Übergabe, Gruppenkasse, Rezepte, Einstellungen. The start page
   shows only link tiles (section name + one small status line, fixed order,
   never reordered, always clickable). The first incomplete step of the chain
-  Abstimmung (incl. Mitbringen) → Einkaufsplanung → Einkaufsliste → Übergabe →
+  Abstimmung (incl. Mitbringen) → Menüplanung → Einkaufsliste → Übergabe →
   Gruppenkasse is highlighted as “Als Nächstes” (personal remainder where an
   action is personal, e.g. own survey answers or open Mitbringen entries;
   vacuous states — 0 warnings without trip params, empty list, no bookings —
   are never “done”). Rezepte and Einstellungen stay outside the chain.
-- Workflow sections (Abstimmung, Einkaufsplanung, Einkaufsliste, Übergabe,
+- Workflow sections (Abstimmung, Menüplanung, Einkaufsliste, Übergabe,
   Gruppenkasse) start with a flat “Übersicht” card: no emoji in the title,
   always collapsed, exempt from the global expand/collapse
   (`global-disclosure-exempt`), compact status in a small second line with the
