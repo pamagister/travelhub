@@ -501,36 +501,24 @@ button.icon-button-ghost:hover {
 }
 
 .recipe-row-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.5rem;
+  /* Reserve for the absolutely positioned stepper (2rem button +
+     3.5rem input + 2rem button + gaps ≈ 8.5rem, plus breathing room). */
+  --recipe-stepper-space: 9rem;
+  position: relative;
 }
 
-/* The details spans both columns in row 1 and the stepper sits in
-   row 1 / column 2 on top of it. Inside the details (subgrid), the
-   title summary wraps in column 1 — i.e. before the stepper — while
-   the expanded body spans both columns and uses the full width. */
-.recipe-row-head .recipe-detail {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  display: grid;
-  grid-template-columns: subgrid;
-}
-
+/* The stepper floats over the top-right corner; only the title
+   summary keeps clear of it (padding-right), so the title wraps
+   before the stepper while the expanded body below it spans the
+   full width at any viewport width. */
 .recipe-row-head .recipe-detail > summary {
-  grid-column: 1;
-}
-
-.recipe-row-head .recipe-detail > :not(summary) {
-  grid-column: 1 / -1;
+  padding-right: var(--recipe-stepper-space);
 }
 
 .recipe-row-head > .count-stepper {
-  grid-column: 2;
-  grid-row: 1;
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 
 .recipe-title {
