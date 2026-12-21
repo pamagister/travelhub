@@ -3,8 +3,7 @@
 **Stand: 21. Dezember 2026**
 
 ## Verantwortlicher
-Paul Magister · [pamagister@gmail.com](mailto:pamagister@gmail.com)  
-Die ladungsfähige Anschrift ist im [Impressum](impressum.md) noch zu ergänzen.
+Paul Magister · [pamagister@gmail.com](mailto:pamagister@gmail.com)
 
 ## TravelHub und verarbeitete Daten
 TravelHub ist eine kostenfreie Open-Source-Web-App zur gemeinsamen Organisation von Reisegruppen. Je nach Nutzung verarbeitet die App Gruppenname und -beschreibung, Reisedauer und Personenzahlen, Anzeigenamen, pseudonyme Mitgliedskennungen, Beitrittszeitpunkte, Rollen und Kostenfaktoren, Essens- und Getränkeauswahl, Gericht-Abstimmungen, Einkaufs- und Mitbringlisten, Übergabebestände sowie Gruppenkassendaten (Ausgaben, Zahler, Anteile, Ausgleichszahlungen und Buchungsprotokoll).

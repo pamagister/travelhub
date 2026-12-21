@@ -107,7 +107,7 @@ let appCheckAttempted = false;
  * key is a public identifier (like the web API key), not a secret; empty
  * or unset means App Check stays disabled and the app behaves exactly as
  * before. Turning enforcement on is an operator step in the Firebase
- * console (see README, "Missbrauchsschutz").
+ * console (see docs/dev/eigenes-firebase-projekt.md, "Missbrauchsschutz").
  */
 export function resolveRecaptchaSiteKey(env: EnvLike): string | null {
   const value = env.VITE_RECAPTCHA_SITE_KEY?.trim();

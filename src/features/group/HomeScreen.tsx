@@ -290,7 +290,7 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
         </details>}
       </section>
 
-      <footer className="home-footer">TravelHub <span>·</span> Gemeinsam wird’s einfacher.<LegalLinks /></footer>
+      <footer className="home-footer"><LegalLinks /></footer>
 
       {createOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setCreateOpen(false); }}>
         <section className="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-group-heading">
