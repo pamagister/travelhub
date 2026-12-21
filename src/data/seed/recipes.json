@@ -965,6 +965,52 @@
   },
   {
     "countOnly": false,
+    "description": "Brotzeit mit Vollkornbrot, Butter, Käse, Aufschnitt, Gurke und Tomate.",
+    "id": "brotzeit",
+    "ingredients": [
+      {
+        "amountPerPerson": 100,
+        "foodId": "vollkornbrot",
+        "foodName": "Vollkornbrot",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 20,
+        "foodId": "butter",
+        "foodName": "Butter",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 30,
+        "foodId": "kaese-am-stueck",
+        "foodName": "Käse am Stück",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 30,
+        "foodId": "schinken-luftgetrocknet",
+        "foodName": "Schinken, luftgetrocknet",
+        "unit": "g"
+      },
+      {
+        "amountPerPerson": 0.25,
+        "foodId": "gurken",
+        "foodName": "Gurken",
+        "unit": "Stück"
+      },
+      {
+        "amountPerPerson": 150,
+        "foodId": "tomaten",
+        "foodName": "Tomaten",
+        "unit": "g"
+      }
+    ],
+    "instructions": null,
+    "kind": "snack",
+    "title": "Brotzeit"
+  },
+  {
+    "countOnly": false,
     "description": null,
     "id": "abend1",
     "ingredients": [

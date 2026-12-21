@@ -203,7 +203,13 @@ function PlanningScreen({
 
   return (
     <div className="planning">
-      <ChecksPanel warnings={warnings} checks={calculation.checks} tage={params.tage} personen={params.personen}>
+      <ChecksPanel
+        warnings={warnings}
+        checks={calculation.checks}
+        tage={params.tage}
+        personen={params.personen}
+        kjPerPersonDay={calculation.totals.kjPerPersonDay}
+      >
         <StatsPanel
           totals={calculation.totals}
           personen={params.personen}
@@ -245,7 +251,11 @@ function PlanningScreen({
             </h2>
             <DisclosureToggle />
           </summary>
-          {renderRecipes('snacks', byKind('snack'), handleSnackCount)}
+          {renderRecipes(
+            'snacks',
+            byKind('snack').filter((recipe) => recipe.category !== 'gebaech'),
+            handleSnackCount,
+          )}
         </details>
       </section>
 
@@ -264,12 +274,6 @@ function PlanningScreen({
           {renderRecipes('dinners', byKind('dinner'), handleDinnerCount)}
         </details>
       </section>
-
-      <SnackBeveragesSection
-        items={beverageItems}
-        values={selections.beverages}
-        onValueChange={setBeverageValue}
-      />
 
       {catalog.recipes.some((recipe) => recipe.category === 'gebaech') && (
         <section className="panel" aria-labelledby="gebaech-heading">
@@ -292,6 +296,12 @@ function PlanningScreen({
           </details>
         </section>
       )}
+
+      <SnackBeveragesSection
+        items={beverageItems}
+        values={selections.beverages}
+        onValueChange={setBeverageValue}
+      />
 
       <BeveragesSection
         items={beverageItems}

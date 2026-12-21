@@ -634,6 +634,22 @@
   },
   {
     "basis": "g",
+    "beverage": {
+      "defaultValue": 0,
+      "gramsPerUnit": 200,
+      "kind": "absoluteUnits",
+      "unitLabel": "Pack"
+    },
+    "category": "Snacks",
+    "foodId": "muesli-riegel",
+    "id": "muesli-riegel-pack",
+    "name": "Müsli-Riegel (Pack 200g)",
+    "packLabel": "Pack 200g",
+    "packSize": 200,
+    "pricePerPack": 12
+  },
+  {
+    "basis": "g",
     "beverage": null,
     "category": "Konserven",
     "foodId": "kaffee",

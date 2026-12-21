@@ -45,8 +45,8 @@ const KIND_GROUPS: readonly KindGroup[] = [
     heading: 'Zwischenmahlzeit',
     match: (recipe) => recipe.kind === 'snack' && recipe.category !== 'gebaech',
   },
-  { heading: 'Gebäck', match: (recipe) => recipe.category === 'gebaech' },
   { heading: 'Abendessen', match: (recipe) => recipe.kind === 'dinner' },
+  { heading: 'Gebäck', match: (recipe) => recipe.category === 'gebaech' },
   { heading: 'Drinks', match: (recipe) => recipe.kind === 'drink' },
 ];
 

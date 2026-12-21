@@ -287,6 +287,9 @@ describe('checks panel', () => {
       screen.getByRole('heading', { name: 'Übersicht' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/⚠️ 2 Hinweise offen/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Hinweise offen · [\d.,]+ kJ/),
+    ).toBeInTheDocument();
     expect(screen.getByText('Zwischenmahlzeit und Gebäck: 6/7')).toBeInTheDocument();
     expect(screen.getByText('Abendessen: 5/7')).toBeInTheDocument();
     expect(screen.queryByText(/Alles plausibel/)).not.toBeInTheDocument();
@@ -307,6 +310,7 @@ describe('checks panel', () => {
       screen.getByRole('heading', { name: 'Übersicht' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/✓ Plausibel/)).toBeInTheDocument();
+    expect(screen.getByText(/Plausibel · [\d.,]+ kJ/)).toBeInTheDocument();
     expect(screen.getByText('Zwischenmahlzeit und Gebäck: 7/7')).toBeInTheDocument();
     expect(screen.getByText(/Wasser: [\d,]+ L\/Person\/Tag/)).toBeInTheDocument();
     expect(screen.queryByText(/Snacks: geplant/)).not.toBeInTheDocument();
@@ -325,6 +329,12 @@ describe('checks panel', () => {
     const snacks = screen.getByText('Zwischenmahlzeit').closest('section');
     expect(snacks?.querySelector('details')).not.toHaveAttribute('open');
     expect(snacks?.querySelectorAll('.disclosure-toggle')).toHaveLength(1);
+    const snackTitles = [
+      ...(snacks?.querySelectorAll('.recipe-title') ?? []) as NodeListOf<HTMLElement>
+    ].map((el) => el.textContent);
+    expect(snackTitles).toContain('Brotzeit');
+    // Gebäck is only listed in its own section, not in Zwischenmahlzeit.
+    expect(snackTitles).not.toContain('Quarkbällchen');
 
     const snackItems = screen
       .getByRole('heading', { name: 'Snacks und Fingerfood' })
@@ -344,10 +354,8 @@ describe('checks panel', () => {
       '🥣 Frühstück',
       '🥪 Zwischenmahlzeit',
       '🍽️ Abendessen',
+      '🥐 Gebäck',
       '🍿 Snacks und Fingerfood',
-      ...(catalog.recipes.some((recipe) => recipe.category === 'gebaech')
-        ? ['🥐 Gebäck']
-        : []),
       '🥤 Getränke',
       '🍹 Drinks',
       '🧻 Non-Food',

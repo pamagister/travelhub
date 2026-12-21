@@ -83,6 +83,8 @@ export interface ChecksPanelProps {
   checks?: CheckValues;
   tage: number;
   personen: number;
+  /** Actual energy per person and day (Ist-Stand), appended to the summary line. */
+  kjPerPersonDay?: number;
   /** Rendered inside the expanded card (statistics sub-expand). */
   children?: ReactNode;
 }
@@ -92,6 +94,7 @@ export default function ChecksPanel({
   checks,
   tage,
   personen,
+  kjPerPersonDay,
   children,
 }: ChecksPanelProps) {
   const missingParams = tage <= 0 || personen <= 0;
@@ -100,6 +103,12 @@ export default function ChecksPanel({
     : warnings.length === 0
       ? '✓ Plausibel'
       : `⚠️ ${warnings.length} Hinweise offen`;
+  const energyLine =
+    !missingParams &&
+    kjPerPersonDay !== undefined &&
+    Number.isFinite(kjPerPersonDay)
+      ? ` · ${formatNumber(Math.round(kjPerPersonDay), 0)} kJ`
+      : '';
   const ok = okEntries(checks, tage, warnings);
 
   return (
@@ -110,7 +119,10 @@ export default function ChecksPanel({
       >
         <div className="overview-summary-copy">
           <h2 id="checks-heading">Übersicht</h2>
-          <span className="overview-summary-line">{summaryLine}</span>
+          <span className="overview-summary-line">
+            {summaryLine}
+            {energyLine}
+          </span>
         </div>
         <DisclosureToggle />
       </summary>

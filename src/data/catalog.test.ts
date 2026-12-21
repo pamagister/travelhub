@@ -103,6 +103,79 @@ describe('CatalogRepository with the bundled seed', () => {
     expect(muesliBar?.packSize).toBeNull();
   });
 
+  it('adds the Brotzeit with existing foods and per-person amounts', () => {
+    const repo = CatalogRepository.loadBundled();
+    const brotzeit = repo.getRecipeById('brotzeit');
+    expect(brotzeit).toBeDefined();
+    expect(brotzeit?.kind).toBe('snack');
+    expect(brotzeit?.category).toBeUndefined();
+    expect(brotzeit?.ingredients).toEqual([
+      {
+        amountPerPerson: 100,
+        foodId: 'vollkornbrot',
+        foodName: 'Vollkornbrot',
+        unit: 'g',
+      },
+      {
+        amountPerPerson: 20,
+        foodId: 'butter',
+        foodName: 'Butter',
+        unit: 'g',
+      },
+      {
+        amountPerPerson: 30,
+        foodId: 'kaese-am-stueck',
+        foodName: 'Käse am Stück',
+        unit: 'g',
+      },
+      {
+        amountPerPerson: 30,
+        foodId: 'schinken-luftgetrocknet',
+        foodName: 'Schinken, luftgetrocknet',
+        unit: 'g',
+      },
+      {
+        amountPerPerson: 0.25,
+        foodId: 'gurken',
+        foodName: 'Gurken',
+        unit: 'Stück',
+      },
+      {
+        amountPerPerson: 150,
+        foodId: 'tomaten',
+        foodName: 'Tomaten',
+        unit: 'g',
+      },
+    ]);
+  });
+
+  it('adds a 200 g Müsli-Riegel pack to Snacks while keeping the loose entry', () => {
+    const repo = CatalogRepository.loadBundled();
+    const pack = repo.shoppingItems.find(
+      (item) => item.id === 'muesli-riegel-pack',
+    );
+    expect(pack).toMatchObject({
+      basis: 'g',
+      category: 'Snacks',
+      foodId: 'muesli-riegel',
+      packLabel: 'Pack 200g',
+      packSize: 200,
+      pricePerPack: 12,
+    });
+    expect(pack?.beverage).toMatchObject({
+      defaultValue: 0,
+      gramsPerUnit: 200,
+      kind: 'absoluteUnits',
+      unitLabel: 'Pack',
+    });
+
+    // Maintainer decision: the loose Müsli-Riegel stays loose.
+    const loose = repo.shoppingItems.find(
+      (item) => item.id === 'muesli-riegel',
+    );
+    expect(loose?.packSize).toBeNull();
+  });
+
   it('throws a clear error on an unresolved food reference', () => {
     const data = rawBundledData();
     const ingredient = data.recipes[0]!.ingredients[0]!;
