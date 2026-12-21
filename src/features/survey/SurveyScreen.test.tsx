@@ -375,9 +375,9 @@ describe('SurveyScreen', () => {
     ).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('toggles optional dietary flags and restores saved ones', async () => {
+  it('removes legacy allergy and intolerance flags without displaying them', async () => {
     const { repo, calls } = createSurveyRepo({
-      'member-1': { diet: 'all', dietaryFlags: { nutAllergy: true, glutenFree: true } },
+      'member-1': { diet: 'all', dietaryFlags: { nutAllergy: true, glutenFree: true, lactoseFree: true } },
     });
     render(
       <SurveyScreen
@@ -390,33 +390,12 @@ describe('SurveyScreen', () => {
     );
 
     openSurveyPanel('Ernährung');
-    expect(screen.getByRole('button', { name: /Nussallergie/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(
-      screen.getByRole('button', { name: /Glutenfrei/ }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    expect(
-      screen.getByRole('button', { name: /Laktosefrei/ }),
-    ).toHaveAttribute('aria-pressed', 'false');
-
-    fireEvent.click(screen.getByRole('button', { name: /Laktosefrei/ }));
-    await waitFor(() =>
-      expect(calls.setDietaryFlag).toHaveBeenCalledWith(
-        'member-1',
-        'lactoseFree',
-        true,
-      ),
-    );
-    fireEvent.click(screen.getByRole('button', { name: /Nussallergie/ }));
-    await waitFor(() =>
-      expect(calls.setDietaryFlag).toHaveBeenLastCalledWith(
-        'member-1',
-        'nutAllergy',
-        false,
-      ),
-    );
+    expect(screen.queryByRole('button', { name: /Nussallergie|Glutenfrei|Laktosefrei/ })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(calls.setDietaryFlag).toHaveBeenCalledWith('member-1', 'nutAllergy', false);
+      expect(calls.setDietaryFlag).toHaveBeenCalledWith('member-1', 'glutenFree', false);
+      expect(calls.setDietaryFlag).toHaveBeenCalledWith('member-1', 'lactoseFree', false);
+    });
   });
 
   it('stores a wenig beverage preference and clears it on re-tap', async () => {
