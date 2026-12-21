@@ -86,8 +86,10 @@
   always collapsed, exempt from the global expand/collapse
   (`global-disclosure-exempt`), compact status in a small second line with the
   toggle on the heading row (never pushed onto its own line). Statistics live
-  inside it as a nested round-chevron sub-expand (also exempt). Start, Rezepte
-  and Einstellungen have no overview card. Planning status uses ✓/⚠️.
+  inside it as a nested round-chevron sub-expand (also exempt). Use the shared
+  `OverviewPanel` from `src/components/OverviewPanel.tsx` to keep these cards
+  structurally consistent. Start, Rezepte and Einstellungen have no overview
+  card. Planning status uses ✓/⚠️.
 - The lightbulb help button in the menu toolbar (left of the global
   expand/collapse control) toggles a full-width, in-flow help panel below the
   toolbar with per-section help; it closes on section change. Area-level

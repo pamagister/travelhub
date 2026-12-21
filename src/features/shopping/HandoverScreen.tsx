@@ -18,6 +18,7 @@ import type { GroupRepositories } from '../../data/repositories';
 import type { PlanningCatalog } from '../planning/PlanningScreen';
 import { CATEGORY_ICONS } from '../planning/categoryIcons';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
+import OverviewPanel from '../../components/OverviewPanel';
 import TrashButton from '../../components/TrashButton';
 import { Button } from '../../components/Button';
 import { IconButton } from '../../components/IconButton';
@@ -328,9 +329,11 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
 
   return (
     <div className="screen-content handover-screen">
-      <section className="panel handover-overview">
-        <details className="category-section global-disclosure-exempt">
-        <summary className="category-summary overview-summary" aria-label="Übersicht ein- oder ausklappen"><div className="overview-summary-copy"><h2>Übersicht</h2><span className="overview-summary-line">{nonZeroCount} von {rows.length} Posten vorgemerkt</span></div><DisclosureToggle /></summary>
+      <OverviewPanel
+        className="handover-overview"
+        titleId="handover-overview-heading"
+        status={`${nonZeroCount} von ${rows.length} Posten vorgemerkt`}
+      >
         {rows.length === 0 && <p>Im Katalog sind keine Artikel enthalten.</p>}
         {groupedRows.flatMap(([category, items]) => {
           const count = items.filter((item) => item.quantity > 0).length;
@@ -345,8 +348,7 @@ export default function HandoverScreen({ repositories, catalog, groupName, onWri
             ))}
           </div>
         )}
-        </details>
-      </section>
+      </OverviewPanel>
       <section className="panel panel-slim handover-action-panel">
         <div className="handover-actions">
           <div className="handover-actions-left">

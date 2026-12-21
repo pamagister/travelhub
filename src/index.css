@@ -1374,7 +1374,6 @@ button.secondary-action:disabled { opacity: 0.6; cursor: default; }
    generic `.gruppenkasse summary` min-height for category summaries
    (the manual-settlement sub-expand keeps it). */
 .gruppenkasse .category-summary { min-height: 0; }
-.global-disclosure-exempt { }
 @media (max-width: 760px) {
   .global-disclosure-toggle { min-height: 44px; }
 }

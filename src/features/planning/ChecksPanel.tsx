@@ -16,7 +16,7 @@
  */
 
 import type { ReactNode } from 'react';
-import { DisclosureToggle } from '../../components/DisclosureToggle';
+import OverviewPanel from '../../components/OverviewPanel';
 import type { CalcWarning, CalcWarningCode, CheckValues } from '../../calc/types';
 import { formatNumber } from './format';
 
@@ -112,20 +112,11 @@ export default function ChecksPanel({
   const ok = okEntries(checks, tage, warnings);
 
   return (
-    <details className="panel checks-panel global-disclosure-exempt">
-      <summary
-        className="category-summary overview-summary"
-        aria-label="Übersicht ein- oder ausklappen"
-      >
-        <div className="overview-summary-copy">
-          <h2 id="checks-heading">Übersicht</h2>
-          <span className="overview-summary-line">
-            {summaryLine}
-            {energyLine}
-          </span>
-        </div>
-        <DisclosureToggle />
-      </summary>
+    <OverviewPanel
+      className="checks-panel"
+      titleId="checks-heading"
+      status={<>{summaryLine}{energyLine}</>}
+    >
       {missingParams ? (
         <p>
           Reisezeitraum fehlt: Lege unter „Einstellungen“ Personen und
@@ -156,6 +147,6 @@ export default function ChecksPanel({
         </>
       )}
       {children}
-    </details>
+    </OverviewPanel>
   );
 }

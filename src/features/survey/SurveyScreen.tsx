@@ -22,6 +22,7 @@ import type {
 } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
+import OverviewPanel from '../../components/OverviewPanel';
 import { Button } from '../../components/Button';
 import { DishVoteIcon, type DishVoteIconKind } from '../../components/DishVoteIcons';
 import { DrinkQuantityIcon, type DrinkQuantityIconKind } from '../../components/DrinkQuantityIcons';
@@ -344,19 +345,11 @@ export default function SurveyScreen({
 
   return (
     <div className="survey-screen">
-      <details className="panel survey-overview global-disclosure-exempt" aria-labelledby="survey-overview-heading">
-        <summary
-          className="category-summary overview-summary"
-          aria-label="Übersicht ein- oder ausklappen"
-        >
-          <div className="overview-summary-copy">
-            <h2 id="survey-overview-heading">Übersicht</h2>
-            <span className="overview-summary-line">
-              {loaded ? overviewStatus : 'lädt …'}
-            </span>
-          </div>
-          <DisclosureToggle />
-        </summary>
+      <OverviewPanel
+        className="survey-overview"
+        titleId="survey-overview-heading"
+        status={loaded ? overviewStatus : 'lädt …'}
+      >
         <p>
           Ernährung: {dietLabel} · Gerichte: {dishVoteCount}{' '}
           bewertet
@@ -369,7 +362,7 @@ export default function SurveyScreen({
           loaded={loaded}
           nested
         />
-      </details>
+      </OverviewPanel>
 
       {mitbringenSlot}
 

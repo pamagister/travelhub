@@ -41,6 +41,7 @@ import {
 import { effectiveNonFoodValues } from '../planning/NonFoodSection';
 import { CATEGORY_ICONS } from '../planning/categoryIcons';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
+import OverviewPanel from '../../components/OverviewPanel';
 import TrashButton from '../../components/TrashButton';
 import { Button } from '../../components/Button';
 import { IconButton } from '../../components/IconButton';
@@ -779,41 +780,31 @@ export default function ShoppingScreen({
 
   return (
     <div className="shopping">
-      <section className="panel shopping-overview" aria-labelledby="shopping-heading">
-        <details className="category-section global-disclosure-exempt">
-          <summary
-            className="category-summary overview-summary"
-            aria-label="Übersicht ein- oder ausklappen"
-          >
-            <div className="overview-summary-copy">
-              <h2 id="shopping-heading">Übersicht</h2>
-              <span className="overview-summary-line">
-                {shoppingTitleSummary(totals, params.personen, params.tage)}
-              </span>
-            </div>
-            <DisclosureToggle />
-          </summary>
-          <div className="overview-details">
-            <p>
-              Offen {listCounts.open} · Erledigt {listCounts.done}
-              {listCounts.total > 0 &&
-                ` (${formatNumber(Math.round((listCounts.done / listCounts.total) * 100), 0)} %)`}
-            </p>
-            <p>Ausgeschlossen {excludedLines.length}</p>
-            {totals.missingPriceItems.length > 0 && (
-              <p>{totals.missingPriceItems.length} Positionen ohne Preis</p>
-            )}
-            {totals.missingWeightItems.length > 0 && (
-              <p>{totals.missingWeightItems.length} Positionen ohne Gewicht</p>
-            )}
-          </div>
-          {localError && (
-            <p className="error" role="alert">
-              {localError}
-            </p>
+      <OverviewPanel
+        className="shopping-overview"
+        titleId="shopping-heading"
+        status={shoppingTitleSummary(totals, params.personen, params.tage)}
+      >
+        <div className="overview-details">
+          <p>
+            Offen {listCounts.open} · Erledigt {listCounts.done}
+            {listCounts.total > 0 &&
+              ` (${formatNumber(Math.round((listCounts.done / listCounts.total) * 100), 0)} %)`}
+          </p>
+          <p>Ausgeschlossen {excludedLines.length}</p>
+          {totals.missingPriceItems.length > 0 && (
+            <p>{totals.missingPriceItems.length} Positionen ohne Preis</p>
           )}
-        </details>
-      </section>
+          {totals.missingWeightItems.length > 0 && (
+            <p>{totals.missingWeightItems.length} Positionen ohne Gewicht</p>
+          )}
+        </div>
+        {localError && (
+          <p className="error" role="alert">
+            {localError}
+          </p>
+        )}
+      </OverviewPanel>
 
       <section className="panel panel-slim shopping-actions-panel">
         <div className="shopping-actions-row">

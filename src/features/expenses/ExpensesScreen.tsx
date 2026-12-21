@@ -44,6 +44,7 @@ import type {
   Member,
 } from '../../data/models';
 import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
+import OverviewPanel from '../../components/OverviewPanel';
 import TrashButton from '../../components/TrashButton';
 import { Button } from '../../components/Button';
 import type { GroupRepositories } from '../../data/repositories';
@@ -588,9 +589,10 @@ export default function ExpensesScreen({
 
   return (
     <div className="gruppenkasse">
-      <section className="panel" aria-labelledby="gruppenkasse-heading">
-        <details className="category-section global-disclosure-exempt">
-        <summary className="category-summary overview-summary" aria-label="Übersicht ein- oder ausklappen"><div className="overview-summary-copy"><h2 id="gruppenkasse-heading">Übersicht</h2><span className="overview-summary-line">Gesamt {formatCents(totalCents)} in {bookingCountText(expenseList.length)}</span></div><DisclosureToggle /></summary>
+      <OverviewPanel
+        titleId="gruppenkasse-heading"
+        status={`Gesamt ${formatCents(totalCents)} in ${bookingCountText(expenseList.length)}`}
+      >
         <div className="gruppenkasse-summary overview-details">
           <p>
             Dein Saldo:{' '}
@@ -609,8 +611,7 @@ export default function ExpensesScreen({
             {formatCents(Math.round(totalCents / Math.max(1, memberEntries.length)))}
           </p>
         </div>
-        </details>
-      </section>
+      </OverviewPanel>
 
       <section className="panel expense-booking-panel">
         <form ref={formRef} onSubmit={(event) => void handleExpenseSubmit(event)}>
