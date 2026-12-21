@@ -623,17 +623,6 @@
   },
   {
     "basis": "g",
-    "beverage": null,
-    "category": "Snacks",
-    "foodId": "muesli-riegel",
-    "id": "muesli-riegel",
-    "name": "Müsli-Riegel",
-    "packLabel": "g",
-    "packSize": null,
-    "pricePerPack": 12
-  },
-  {
-    "basis": "g",
     "beverage": {
       "defaultValue": 0,
       "gramsPerUnit": 200,

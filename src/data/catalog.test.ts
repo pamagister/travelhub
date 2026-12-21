@@ -95,12 +95,13 @@ describe('CatalogRepository with the bundled seed', () => {
       pricePerPack: 0.75,
     });
 
-    // Maintainer decision: Müsli-Riegel stays loose (packSize null) —
-    // the 100 g handover fallback step applies under uncertainty.
-    const muesliBar = repo.shoppingItems.find(
+    // Müsli-Riegel is pack-only: the single entry is the 200 g pack
+    // (pinned in detail below); the loose duplicate is gone.
+    const muesliBars = repo.shoppingItems.filter(
       (item) => item.name === 'Müsli-Riegel',
     );
-    expect(muesliBar?.packSize).toBeNull();
+    expect(muesliBars).toHaveLength(1);
+    expect(muesliBars[0]?.packSize).toBe(200);
   });
 
   it('adds the Brotzeit with existing foods and per-person amounts', () => {
@@ -149,7 +150,7 @@ describe('CatalogRepository with the bundled seed', () => {
     ]);
   });
 
-  it('adds a 200 g Müsli-Riegel pack to Snacks while keeping the loose entry', () => {
+  it('has a single 200 g Müsli-Riegel pack in Snacks (no loose duplicate)', () => {
     const repo = CatalogRepository.loadBundled();
     const pack = repo.shoppingItems.find(
       (item) => item.id === 'muesli-riegel-pack',
@@ -169,11 +170,12 @@ describe('CatalogRepository with the bundled seed', () => {
       unitLabel: 'Pack',
     });
 
-    // Maintainer decision: the loose Müsli-Riegel stays loose.
-    const loose = repo.shoppingItems.find(
-      (item) => item.id === 'muesli-riegel',
-    );
-    expect(loose?.packSize).toBeNull();
+    // The loose duplicate (id "muesli-riegel") is removed; only the pack
+    // entry remains, still resolving to the muesli-riegel food.
+    expect(
+      repo.shoppingItems.find((item) => item.id === 'muesli-riegel'),
+    ).toBeUndefined();
+    expect(repo.getFoodById('muesli-riegel')).toBeDefined();
   });
 
   it('throws a clear error on an unresolved food reference', () => {
