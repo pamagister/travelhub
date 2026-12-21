@@ -119,6 +119,66 @@ kann die Gruppe lesen und bearbeiten. Teile ihn nur mit Mitreisenden.
 Die Benutzeroberfläche und diese Dokumentation sind deutsch; Code und
 Planungsdokumente sind englisch.
 
+## Entwicklungs- und Systemübersicht
+
+Das Schaubild zeigt den Weg von der lokalen Entwicklung über CI bis zur
+veröffentlichten App und den Datenfluss zur Laufzeit. Pull Requests und
+Pushes starten Tests und Build; veröffentlicht wird ausschließlich ein
+Push auf `main`.
+
+```mermaid
+flowchart LR
+    dev["Developer"]
+    ide["IDE<br/>VS Code / PyCharm"]
+    local["Lokales Git-Repository<br/>React · TypeScript · Vite"]
+    npm["Node.js 22 · npm<br/>dev / test / build"]
+    github["GitHub<br/>Repository"]
+    actions["GitHub Actions<br/>CI-Workflow"]
+    test["Test-Job<br/>npm ci → npm test"]
+    build["Build-Job<br/>npm ci → tsc -b → vite build"]
+    artifact["Pages-Artefakt<br/>dist/"]
+    pages["GitHub Pages<br/>statische App"]
+    browser["Browser / installierte PWA"]
+    worker["Service Worker<br/>App-Shell-Cache"]
+    app["TravelHub-App<br/>React · Katalog · UI"]
+    repos["Repositories<br/>src/data/"]
+    localfirst["Local-first-Schicht<br/>IndexedDB-Cache + Outbox<br/>In-Memory-Fallback"]
+    auth["Firebase Authentication<br/>anonym · optional E-Mail/Passwort"]
+    rtdb["Firebase Realtime Database<br/>Gruppen · Regeln · Echtzeit"]
+    firebasecfg["Firebase-Projektkonfiguration<br/>lokal: .env / .env.example<br/>CI: GitHub vars / secrets"]
+
+    dev -->|"bearbeiten"| ide
+    ide -->|"Dateien ändern"| local
+    local -->|"npm run dev · npm test · npm run build"| npm
+    npm -->|"Vite-Devserver / lokaler Build"| ide
+    dev -->|"git commit"| local
+    local -->|"git push / Pull Request"| github
+    github -->|"push · pull_request · manuell"| actions
+    actions --> test -->|"needs: test"| build
+    build -->|"nur Push auf main"| artifact
+    artifact -->|"deploy-pages"| pages
+    pages -->|"App-Dateien ausliefern"| browser
+    browser --> worker
+    worker -->|"cached App-Shell"| app
+    browser -->|"online: App laden"| app
+    app --> repos --> localfirst
+    localfirst -->|"Cache zuerst; lokale Änderungen sofort anzeigen"| app
+    localfirst -->|"online: Outbox synchronisieren"| rtdb
+    rtdb -->|"Echtzeit-Updates"| localfirst
+    app <-->|"Anmeldung / Identität"| auth
+    firebasecfg -.->|"Build-Konfiguration"| npm
+    firebasecfg -.->|"Build-Konfiguration"| build
+    auth --> rtdb
+```
+
+`src/data/` kapselt den Datenzugriff: UI-Komponenten sprechen mit den
+Repositories statt direkt mit Firebase. Gruppenänderungen werden lokal
+gecached und bei fehlender Verbindung in einer Outbox vorgemerkt; bei
+Verbindungsrückkehr synchronisieren sie mit der Realtime Database.
+Der Service Worker cached die App-Shell für einen Offline-Neustart nach
+dem ersten Online-Besuch. Firebase- und Authentifizierungsverkehr wird
+nicht vom Service Worker zwischengespeichert.
+
 ## Entwicklung
 
 Voraussetzung: Node.js 22 und npm. Nach dem Auschecken:
