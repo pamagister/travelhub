@@ -162,7 +162,7 @@ export default function SurveyScreen({
     if (!loaded || legacyDietaryFlagsCleared.current) return;
     legacyDietaryFlagsCleared.current = true;
     for (const flag of ['nutAllergy', 'lactoseFree', 'glutenFree'] as const) {
-      void repositories.survey.setDietaryFlag(memberId, flag, false).catch(onWriteError);
+      void Promise.resolve(repositories.survey.setDietaryFlag(memberId, flag, false)).catch(onWriteError);
     }
   }, [loaded, memberId, onWriteError, repositories]);
 
