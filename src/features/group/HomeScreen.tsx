@@ -11,7 +11,6 @@ import { DisclosureToggle } from '../../components/DisclosureToggle';
 import { Button } from '../../components/Button';
 import { IconButton } from '../../components/IconButton';
 import { requestPasswordReset } from '../../services/auth';
-import LegalLinks from '../../components/LegalLinks';
 import { listLocalGroups, registerLocalGroup, type LocalGroupRecord } from '../../storage/groupRegistry';
 
 export interface HomeScreenProps {
@@ -290,7 +289,7 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
         </details>}
       </section>
 
-      <footer className="home-footer">TravelHub <span>·</span> Gemeinsam wird’s einfacher.<LegalLinks /></footer>
+      <footer className="home-footer">TravelHub <span>·</span> Gemeinsam wird’s einfacher.</footer>
 
       {createOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setCreateOpen(false); }}>
         <section className="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-group-heading">
