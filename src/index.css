@@ -154,6 +154,7 @@ details.panel:not([open]) {
 }
 
 .panel label {
+  margin-top: 0.125rem;
   font-weight: 600;
   font-size: 0.9rem;
 }
@@ -1016,6 +1017,14 @@ button.shopping-line-expand svg {
 
 /* Recovery form: the flat native select should look like the other
    panel controls; the placeholder option is intentionally readable. */
+.recovery-form h3,
+.alias-form h3 {
+  margin: 0;
+  font-size: 1.17rem;
+}
+.alias-form {
+  margin-top: 0.75rem;
+}
 .recovery-form select {
   padding: 0.5rem;
   border: 1px solid var(--color-border-control);

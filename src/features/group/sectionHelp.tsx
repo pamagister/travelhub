@@ -167,6 +167,7 @@ export const SECTION_HELP: Record<string, SectionHelpEntry> = {
         items: [
           'Sichere deinen Zugang mit E-Mail und Passwort – dann bleibt er nach einem Gerätewechsel erhalten.',
           'Der Einladungslink gibt Neuen Zugang zur Gruppe; nur Admins können Zugänge schließen.',
+          'Die Anzahl bei „Personen“ unter „Gruppe und Reise“ steuert die Essenmengen-Berechnung; sie ist unabhängig von der Zahl der Mitglieder in der Gruppe.',
           'Export lädt eine Sicherungsdatei der ganzen Gruppe (JSON).',
         ],
       },

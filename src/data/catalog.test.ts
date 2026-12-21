@@ -124,8 +124,8 @@ describe('CatalogRepository with the bundled seed', () => {
       },
       {
         amountPerPerson: 30,
-        foodId: 'kaese-am-stueck',
-        foodName: 'Käse am Stück',
+        foodId: 'kaeseaufschnitt',
+        foodName: 'Käseaufschnitt',
         unit: 'g',
       },
       {

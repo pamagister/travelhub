@@ -1469,7 +1469,7 @@ export default function GroupScreen({
           </form>
         )}
         {isAdmin && (
-          <form onSubmit={(event) => {
+          <form className="alias-form" onSubmit={(event) => {
             event.preventDefault();
             const name = aliasName.trim();
             if (!name) return;
@@ -1478,8 +1478,8 @@ export default function GroupScreen({
               setAliasName('');
             });
           }}>
-            <label htmlFor="alias-name">Person ohne eigenes Konto hinzufügen</label>
-            <input id="alias-name" value={aliasName} maxLength={LIMITS.displayNameMaxLength} onChange={(event) => setAliasName(event.target.value)} placeholder="z. B. Kind oder Gast" />
+            <h3 id="alias-name-heading">Person ohne eigenes Konto hinzufügen</h3>
+            <input id="alias-name" aria-labelledby="alias-name-heading" value={aliasName} maxLength={LIMITS.displayNameMaxLength} onChange={(event) => setAliasName(event.target.value)} placeholder="z. B. Kind oder Gast" />
             <Button variant="primary" type="submit" disabled={!aliasName.trim()}>Person hinzufügen</Button>
           </form>
         )}
