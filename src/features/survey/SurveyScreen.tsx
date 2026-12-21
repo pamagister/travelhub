@@ -405,7 +405,7 @@ export default function SurveyScreen({
             </button>
           ))}
         </div>
-</details>
+      </details>
 
       <details className="panel category-section">
         <summary className="category-summary">
