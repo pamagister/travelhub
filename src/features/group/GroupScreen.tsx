@@ -75,6 +75,7 @@ import ThemeSettingsPanel from './ThemeSettingsPanel';
 import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashButton from '../../components/TrashButton';
 import { Button } from '../../components/Button';
+import LegalLinks from '../../components/LegalLinks';
 import { buildGroupLink } from './routing';
 
 export interface GroupScreenProps {
@@ -917,6 +918,7 @@ export default function GroupScreen({
       {needsJoin && (
         <section className="panel guest-picker" aria-labelledby="pre-join-heading">
           <h2 id="pre-join-heading">Der Gruppe beitreten</h2>
+          <LegalLinks />
           <p>
             Gib deinen Namen an und wähle den passenden freien Gastzugang.
             {joinOptions?.joinClosed
@@ -985,6 +987,7 @@ export default function GroupScreen({
       {showGuestPicker && (
         <section className="panel guest-picker" aria-labelledby="guest-picker-heading">
           <h2 id="guest-picker-heading">Bist du bereits als Gast angelegt?</h2>
+          <LegalLinks />
           <p>
             Wenn dich ein Administrator als Gast ohne eigenes Konto hinzugefügt
             hat, wähle deinen Namen aus. Sonst kannst du als neues Mitglied
@@ -1019,6 +1022,7 @@ export default function GroupScreen({
       {isJoinClosed && guestPickerPending && !showGuestPicker && (
         <section className="panel guest-picker" aria-labelledby="join-closed-heading">
           <h2 id="join-closed-heading">Gruppe ist für neue Zugänge geschlossen</h2>
+          <LegalLinks />
           <p>
             Neue Mitglieder können derzeit nicht als neues Mitglied beitreten,
             um Dubletten zu vermeiden. Wähle einen bestehenden Gast aus der
@@ -1037,6 +1041,7 @@ export default function GroupScreen({
       {showNamePrompt && (
         <section className="panel" aria-labelledby="name-prompt-heading">
           <h2 id="name-prompt-heading">Dein Anzeigename (optional)</h2>
+          <LegalLinks />
           <p>
             Wie sollen dich die anderen in der Gruppe sehen? Du kannst
             auch ohne Namen weitermachen.
