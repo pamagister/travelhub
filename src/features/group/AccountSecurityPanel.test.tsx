@@ -11,11 +11,13 @@ interface MockUser {
 const mocks = vi.hoisted(() => ({
   secureCurrentAccount: vi.fn(),
   requestPasswordReset: vi.fn(),
+  removeEmailSecurity: vi.fn(),
   currentUser: null as MockUser | null,
 }));
 vi.mock('../../services/auth', () => ({
   secureCurrentAccount: mocks.secureCurrentAccount,
   requestPasswordReset: mocks.requestPasswordReset,
+  removeEmailSecurity: mocks.removeEmailSecurity,
   getFirebaseAuth: () => ({ currentUser: mocks.currentUser }),
 }));
 
@@ -34,6 +36,8 @@ const renderPanel = () =>
 beforeEach(() => {
   mocks.secureCurrentAccount.mockReset();
   mocks.requestPasswordReset.mockReset();
+  mocks.removeEmailSecurity.mockReset();
+  mocks.removeEmailSecurity.mockResolvedValue({ uid: 'anon-uid', email: null, isAnonymous: true });
   mocks.requestPasswordReset.mockResolvedValue(undefined);
   mocks.currentUser = { uid: 'anon-uid', email: null, isAnonymous: true };
 });
@@ -160,5 +164,19 @@ describe('AccountSecurityPanel password reset', () => {
     expect(await screen.findByText(RESET_NEUTRAL_MESSAGE)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/E-Mail-Adresse/), { target: { value: 'other@example.de' } });
     expect(screen.queryByText(RESET_NEUTRAL_MESSAGE)).not.toBeInTheDocument();
+  });
+});
+
+
+describe('AccountSecurityPanel email removal', () => {
+  it('removes the email provider without changing the group identity', async () => {
+    mocks.currentUser = { uid: 'secured-uid', email: 'account@example.de', isAnonymous: false };
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderPanel();
+    fireEvent.click(screen.getByText('🔐 Dein Zugang'));
+    fireEvent.click(screen.getByRole('button', { name: 'E-Mail-Adresse entfernen' }));
+    expect(await screen.findByText('E-Mail-Absicherung entfernt. Deine Gruppenidentität bleibt auf diesem Gerät erhalten.')).toBeInTheDocument();
+    expect(mocks.removeEmailSecurity).toHaveBeenCalledOnce();
+    confirm.mockRestore();
   });
 });

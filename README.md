@@ -237,6 +237,12 @@ GitHub Actions (`.github/workflows/deploy-pages.yml`):
 Der Einladungslink ist wie ein Passwort zu behandeln: Wer ihn besitzt,
 kann die Gruppe lesen und bearbeiten. Teile ihn nur mit Mitreisenden.
 
+## Rechtliches
+
+- [Datenschutzerklärung](docs/legal/datenschutz.md)
+- [Nutzungsbedingungen](docs/legal/nutzung.md)
+- [Impressum](docs/legal/impressum.md) (Anschrift noch zu ergänzen)
+
 ## Lizenz
 
 MIT — siehe [LICENSE](LICENSE).

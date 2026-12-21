@@ -2085,3 +2085,9 @@ button.section-help-toggle svg { display: block; flex: none; width: 26px; height
 .bring-item-trash { flex: 0 0 auto; }
 .bring-item-controls .count-stepper { margin-left: auto; }
 .bring-item-controls .count-stepper input { width: 2.5rem; padding: 0.5rem 0.15rem; }
+
+
+/* Compact legal navigation in the home footer and group onboarding. */
+.legal-links { margin: 0.35rem 0 0; font-size: 0.78rem; line-height: 1.5; }
+.legal-links a, .support-developer a { color: var(--color-primary, #2e4295); text-decoration: underline; text-underline-offset: 0.15em; }
+.support-developer { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border, #dce1ea); }
