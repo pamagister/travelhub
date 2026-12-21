@@ -201,7 +201,7 @@
               ".validate": "!newData.isString() && !newData.isNumber() && !newData.isBoolean()",
               "$key": {
                 ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === $memberId",
-                ".validate": "newData.isBoolean() && ($key === 'lactoseFree' || $key === 'glutenFree' || $key === 'nutAllergy')",
+                ".validate": false,
                 "$other": {
                   ".validate": false
                 }
