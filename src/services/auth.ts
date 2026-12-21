@@ -14,6 +14,7 @@ import {
   setPersistence,
   signInAnonymously,
   signInWithEmailAndPassword,
+  unlink,
   type User,
 } from 'firebase/auth';
 import { getFirebaseApp } from './firebase';
@@ -75,4 +76,15 @@ export async function requestPasswordReset(email: string): Promise<void> {
   const auth = getFirebaseAuth();
   await persistenceReady;
   await sendPasswordResetEmail(auth, email.trim());
+}
+
+
+/** Remove the optional email/password provider while keeping the current Firebase UID. */
+export async function removeEmailSecurity(): Promise<User> {
+  const auth = getFirebaseAuth();
+  await persistenceReady;
+  const user = auth.currentUser;
+  if (!user) throw new Error('No active TravelHub identity.');
+  if (user.isAnonymous) return user;
+  return unlink(user, EmailAuthProvider.PROVIDER_ID);
 }

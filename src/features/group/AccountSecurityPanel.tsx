@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { requestPasswordReset, secureCurrentAccount } from '../../services/auth';
+import { requestPasswordReset, secureCurrentAccount, removeEmailSecurity } from '../../services/auth';
 import { getFirebaseAuth } from '../../services/auth';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
 import { Button } from '../../components/Button';
@@ -33,8 +33,9 @@ export default function AccountSecurityPanel({
   const [resetMessage, setResetMessage] = useState<string | null>(null);
   const [resetBusy, setResetBusy] = useState(false);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
+  const [secured, setSecured] = useState(!getFirebaseAuth().currentUser?.isAnonymous);
   const user = getFirebaseAuth().currentUser;
-  const anonymous = user?.isAnonymous ?? true;
+
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,6 +49,7 @@ export default function AccountSecurityPanel({
       await secureCurrentAccount(email, password);
       setPassword('');
       setConfirmPassword('');
+      setSecured(true);
       setMessage('Zugang abgesichert. Deine Gruppenidentität bleibt unverändert.');
     } catch (error) {
       const code = (error as { code?: string }).code;
@@ -56,6 +58,24 @@ export default function AccountSecurityPanel({
         : code === 'auth/weak-password'
           ? 'Bitte verwende ein Passwort mit mindestens 6 Zeichen.'
           : 'Der Zugang konnte nicht abgesichert werden. Bitte prüfe E-Mail und Passwort.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemoveEmailSecurity = async () => {
+    if (!window.confirm('E-Mail-Adresse und Passwort wirklich von diesem Zugang entfernen? Die Gruppenidentität auf diesem Gerät bleibt erhalten. Eine Wiederherstellung über diese E-Mail ist danach nicht mehr möglich.')) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      await removeEmailSecurity();
+      setSecured(false);
+      setEmail('');
+      setPassword('');
+      setConfirmPassword('');
+      setMessage('E-Mail-Absicherung entfernt. Deine Gruppenidentität bleibt auf diesem Gerät erhalten.');
+    } catch {
+      setMessage('Die E-Mail-Absicherung konnte nicht entfernt werden. Bitte versuche es erneut.');
     } finally {
       setBusy(false);
     }
@@ -88,7 +108,7 @@ export default function AccountSecurityPanel({
     <section className="panel settings-panel account-security-panel" aria-labelledby="account-security-heading">
       <details className="category-section">
         <summary className="category-summary"><h2 id="account-security-heading">🔐 Dein Zugang</h2><DisclosureToggle /></summary>
-      {anonymous ? (
+      {!secured ? (
         <>
           <form onSubmit={(event) => void submit(event)}>
             <label htmlFor="account-email">E-Mail-Adresse (nur zur Anmeldung)</label>
@@ -105,6 +125,8 @@ export default function AccountSecurityPanel({
         <>
           <p>Dein Zugang ist abgesichert.</p>
           {user?.email && <Button variant="primary" type="button" disabled={busy || resetBusy} onClick={() => void handlePasswordReset(user.email ?? '')}>{resetBusy ? 'Reset wird gesendet …' : 'Passwort vergessen?'}</Button>}
+          <p className="hint">Du kannst die E-Mail-Absicherung jederzeit entfernen. Dein Zugang bleibt auf diesem Gerät pseudonym erhalten; die Wiederherstellung über diese E-Mail ist danach nicht mehr möglich.</p>
+          <Button variant="secondary" type="button" disabled={busy || resetBusy} onClick={() => void handleRemoveEmailSecurity()}>{busy ? 'Wird entfernt …' : 'E-Mail-Adresse entfernen'}</Button>
         </>
       )}
       {!showNamePrompt && (
