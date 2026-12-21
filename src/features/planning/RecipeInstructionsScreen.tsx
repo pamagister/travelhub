@@ -84,7 +84,7 @@ export default function RecipeInstructionsScreen({
         <section className="panel instructions-category" key={group.heading}>
           <details className="category-section">
             <summary className="category-summary" aria-label={`${group.heading} ein- oder ausklappen`}>
-              <h2>{group.heading === 'Frühstück' ? '🥣' : group.heading === 'Zwischenmahlzeit' ? '🥪' : group.heading === 'Abendessen' ? '🍽️' : '🍹'} {group.heading}</h2>
+              <h2>{group.heading === 'Frühstück' ? '🥣' : group.heading === 'Zwischenmahlzeit' ? '🥪' : group.heading === 'Abendessen' ? '🍽️' : group.heading === 'Gebäck' ? '🥐': group.heading === 'Drinks' ? '🍹' : ''} {group.heading}</h2>
               <DisclosureToggle />
             </summary>
             <ul className="recipe-list">
