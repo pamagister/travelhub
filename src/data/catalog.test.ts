@@ -130,8 +130,8 @@ describe('CatalogRepository with the bundled seed', () => {
       },
       {
         amountPerPerson: 30,
-        foodId: 'schinken-luftgetrocknet',
-        foodName: 'Schinken, luftgetrocknet',
+        foodId: 'salami',
+        foodName: 'Salami',
         unit: 'g',
       },
       {
