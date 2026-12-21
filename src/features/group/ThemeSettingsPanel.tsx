@@ -21,7 +21,7 @@ export default function ThemeSettingsPanel() {
     <section className="panel settings-panel theme-settings-panel" aria-labelledby="theme-settings-heading">
       <details className="category-section">
         <summary className="category-summary">
-          <h2 id="theme-settings-heading">Darstellung</h2>
+          <h2 id="theme-settings-heading">🔅 Darstellung</h2>
           <DisclosureToggle />
         </summary>
         <fieldset className="theme-options">
