@@ -11,14 +11,13 @@
  * aggregates all responses anonymously.
  */
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import type {
   BringItem,
   DishVote,
   DrinkPreference,
   SurveyDiet,
-  SurveyDietaryFlag,
   SurveyResponses,
 } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
@@ -66,17 +65,6 @@ const BEVERAGE_GROUPS: readonly {
   { group: 'bier', label: 'Bier' },
   { group: 'wein', label: 'Wein' },
   { group: 'drinks', label: 'Drinks' },
-];
-
-/** Optional extras in the Ernährung card; toggles, not mandatory answers. */
-const DIETARY_FLAGS: readonly {
-  key: SurveyDietaryFlag;
-  label: string;
-  emoji: string;
-}[] = [
-  { key: 'lactoseFree', label: 'Laktosefrei', emoji: '🥛' },
-  { key: 'glutenFree', label: 'Glutenfrei', emoji: '🌾' },
-  { key: 'nutAllergy', label: 'Nussallergie', emoji: '🥜' },
 ];
 
 interface DishVoteRowProps {
@@ -145,6 +133,7 @@ export default function SurveyScreen({
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<DishFilter>('all');
   const [resetConfirming, setResetConfirming] = useState(false);
+  const legacyDietaryFlagsCleared = useRef(false);
 
   const beverageOptions = useMemo(
     () => getSurveyBeverageOptions(catalog),
@@ -167,6 +156,16 @@ export default function SurveyScreen({
     () => repositories.bringItems.subscribeBringItems(setBringItems),
     [repositories],
   );
+
+  // Remove legacy allergy/intolerance flags from this member's old survey record.
+  useEffect(() => {
+    if (!loaded || legacyDietaryFlagsCleared.current) return;
+    legacyDietaryFlagsCleared.current = true;
+    for (const flag of ['nutAllergy', 'lactoseFree', 'glutenFree'] as const) {
+      void repositories.survey.setDietaryFlag(memberId, flag, false).catch(onWriteError);
+    }
+  }, [loaded, memberId, onWriteError, repositories]);
+
 
   const own = responses[memberId] ?? {};
   const ownBeverages = own.beverages ?? {};
@@ -261,12 +260,6 @@ export default function SurveyScreen({
 
   const setDiet = (diet: SurveyDiet | null): void =>
     runWrite(() => repositories.survey.setDiet(memberId, diet));
-
-  const setDietaryFlag = (
-    flag: SurveyDietaryFlag,
-    value: boolean,
-  ): void =>
-    runWrite(() => repositories.survey.setDietaryFlag(memberId, flag, value));
 
   const setBeverage = (
     option: SurveyBeverageOption,
@@ -412,32 +405,7 @@ export default function SurveyScreen({
             </button>
           ))}
         </div>
-        <div
-          className="survey-diet-extra"
-          role="group"
-          aria-label="Zusätzliche Angaben (optional)"
-        >
-          {DIETARY_FLAGS.map(({ key, label, emoji }) => {
-            const selected = own.dietaryFlags?.[key] === true;
-            return (
-              <button
-                key={key}
-                type="button"
-                className={`diet-toggle ${selected ? 'is-selected' : ''}`}
-                aria-pressed={selected}
-                disabled={!loaded}
-                onClick={() => setDietaryFlag(key, !selected)}
-              >
-                {emoji} {label}
-              </button>
-            );
-          })}
-        </div>
-        <p className="hint">
-          Zusatzangaben sind optional. Erneut tippen setzt die Auswahl
-          zurück.
-        </p>
-      </details>
+</details>
 
       <details className="panel category-section">
         <summary className="category-summary">
