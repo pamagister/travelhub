@@ -287,25 +287,28 @@ describe('checks panel', () => {
       screen.getByRole('heading', { name: 'Übersicht' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/⚠️ 2 Hinweise offen/)).toBeInTheDocument();
-    expect(screen.getByText(/Snacks: geplant 6, erwartet 7\./)).toBeInTheDocument();
-    expect(screen.getByText(/Abendessen: geplant 5, erwartet 7\./)).toBeInTheDocument();
+    expect(screen.getByText('Zwischenmahlzeit und Gebäck: 6/7')).toBeInTheDocument();
+    expect(screen.getByText('Abendessen: 5/7')).toBeInTheDocument();
     expect(screen.queryByText(/Alles plausibel/)).not.toBeInTheDocument();
+    // Matching checks show green below the orange warnings.
+    expect(screen.getByText('Hauptfrühstücke: 7/7')).toBeInTheDocument();
     expect(screen.queryByText(/Hauptfrühstücke: geplant/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Drinks: geplant/)).not.toBeInTheDocument();
   });
 
-  it('shows Alles plausibel when sums match', () => {
+  it('shows matching checks in green when sums match', () => {
     renderPlanning({
       ...fixtureLike,
       snacks: { ...fixtureLike.snacks, snack1: 1 },
       dinners: { ...fixtureLike.dinners, abend2: 1, abend5: 1 },
       beverages: { 'stilles-wasser': 1.1, sprudelwasser: 0.5 },
     });
-    expect(screen.getByText(/Alles plausibel/)).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Übersicht' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/✓ Plausibel/)).toBeInTheDocument();
+    expect(screen.getByText('Zwischenmahlzeit und Gebäck: 7/7')).toBeInTheDocument();
+    expect(screen.getByText(/Wasser: [\d,]+ L\/Person\/Tag/)).toBeInTheDocument();
     expect(screen.queryByText(/Snacks: geplant/)).not.toBeInTheDocument();
   });
 

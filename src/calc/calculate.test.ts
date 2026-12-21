@@ -799,15 +799,33 @@ describe('checks', () => {
     expect(result.checks.dinners).toBe(5);
   });
 
-  it('water tolerance is +/-0.3 L/person/day inclusive', () => {
-    for (const water of [1.3, 1.6, 1.9]) {
+  it('planned counts tolerate +/-0.5 (half portions)', () => {
+    for (const breakfast of [{ main: 4.5 }, { main: 5.5 }]) {
+      const result = calculateTrip(
+        checkInput({ breakfast: { addon: 5, ...breakfast } }),
+        checkCatalog(),
+      );
+      expect(result.warnings.map((w) => w.code)).not.toContain(
+        'breakfast-main-mismatch',
+      );
+    }
+    const halfMore = calculateTrip(
+      checkInput({ snacks: { snackx: 5.5 }, dinners: { dinnerx: 4.5 } }),
+      checkCatalog(),
+    );
+    expect(halfMore.warnings.map((w) => w.code)).not.toContain('snack-mismatch');
+    expect(halfMore.warnings.map((w) => w.code)).not.toContain('dinner-mismatch');
+  });
+
+  it('water is fine from 1.2 to 2.0 L/person/day inclusive', () => {
+    for (const water of [1.2, 1.6, 2.0]) {
       const result = calculateTrip(
         checkInput({ beverages: { water } }),
         checkCatalog(),
       );
       expect(result.warnings.map((w) => w.code)).not.toContain('water-mismatch');
     }
-    for (const water of [1.29, 1.91, 2.0]) {
+    for (const water of [1.19, 2.01]) {
       const result = calculateTrip(
         checkInput({ beverages: { water } }),
         checkCatalog(),

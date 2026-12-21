@@ -3,11 +3,12 @@
  *
  * Tolerances follow the Excel `Willkommen` checks, with clean inclusive
  * boundaries:
+ * - planned counts (breakfast mains, snacks, dinners): no warning
+ *   when |actual - tage| <= 0.5 (a half extra portion is fine);
  * - breakfast add-ons: no warning when |sum - tage| <= 1 (Excel:
  *   ABS(sum-tage) < 2, its "Super" tolerance);
- * - water: no warning when |actual - 1.6| <= 0.3 litres/person/day
- *   (Excel uses a strict < 0.3; the endpoint is treated as inside the
- *   tolerance here, guarded by a small epsilon against float noise);
+ * - water: no warning for 1.2 to 2.0 litres/person/day inclusive
+ *   (guarded by a small epsilon against float noise);
  */
 
 import type { CalcWarning } from './types';
@@ -28,7 +29,7 @@ export function buildWarnings(counts: CheckCounts): CalcWarning[] {
   const warnings: CalcWarning[] = [];
   const { tage } = counts;
 
-  if (counts.breakfastMain !== tage) {
+  if (Math.abs(counts.breakfastMain - tage) > 0.5 + EPSILON) {
     warnings.push({
       code: 'breakfast-main-mismatch',
       expected: tage,
@@ -42,14 +43,14 @@ export function buildWarnings(counts: CheckCounts): CalcWarning[] {
       actual: counts.breakfastAddon,
     });
   }
-  if (counts.snacks !== tage) {
+  if (Math.abs(counts.snacks - tage) > 0.5 + EPSILON) {
     warnings.push({
       code: 'snack-mismatch',
       expected: tage,
       actual: counts.snacks,
     });
   }
-  if (counts.dinners !== tage) {
+  if (Math.abs(counts.dinners - tage) > 0.5 + EPSILON) {
     warnings.push({
       code: 'dinner-mismatch',
       expected: tage,
@@ -58,7 +59,8 @@ export function buildWarnings(counts: CheckCounts): CalcWarning[] {
   }
   if (
     counts.waterPerPersonDayLitres !== null &&
-    Math.abs(counts.waterPerPersonDayLitres - 1.6) > 0.3 + EPSILON
+    (counts.waterPerPersonDayLitres < 1.2 - EPSILON ||
+      counts.waterPerPersonDayLitres > 2.0 + EPSILON)
   ) {
     warnings.push({
       code: 'water-mismatch',

@@ -203,7 +203,7 @@ function PlanningScreen({
 
   return (
     <div className="planning">
-      <ChecksPanel warnings={warnings} tage={params.tage} personen={params.personen}>
+      <ChecksPanel warnings={warnings} checks={calculation.checks} tage={params.tage} personen={params.personen}>
         <StatsPanel
           totals={calculation.totals}
           personen={params.personen}
@@ -240,7 +240,7 @@ function PlanningScreen({
             aria-label="Zwischenmahlzeit ein- oder ausklappen"
           >
             <h2 id="snacks-heading">
-              <span aria-hidden="true">{CATEGORY_ICONS.Snacks} </span>
+              <span aria-hidden="true">{CATEGORY_ICONS.Zwischenmahlzeit} </span>
               Zwischenmahlzeit
             </h2>
             <DisclosureToggle />
