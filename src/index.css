@@ -501,24 +501,41 @@ button.icon-button-ghost:hover {
 }
 
 .recipe-row-head {
-  /* Reserve for the absolutely positioned stepper (2rem button +
-     3.5rem input + 2rem button + gaps ≈ 8.5rem, plus breathing room). */
+  /* Reserve for the stepper in column 2 (2rem button + 3.5rem input
+     + 2rem button + gaps ≈ 8.5rem, plus breathing room). */
   --recipe-stepper-space: 9rem;
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.5rem;
+  align-items: start;
 }
 
-/* The stepper floats over the top-right corner; only the title
-   summary keeps clear of it (padding-right), so the title wraps
-   before the stepper while the expanded body below it spans the
-   full width at any viewport width. */
+/* The details spans both columns in row 1 and the stepper sits in
+   row 1 / column 2 on top of it, so the row height always covers the
+   stepper (single-line titles included — no crowding into the next
+   row). Only the title summary keeps clear of the stepper
+   (padding-right), so the title wraps before it while the expanded
+   body below spans the full width at any viewport width. */
+.recipe-row-head .recipe-detail {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+}
+
 .recipe-row-head .recipe-detail > summary {
   padding-right: var(--recipe-stepper-space);
 }
 
 .recipe-row-head > .count-stepper {
-  position: absolute;
-  top: 0;
-  right: 0;
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+}
+
+/* Category heading breathing room before the first subgroup/recipe. */
+.planning .category-section > .category-summary {
+  margin-bottom: 0.75rem;
 }
 
 .recipe-title {
@@ -1411,7 +1428,7 @@ button.global-disclosure-toggle {
   cursor: pointer;
 }
 button.global-disclosure-toggle:hover { color: var(--color-primary); background: var(--color-primary-soft); }
-button.global-disclosure-toggle svg { display: block; flex: none; width: 22px; height: 22px; fill: currentColor; }
+button.global-disclosure-toggle svg { display: block; flex: none; width: 26px; height: 26px; }
 button.global-disclosure-toggle span { display: none; }
 .group-shell > :not(.group-header):not(.group-sidebar) { grid-column: 1 / -1; }
 .handover-inventory-overview { margin-bottom: 0; }

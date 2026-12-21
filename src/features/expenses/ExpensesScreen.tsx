@@ -1076,7 +1076,7 @@ export default function ExpensesScreen({
             <details className="category-section">
               <summary className="category-summary" aria-label="Nach Kategorie ein- oder ausklappen">
                 <h3>Nach Kategorie</h3>
-                <DisclosureToggle />
+                <ChevronDisclosureToggle />
               </summary>
               <ul className="expense-summary-list">
                 {categorySummaries.map((summary) => (
@@ -1092,7 +1092,7 @@ export default function ExpensesScreen({
             <details className="category-section">
               <summary className="category-summary" aria-label="Nach Tag ein- oder ausklappen">
                 <h3>Nach Tag</h3>
-                <DisclosureToggle />
+                <ChevronDisclosureToggle />
               </summary>
               <ul className="expense-summary-list">
                 {daySummaries.map((summary) => (
@@ -1108,7 +1108,7 @@ export default function ExpensesScreen({
             <details className="category-section">
               <summary className="category-summary" aria-label="Nach Person ein- oder ausklappen">
                 <h3>Nach Person</h3>
-                <DisclosureToggle />
+                <ChevronDisclosureToggle />
               </summary>
               <ul className="expense-summary-list">
                 {personSummaries.map((summary) => (

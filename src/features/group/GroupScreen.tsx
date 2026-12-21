@@ -72,7 +72,7 @@ import { SectionHelpPanel } from './sectionHelp';
 import HelpIcon from '../../components/HelpIcon';
 import AccountSecurityPanel from './AccountSecurityPanel';
 import ThemeSettingsPanel from './ThemeSettingsPanel';
-import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
+import { ChevronDisclosureToggle, DisclosureToggle, GlobalDisclosureToggle } from '../../components/DisclosureToggle';
 import TrashButton from '../../components/TrashButton';
 import { Button } from '../../components/Button';
 import LegalLinks from '../../components/LegalLinks';
@@ -1110,17 +1110,7 @@ export default function GroupScreen({
               <HelpIcon />
             </button>
             {section !== 'start' && (
-          <button
-            type="button"
-            className="global-disclosure-toggle"
-            onClick={toggleAllDisclosures}
-            aria-label="Alle Karten auf- oder zuklappen"
-            title="Alle Karten auf- oder zuklappen"
-          >
-            <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
-              <path d="M8 11.5 4.706 8.878 3.29 10.294 8 14l4.706-3.706-1.416-1.416L8 11.5Zm0-7L11.294 7.122l1.416-1.416L8 2 3.294 5.706l1.416 1.416L8 4.5Z" />
-            </svg>
-          </button>
+              <GlobalDisclosureToggle onClick={toggleAllDisclosures} />
             )}
           </div>
         </div>

@@ -722,7 +722,7 @@ describe('GroupScreen', () => {
       name: 'Alle Karten auf- oder zuklappen',
     });
     expect(toggle.textContent).toBe('');
-    expect(toggle.querySelector('svg')).toHaveAttribute('viewBox', '0 0 16 16');
+    expect(toggle.querySelector('svg')).toHaveAttribute('viewBox', '0 0 24 24');
     expect(toggle.closest('.group-menu-toolbar')?.querySelector('#group-navigation'))
       .not.toBeNull();
   });

@@ -24,7 +24,7 @@ import App from './App';
 describe('App landing page', () => {
   it('renders the TravelHub landing page and its primary actions', () => {
     render(<App />);
-    expect(screen.getByText('TravelHub')).toBeInTheDocument();
+    expect(screen.getAllByText('TravelHub').length).toBeGreaterThan(0);
     expect(
       screen.getByRole('heading', { name: /Weniger organisieren\. Mehr erleben\./ }),
     ).toBeInTheDocument();
