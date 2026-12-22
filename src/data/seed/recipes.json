@@ -2382,6 +2382,12 @@
         "unit": "g"
       },
       {
+        "amountPerPerson": 10,
+        "foodId": "leinoel",
+        "foodName": "Leinöl",
+        "unit": "ml"
+      },
+      {
         "amountPerPerson": 37.5,
         "foodId": "zwiebeln",
         "foodName": "Zwiebeln",
@@ -2400,7 +2406,7 @@
         "unit": "g"
       }
     ],
-    "instructions": "1. Die Kartoffeln kochen, schälen (es gehen aber auch kalte Kartoffeln, zum Beispiel vom Vortag) und eine ausreichend große Portion auf jeden Teller legen. Quark und Joghurt zu gleichen Teilen verrühren und mit Salz und Pfeffer abschmecken. Die fein gewürfelte Zwiebel separat dazu reichen. \n2. Den Abschluss bildet ein Stückchen Butter auf jedem Teller (à ca. 30g).",
+    "instructions": "1. Die Kartoffeln kochen, schälen (es gehen aber auch kalte Kartoffeln, zum Beispiel vom Vortag) und eine ausreichend große Portion auf jeden Teller legen. Quark und Joghurt zu gleichen Teilen verrühren und mit Salz und Pfeffer abschmecken. Die fein gewürfelte Zwiebel separat dazu reichen. \n2. Zum Abschluss kommen ein Stückchen Butter (à ca. 30g) und Leinöl (à ca. 10 ml) auf jeden Teller.",
     "kind": "dinner",
     "title": "Kartoffeln mit Quark"
   },
@@ -2576,19 +2582,19 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 1.0,
+        "amountPerPerson": 5,
         "foodId": "tomatenketchup",
         "foodName": "Tomatenketchup",
         "unit": "g"
       },
       {
-        "amountPerPerson": 50.0,
-        "foodId": "broetchen",
-        "foodName": "Brötchen",
-        "unit": "g"
+        "amountPerPerson": 1,
+        "foodId": "buns",
+        "foodName": "Buns",
+        "unit": "Stück"
       }
     ],
-    "instructions": "1. Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\n2. Das Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\n3. In der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\n4. Die Hamburgerbrötchen halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten. Dann alle Schnittflächen mit Ketchup bestreichen.\n5. Anschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Hamburgerbrötchen bedecken. Sofort servieren. Tipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden.",
+    "instructions": "1. Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\n2. Das Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\n3. In der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\n4. Die Buns halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten. Dann alle Schnittflächen mit Ketchup bestreichen.\n5. Anschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Buns bedecken. Sofort servieren. Tipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden.",
     "kind": "dinner",
     "title": "All-American Burger"
   },

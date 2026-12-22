@@ -144,15 +144,17 @@ function VorcrewInput({
 
 /**
  * Compact one-line summary in the Übersicht card, e.g.
- * "8.430 kJ  ·  322 €  ·  90 kg" (all values rounded to whole
- * numbers). The kJ value is energy per person per day without Getränke
- * (total minus the alcoholic/non-alcoholic drink segments); without a
- * per-day divisor it shows `—`.
+ * "25/70 erledigt  ·  8.430 kJ  ·  322 €  ·  90 kg" (all values rounded
+ * to whole numbers). The kJ value is energy per person per day without
+ * Getränke (total minus the alcoholic/non-alcoholic drink segments);
+ * without a per-day divisor it shows `—`. The done/total progress is
+ * prepended only when there is at least one countable line (#87).
  */
 export function shoppingTitleSummary(
   totals: TripTotals,
   personen: number,
   tage: number,
+  progress?: { done: number; total: number },
 ): string {
   const perDayDivisor = personen * tage;
   const drinkKj =
@@ -163,6 +165,9 @@ export function shoppingTitleSummary(
       : null;
   const whole = (value: number) => formatNumber(Math.round(value), 0);
   return [
+    ...(progress && progress.total > 0
+      ? [`${progress.done}/${progress.total} erledigt`]
+      : []),
     `${kjPerPersonDay === null ? '—' : whole(kjPerPersonDay)} kJ`,
     `${whole(totals.totalPrice)} €`,
     `${whole(totals.totalWeightKg)} kg`,
@@ -678,7 +683,9 @@ export default function ShoppingScreen({
                         {source.kind === 'recipe'
                           ? `${source.label ?? source.sourceId} ×${formatNumber(source.count, 0)}`
                           : source.kind === 'beverage'
-                            ? 'Getränke-Grundversorgung'
+                            ? source.beverageKind === 'absoluteUnits'
+                              ? 'Snacks und Fingerfood'
+                              : 'Getränke-Grundversorgung'
                             : 'Eingeplante Non-Food-Menge'}
                       </span>
                       {source.amountBasis > 0 && (
@@ -783,7 +790,10 @@ export default function ShoppingScreen({
       <OverviewPanel
         className="shopping-overview"
         titleId="shopping-heading"
-        status={shoppingTitleSummary(totals, params.personen, params.tage)}
+        status={shoppingTitleSummary(totals, params.personen, params.tage, {
+          done: listCounts.done,
+          total: listCounts.total,
+        })}
       >
         <div className="overview-details">
           <p>

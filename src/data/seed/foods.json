@@ -198,6 +198,17 @@
     "proteinPer100": 7.8
   },
   {
+    "basis": "Stück",
+    "carbsPer100": 51,
+    "fatPer100": 1.4,
+    "fibrePer100": 3,
+    "gramsPerBasis": 75,
+    "id": "buns",
+    "kcalPer100": 251.9,
+    "name": "Buns",
+    "proteinPer100": 7.8
+  },
+  {
     "basis": "g",
     "carbsPer100": 0.6,
     "fatPer100": 83.2,
@@ -646,6 +657,17 @@
     "id": "kuemmel",
     "kcalPer100": 0,
     "name": "Kümmel",
+    "proteinPer100": 0
+  },
+  {
+    "basis": "ml",
+    "carbsPer100": 0.2,
+    "fatPer100": 99.6,
+    "fibrePer100": 0,
+    "gramsPerBasis": 1,
+    "id": "leinoel",
+    "kcalPer100": 882.5,
+    "name": "Leinöl",
     "proteinPer100": 0
   },
   {
@@ -1230,6 +1252,17 @@
     "kcalPer100": 35,
     "name": "Tabasco-Sauce",
     "proteinPer100": 1
+  },
+  {
+    "basis": "Stück",
+    "carbsPer100": 0,
+    "fatPer100": 0,
+    "fibrePer100": 0,
+    "gramsPerBasis": 2,
+    "id": "teebeutel",
+    "kcalPer100": 0,
+    "name": "Teebeutel",
+    "proteinPer100": 0
   },
   {
     "basis": "Dosen",

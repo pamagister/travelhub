@@ -80,12 +80,13 @@ export function computeStartTiles(input: StartStatusInputs): StartTile[] {
         : `⚠️ ${input.warningCount} Hinweise offen`;
 
   const listeDone = input.shoppingTotal > 0 && input.shoppingOpen === 0;
+  const listeDoneCount = Math.max(0, input.shoppingTotal - input.shoppingOpen);
   const listeStatus =
     input.shoppingTotal === 0
       ? 'Noch nichts geplant'
       : listeDone
         ? '✓ Alles abgehakt'
-        : `${input.shoppingOpen} offen`;
+        : `${listeDoneCount}/${input.shoppingTotal} erledigt`;
 
   const uebergabeDone = input.handoverMarked > 0;
   const uebergabeStatus = `${uebergabeDone ? '✓ ' : ''}${

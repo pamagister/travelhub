@@ -6,7 +6,7 @@
  * APIs are used anywhere in `calc/`.
  */
 
-import type { Food, Recipe, ShoppingItem } from '../data/catalog';
+import type { BeverageKind, Food, Recipe, ShoppingItem } from '../data/catalog';
 
 /**
  * Trip planning inputs (synced `params/` + `selections/`, §8).
@@ -76,6 +76,12 @@ export interface CatalogForCalc {
 export interface ShoppingLineSource {
   sourceId: string;
   kind: 'recipe' | 'beverage' | 'nonFood';
+  /**
+   * Seed beverage kind for `beverage` sources (#87): decides the
+   * "Benötigt für" label (`absoluteUnits` → Snacks und Fingerfood,
+   * other kinds → Getränke-Grundversorgung). Absent for recipe/non-food.
+   */
+  beverageKind?: BeverageKind;
   /** Recipe title for recipe sources; null for beverage/non-food. */
   label: string | null;
   count: number;

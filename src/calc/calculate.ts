@@ -309,6 +309,7 @@ export function calculateTrip(
     addContribution(item.id, amount, false, {
       sourceId: item.id,
       kind: 'beverage',
+      beverageKind: beverage.kind,
       label: null,
       count: value,
     });

@@ -5,6 +5,8 @@ import ValueStepper from '../planning/ValueStepper';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashButton from '../../components/TrashButton';
 import { Button } from '../../components/Button';
+import IconButton from '../../components/IconButton';
+import RedoIcon from '../../components/RedoIcon';
 
 interface Props {
   repositories: GroupRepositories;
@@ -75,6 +77,57 @@ export default function BringListScreen({ repositories, members, memberId, onWri
     return assigned < item.requiredQuantity;
   }).length;
 
+  // Active and hidden entries share the same card head (#87); hidden
+  // ones swap the controls for a redo icon button (no stepper).
+  const renderBringItem = (item: BringItem, hidden: boolean) => {
+    const assigned = Object.values(item.assignments).reduce((sum, entry) => sum + entry.quantity, 0);
+    const complete = assigned >= item.requiredQuantity;
+    const contributors = people.flatMap(([personId, person]) => {
+      const amount = item.assignments[personId]?.quantity ?? 0;
+      return amount > 0 ? [`${amount}x ${person.displayName || 'Ohne Namen'}`] : [];
+    });
+    return <article className="bring-item" key={item.id}>
+      <div className="bring-item-head">
+        <div className="bring-item-title">
+          <h3>{item.name}</h3>
+          {contributors.length > 0 && <p className="bring-item-contributors">
+            {contributors.join(', ')}
+          </p>}
+        </div>
+        <span
+          className={`bring-item-status${complete ? ' is-complete' : ''}`}
+          aria-label={`${assigned} von ${item.requiredQuantity} ${item.unit} eingepackt`}
+        >
+          {assigned} von {item.requiredQuantity} eingepackt
+        </span>
+      </div>
+      <div className="bring-item-controls">
+        {hidden ? (
+          <IconButton
+            className="bring-item-restore"
+            label={`${item.name} wiederherstellen`}
+            onClick={() => void repositories.bringItems.setBringItemActive(item.id, true).catch(onWriteError)}
+          >
+            <RedoIcon />
+          </IconButton>
+        ) : <>
+          <TrashButton
+            className="bring-item-trash"
+            label={`${item.name} ausblenden`}
+            title="Eintrag ausblenden"
+            onClick={() => void repositories.bringItems.setBringItemActive(item.id, false).catch(onWriteError)}
+          />
+          <ValueStepper
+            label={`${item.name}: eigene Menge`}
+            value={item.assignments[memberId]?.quantity ?? 0}
+            step={1}
+            onChange={(value) => repositories.bringItems.setBringAssignment(item.id, memberId, value > 0 ? value : null).catch(onWriteError)}
+          />
+        </>}
+      </div>
+    </article>;
+  };
+
   return <section className="panel bring-list-panel" aria-labelledby="bring-list-heading">
     <details className="category-section">
     <summary className="category-summary" aria-label="Mitbringen ein- oder ausklappen">
@@ -94,46 +147,9 @@ export default function BringListScreen({ repositories, members, memberId, onWri
       <Button variant="primary" type="submit" disabled={busy || !name.trim()}>Eintrag hinzufügen</Button>
     </form>
     {activeItems.length === 0 && <p>Noch keine Mitbringsel eingetragen.</p>}
-    {activeItems.map(item => {
-      const assigned = Object.values(item.assignments).reduce((sum, entry) => sum + entry.quantity, 0);
-      const complete = assigned >= item.requiredQuantity;
-      const contributors = people.flatMap(([personId, person]) => {
-        const amount = item.assignments[personId]?.quantity ?? 0;
-        return amount > 0 ? [`${amount}x ${person.displayName || 'Ohne Namen'}`] : [];
-      });
-      return <article className="bring-item" key={item.id}>
-        <div className="bring-item-head">
-          <div className="bring-item-title">
-            <h3>{item.name}</h3>
-            {contributors.length > 0 && <p className="bring-item-contributors">
-              {contributors.join(', ')}
-            </p>}
-          </div>
-          <span
-            className={`bring-item-status${complete ? ' is-complete' : ''}`}
-            aria-label={`${assigned} von ${item.requiredQuantity} ${item.unit} eingepackt`}
-          >
-            {assigned} von {item.requiredQuantity} eingepackt
-          </span>
-        </div>
-        <div className="bring-item-controls">
-          <TrashButton
-            className="bring-item-trash"
-            label={`${item.name} ausblenden`}
-            title="Eintrag ausblenden"
-            onClick={() => void repositories.bringItems.setBringItemActive(item.id, false).catch(onWriteError)}
-          />
-          <ValueStepper
-            label={`${item.name}: eigene Menge`}
-            value={item.assignments[memberId]?.quantity ?? 0}
-            step={1}
-            onChange={(value) => repositories.bringItems.setBringAssignment(item.id, memberId, value > 0 ? value : null).catch(onWriteError)}
-          />
-        </div>
-      </article>;
-    })}
+    {activeItems.map(item => renderBringItem(item, false))}
     {inactiveItems.length > 0 && <details><summary className="disclosure-summary"><span>Ausgeblendete Einträge ({inactiveItems.length})</span><DisclosureToggle /></summary>
-      {inactiveItems.map(item => <p key={item.id}>{item.name} <Button variant="primary" type="button" onClick={() => void repositories.bringItems.setBringItemActive(item.id, true).catch(onWriteError)}>Wiederherstellen</Button></p>)}
+      {inactiveItems.map(item => renderBringItem(item, true))}
     </details>}
     </details>
   </section>;

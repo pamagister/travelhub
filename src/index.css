@@ -2124,6 +2124,7 @@ button.section-help-toggle svg { display: block; flex: none; width: 26px; height
   margin-top: 0.25rem;
 }
 .bring-item-trash { flex: 0 0 auto; }
+.bring-item-restore { flex: 0 0 auto; margin-left: auto; }
 .bring-item-controls .count-stepper { margin-left: auto; }
 .bring-item-controls .count-stepper input { width: 2.5rem; padding: 0.5rem 0.15rem; }
 

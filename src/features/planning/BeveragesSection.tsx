@@ -43,11 +43,13 @@ const identity = (value: number): number => value;
 /** Wein/Prosecco: entered per 0.7 L bottle, stored as litres (#11). */
 const BOTTLE_ITEM_IDS: ReadonlySet<string> = new Set(['wein', 'prosecco']);
 const BOTTLE_LITRES = 0.7;
-/** Karotten/Äpfel/Bananen: entered in kg, stored as grams (#11). */
+/** Karotten/Äpfel/Bananen/Orangen/Weintrauben: entered in kg, stored as grams (#11, #87). */
 const KG_ITEM_IDS: ReadonlySet<string> = new Set([
   'karotten',
   'aepfel',
   'bananen',
+  'orangen',
+  'weintrauben',
 ]);
 
 export function displayConfig(item: ShoppingItem, beverage: BeverageDefinition): DisplayConfig {
