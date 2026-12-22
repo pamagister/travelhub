@@ -2,7 +2,9 @@
  * Snack purchase items (#11): the `absoluteUnits` beverage entries such as
  * chips, nuts, cookies, chocolate and peanuts. They are counted in bags/boxes
  * and are not drinks, so they get their own section next to Getränke and
- * Non-Food instead of a subgroup inside the beverage screen.
+ * Non-Food instead of a subgroup inside the beverage screen. Drink-category
+ * `absoluteUnits` entries (e.g. tea bags) are rendered by `BeveragesSection`
+ * in the "Getränke gesamt" group instead.
  *
  * Each row uses the same +/- stepper as the other beverage lines; the
  * effective value is the stored selection or, when unset, the seed default
@@ -29,7 +31,8 @@ export default function SnackBeveragesSection({
   onValueChange,
 }: SnackBeveragesSectionProps) {
   const snackItems = items.filter(
-    (item) => item.beverage?.kind === 'absoluteUnits',
+    (item) =>
+      item.beverage?.kind === 'absoluteUnits' && item.category !== 'Getränke',
   );
   if (snackItems.length === 0) {
     return null;

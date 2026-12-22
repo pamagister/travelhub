@@ -480,6 +480,64 @@ describe('overrides (P5-W03, D9)', () => {
     expect(screen.getByText('400 g', { selector: '.line-source-amount' })).toBeInTheDocument();
   });
 
+  it('labels drink and snack beverage sources by category', () => {
+    const beverageCatalog: ShoppingScreenProps['catalog'] = {
+      foods: [],
+      recipes: [],
+      shoppingItems: [
+        shopItem({
+          id: 'teebeutel-synth',
+          name: 'Teebeutel',
+          category: 'Getränke',
+          basis: 'Stück',
+          packSize: 25,
+          packLabel: 'Pack a 25 Stück',
+          pricePerPack: 2,
+          foodId: null,
+          beverage: {
+            kind: 'absoluteUnits',
+            defaultValue: 0,
+            gramsPerUnit: 2,
+            unitLabel: 'Stück',
+          },
+        }),
+        shopItem({
+          id: 'chips-synth',
+          name: 'Chips',
+          category: 'Snacks und Fingerfood',
+          basis: 'Tüten',
+          packSize: 1,
+          packLabel: null,
+          pricePerPack: 1,
+          foodId: null,
+          beverage: {
+            kind: 'absoluteUnits',
+            defaultValue: 0,
+            gramsPerUnit: 200,
+            unitLabel: 'Tüten',
+          },
+        }),
+      ],
+    };
+    const selections = {
+      ...EMPTY_SELECTIONS,
+      beverages: { 'teebeutel-synth': 1, 'chips-synth': 1 },
+    };
+    renderShopping({ catalog: beverageCatalog, fake: fakeRepos({ selections }) });
+
+    const teebeutelButton = screen.getByRole('button', { name: 'Optionen für Teebeutel anzeigen' });
+    const teebeutelRow = teebeutelButton.closest('li');
+    expect(teebeutelRow).not.toBeNull();
+    fireEvent.click(teebeutelButton);
+    expect(within(teebeutelRow as HTMLElement).getByText('Getränke-Grundversorgung')).toBeInTheDocument();
+
+    const chipsButton = screen.getByRole('button', { name: 'Optionen für Chips anzeigen' });
+    const chipsRow = chipsButton.closest('li');
+    expect(chipsRow).not.toBeNull();
+    fireEvent.click(chipsButton);
+    expect(within(chipsRow as HTMLElement).getByText('Snacks und Fingerfood')).toBeInTheDocument();
+  });
+
   it('Vorcrew reduces the pack count and clearing writes 0', async () => {
     const fake = renderShopping();
     expect(screen.getByText('2× Pack 200g')).toBeInTheDocument();

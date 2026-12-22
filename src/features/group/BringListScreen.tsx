@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { BringItem, Member } from '../../data/models';
 import type { GroupRepositories } from '../../data/repositories';
 import ValueStepper from '../planning/ValueStepper';
-import { DisclosureToggle } from '../../components/DisclosureToggle';
+import { ChevronDisclosureToggle, DisclosureToggle } from '../../components/DisclosureToggle';
 import TrashButton from '../../components/TrashButton';
 import { Button } from '../../components/Button';
 import IconButton from '../../components/IconButton';
@@ -148,9 +148,16 @@ export default function BringListScreen({ repositories, members, memberId, onWri
     </form>
     {activeItems.length === 0 && <p>Noch keine Mitbringsel eingetragen.</p>}
     {activeItems.map(item => renderBringItem(item, false))}
-    {inactiveItems.length > 0 && <details><summary className="disclosure-summary"><span>Ausgeblendete Einträge ({inactiveItems.length})</span><DisclosureToggle /></summary>
-      {inactiveItems.map(item => renderBringItem(item, true))}
-    </details>}
+    {inactiveItems.length > 0 && (
+      // Nested sub-expand: round chevron, not the square card affordance.
+      <details>
+        <summary className="disclosure-summary">
+          <span>Ausgeblendete Einträge ({inactiveItems.length})</span>
+          <ChevronDisclosureToggle />
+        </summary>
+        {inactiveItems.map((item) => renderBringItem(item, true))}
+      </details>
+    )}
     </details>
   </section>;
 }

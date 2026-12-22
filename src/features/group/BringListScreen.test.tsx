@@ -67,5 +67,12 @@ describe('BringListScreen overview', () => {
     );
 
     expect(screen.getByText('1 Item fehlt noch')).toBeInTheDocument();
+
+    const hiddenSummary = screen
+      .getByText(/Ausgeblendete Einträge/)
+      .closest('summary');
+    expect(hiddenSummary).not.toBeNull();
+    expect(hiddenSummary?.querySelector('.chevron-disclosure-toggle')).toBeInTheDocument();
+    expect(hiddenSummary?.querySelector('.disclosure-toggle')).not.toBeInTheDocument();
   });
 });

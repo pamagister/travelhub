@@ -224,6 +224,37 @@ describe('beverages', () => {
     expect(plan.setSelection).not.toHaveBeenCalled();
   });
 
+  it('lists Teebeutel under Getränke, not Snacks und Fingerfood, in the bottom group', () => {
+    renderPlanning();
+
+    const snacksSection = screen
+      .getByRole('heading', { name: 'Snacks und Fingerfood' })
+      .closest('section');
+    if (!snacksSection) throw new Error('snacks section missing');
+    expect(within(snacksSection).queryByText(/Teebeutel/)).not.toBeInTheDocument();
+
+    const teebeutel = screen.getByRole('spinbutton', { name: 'Teebeutel (Stück)' });
+    const beveragesSection = screen
+      .getByRole('heading', { name: 'Getränke' })
+      .closest('section');
+    if (!beveragesSection) throw new Error('beverages section missing');
+    expect(beveragesSection).toContainElement(teebeutel);
+
+    const totalHeading = screen.getByRole('heading', { name: 'Getränke gesamt' });
+    const totalGroup = totalHeading.closest('.beverage-group');
+    expect(totalGroup).not.toBeNull();
+    expect(totalGroup).toContainElement(teebeutel);
+
+    // "Getränke gesamt" is the last subgroup and nothing follows it.
+    const groups = beveragesSection.querySelectorAll('.beverage-group');
+    expect(groups[groups.length - 1]).toBe(totalGroup);
+    let sibling: Element | null = totalHeading.nextElementSibling;
+    while (sibling && sibling.tagName !== 'H3') {
+      sibling = sibling.nextElementSibling;
+    }
+    expect(sibling).toBeNull();
+  });
+
   it('writes the beverage leaf on edit', () => {
     const plan = renderPlanning();
     const water = screen.getByRole('spinbutton', { name: 'Stilles Wasser (L/Person/Tag)' });

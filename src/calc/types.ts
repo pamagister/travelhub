@@ -78,8 +78,10 @@ export interface ShoppingLineSource {
   kind: 'recipe' | 'beverage' | 'nonFood';
   /**
    * Seed beverage kind for `beverage` sources (#87): decides the
-   * "Benötigt für" label (`absoluteUnits` → Snacks und Fingerfood,
-   * other kinds → Getränke-Grundversorgung). Absent for recipe/non-food.
+   * "Benötigt für" label. `absoluteUnits` outside Getränke (snacks,
+   * kg-priced produce) → Snacks und Fingerfood; everything else,
+   * including absoluteUnits drinks such as Teebeutel in Getränke,
+   * → Getränke-Grundversorgung. Absent for recipe/non-food.
    */
   beverageKind?: BeverageKind;
   /** Recipe title for recipe sources; null for beverage/non-food. */

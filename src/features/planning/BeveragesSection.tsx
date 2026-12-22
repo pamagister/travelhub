@@ -1,14 +1,16 @@
 /**
- * Beverages screen: the 24 `Getränke` lines (Phase 4, P4-W03; §7/§9).
+ * Beverages screen: the `Getränke` lines (Phase 4, P4-W03; §7/§9).
  *
  * Lines are grouped by their seed beverage kind with German headings
- * and unit labels. The `absoluteUnits` kind (bags/boxes of snacks and
- * fingerfood plus kg-priced produce) is not a drink screen and is
- * rendered by `SnackBeveragesSection` instead; this component covers the
- * three drink kinds only. The effective value is the stored selection or,
- * when unset, the seed `defaultValue` — defaults are only displayed,
- * never written to RTDB on load; a leaf is written solely on a user
- * edit (single-leaf write via the plan repository).
+ * and unit labels. `absoluteUnits` entries in the Getränke category
+ * (e.g. tea bags) are drinks and belong in the "Getränke gesamt" group
+ * at the bottom; non-drink `absoluteUnits` entries (snacks, kg-priced
+ * produce) are rendered by `SnackBeveragesSection` instead. This
+ * component covers the Getränke category only. The effective value is
+ * the stored selection or, when unset, the seed `defaultValue` —
+ * defaults are only displayed, never written to RTDB on load; a leaf is
+ * written solely on a user edit (single-leaf write via the plan
+ * repository).
  *
  * Every line uses the +/- `ValueStepper` (#11), shaped like the recipe
  * steppers: basic-supply lines step in 0.1 L, `absoluteLitres` in
@@ -87,14 +89,16 @@ export function displayConfig(item: ShoppingItem, beverage: BeverageDefinition):
 }
 
 interface KindSection {
-  kind: BeverageKind;
+  kinds: readonly BeverageKind[];
   heading: string;
 }
 
 const KIND_SECTIONS: readonly KindSection[] = [
-  { kind: 'basicPerPersonDay', heading: 'Grundversorgung pro Person und Tag' },
-  { kind: 'basicPerDrinkerDay', heading: 'Grundversorgung pro Trinker und Tag' },
-  { kind: 'absoluteLitres', heading: 'Getränke gesamt' },
+  { kinds: ['basicPerPersonDay'], heading: 'Grundversorgung pro Person und Tag' },
+  { kinds: ['basicPerDrinkerDay'], heading: 'Grundversorgung pro Trinker und Tag' },
+  // Absolute quantities in litres (drinks) and in pieces (tea bags)
+  // share the "Getränke gesamt" group, which stays at the bottom.
+  { kinds: ['absoluteLitres', 'absoluteUnits'], heading: 'Getränke gesamt' },
 ];
 
 function BeverageRow({
@@ -132,6 +136,9 @@ export default function BeveragesSection({
   values,
   onValueChange,
 }: BeveragesSectionProps) {
+  // Only Getränke-category beverage items belong here; snack/produce
+  // absoluteUnits entries are rendered by SnackBeveragesSection.
+  const drinkItems = items.filter((item) => item.category === 'Getränke');
   return (
     <section className="panel" aria-labelledby="beverages-heading">
       <details className="category-section">
@@ -146,14 +153,14 @@ export default function BeveragesSection({
           <DisclosureToggle />
         </summary>
         {KIND_SECTIONS.map((section) => {
-          const groupItems = items.filter(
-            (item) => item.beverage?.kind === section.kind,
+          const groupItems = drinkItems.filter(
+            (item) => item.beverage !== null && section.kinds.includes(item.beverage.kind),
           );
           if (groupItems.length === 0) {
             return null;
           }
           return (
-            <div key={section.kind} className="beverage-group">
+            <div key={section.heading} className="beverage-group">
               <h3>{section.heading}</h3>
               {groupItems.map((item) => {
                 const beverage = item.beverage as BeverageDefinition;

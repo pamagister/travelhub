@@ -22,7 +22,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { calculateTrip } from '../../calc/calculate';
-import type { ShoppingLine, TripTotals } from '../../calc/types';
+import type { ShoppingLine, ShoppingLineSource, TripTotals } from '../../calc/types';
 import {
   EMPTY_SELECTIONS,
   type ManualItem,
@@ -82,6 +82,27 @@ function formatStockAmount(value: number, basis: string): string {
   const amount = scaled ? value / 1000 : value;
   const unit = basis === 'ml' ? 'L' : basis === 'g' ? 'kg' : basis;
   return `${formatNumber(amount)} ${unit}`;
+}
+
+/**
+ * Label for an expanded shopping line's "Benötigt für" source.
+ *
+ * Recipe sources keep their title. Beverage sources are drinks when the
+ * line category is Getränke; non-drink `absoluteUnits` entries (snacks,
+ * kg-priced produce) stay "Snacks und Fingerfood". Teebeutel is an
+ * absoluteUnits *drink*, so it must not be labelled as a snack (#87 follow-up).
+ */
+function shoppingSourceLabel(line: ShoppingLine, source: ShoppingLineSource): string {
+  if (source.kind === 'recipe') {
+    return `${source.label ?? source.sourceId} ×${formatNumber(source.count, 0)}`;
+  }
+  if (source.kind === 'beverage') {
+    if (source.beverageKind === 'absoluteUnits' && line.category !== 'Getränke') {
+      return 'Snacks und Fingerfood';
+    }
+    return 'Getränke-Grundversorgung';
+  }
+  return 'Eingeplante Non-Food-Menge';
 }
 
 interface CategoryGroup {
@@ -685,13 +706,7 @@ export default function ShoppingScreen({
                   {line.sources.map((source) => (
                     <li key={`${source.kind}-${source.sourceId}`}>
                       <span>
-                        {source.kind === 'recipe'
-                          ? `${source.label ?? source.sourceId} ×${formatNumber(source.count, 0)}`
-                          : source.kind === 'beverage'
-                            ? source.beverageKind === 'absoluteUnits'
-                              ? 'Snacks und Fingerfood'
-                              : 'Getränke-Grundversorgung'
-                            : 'Eingeplante Non-Food-Menge'}
+                        {shoppingSourceLabel(line, source)}
                       </span>
                       {source.amountBasis > 0 && (
                         <span className="line-source-amount">
