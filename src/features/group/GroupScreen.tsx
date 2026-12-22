@@ -55,7 +55,8 @@ import {
 } from '../../data/exportImport';
 import {
   combineConnectionSignals,
-  connectionStatusText,
+  connectionPillState,
+  connectionPillText,
   getBrowserOnline,
   subscribeBrowserOnline,
 } from '../../sync/connection';
@@ -96,6 +97,13 @@ export interface GroupScreenProps {
    * once per screen instance.
    */
   catalog?: PlanningCatalog;
+  /**
+   * A queued change failed to sync (#88): the single header pill shows
+   * the yellow "Sync-Fail" state (unless offline, which wins).
+   */
+  syncError?: boolean;
+  /** "Quittieren" for the active sync failure; optional in older tests. */
+  onDismissSyncError?: () => void;
 }
 
 const PARAM_RANGES = {
@@ -195,6 +203,8 @@ export default function GroupScreen({
   subscribeToConnected,
   onNavigateHome,
   catalog: catalogProp,
+  syncError = false,
+  onDismissSyncError,
 }: GroupScreenProps) {
   const catalog = useMemo(
     () => catalogProp ?? CatalogRepository.loadBundled(),
@@ -289,6 +299,7 @@ export default function GroupScreen({
   // connection pill): `false` = explicitly disconnected, `null` = the
   // RTDB signal has not landed yet (first commit).
   const effectiveConnected = combineConnectionSignals(connected, browserOnline);
+  const pillState = connectionPillState(effectiveConnected, syncError === true);
   // Free guests for the claim picker (#59): aliases with no UID mapping
   // (admin pre-assignments are excluded once the mapping list arrived),
   // sorted by name like the other lists. Names only, no dates (Q14b).
@@ -930,25 +941,54 @@ export default function GroupScreen({
           </div>
           <button
             type="button"
-            className={`connection-pill is-${effectiveConnected === true ? 'online' : effectiveConnected === false ? 'offline' : 'connecting'}`}
+            className={`connection-pill is-${pillState === 'sync-fail' ? 'sync-fail' : pillState === 'offline' ? 'offline' : pillState === 'connecting' ? 'connecting' : 'online'}`}
             onClick={() => setConnectionDetailsOpen((open) => !open)}
             aria-expanded={connectionDetailsOpen}
             aria-controls="connection-details"
-            aria-label={`Verbindungsstatus: ${connectionStatusText(effectiveConnected)}`}
+            aria-label={
+              pillState === 'sync-fail'
+                ? 'Sync-Fail: Synchronisierung fehlgeschlagen — Details anzeigen'
+                : `Verbindungsstatus: ${connectionPillText(pillState)}`
+            }
           >
             <span className="connection-dot" aria-hidden="true" />
-            <span>{connectionStatusText(effectiveConnected)}</span>
+            <span>{connectionPillText(pillState)}</span>
           </button>
         </div>
         {infoDescription && <p className="group-description">{infoDescription}</p>}
         {connectionDetailsOpen && (
           <div className="connection-details" id="connection-details" role="group" aria-label="Verbindungsdetails">
+            {syncError === true && (
+              <div className="connection-sync-error" role="alert">
+                <p>
+                  <strong>Synchronisierung fehlgeschlagen.</strong> Eine
+                  Änderung konnte nicht mit dem Server übertragen werden.
+                  Sie wird automatisch erneut versucht.
+                </p>
+                <p>
+                  Seite aktualisieren (F5) oder bei Mobilgeräten nach
+                  unten ziehen (Pull-to-Refresh), falls die
+                  Verbindung bereits wieder hergestellt ist.
+                </p>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    onDismissSyncError?.();
+                    setConnectionDetailsOpen(false);
+                  }}
+                >
+                  Quittieren
+                </Button>
+              </div>
+            )}
             <p><strong>Browser:</strong> {browserOnline ? 'online' : 'offline'}</p>
             <p><strong>Firebase:</strong> {connected === true ? 'verbunden' : connected === false ? 'getrennt' : 'wird ermittelt …'}</p>
             <p>
               <strong>Effektiver Status:</strong>{' '}
               {effectiveConnected === true
-                ? 'Änderungen werden sofort synchronisiert.'
+                ? syncError === true
+                  ? 'Eine Änderung wurde nicht gesendet. Der Rest ist synchronisiert.'
+                  : 'Änderungen werden sofort synchronisiert.'
                 : effectiveConnected === false
                   ? 'Du siehst den zuletzt synchronisierten Stand. Änderungen werden lokal gesammelt und beim nächsten Verbinden übermittelt.'
                   : 'Die Verbindung wird noch ermittelt …'}

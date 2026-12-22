@@ -3,8 +3,10 @@
  *
  * Renders the `calc/` totals (`TripTotals`) with German formatting:
  * total price in EUR (de-DE, 2 decimals, plus a note when visible
- * items have no price), total weight in kg, and energy per person
- * per day (total and without drinks) versus the 8,400 kJ target.
+ * items have no price), total weight in kg, and three compact energy
+ * values per person per day (#88): without snacks and drinks, with
+ * snacks but without drinks, and total including everything; the
+ * 10,000 kJ target is shown once separately below them.
  * When personen/tage are 0 the per-person-per-day values show `—`
  * (`calc/` already guards the division).
  *
@@ -30,8 +32,8 @@ export interface StatsPanelProps {
   nested?: boolean;
 }
 
-/** Energy target in kJ per person per day (§9/D8). */
-export const KJ_TARGET_PER_PERSON_DAY = 8400;
+/** Energy target in kJ per person per day (#88; formerly 8,400). */
+export const KJ_TARGET_PER_PERSON_DAY = 10000;
 
 const EUR_FORMATTER = new Intl.NumberFormat('de-DE', {
   style: 'currency',
@@ -107,17 +109,6 @@ function BreakdownBar({
   );
 }
 
-/** Simple German target status for one per-person-day energy value. */
-function targetStatus(kjPerPersonDay: number): string {
-  const rounded = Math.round(kjPerPersonDay);
-  if (rounded === KJ_TARGET_PER_PERSON_DAY) {
-    return 'Ziel erreicht';
-  }
-  return rounded > KJ_TARGET_PER_PERSON_DAY
-    ? 'über dem Ziel'
-    : 'unter dem Ziel';
-}
-
 export default function StatsPanel({
   totals,
   personen,
@@ -132,6 +123,10 @@ export default function StatsPanel({
   // divisor the energy bar is omitted (uniform scaling keeps shares).
   const perDayDivisor = personen * tage;
   const perDay = (value: number) => (perDayDivisor > 0 ? value / perDayDivisor : 0);
+  // #88 middle step minus snacks: everything except drinks and snacks
+  // (restaurant energy stays in, as it is neither).
+  const kjExSnacksExDrinks =
+    totals.kjPerPersonDayExDrinks - perDay(energy.snacks);
   const energySegments: BreakdownSegment[] = [
     { key: 'backwaren', label: 'Backwaren', value: perDay(energy.backwaren), color: '#1e4fd8' },
     { key: 'grund', label: 'Grundnahrungsmittel', value: perDay(energy.grundnahrungsmittel), color: '#4a7de8' },
@@ -192,27 +187,22 @@ export default function StatsPanel({
         Gesamtgewicht:{' '}
         <strong>{`${formatNumber(totals.totalWeightKg)} kg`}</strong>
       </p>
-      {hasPerPersonDay ? (
-        <>
-          <p>
-            Energie pro Person und Tag:{' '}
-            <strong>{formatKj(totals.kjPerPersonDay)}</strong> (Ziel:{' '}
-            {formatKj(KJ_TARGET_PER_PERSON_DAY)} –{' '}
-            {targetStatus(totals.kjPerPersonDay)})
-          </p>
-          <p>
-            Energie pro Person und Tag ohne Drinks:{' '}
-            <strong>{formatKj(totals.kjPerPersonDayExDrinks)}</strong>{' '}
-            (Ziel: {formatKj(KJ_TARGET_PER_PERSON_DAY)} –{' '}
-            {targetStatus(totals.kjPerPersonDayExDrinks)})
-          </p>
-        </>
-      ) : (
-        <>
-          <p>Energie pro Person und Tag: —</p>
-          <p>Energie pro Person und Tag ohne Drinks: —</p>
-        </>
-      )}
+      <p className="stats-energy-heading">Energie pro Person und Tag:</p>
+      <ul className="stats-energy-list">
+        <li>
+          <span>ohne Snacks &amp; Getränke:</span>
+          <strong>{hasPerPersonDay ? formatKj(kjExSnacksExDrinks) : '—'}</strong>
+        </li>
+        <li>
+          <span>mit Snacks, ohne Getränke:</span>
+          <strong>{hasPerPersonDay ? formatKj(totals.kjPerPersonDayExDrinks) : '—'}</strong>
+        </li>
+        <li>
+          <span>gesamt:</span>
+          <strong>{hasPerPersonDay ? formatKj(totals.kjPerPersonDay) : '—'}</strong>
+        </li>
+      </ul>
+      <p className="hint">Ziel: {formatKj(KJ_TARGET_PER_PERSON_DAY)} pro Person und Tag</p>
       <BreakdownBar
         heading="Energie nach Quelle (kJ pro Person und Tag)"
         segments={energySegments}

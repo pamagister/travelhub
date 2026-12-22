@@ -37,7 +37,6 @@ import {
   subscribeBrowserOnline,
   subscribeConnected,
 } from './sync/connection';
-import { Button } from './components/Button';
 import { getFirebaseDatabase } from './services/firebase';
 import { ensureAnonymousUser, restoreAccount } from './services/auth';
 import { getLocalGroup } from './storage/groupRegistry';
@@ -56,12 +55,14 @@ export default function App() {
   const [route, setRoute] = useState<Route>(() => currentRoute());
   const [authUid, setAuthUid] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
-  // Outbox flush failures (#72): the local-first write already resolved
-  // optimistically, so a server rejection (e.g. PERMISSION_DENIED) would
-  // otherwise only show in the console while the UI looks synced. The
-  // banner names the failed entry so retries of the same entry do not
-  // resurrect it after the user dismisses it.
-  const [syncError, setSyncError] = useState<{ opId: string; text: string } | null>(null);
+  // Outbox flush failures (#72, discreet since #88): the local-first
+  // write already resolved optimistically, so a server rejection (e.g.
+  // PERMISSION_DENIED) would otherwise only show in the console while
+  // the UI looks synced. The failed entry's opId drives the yellow
+  // "Sync-Fail" pill in the group header; dismissing it remembers the
+  // opId so retries of the same entry do not resurrect the pill, and a
+  // successful retry clears it automatically.
+  const [syncError, setSyncError] = useState<{ opId: string } | null>(null);
   const dismissedSyncOpRef = useRef<string | null>(null);
   const [browserOnline, setBrowserOnline] = useState<boolean>(() =>
     getBrowserOnline(),
@@ -80,9 +81,9 @@ export default function App() {
       // Local-first decorator (Phase 4, P4-W04): every repository now
       // reads from the persistent cache and queues writes offline.
       // The store falls back to memory when IndexedDB is unavailable.
-      // Flush failures (e.g. genuine rule rejections) surface as a
-      // dismissible warning banner (#72) — the queued entry retries on
-      // reconnect.
+      // Flush failures (e.g. genuine rule rejections) surface as the
+      // discreet Sync-Fail pill (#88) — the queued entry retries on
+      // reconnect and clears the pill when it succeeds.
       databaseRef.current = new LocalFirstGroupDatabase(
         new RtdbGroupDatabase(getFirebaseDatabase()),
         createLocalFirstStore(),
@@ -94,11 +95,13 @@ export default function App() {
               error,
             );
             if (dismissedSyncOpRef.current !== entry.opId) {
-              setSyncError({
-                opId: entry.opId,
-                text: 'Eine Änderung konnte nicht mit dem Server synchronisiert werden. Bitte prüfe deine Verbindung und versuche es später erneut.',
-              });
+              setSyncError({ opId: entry.opId });
             }
+          },
+          onFlushSuccess: (entry) => {
+            setSyncError((current) =>
+              current?.opId === entry.opId ? null : current,
+            );
           },
         },
       );
@@ -183,6 +186,16 @@ export default function App() {
     [getDatabase],
   );
 
+  // "Quittieren" on the Sync-Fail pill (#88): hide the pill for this
+  // failed change only; the queued entry keeps retrying in the
+  // background and a later success needs no further action.
+  const handleDismissSyncError = useCallback(() => {
+    if (syncError) {
+      dismissedSyncOpRef.current = syncError.opId;
+    }
+    setSyncError(null);
+  }, [syncError]);
+
   const handleSubscribeConnected = useCallback(
     (callback: (connected: boolean) => void): Unsubscribe =>
       subscribeConnected(callback),
@@ -228,29 +241,12 @@ export default function App() {
     storedMemberId !== null &&
     getLocalGroup(route.groupId) !== undefined;
 
-  const syncBanner = syncError ? (
-    <p className="error" role="alert">
-      {syncError.text}{' '}
-      <Button
-        variant="secondary"
-        onClick={() => {
-          dismissedSyncOpRef.current = syncError.opId;
-          setSyncError(null);
-        }}
-      >
-        Schließen
-      </Button>
-    </p>
-  ) : null;
-
   if (
     route.kind === 'group' &&
     groupRepositories &&
     (authUid || canOpenLocalGroup)
   ) {
     return (
-      <>
-        {syncBanner}
       <GroupScreen
         key={route.groupId}
         groupId={route.groupId}
@@ -260,14 +256,14 @@ export default function App() {
         subscribeToConnected={handleSubscribeConnected}
         onNavigateHome={navigateHome}
         catalog={catalog}
+        syncError={syncError !== null}
+        onDismissSyncError={handleDismissSyncError}
       />
-      </>
     );
   }
 
   return (
     <>
-      {syncBanner}
       {route.kind === 'group' && (
         <p className="error" role="alert">
           {!browserOnline && !authUid

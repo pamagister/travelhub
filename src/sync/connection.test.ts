@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   combineConnectionSignals,
+  connectionPillState,
+  connectionPillText,
   connectionStatusText,
   subscribeBrowserOnline,
 } from './connection';
@@ -38,6 +40,26 @@ describe('combineConnectionSignals', () => {
     expect(combineConnectionSignals(true, true)).toBe(true);
     expect(combineConnectionSignals(false, true)).toBe(false);
     expect(combineConnectionSignals(null, true)).toBeNull();
+  });
+});
+
+describe('connectionPillState (#88)', () => {
+  it('shows a single pill with offline winning over a sync failure', () => {
+    expect(connectionPillState(false, true)).toBe('offline');
+  });
+
+  it('shows sync-fail when a change failed but the connection is up', () => {
+    expect(connectionPillState(true, true)).toBe('sync-fail');
+    expect(connectionPillState(null, true)).toBe('sync-fail');
+  });
+
+  it('falls back to connecting/online without a sync error', () => {
+    expect(connectionPillState(null, false)).toBe('connecting');
+    expect(connectionPillState(true, false)).toBe('online');
+  });
+
+  it('labels the sync-fail pill with a short visible and descriptive screen-reader text', () => {
+    expect(connectionPillText('sync-fail')).toBe('Sync-Fail');
   });
 });
 

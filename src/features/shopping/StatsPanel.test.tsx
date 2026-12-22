@@ -126,6 +126,25 @@ describe('StatsPanel breakdown bars', () => {
     render(<StatsPanel totals={TOTALS} personen={0} tage={5} />);
     expect(screen.queryByText(/Energie nach Quelle/)).not.toBeInTheDocument();
     expect(screen.getByText('Kosten nach Quelle')).toBeInTheDocument();
-    expect(screen.getByText('Energie pro Person und Tag: —')).toBeInTheDocument();
+    expect(screen.getByText('Energie pro Person und Tag:')).toBeInTheDocument();
+    expect(screen.getAllByText('—')).toHaveLength(3);
+  });
+
+  it('renders three compact energy values without inline target status', () => {
+    render(<StatsPanel totals={TOTALS} personen={10} tage={5} />);
+
+    // divisor 50: total 200 kJ, without drinks 180 kJ, snacks 20 kJ,
+    // so without snacks+drinks it is 160 kJ.
+    expect(screen.getByText('ohne Snacks & Getränke:')).toBeInTheDocument();
+    expect(screen.getByText('mit Snacks, ohne Getränke:')).toBeInTheDocument();
+    expect(screen.getByText('gesamt:')).toBeInTheDocument();
+    expect(screen.getByText('160 kJ')).toBeInTheDocument();
+    expect(screen.getByText('180 kJ')).toBeInTheDocument();
+    expect(screen.getByText('200 kJ')).toBeInTheDocument();
+
+    // Target shown once, separately, without per-line statuses.
+    expect(screen.getByText('Ziel: 10.000 kJ pro Person und Tag')).toBeInTheDocument();
+    expect(screen.queryByText(/Ziel erreicht|über dem Ziel|unter dem Ziel/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Energie pro Person und Tag ohne Drinks:')).not.toBeInTheDocument();
   });
 });

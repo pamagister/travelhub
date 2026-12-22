@@ -39,6 +39,7 @@ interface Harness {
   store: LocalFirstStore;
   online: { value: boolean };
   errors: Array<{ error: unknown; entry: OutboxEntry }>;
+  successes: string[];
   makeDecorator: () => LocalFirstGroupDatabase;
   setOnline: (value: boolean) => void;
 }
@@ -53,6 +54,7 @@ function makeHarness(
   const store = createMemoryLocalFirstStore();
   const online = { value: true };
   const errors: Harness['errors'] = [];
+  const successes: string[] = [];
   let connectedCallback: ((connected: boolean) => void) | null = null;
   const control: {
     failWrite: ((write: RecordedWrite) => boolean) | null;
@@ -106,6 +108,7 @@ function makeHarness(
     store,
     online,
     errors,
+    successes,
     makeDecorator() {
       return new LocalFirstGroupDatabase(flaky, store, {
         subscribeConnected: (callback) => {
@@ -126,6 +129,9 @@ function makeHarness(
         now: () => ++tickNow,
         onFlushError: (error, entry) => {
           errors.push({ error, entry });
+        },
+        onFlushSuccess: (entry) => {
+          successes.push(entry.path);
         },
       });
     },
@@ -687,6 +693,28 @@ describe('LocalFirstGroupDatabase', () => {
     expect(harness.inner.writes).toEqual([
       { op: 'set', path: EXPENSE_PATH, value: { amount: 12 } },
     ]);
+    db.dispose();
+  });
+
+  it('reports onFlushSuccess when a previously failed entry is acknowledged', async () => {
+    const harness = makeHarness(10_000, { retryDelayMs: 60_000 });
+    harness.online.value = false;
+    const db = harness.makeDecorator();
+    const control = failControl(harness);
+    control.failWrite = (write) => write.path === NAME_PATH;
+
+    await db.set(NAME_PATH, 'Later');
+    await db.flushOutbox();
+    expect(harness.errors).toHaveLength(1);
+    expect(harness.successes).toEqual([]);
+
+    control.failWrite = null;
+    await db.flushOutbox();
+    expect(harness.inner.writes).toEqual([
+      { op: 'set', path: NAME_PATH, value: 'Later' },
+    ]);
+    expect(harness.successes).toEqual([NAME_PATH]);
+    expect(await harness.store.listOutbox()).toHaveLength(0);
     db.dispose();
   });
 

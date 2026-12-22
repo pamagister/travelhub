@@ -1103,6 +1103,12 @@ button.shopping-line-expand svg {
   white-space: nowrap;
 }
 
+/* Compact three-step energy values (#88): label + value per row. */
+.stats-energy-heading { margin: 0 0 0.2rem; font-weight: 600; }
+.stats-energy-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+.stats-energy-list li { display: flex; align-items: baseline; gap: 0.45rem; }
+.stats-energy-list strong { margin-left: auto; white-space: nowrap; }
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -1192,6 +1198,10 @@ button.secondary-action:disabled { opacity: 0.6; cursor: default; }
 .connection-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: currentColor; }
 .group-header .connection-pill.is-online { color: var(--color-success); border-color: color-mix(in srgb, var(--color-success) 35%, transparent); background: color-mix(in srgb, var(--color-success) 10%, transparent); }
 .group-header .connection-pill.is-offline { color: var(--color-danger); border-color: color-mix(in srgb, var(--color-danger) 35%, transparent); background: color-mix(in srgb, var(--color-danger) 10%, transparent); }
+.group-header .connection-pill.is-connecting { color: var(--color-text-muted); border-color: var(--color-border-soft); background: var(--color-surface-soft); }
+.group-header .connection-pill.is-sync-fail { color: var(--color-warning); border-color: color-mix(in srgb, var(--color-warning) 45%, transparent); background: color-mix(in srgb, var(--color-warning) 14%, transparent); }
+.connection-sync-error { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border-soft); }
+.connection-sync-error button { margin-top: 6px; }
 .connection-details { padding: 10px 12px; border: 1px solid var(--color-border-soft); border-radius: 10px; background: var(--color-surface-soft); color: var(--color-text-muted); font-size: 12px; line-height: 1.55; }
 .connection-details p { margin: 0; }
 .connection-details p + p { margin-top: 3px; }

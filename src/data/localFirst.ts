@@ -138,6 +138,12 @@ export interface LocalFirstGroupDatabaseOptions {
    * them; see `App.tsx`).
    */
   onFlushError?: (error: unknown, entry: OutboxEntry) => void;
+  /**
+   * Called when a queued entry has been acknowledged by the remote
+   * (#88): lets the UI clear a previously reported flush failure for
+   * that entry without waiting for a manual dismissal.
+   */
+  onFlushSuccess?: (entry: OutboxEntry) => void;
 }
 
 type Callback = (value: unknown) => void;
@@ -995,6 +1001,11 @@ export class LocalFirstGroupDatabase implements GroupDatabase {
       } catch {
         // Entry is gone from memory; a stale stored copy would replay
         // idempotently on the next session.
+      }
+      try {
+        this.options.onFlushSuccess?.(entry);
+      } catch {
+        // A throwing error handler must not break the flush loop.
       }
     }
   }

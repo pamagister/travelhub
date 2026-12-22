@@ -39,7 +39,36 @@ export const CONNECTION_STATUS_TEXT = {
   connecting: 'Verbinde…',
   online: 'Online',
   offline: 'Offline',
+  syncFail: 'Sync-Fail',
 } as const;
+
+/** Display state of the single connection pill in the group header. */
+export type ConnectionPillState = 'connecting' | 'online' | 'offline' | 'sync-fail';
+
+/**
+ * The header shows exactly one pill (#88): offline wins over a sync
+ * failure (while offline nothing can sync anyway), which in turn
+ * replaces the online label while a queued change has failed.
+ */
+export function connectionPillState(
+  connected: boolean | null,
+  hasSyncError: boolean,
+): ConnectionPillState {
+  if (connected === false) {
+    return 'offline';
+  }
+  if (hasSyncError) {
+    return 'sync-fail';
+  }
+  return connected === null ? 'connecting' : 'online';
+}
+
+/** German pill text for a `ConnectionPillState`. */
+export function connectionPillText(state: ConnectionPillState): string {
+  return state === 'sync-fail'
+    ? CONNECTION_STATUS_TEXT.syncFail
+    : connectionStatusText(state === 'online' ? true : state === 'offline' ? false : null);
+}
 
 /** Map an effective connection state to its German display text. */
 export function connectionStatusText(

@@ -682,6 +682,37 @@ describe('GroupScreen', () => {
     expect(screen.queryByRole('group', { name: 'Verbindungsdetails' })).not.toBeInTheDocument();
   });
 
+  it('shows a single yellow Sync-Fail pill instead of Online and reveals the sync block on click', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true });
+    const onDismissSyncError = vi.fn();
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+        syncError
+        onDismissSyncError={onDismissSyncError}
+      />,
+    );
+
+    const badge = screen.getByRole('button', { name: /Sync-Fail/ });
+    expect(badge).toHaveTextContent('Sync-Fail');
+    expect(screen.queryByRole('button', { name: /Verbindungsstatus: Online/ })).not.toBeInTheDocument();
+
+    fireEvent.click(badge);
+    const details = screen.getByRole('group', { name: 'Verbindungsdetails' });
+    expect(details).toHaveTextContent('Synchronisierung fehlgeschlagen');
+    expect(details).toHaveTextContent('F5');
+    expect(details).toHaveTextContent('Quittieren');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quittieren' }));
+    expect(onDismissSyncError).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('group', { name: 'Verbindungsdetails' })).not.toBeInTheDocument();
+  });
+
   it('saves the edited group description from settings', async () => {
     localStorage.setItem('travelhub:memberId', MEMBER_ID);
     localStorage.setItem('travelhub:displayName', 'Martina');
