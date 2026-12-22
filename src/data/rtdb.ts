@@ -792,6 +792,13 @@ export class RtdbGroupRepository implements GroupRepository {
     });
   }
 
+  async setArchived(archived: boolean): Promise<void> {
+    await this.db.update(groupInfoPath(this.groupId), {
+      archived: archived ? true : null,
+      updatedAt: Date.now(),
+    });
+  }
+
   subscribeJoinOptions(callback: (options: JoinOptions) => void): Unsubscribe {
     return this.db.onValue(joinOptionsPath(this.groupId), (value) => {
       const options: JoinOptions = { ready: false, joinClosed: true, guests: {} };

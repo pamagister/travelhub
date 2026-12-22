@@ -23,7 +23,7 @@ import {
   requestPersistentStorage,
 } from './data/localStore';
 import type { GroupDatabase } from './data/repositories';
-import type { CreateGroupInput, Unsubscribe } from './data/models';
+import type { CreateGroupInput, GroupInfo, Unsubscribe } from './data/models';
 import GroupScreen from './features/group/GroupScreen';
 import HomeScreen from './features/group/HomeScreen';
 import {
@@ -189,6 +189,17 @@ export default function App() {
     [],
   );
 
+  const handleSubscribeGroupInfo = useCallback(
+    (
+      groupId: string,
+      callback: (info: GroupInfo | null) => void,
+    ): Unsubscribe => {
+      if (!authUid) return () => {};
+      return repositoriesForGroup(getDatabase(), groupId).group.subscribeInfo(callback);
+    },
+    [authUid, getDatabase],
+  );
+
   // Bundled catalog, loaded once at the app level and passed down to
   // the planning UI (P4-W02: CatalogRepository.loadBundled() data).
   const catalog = useMemo(() => CatalogRepository.loadBundled(), []);
@@ -267,6 +278,7 @@ export default function App() {
       <HomeScreen
         createGroup={handleCreateGroup}
         importGroup={handleImportGroup}
+        subscribeGroupInfo={handleSubscribeGroupInfo}
         deviceId={authUid}
         restoreAccount={async (email, password) => {
           const user = await restoreAccount(email, password);

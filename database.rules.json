@@ -10,12 +10,19 @@
         "info": {
           ".validate": "newData.hasChildren(['name', 'schemaVersion', 'createdAt', 'updatedAt'])",
           "name": {
+            ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()",
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
           },
           "description": {
+            ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()",
             ".validate": "newData.isString() && newData.val().length <= 100"
           },
           "joinClosed": {
+            ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()",
+            ".validate": "newData.isBoolean()"
+          },
+          "archived": {
+            ".write": "auth != null && root.child('groups').child($groupId).child('admins').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).val() === true",
             ".validate": "newData.isBoolean()"
           },
           "schemaVersion": {
@@ -25,12 +32,12 @@
             ".validate": "newData.isNumber() && newData.val() >= 0"
           },
           "updatedAt": {
+            ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()",
             ".validate": "newData.isNumber() && newData.val() >= 0"
           },
           "$other": {
             ".validate": false
-          },
-          ".write": "auth != null && root.child('groups').child($groupId).child('members').child(root.child('groups').child($groupId).child('uidMembers').child(auth.uid).val()).exists()"
+          }
         },
         "params": {
           ".validate": "newData.hasChildren(['personen', 'tage', 'antialkoholiker'])",

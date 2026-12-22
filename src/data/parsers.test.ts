@@ -47,6 +47,18 @@ describe('parseGroupInfo', () => {
     });
   });
 
+  it('parses the archived flag only when it is explicitly true', () => {
+    const info = {
+      name: 'Ostsee',
+      archived: true,
+      schemaVersion: 1,
+      createdAt: 10,
+      updatedAt: 20,
+    };
+    expect(parseGroupInfo(info)).toEqual(info);
+    expect(parseGroupInfo({ ...info, archived: false })).not.toHaveProperty('archived');
+  });
+
   it('parses an optional trimmed, capped description and treats empty as unset', () => {
     expect(
       parseGroupInfo({

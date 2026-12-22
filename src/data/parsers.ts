@@ -92,8 +92,8 @@ function parseGroupDescription(value: unknown): string | undefined {
  * Parse the `info/` node. Returns `null` when the node is missing or not
  * an object (group does not exist); individual malformed fields fall
  * back to safe defaults (`''` name, current schema version, 0 times).
- * `description` is optional and omitted when empty/malformed (backwards
- * compatible with groups written before the description field).
+ * `description` and `archived` are optional and omitted when absent,
+ * malformed or false (backwards compatible with earlier group records).
  */
 export function parseGroupInfo(value: unknown): GroupInfo | null {
   if (!isRecord(value)) {
@@ -104,6 +104,7 @@ export function parseGroupInfo(value: unknown): GroupInfo | null {
     name: toBoundedString(value.name, '', LIMITS.groupNameMaxLength),
     ...(description !== undefined ? { description } : {}),
     ...(value.joinClosed === true ? { joinClosed: true } : {}),
+    ...(value.archived === true ? { archived: true } : {}),
     schemaVersion: toBoundedNumber(value.schemaVersion, SCHEMA_VERSION, 1),
     createdAt: toBoundedNumber(value.createdAt, 0, 0),
     updatedAt: toBoundedNumber(value.updatedAt, 0, 0),

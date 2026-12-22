@@ -19,6 +19,7 @@ import {
   listLocalGroups,
   registerLocalGroup,
   unregisterLocalGroup,
+  updateLocalGroupArchived,
   updateLocalGroupName,
 } from './groupRegistry';
 
@@ -117,6 +118,25 @@ describe('local group registry (jsdom localStorage)', () => {
     expect(getLocalGroup(ID_A)).toEqual({
       groupId: ID_A,
       name: 'Neu',
+      joinedAt: 1000,
+      lastOpenedAt: 1000,
+    });
+  });
+
+  it('updates and clears the cached archive status without touching timestamps', () => {
+    registerLocalGroup(ID_A, { name: 'Alt', now: 1000 });
+    updateLocalGroupArchived(ID_A, true);
+    expect(getLocalGroup(ID_A)).toEqual({
+      groupId: ID_A,
+      name: 'Alt',
+      joinedAt: 1000,
+      lastOpenedAt: 1000,
+      archived: true,
+    });
+    updateLocalGroupArchived(ID_A, false);
+    expect(getLocalGroup(ID_A)).toEqual({
+      groupId: ID_A,
+      name: 'Alt',
       joinedAt: 1000,
       lastOpenedAt: 1000,
     });

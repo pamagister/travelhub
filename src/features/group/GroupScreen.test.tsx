@@ -29,6 +29,7 @@ interface StubRepos {
     subscribeJoinOptions: GroupRepositories['group']['subscribeJoinOptions'];
     setName: ReturnType<typeof vi.fn>;
     setGroupDescription: ReturnType<typeof vi.fn>;
+    setArchived: ReturnType<typeof vi.fn>;
     setPersonen: ReturnType<typeof vi.fn>;
     setTage: ReturnType<typeof vi.fn>;
     setAntialkoholiker: ReturnType<typeof vi.fn>;
@@ -61,6 +62,7 @@ function stubRepos(options: {
   extraMembers?: Record<string, { displayName?: string; joinedAt: number; isAlias?: boolean; wasAlias?: boolean }>;
   uidMembers?: Record<string, string>;
   joinOptions?: { ready?: boolean; joinClosed?: boolean; guests?: Record<string, string> };
+  archived?: boolean;
 } = {}): StubRepos {
   const group = {
     groupId: GROUP_ID,
@@ -73,6 +75,7 @@ function stubRepos(options: {
           schemaVersion: 1,
           createdAt: 1,
           updatedAt: 1,
+          ...(options.archived ? { archived: true } : {}),
         },
         params: { personen: 9, tage: 7, antialkoholiker: 2 },
       });
@@ -89,6 +92,7 @@ function stubRepos(options: {
     setName: vi.fn(async () => {}),
     setGroupDescription: vi.fn(async () => {}),
     setJoinClosed: vi.fn(async () => {}),
+    setArchived: vi.fn(async () => {}),
     setPersonen: vi.fn(async () => {}),
     setTage: vi.fn(async () => {}),
     setAntialkoholiker: vi.fn(async () => {}),
@@ -438,6 +442,46 @@ describe('GroupScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ja, löschen' }));
     await waitFor(() => expect(group.deleteGroup).toHaveBeenCalled());
     await waitFor(() => expect(onNavigateHome).toHaveBeenCalled());
+  });
+
+  it('archives and reactivates a group only after confirmation', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { group, repos } = stubRepos({ withOwnMember: true, asAdmin: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Gruppe archivieren' }));
+    expect(group.setArchived).not.toHaveBeenCalled();
+    expect(screen.getByText('Gruppe wirklich archivieren?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ja, archivieren' }));
+    await waitFor(() => expect(group.setArchived).toHaveBeenCalledWith(true));
+
+    const { group: archivedGroup, repos: archivedRepos } = stubRepos({
+      withOwnMember: true,
+      asAdmin: true,
+      archived: true,
+    });
+    cleanup();
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={archivedRepos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Gruppe wieder aktivieren' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ja, wieder aktivieren' }));
+    await waitFor(() => expect(archivedGroup.setArchived).toHaveBeenCalledWith(false));
   });
 
   it('requires two confirmations and the exact member name before deletion', async () => {

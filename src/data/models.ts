@@ -59,6 +59,8 @@ export interface GroupInfo {
    * branch exposes the admission state and free guest labels pre-join.
    */
   joinClosed?: boolean;
+  /** Archived groups stay accessible, but are demoted on the local landing page. */
+  archived?: boolean;
   schemaVersion: number;
   createdAt: number;
   updatedAt: number;

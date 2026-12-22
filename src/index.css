@@ -1164,6 +1164,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .utility-card summary { min-height: 74px; display: flex; align-items: center; gap: 12px; padding: 13px 15px; list-style: none; cursor: pointer; }.utility-card summary::-webkit-details-marker { display: none; }
 .utility-card summary > span:nth-child(2) { flex: 1; }.utility-card summary strong, .utility-card summary small { display: block; }.utility-card summary strong { color: var(--color-text); font-size: 13px; }.utility-card summary small { margin-top: 4px; color: var(--color-text-muted); font-size: 11px; }
 .utility-card form, .utility-content { display: flex; flex-direction: column; gap: 8px; padding: 0 15px 15px; }.utility-card label, .create-modal label { color: var(--color-text-muted); font-size: 12px; font-weight: 650; }
+.archived-groups-card { grid-column: 1 / -1; }
+.archived-group-list { display: flex; flex-direction: column; gap: 6px; padding: 0 15px 15px; }
+.archived-group-button { min-height: 44px; padding: 9px 12px; border: 1px solid var(--color-border-soft); border-radius: 8px; color: var(--color-text-secondary); background: var(--color-surface-soft); text-align: left; font: inherit; cursor: pointer; }
+.archived-group-button:hover { border-color: var(--color-border); background: var(--color-surface); }
 .inline-form { display: flex; gap: 7px; }.inline-form input, .utility-content input, .create-modal input { min-width: 0; width: 100%; padding: 10px 11px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); box-sizing: border-box; }.inline-form button { padding: 0 13px; border: 1px solid var(--color-primary); border-radius: 8px; color: var(--color-surface); background: var(--color-primary); cursor: pointer; }
 .home-footer { margin: 35px 5.5% 0; padding-top: 16px; border-top: 1px solid var(--color-border-soft); color: var(--color-text-muted); font-size: 11px; }.home-footer span { padding: 0 5px; }
 .modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: var(--color-overlay); backdrop-filter: blur(4px); }

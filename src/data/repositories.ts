@@ -85,6 +85,8 @@ export interface GroupRepository {
   setGroupDescription(description: string): Promise<void>;
   /** Update the closed flag and rebuild the minimal pre-join guest index. */
   setJoinClosed(joinClosed: boolean): Promise<void>;
+  /** Archive or reactivate the group (admin-only in database rules). */
+  setArchived(archived: boolean): Promise<void>;
   /** Rebuild and publish the limited pre-join guest list and closed flag. */
   subscribeJoinOptions(callback: (options: JoinOptions) => void): Unsubscribe;
   /** Write only the `params/personen` leaf. */

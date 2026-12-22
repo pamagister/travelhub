@@ -23,6 +23,7 @@ export interface LocalGroupRecord {
   name: string;
   joinedAt: number;
   lastOpenedAt: number;
+  archived?: boolean;
 }
 
 function defaultStorage(): StorageLike {
@@ -81,6 +82,7 @@ export function listLocalGroups(
       name: typeof entry.name === 'string' ? entry.name.slice(0, 100) : '',
       joinedAt: toFiniteNonNegative(entry.joinedAt, 0),
       lastOpenedAt: toFiniteNonNegative(entry.lastOpenedAt, 0),
+      ...(entry.archived === true ? { archived: true } : {}),
     };
     const existing = byId.get(record.groupId);
     if (!existing || record.lastOpenedAt >= existing.lastOpenedAt) {
@@ -155,6 +157,26 @@ export function updateLocalGroupName(
     existing.name = name.trim().slice(0, 100);
     saveLocalGroups(groups, storage);
   }
+  return groups;
+}
+
+/** Update the locally cached archive status without touching timestamps. */
+export function updateLocalGroupArchived(
+  groupId: string,
+  archived: boolean,
+  storage: StorageLike = defaultStorage(),
+): LocalGroupRecord[] {
+  const groups = listLocalGroups(storage);
+  const existing = groups.find((entry) => entry.groupId === groupId);
+  if (!existing || (existing.archived === true) === archived) {
+    return groups;
+  }
+  if (archived) {
+    existing.archived = true;
+  } else {
+    delete existing.archived;
+  }
+  saveLocalGroups(groups, storage);
   return groups;
 }
 

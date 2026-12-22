@@ -149,6 +149,15 @@ describe('group repository leaf writes', () => {
     expect(db.snapshotAt(`groups/${GROUP_ID}/info/name`)).toBe('Testgruppe');
   });
 
+  it('archives and reactivates a group through its info record', async () => {
+    const { db, repos } = await seededDb();
+    await repos.group.setArchived(true);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info/archived`)).toBe(true);
+
+    await repos.group.setArchived(false);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/info/archived`)).toBeNull();
+  });
+
   it('publishes only unassigned guest names when the join setting is saved', async () => {
     const { db, repos } = await seededDb();
     await db.update(`groups/${GROUP_ID}`, {

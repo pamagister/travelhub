@@ -46,6 +46,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import {
   registerLocalGroup,
   unregisterLocalGroup,
+  updateLocalGroupArchived,
   updateLocalGroupName,
 } from '../../storage/groupRegistry';
 import {
@@ -227,6 +228,8 @@ export default function GroupScreen({
   const [resetNonce, setResetNonce] = useState(0);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmingArchive, setConfirmingArchive] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const [section, setSection] = useState<GroupSection>('start');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -272,6 +275,7 @@ export default function GroupScreen({
   const inviteLink = useMemo(() => buildGroupLink(groupId), [groupId]);
   const ownMember = members[memberId];
   const isAdmin = admins[memberId] === true;
+  const isArchived = group?.info?.archived === true;
   // The persisted group flag drives existing-member settings; new-device
   // admission uses the separately readable, rules-backed join options.
   const isJoinClosed = Boolean(group?.info?.joinClosed);
@@ -346,6 +350,7 @@ export default function GroupScreen({
       if (snapshot.info?.name) {
         updateLocalGroupName(groupId, snapshot.info.name);
       }
+      updateLocalGroupArchived(groupId, snapshot.info?.archived === true);
     });
   }, [groupId, identityReady, repositories]);
 
@@ -560,6 +565,24 @@ export default function GroupScreen({
     } catch {
       setResetNonce((nonce) => nonce + 1);
       setError('Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut.');
+    }
+  };
+
+  const handleArchiveToggle = async (): Promise<void> => {
+    if (!isAdmin) return;
+    setError(null);
+    setArchiving(true);
+    try {
+      await repositories.group.setArchived(!isArchived);
+      setConfirmingArchive(false);
+    } catch {
+      setError(
+        isArchived
+          ? 'Die Gruppe konnte nicht wieder aktiviert werden. Bitte versuche es erneut.'
+          : 'Die Gruppe konnte nicht archiviert werden. Bitte versuche es erneut.',
+      );
+    } finally {
+      setArchiving(false);
     }
   };
 
@@ -1496,6 +1519,55 @@ export default function GroupScreen({
         </Button>
         {exportMessage && <p aria-live="polite">{exportMessage}</p>}
       </details></section>
+          {isAdmin && (
+            <section className="panel settings-panel" aria-labelledby="archive-heading">
+              <h2 id="archive-heading">
+                {isArchived ? 'Gruppe wieder aktivieren' : 'Gruppe archivieren'}
+              </h2>
+              <p>
+                {isArchived
+                  ? 'Die Gruppe wird wieder oben auf der Startseite angezeigt.'
+                  : 'Die Gruppe bleibt für alle Mitglieder geöffnet, wird auf der Startseite aber in die archivierte Liste verschoben.'}
+              </p>
+              {confirmingArchive ? (
+                <div role="alertdialog" aria-label="Archivieren bestätigen">
+                  <p>
+                    {isArchived
+                      ? 'Gruppe wirklich wieder aktivieren?'
+                      : 'Gruppe wirklich archivieren?'}
+                  </p>
+                  <Button
+                    variant="primary"
+                    type="button"
+                    onClick={() => void handleArchiveToggle()}
+                    disabled={archiving}
+                  >
+                    {archiving
+                      ? 'Wird gespeichert …'
+                      : isArchived
+                        ? 'Ja, wieder aktivieren'
+                        : 'Ja, archivieren'}
+                  </Button>{' '}
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    onClick={() => setConfirmingArchive(false)}
+                    disabled={archiving}
+                  >
+                    Abbrechen
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  variant={isArchived ? 'primary' : 'secondary'}
+                  type="button"
+                  onClick={() => setConfirmingArchive(true)}
+                >
+                  {isArchived ? 'Gruppe wieder aktivieren' : 'Gruppe archivieren'}
+                </Button>
+              )}
+            </section>
+          )}
           {isAdmin && (
             <section className="panel danger settings-panel" aria-labelledby="delete-heading">
               <details className="category-section"><summary className="category-summary"><h2 id="delete-heading">🗑️ Gruppe löschen</h2><DisclosureToggle /></summary>

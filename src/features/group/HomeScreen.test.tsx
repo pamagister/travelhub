@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeScreen from './HomeScreen';
+import type { GroupInfo, Unsubscribe } from '../../data/models';
 import { registerLocalGroup } from '../../storage/groupRegistry';
 
 const { requestPasswordResetMock } = vi.hoisted(() => ({
@@ -224,5 +225,39 @@ describe('HomeScreen', () => {
     expect(groupButton).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Entfernen/ })).not.toBeInTheDocument();
     expect(within(groupButton).getByText('Alte Gruppe')).toBeInTheDocument();
+  });
+
+  it('moves archived groups to the tile below joining and keeps them openable', async () => {
+    registerLocalGroup(OTHER_ID, { name: 'Alte Gruppe' });
+    const onOpenGroup = vi.fn();
+    const subscribeGroupInfo = vi.fn((
+      _groupId: string,
+      callback: (info: GroupInfo | null) => void,
+    ): Unsubscribe => {
+      callback({
+        name: 'Alte Gruppe',
+        archived: true,
+        schemaVersion: 1,
+        createdAt: 1,
+        updatedAt: 2,
+      });
+      return () => {};
+    });
+    const { container } = render(
+      <HomeScreen
+        createGroup={vi.fn()}
+        onOpenGroup={onOpenGroup}
+        deviceId="authenticated-user"
+        subscribeGroupInfo={subscribeGroupInfo}
+      />,
+    );
+
+    await waitFor(() => expect(container.querySelector('.group-card')).toBeNull());
+    const archivedTile = screen.getByText('Archivierte Gruppen');
+    const archivedDetails = archivedTile.closest('details');
+    expect(archivedDetails).toBeInTheDocument();
+    fireEvent.click(archivedTile);
+    fireEvent.click(within(archivedDetails as HTMLElement).getByRole('button', { name: 'Alte Gruppe' }));
+    expect(onOpenGroup).toHaveBeenCalledWith(OTHER_ID);
   });
 });

@@ -12,7 +12,14 @@ import { Button } from '../../components/Button';
 import { IconButton } from '../../components/IconButton';
 import { requestPasswordReset } from '../../services/auth';
 import LegalLinks from '../../components/LegalLinks';
-import { listLocalGroups, registerLocalGroup, type LocalGroupRecord } from '../../storage/groupRegistry';
+import type { GroupInfo, Unsubscribe } from '../../data/models';
+import {
+  listLocalGroups,
+  registerLocalGroup,
+  type LocalGroupRecord,
+  updateLocalGroupArchived,
+  updateLocalGroupName,
+} from '../../storage/groupRegistry';
 
 export interface HomeScreenProps {
   createGroup(input: CreateGroupInput): Promise<string>;
@@ -22,6 +29,10 @@ export interface HomeScreenProps {
   restoreAccount?(email: string, password: string): Promise<string | void>;
   /** Current Firebase UID, available even before joining a group. */
   deviceId?: string | null;
+  subscribeGroupInfo?(
+    groupId: string,
+    callback: (info: GroupInfo | null) => void,
+  ): Unsubscribe;
 }
 
 const IMPORT_FILE_ERROR = 'Datei konnte nicht gelesen werden. Bitte eine gültige TravelHub-JSON-Datei wählen.';
@@ -60,7 +71,7 @@ function Icon({ name }: { name: 'plus' | 'arrow' | 'upload' | 'users' | 'plane' 
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-export default function HomeScreen({ createGroup, importGroup, onOpenGroup, invalidLink = false, restoreAccount, deviceId = null }: HomeScreenProps) {
+export default function HomeScreen({ createGroup, importGroup, onOpenGroup, invalidLink = false, restoreAccount, deviceId = null, subscribeGroupInfo }: HomeScreenProps) {
   const [localGroups, setLocalGroups] = useState<LocalGroupRecord[]>(() => listLocalGroups());
   const [displayedDeviceId, setDisplayedDeviceId] = useState<string | null>(deviceId);
   const [deviceIdCopyMessage, setDeviceIdCopyMessage] = useState<string | null>(null);
@@ -84,6 +95,20 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [resetMessage, setResetMessage] = useState<string | null>(null);
   const [resetBusy, setResetBusy] = useState(false);
+  const groupIdsKey = localGroups.map((entry) => entry.groupId).join('|');
+
+  useEffect(() => {
+    if (!deviceId || !subscribeGroupInfo) return;
+    const subscriptions = localGroups.map(({ groupId }) =>
+      subscribeGroupInfo(groupId, (info) => {
+        if (!info) return;
+        if (info.name) updateLocalGroupName(groupId, info.name);
+        updateLocalGroupArchived(groupId, info.archived === true);
+        setLocalGroups(listLocalGroups());
+      }),
+    );
+    return () => subscriptions.forEach((unsubscribe) => unsubscribe());
+  }, [deviceId, groupIdsKey, subscribeGroupInfo]);
 
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -196,6 +221,9 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
     }
   };
 
+  const activeGroups = localGroups.filter((entry) => entry.archived !== true);
+  const archivedGroups = localGroups.filter((entry) => entry.archived === true);
+
   return (
     <main className="home-layout">
       <header className="home-topbar">
@@ -225,13 +253,13 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
       <section className="home-groups" aria-labelledby="local-groups-heading">
         <div className="section-heading">
           <div><span className="eyebrow">DEIN ÜBERBLICK</span><h2 id="local-groups-heading">Meine Gruppen auf diesem Gerät</h2></div>
-          <span className="group-count">{localGroups.length} {localGroups.length === 1 ? 'Gruppe' : 'Gruppen'}</span>
+          <span className="group-count">{activeGroups.length} {activeGroups.length === 1 ? 'Gruppe' : 'Gruppen'}</span>
         </div>
-        {localGroups.length === 0 ? (
+        {activeGroups.length === 0 ? (
           <div className="empty-groups"><span className="empty-icon"><Icon name="users" /></span><strong>Hier ist noch Platz für dein nächstes Abenteuer.</strong><p>Erstelle eine Gruppe oder tritt einer bestehenden Reise bei.</p></div>
         ) : (
           <div className="group-grid">
-            {localGroups.map((entry) => (
+            {activeGroups.map((entry) => (
               <button className="group-card" key={entry.groupId} type="button" onClick={() => { registerLocalGroup(entry.groupId); onOpenGroup(entry.groupId); }}>
                 <span className="group-card-icon"><Icon name="plane" /></span>
                 <span className="group-card-name">{entry.name || 'Gruppe ohne Namen'}</span>
@@ -251,6 +279,30 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
             {joinError && <p className="error" role="alert">{joinError}</p>}
           </form>
         </details>
+        {archivedGroups.length > 0 && (
+          <details className="utility-card archived-groups-card">
+            <summary>
+              <span className="utility-icon"><Icon name="users" /></span>
+              <span><strong>Archivierte Gruppen</strong><small>{archivedGroups.length} {archivedGroups.length === 1 ? 'Gruppe' : 'Gruppen'} — weiterhin geöffnet</small></span>
+              <DisclosureToggle />
+            </summary>
+            <div className="archived-group-list">
+              {archivedGroups.map((entry) => (
+                <button
+                  className="archived-group-button"
+                  key={entry.groupId}
+                  type="button"
+                  onClick={() => {
+                    registerLocalGroup(entry.groupId);
+                    onOpenGroup(entry.groupId);
+                  }}
+                >
+                  {entry.name || 'Gruppe ohne Namen'}
+                </button>
+              ))}
+            </div>
+          </details>
+        )}
         {importGroup && <details className="utility-card">
           <summary><span className="utility-icon"><Icon name="upload" /></span><span><strong>Gruppe importieren</strong><small>Eine vorhandene TravelHub-Sicherung laden</small></span><DisclosureToggle /></summary>
           <div className="utility-content"><label htmlFor="import-file">TravelHub-JSON-Datei</label><input id="import-file" type="file" accept=".json,application/json" disabled={importBusy} onChange={(event) => void handleImportFile(event)} />{importError && <p className="error" role="alert">{importError}</p>}</div>
