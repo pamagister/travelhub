@@ -24,6 +24,7 @@ import type { GroupRepositories } from '../../data/repositories';
 import { DisclosureToggle } from '../../components/DisclosureToggle';
 import OverviewPanel from '../../components/OverviewPanel';
 import { Button } from '../../components/Button';
+import { TrashButton } from '../../components/TrashButton';
 import { DishVoteIcon, type DishVoteIconKind } from '../../components/DishVoteIcons';
 import { DrinkQuantityIcon, type DrinkQuantityIconKind } from '../../components/DrinkQuantityIcons';
 import type { PlanningCatalog } from '../planning/PlanningScreen';
@@ -131,7 +132,6 @@ export default function SurveyScreen({
   const [responses, setResponses] = useState<SurveyResponses>({});
   const [bringItems, setBringItems] = useState<Record<string, BringItem>>({});
   const [loaded, setLoaded] = useState(false);
-  const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<DishFilter>('all');
   const [resetConfirming, setResetConfirming] = useState(false);
   const legacyDietaryFlagsCleared = useRef(false);
@@ -222,7 +222,6 @@ export default function SurveyScreen({
     dietAnswered: own.diet !== undefined,
   });
 
-  const query = search.trim().toLocaleLowerCase('de-DE');
   const visibleDishes = useMemo(() => {
     const filtered = dishOptions.filter((dish) => {
       if (filter === 'favorites' && ownDishVotes[dish.id] !== 'prefer') {
@@ -231,13 +230,12 @@ export default function SurveyScreen({
       if (filter === 'vetoes' && ownDishVotes[dish.id] !== 'veto') {
         return false;
       }
-      if (query.length === 0) return true;
-      return dish.title.toLocaleLowerCase('de-DE').includes(query);
+      return true;
     });
     return filtered;
-  }, [dishOptions, filter, ownDishVotes, query]);
+  }, [dishOptions, filter, ownDishVotes]);
 
-  const isFiltering = query.length > 0 || filter !== 'all';
+  const isFiltering = filter !== 'all';
 
   const groupCounts = (group: SurveyDishOption['group']) => {
     const items = dishOptions.filter((dish) => dish.group === group);
@@ -436,17 +434,6 @@ export default function SurveyScreen({
         </p>
 
         <div className="survey-dishes-toolbar">
-          <div className="survey-search">
-            <label htmlFor="survey-dish-search">Suchen</label>
-            <input
-              id="survey-dish-search"
-              type="search"
-              value={search}
-              placeholder="Gericht suchen"
-              disabled={!loaded}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
           <div
             className="filter-chips"
             role="group"
@@ -471,14 +458,11 @@ export default function SurveyScreen({
               </button>
             ))}
           </div>
-          <Button variant="danger"
-            type="button"
-            className="survey-reset-button"
+          <TrashButton
+            label="Eigene Abstimmung zurücksetzen"
             disabled={!loaded || dishVoteCount === 0}
             onClick={() => setResetConfirming(true)}
-          >
-            Eigene Abstimmung zurücksetzen
-          </Button>
+          />
         </div>
 
         {resetConfirming && (

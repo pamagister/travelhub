@@ -556,6 +556,7 @@ describe('SurveyScreen', () => {
     );
 
     openSurveyPanel('Gerichte');
+    expect(screen.queryByPlaceholderText('Gericht suchen')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Alle' })).toHaveClass(
       'is-selected',
     );

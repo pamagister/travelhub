@@ -1905,25 +1905,16 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
 
 .survey-dishes-toolbar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 0.5rem;
-}
-
-.survey-search {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  max-width: 22rem;
-}
-
-.survey-search input {
-  min-height: 44px;
+  flex-wrap: nowrap;
 }
 
 .filter-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
+  flex: 1 1 auto;
 }
 
 .filter-chip {
@@ -1944,12 +1935,8 @@ details[open] > summary .chevron-disclosure-toggle svg { transform: rotate(180de
   color: var(--color-surface);
 }
 
-.survey-reset-button {
-  align-self: flex-start;
-  min-height: 44px;
-  background: var(--color-surface);
-  color: var(--color-danger);
-  border-color: var(--color-danger);
+.survey-dishes-toolbar > .trash-button {
+  margin-left: auto;
 }
 
 .survey-reset-confirm {
