@@ -74,6 +74,40 @@ describe('generatedShareLine / manualShareLine', () => {
     expect(manualShareLine(manual({}))).toBe('- Oliven: 2 Stück');
   });
 
+  it('subtracts Vorcrew from packed and loose share amounts', () => {
+    expect(
+      generatedShareLine(
+        line({
+          itemId: 'kaese',
+          totalBasis: 400,
+          vorcrewQty: 201,
+          displayAmount: 400,
+          displayUnit: 'g',
+          packs: 1,
+          packSize: 200,
+          packLabel: 'Pack 200g',
+        }),
+      ),
+    ).toBe('- 1× Pack 200g (199 g)');
+
+    expect(
+      generatedShareLine(
+        line({
+          itemId: 'milk',
+          name: 'Frische Milch',
+          basis: 'ml',
+          totalBasis: 1500,
+          vorcrewQty: 500,
+          displayAmount: 1500,
+          displayUnit: 'ml',
+          packs: null,
+          packSize: null,
+          packLabel: null,
+        }),
+      ),
+    ).toBe('- Frische Milch: 1 L');
+  });
+
   it('formats unknown-quantity-only lines without an amount', () => {
     expect(
       generatedShareLine(
@@ -154,6 +188,7 @@ describe('buildShareText', () => {
               itemId: 'wasser',
               name: 'Wasser',
               category: 'Getränke',
+              totalBasis: 94800,
               packs: 64,
               packLabel: 'Flasche 1500ml',
               displayAmount: 94.8,
@@ -171,6 +206,8 @@ describe('buildShareText', () => {
       [
         'Einkaufsliste Ostsee-Törn',
         '',
+        'Ansicht: Nur offene Einträge',
+        '',
         'Molkereiprodukte',
         '- 2× Pack 200g (400 g)',
         '- Oliven: 2 Stück',
@@ -181,6 +218,37 @@ describe('buildShareText', () => {
     );
     expect(text).not.toContain('€');
     expect(text).not.toContain('kJ');
+  });
+
+  it('includes completed lines only in the completed or all filter', () => {
+    const groups = [
+      {
+        category: 'Getränke',
+        generated: [line({ itemId: 'done' }), line({ itemId: 'open' })],
+        manual: [],
+      },
+    ];
+    const isCompleted = (key: string) => key === 'done';
+    const doneText = buildShareText(
+      'Gruppe',
+      groups,
+      isCompleted,
+      undefined,
+      'erledigt',
+    );
+    const allText = buildShareText(
+      'Gruppe',
+      groups,
+      isCompleted,
+      undefined,
+      'alle',
+    );
+
+    expect(doneText).toContain('Ansicht: Nur erledigte Einträge');
+    expect(doneText).toContain('- 2× Pack 200g (400 g)');
+    expect(doneText).not.toContain('open');
+    expect(allText).toContain('Ansicht: Alle Einträge');
+    expect(allText?.match(/- 2× Pack 200g \(400 g\)/g)).toHaveLength(2);
   });
 
   it('returns null when nothing is left to buy', () => {

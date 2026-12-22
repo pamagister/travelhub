@@ -673,14 +673,16 @@ describe('share-as-text (P5-W04)', () => {
       },
     });
 
-  it('copies only unchecked >0 lines, grouped, without € or kJ', async () => {
+  it('copies the open filter, grouped, without € or kJ', async () => {
     const writeText = mockClipboard();
     renderShopping({ fake: seededFake(), groupName: 'Ostsee-Törn' });
 
+    fireEvent.click(screen.getByRole('button', { name: 'Offen' }));
     fireEvent.click(screen.getByRole('button', { name: 'Liste teilen' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     const text = writeText.mock.calls[0][0] as string;
     expect(text).toContain('Einkaufsliste Ostsee-Törn');
+    expect(text).toContain('Ansicht: Nur offene Einträge');
     expect(text).toContain('Molkereiprodukte');
     expect(text).toContain('- Frische Milch: 1 L');
     expect(text).toContain('- Oliven: 2 Stück');
@@ -697,9 +699,23 @@ describe('share-as-text (P5-W04)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Liste teilen' }));
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
-    expect(share.mock.calls[0][0]).toMatchObject({
-      text: expect.stringContaining('- Frische Milch: 1 L'),
-    });
+    const text = (share.mock.calls[0][0] as ShareData).text ?? '';
+    expect(text).toContain('Ansicht: Alle Einträge');
+    expect(text).toContain('- Frische Milch: 1 L');
+    expect(text).toContain('- 2× Pack 200g (400 g)');
+  });
+
+  it('shares only completed items when the completed filter is selected', async () => {
+    const writeText = mockClipboard();
+    renderShopping({ fake: seededFake() });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Erledigt' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Liste teilen' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const text = writeText.mock.calls[0][0] as string;
+    expect(text).toContain('Ansicht: Nur erledigte Einträge');
+    expect(text).toContain('- 2× Pack 200g (400 g)');
+    expect(text).not.toContain('- Frische Milch: 1 L');
   });
 
   it('shows a German hint and shares nothing for an empty list', () => {

@@ -30,6 +30,24 @@ export interface ShareGroup {
   manual: readonly ManualItem[];
 }
 
+export type ShareCompletionFilter = 'alle' | 'offen' | 'erledigt';
+
+/** Remaining buy amount after Vorcrew stock, in its base/display unit. */
+function remainingDisplayAmount(
+  line: ShoppingLine,
+): { amount: number; unit: string } {
+  const remainingBasis = Math.max(0, line.totalBasis - line.vorcrewQty);
+  if ((line.basis === 'g' || line.basis === 'ml') && remainingBasis > 999) {
+    const scaled = remainingBasis / 1000;
+    const ceiled = Math.ceil(scaled * 10 - 1e-6) / 10;
+    return {
+      amount: ceiled,
+      unit: line.basis === 'g' ? 'kg' : 'L',
+    };
+  }
+  return { amount: remainingBasis, unit: line.basis };
+}
+
 /** True when a generated line still has to be bought. */
 export function isToBuyGenerated(line: ShoppingLine): boolean {
   if (!(line.totalBasis > 0) && line.quantityUnknown !== true) {
@@ -44,7 +62,8 @@ export function isToBuyGenerated(line: ShoppingLine): boolean {
 
 /** Share line for one generated item (packed or loose). */
 export function generatedShareLine(line: ShoppingLine): string {
-  const amount = `${formatNumber(line.displayAmount)} ${line.displayUnit}`;
+  const remaining = remainingDisplayAmount(line);
+  const amount = `${formatNumber(remaining.amount)} ${remaining.unit}`;
   if (line.packs !== null) {
     const label = line.packLabel ?? line.name;
     // Unknown-quantity-only lines have no amount to show, only the pack.
@@ -70,11 +89,17 @@ export function buildShareText(
   groups: readonly ShareGroup[],
   isCompletedKey: (itemKey: string) => boolean,
   getManualStock?: (manualItemId: string) => number,
+  completionFilter: ShareCompletionFilter = 'offen',
 ): string | null {
   const blocks: string[] = [];
   const header = groupName.trim()
     ? `Einkaufsliste ${groupName.trim()}`
     : 'Einkaufsliste';
+  const filterHint = {
+    alle: 'Ansicht: Alle Einträge',
+    offen: 'Ansicht: Nur offene Einträge',
+    erledigt: 'Ansicht: Nur erledigte Einträge',
+  }[completionFilter];
   let anyLine = false;
 
   for (const group of groups) {
@@ -83,7 +108,11 @@ export function buildShareText(
       if (!isToBuyGenerated(line)) {
         continue;
       }
-      if (isCompletedKey(line.itemId)) {
+      const completed = isCompletedKey(line.itemId);
+      if (
+        (completionFilter === 'offen' && completed) ||
+        (completionFilter === 'erledigt' && !completed)
+      ) {
         continue;
       }
       lines.push(generatedShareLine(line));
@@ -92,7 +121,11 @@ export function buildShareText(
       if (!(item.amount > 0)) {
         continue;
       }
-      if (isCompletedKey(manualShoppingStateKey(item.id))) {
+      const completed = isCompletedKey(manualShoppingStateKey(item.id));
+      if (
+        (completionFilter === 'offen' && completed) ||
+        (completionFilter === 'erledigt' && !completed)
+      ) {
         continue;
       }
       const stockQty = getManualStock?.(item.id) ?? 0;
@@ -110,5 +143,5 @@ export function buildShareText(
   if (!anyLine) {
     return null;
   }
-  return [header, ...blocks].join('\n\n');
+  return [header, filterHint, ...blocks].join('\n\n');
 }

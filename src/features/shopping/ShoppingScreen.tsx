@@ -392,10 +392,15 @@ export default function ShoppingScreen({
 
   const shareText = useMemo(
     () =>
-      buildShareText(groupName, shareGroups, isCompletedKey, (manualId) =>
-        overrides[manualShoppingStateKey(manualId)]?.vorcrewQty ?? 0,
+      buildShareText(
+        groupName,
+        shareGroups,
+        isCompletedKey,
+        (manualId) =>
+          overrides[manualShoppingStateKey(manualId)]?.vorcrewQty ?? 0,
+        filter,
       ),
-    [groupName, shareGroups, isCompletedKey, overrides],
+    [groupName, shareGroups, isCompletedKey, overrides, filter],
   );
 
   const listCounts = useMemo(() => {
@@ -884,7 +889,7 @@ export default function ShoppingScreen({
           return (
             <section
               key={group.category}
-              className="panel"
+              className="panel shopping-category-panel"
               aria-labelledby={`shopping-category-${groupIndex}`}
             >
               <details
