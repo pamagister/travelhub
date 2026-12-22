@@ -186,6 +186,13 @@ export interface MembersRepository {
   assignIdentity(uid: string, memberId: string): Promise<void>;
   /** Admin-only removal of a member, its UID mappings, roles, bring-list assignments and survey answers. */
   deleteMember(memberId: string, currentMemberId: string): Promise<void>;
+  /**
+   * Self-service leave: remove the caller's own membership with the same
+   * cleanup as {@link deleteMember} (member record, survey answers,
+   * bring-list assignments, admin flag/count, UID mappings). Rejects
+   * leaving on behalf of someone else and leaving as the last administrator.
+   */
+  leaveGroup(memberId: string, currentMemberId: string): Promise<void>;
   createAlias(memberId: string, displayName: string): Promise<void>;
   /**
    * Self-service guest claim (#59): remap `uid` from the auto-created

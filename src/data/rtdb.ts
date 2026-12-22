@@ -1125,6 +1125,42 @@ export class RtdbMembersRepository implements MembersRepository {
     if (memberId === currentMemberId) {
       throw new Error('You cannot delete your own group membership');
     }
+    await this.removeMember(memberId, {
+      lastAdminError: 'The last group administrator cannot be deleted',
+      unlinkInSameUpdate: true,
+    });
+  }
+
+  async leaveGroup(memberId: string, currentMemberId: string): Promise<void> {
+    if (!memberId) throw new TypeError('Member ID is required');
+    if (memberId !== currentMemberId) {
+      throw new Error('You can only leave the group with your own membership');
+    }
+    const mappedUids = await this.removeMember(memberId, {
+      lastAdminError: 'The last group administrator cannot leave the group',
+      unlinkInSameUpdate: false,
+    });
+    if (mappedUids.length === 0) return;
+    // Second write: the rules allow a member to remove their own UID
+    // mapping only once the member record no longer exists, so the
+    // unlink cannot ride along in the atomic removal above.
+    const updates: Record<string, unknown> = {};
+    for (const uid of mappedUids) updates[`uidMembers/${uid}`] = null;
+    await this.db.update(groupPath(this.groupId), updates);
+  }
+
+  /**
+   * Shared member-removal cleanup for {@link deleteMember} and
+   * {@link leaveGroup}. Returns the UIDs that mapped to the member;
+   * with `unlinkInSameUpdate` their mappings are nulled in the same
+   * atomic update (admin path), otherwise the caller unlinks them in
+   * a follow-up write (self-service path). The last administrator is
+   * always refused, with the caller's error wording.
+   */
+  private async removeMember(
+    memberId: string,
+    options: { lastAdminError: string; unlinkInSameUpdate: boolean },
+  ): Promise<string[]> {
     const existingMember = await this.db.once(memberPath(this.groupId, memberId));
     if (!existingMember || typeof existingMember !== 'object') {
       throw new Error('Cannot delete a missing member');
@@ -1140,7 +1176,7 @@ export class RtdbMembersRepository implements MembersRepository {
       .filter(([id, value]) => id !== '_count' && value === true).length;
     const wasAdmin = admins[memberId] === true;
     if (wasAdmin && adminCount <= 1) {
-      throw new Error('The last group administrator cannot be deleted');
+      throw new Error(options.lastAdminError);
     }
     if (wasAdmin && (typeof admins._count !== 'number' || !Number.isFinite(admins._count) || admins._count !== adminCount)) {
       await this.db.set(`${adminsPath}/_count`, adminCount);
@@ -1158,10 +1194,14 @@ export class RtdbMembersRepository implements MembersRepository {
       updates['admins/_count'] = adminCount - 1;
     }
 
+    const mappedUids: string[] = [];
     const rawIdentities = await this.db.once(`groups/${this.groupId}/uidMembers`);
     if (rawIdentities && typeof rawIdentities === 'object' && !Array.isArray(rawIdentities)) {
       for (const [uid, assignedMemberId] of Object.entries(rawIdentities as Record<string, unknown>)) {
-        if (assignedMemberId === memberId) updates[`uidMembers/${uid}`] = null;
+        if (assignedMemberId === memberId) {
+          mappedUids.push(uid);
+          if (options.unlinkInSameUpdate) updates[`uidMembers/${uid}`] = null;
+        }
       }
     }
 
@@ -1177,8 +1217,10 @@ export class RtdbMembersRepository implements MembersRepository {
       }
     }
 
-    // One atomic multi-location update: no dangling UID mappings or bring-list assignments.
+    // One atomic multi-location update: no dangling admin flags,
+    // bring-list assignments or (on the admin path) UID mappings.
     await this.db.update(groupPath(this.groupId), updates);
+    return mappedUids;
   }
   async createAlias(memberId: string, displayName: string): Promise<void> {
     const clean = sanitizeDisplayName(displayName);

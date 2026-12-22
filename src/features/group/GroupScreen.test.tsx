@@ -42,6 +42,7 @@ interface StubRepos {
     setDisplayName: ReturnType<typeof vi.fn>;
     setCostFactor: ReturnType<typeof vi.fn>;
     deleteMember: ReturnType<typeof vi.fn>;
+    leaveGroup: ReturnType<typeof vi.fn>;
     findMemberId: ReturnType<typeof vi.fn>;
     registerIdentity: ReturnType<typeof vi.fn>;
     joinAsNew: ReturnType<typeof vi.fn>;
@@ -124,6 +125,7 @@ function stubRepos(options: {
     setDisplayName: vi.fn(async () => {}),
     setCostFactor: vi.fn(async () => {}),
     deleteMember: vi.fn(async () => {}),
+    leaveGroup: vi.fn(async () => {}),
     findMemberId: vi.fn(async () => null),
     registerIdentity: vi.fn(async () => {}),
     joinAsNew: vi.fn(async () => {}),
@@ -521,6 +523,77 @@ describe('GroupScreen', () => {
     fireEvent.change(nameInput, { target: { value: 'Ron' } });
     fireEvent.click(screen.getByRole('button', { name: 'Unwiderruflich löschen' }));
     await waitFor(() => expect(members.deleteMember).toHaveBeenCalledWith('member-2', MEMBER_ID));
+  });
+
+  it('shows Gruppe verlassen only in the own member entry below the cost factor', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true, withOtherMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
+    const leaveButtons = screen.getAllByRole('button', { name: 'Gruppe verlassen' });
+    expect(leaveButtons).toHaveLength(1);
+    const ownEntry = leaveButtons[0].closest('li');
+    expect(ownEntry?.textContent).toContain('Martina (du)');
+    expect(ownEntry?.textContent).not.toContain('Ron');
+  });
+
+  it('leaves the group only after confirmation and navigates home', async () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const onNavigateHome = vi.fn();
+    const { members, repos } = stubRepos({ withOwnMember: true, withOtherMember: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={onNavigateHome}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
+    fireEvent.click(screen.getByRole('button', { name: 'Gruppe verlassen' }));
+    expect(screen.getByRole('alertdialog', { name: /Gruppe wirklich verlassen\?/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+    expect(members.leaveGroup).not.toHaveBeenCalled();
+    expect(onNavigateHome).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alertdialog', { name: /Gruppe wirklich verlassen\?/ })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Gruppe verlassen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ja, Gruppe verlassen' }));
+    await waitFor(() => expect(members.leaveGroup).toHaveBeenCalledWith(MEMBER_ID, MEMBER_ID));
+    await waitFor(() => expect(onNavigateHome).toHaveBeenCalledTimes(1));
+  });
+
+  it('shows a hint instead of leaving as the last administrator', () => {
+    localStorage.setItem('travelhub:memberId', MEMBER_ID);
+    localStorage.setItem('travelhub:displayName', 'Martina');
+    const { repos } = stubRepos({ withOwnMember: true, withOtherMember: true, asAdmin: true });
+    render(
+      <GroupScreen
+        groupId={GROUP_ID}
+        repositories={repos}
+        subscribeToConnected={subscribeConnected}
+        onNavigateHome={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    fireEvent.click(screen.getByText('👥 Mitglieder'));
+    expect(screen.getByText(/letzte Administrator.*nicht verlassen/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Gruppe verlassen' })).not.toBeInTheDocument();
   });
 
   it('shows the group name and its description in the header, with the TravelHub mark as home link', () => {

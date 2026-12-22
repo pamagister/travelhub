@@ -483,6 +483,53 @@ describe('member deletion', () => {
     await expect(repos.members.deleteMember('member-1', 'member-2')).rejects.toThrow(/last group administrator/);
     expect(db.snapshotAt(`groups/${GROUP_ID}/members/member-1`)).not.toBeNull();
   });
+
+  it('leaveGroup removes the own membership and unlinks the UID afterwards', async () => {
+    const { db, repos } = await seededDb();
+    await db.update(`groups/${GROUP_ID}`, {
+      'members/member-1/joinedAt': 1,
+      'members/member-2/joinedAt': 2,
+      'uidMembers/uid-1': 'member-1',
+      'admins/member-1': true,
+      'admins/member-2': true,
+      'admins/_count': 2,
+      'bringItems/item-1/name': 'Zelt',
+      'bringItems/item-1/requiredQuantity': 1,
+      'bringItems/item-1/unit': 'Stück',
+      'bringItems/item-1/active': true,
+      'bringItems/item-1/createdBy': 'member-2',
+      'bringItems/item-1/createdAt': 1,
+      'bringItems/item-1/assignments/member-1/memberId': 'member-1',
+      'survey/member-1/diet': 'vegan',
+    });
+
+    await repos.members.leaveGroup('member-1', 'member-1');
+
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/member-1`)).toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/survey/member-1`)).toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/uidMembers`)).toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/admins`)).toEqual({ 'member-2': true, _count: 1 });
+    expect(db.snapshotAt(`groups/${GROUP_ID}/bringItems/item-1/assignments`)).toBeNull();
+    // The UID mapping unlink is a separate, later write than the removal.
+    const lastWrite = db.writes.at(-1);
+    expect(lastWrite?.op).toBe('update');
+    expect(lastWrite?.updates).toEqual({ 'uidMembers/uid-1': null });
+  });
+
+  it('leaveGroup refuses leaving for another member and as the last administrator', async () => {
+    const { db, repos } = await seededDb();
+    await db.update(`groups/${GROUP_ID}`, {
+      'members/member-1/joinedAt': 1,
+      'members/member-2/joinedAt': 2,
+      'admins/member-1': true,
+      'admins/_count': 1,
+    });
+
+    await expect(repos.members.leaveGroup('member-2', 'member-1')).rejects.toThrow(/only leave the group with your own/);
+    await expect(repos.members.leaveGroup('member-1', 'member-1')).rejects.toThrow(/last group administrator cannot leave/);
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/member-1`)).not.toBeNull();
+    expect(db.snapshotAt(`groups/${GROUP_ID}/members/member-2`)).not.toBeNull();
+  });
 });
 
 describe('admin management', () => {

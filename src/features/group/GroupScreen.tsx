@@ -228,6 +228,8 @@ export default function GroupScreen({
   const [resetNonce, setResetNonce] = useState(0);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [confirmingArchive, setConfirmingArchive] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
@@ -244,6 +246,10 @@ export default function GroupScreen({
     () => getStoredDisplayName() ?? '',
   );
   const joinedHandledRef = useRef(false);
+  // Set while a self-service leave is running so the identity
+  // subscription below does not self-heal a fresh membership for a
+  // claimed guest whose mapping the leave just removed.
+  const leavingGroupRef = useRef(false);
   // Set when the handshake established a brand-new member record
   // (nameless): the name prompt must still show for this session even
   // though the members subscription now delivers that record.
@@ -395,6 +401,7 @@ export default function GroupScreen({
   useEffect(() => {
     if (!authUid || typeof repositories.members.subscribeIdentity !== 'function') return;
     return repositories.members.subscribeIdentity(authUid, (knownId) => {
+      if (leavingGroupRef.current) return;
       if (knownId) {
         identityMappingKnownRef.current = true;
         if (knownId === memberId) return;
@@ -838,6 +845,8 @@ export default function GroupScreen({
   const pendingDeleteLabel = pendingDeleteMember?.displayName || (memberDeleteId ? `Ohne Namen (${memberDeleteId.slice(0, 8)})` : 'Ohne Namen');
   const pendingReleaseMember = memberReleaseId ? members[memberReleaseId] : null;
   const pendingReleaseLabel = pendingReleaseMember?.displayName || 'Ohne Namen';
+  const adminCount = Object.values(admins).filter((value) => value === true).length;
+  const isLastAdmin = admins[memberId] === true && adminCount <= 1;
 
   const toggleAllDisclosures = (): void => {
     const disclosures = Array.from(
@@ -849,6 +858,21 @@ export default function GroupScreen({
     disclosures.forEach((disclosure) => {
       disclosure.open = shouldExpand;
     });
+  };
+
+  const handleLeaveGroup = async (): Promise<void> => {
+    leavingGroupRef.current = true;
+    setError(null);
+    setLeaving(true);
+    try {
+      await repositories.members.leaveGroup(memberId, memberId);
+      unregisterLocalGroup(groupId);
+      onNavigateHome();
+    } catch {
+      leavingGroupRef.current = false;
+      setLeaving(false);
+      setError('Die Gruppe konnte nicht verlassen werden. Bitte versuche es erneut.');
+    }
   };
 
   const handleDeleteMember = async (): Promise<void> => {
@@ -1387,6 +1411,13 @@ export default function GroupScreen({
                         }} /> : <span>{String(member.costFactor ?? 1).replace('.', ',')}</span>}
                       <span className="muted">(0 = kostenfrei, 1 = voller Anteil)</span>
                     </div>
+                    {memberIdKey === memberId && (isLastAdmin ? (
+                      <p className="hint">Du bist der letzte Administrator dieser Gruppe und kannst sie deshalb nicht verlassen. Übertrage die Adminrechte zuerst an ein anderes Mitglied.</p>
+                    ) : (
+                      <span className="member-actions">
+                        <Button variant="danger" type="button" onClick={() => setConfirmingLeave(true)}>Gruppe verlassen</Button>
+                      </span>
+                    ))}
                     {isAdmin && memberIdKey !== memberId && member.isAlias === true && (
                       <form className="guest-rename-form" onSubmit={(event) => void handleGuestRenameSubmit(event, memberIdKey)}>
                         <label htmlFor={`guest-rename-${memberIdKey}`}>Gastname ändern</label>
@@ -1431,6 +1462,16 @@ export default function GroupScreen({
               );
             })}
           </ul>
+        )}
+        {confirmingLeave && (
+          <div className="danger member-leave-confirmation" role="alertdialog" aria-labelledby="member-leave-heading">
+            <h3 id="member-leave-heading">Gruppe wirklich verlassen?</h3>
+            <p>Du wirst aus dieser Gruppe entfernt. Deine Umfrageantworten und Mitbring-Zuweisungen werden gelöscht; bereits abgeschlossene Einkaufsaktionen bleiben als historische Angaben erhalten. Die Gruppe verschwindet von diesem Gerät — mit dem Einladungslink kannst du später als neues Mitglied wieder beitreten. Diese Aktion kann nicht rückgängig gemacht werden.</p>
+            <Button variant="danger" type="button" disabled={leaving} onClick={() => void handleLeaveGroup()}>
+              {leaving ? 'Wird verlassen …' : 'Ja, Gruppe verlassen'}
+            </Button>{' '}
+            <Button variant="secondary" type="button" disabled={leaving} onClick={() => setConfirmingLeave(false)}>Abbrechen</Button>
+          </div>
         )}
         {isAdmin && memberDeleteId && pendingDeleteMember && (
           <div className="danger member-delete-confirmation" role="alertdialog" aria-labelledby="member-delete-heading">
