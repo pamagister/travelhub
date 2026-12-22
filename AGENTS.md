@@ -62,7 +62,7 @@
 - When adding navigation items, use the same icon treatment and preserve accessible labels; icons are decorative and must not replace text labels.
 - The home screen lists local groups as single, full-card buttons. Group removal belongs inside that group's settings and must retain explicit confirmation.
 
-- Disclosure cards use the shared `DisclosureToggle` affordance. Main overview cards may be explicitly excluded from the global disclosure toggle with `global-disclosure-exempt`; the global action collapses first whenever any included disclosure is open.
+- Disclosure cards use the shared `DisclosureToggle` affordance. Main overview cards may be explicitly excluded from the global disclosure toggle with `global-disclosure-exempt`; the global action collapses first whenever any included disclosure is open. On Rezepte, the nested recipe details are likewise exempt, so the global action expands/collapses only the main category tiles, never the individual recipes.
 - Default category cards are collapsed. Keep nested recipe details collapsed as well, and use concise category labels such as “Zwischenmahlzeit” for planned snack meals (the shopping category “Snacks und Fingerfood” remains distinct).
 
 - The group menu is a continuous full-width toolbar; the global expand/collapse control is icon-only at the right edge and shares the mobile menu row on small screens. It is the shared `GlobalDisclosureToggle` from `src/components/DisclosureToggle.tsx` — never hand-build it in a screen. Its stroke icon matches `HelpIcon` (24×24 viewBox, `strokeWidth` 1.8, 26px in the toolbar); keep the two visually in sync when touching either.

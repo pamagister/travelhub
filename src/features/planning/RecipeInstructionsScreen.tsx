@@ -107,7 +107,7 @@ export default function RecipeInstructionsScreen({
                     : 'portion';
                 return (
                   <li key={recipe.id} className="recipe-row">
-                    <details className="recipe-detail">
+                    <details className="recipe-detail global-disclosure-exempt">
                       <summary>
                         <span className="recipe-title">{recipe.title}</span>{' '}
                         <span className="hint">

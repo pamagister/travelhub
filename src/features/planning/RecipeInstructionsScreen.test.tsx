@@ -108,6 +108,22 @@ describe('RecipeInstructionsScreen (#9)', () => {
     expect(document.body.textContent).not.toContain('nach Geschmack');
   });
 
+  it('exempts individual recipes from the global disclosure toggle', () => {
+    render(
+      <RecipeInstructionsScreen
+        repositories={{
+          plan: fakePlan({ ...EMPTY_SELECTIONS, dinners: { abend11: 1 } }),
+        }}
+        catalog={catalog}
+      />,
+    );
+    // The global toggle should open the main category tile only, not every recipe.
+    expect(screen.getByRole('heading', { name: /Abendessen/ }).closest('details'))
+      .not.toHaveClass('global-disclosure-exempt');
+    expect(screen.getByText('Nudelauflauf mit Schinken-Sahne-Sauce').closest('details'))
+      .toHaveClass('recipe-detail', 'global-disclosure-exempt');
+  });
+
   it('shows the empty hint when nothing is selected', () => {
     render(
       <RecipeInstructionsScreen
