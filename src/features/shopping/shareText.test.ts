@@ -6,12 +6,15 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { calculateTrip } from '../../calc/calculate';
 import type { ShoppingLine } from '../../calc/types';
+import { CatalogRepository } from '../../data/catalog';
 import type { ManualItem } from '../../data/models';
 import {
   buildShareText,
   generatedShareLine,
   manualShareLine,
+  type ShareGroup,
 } from './shareText';
 import { manualShoppingStateKey } from './shoppingKeys';
 
@@ -53,9 +56,23 @@ function manual(partial: Partial<ManualItem>): ManualItem {
   };
 }
 
+function groupsFromLines(lines: readonly ShoppingLine[]): ShareGroup[] {
+  const byCategory = new Map<string, ShoppingLine[]>();
+  for (const line of lines) {
+    const group = byCategory.get(line.category) ?? [];
+    group.push(line);
+    byCategory.set(line.category, group);
+  }
+  return [...byCategory].map(([category, generated]) => ({
+    category,
+    generated,
+    manual: [],
+  }));
+}
+
 describe('generatedShareLine / manualShareLine', () => {
   it('formats packed, loose and manual lines without prices or kJ', () => {
-    expect(generatedShareLine(line({}))).toBe('- 2× Pack 200g (400 g)');
+    expect(generatedShareLine(line({}))).toBe('- Bergkäse: 2× Pack 200g (400 g)');
     expect(
       generatedShareLine(
         line({
@@ -88,7 +105,7 @@ describe('generatedShareLine / manualShareLine', () => {
           packLabel: 'Pack 200g',
         }),
       ),
-    ).toBe('- 1× Pack 200g (199 g)');
+    ).toBe('- Bergkäse: 1× Pack 200g (199 g)');
 
     expect(
       generatedShareLine(
@@ -122,7 +139,7 @@ describe('generatedShareLine / manualShareLine', () => {
           quantityUnknown: true,
         }),
       ),
-    ).toBe('- 1× Pack 500g');
+    ).toBe('- Salz: 1× Pack 500g');
     expect(
       generatedShareLine(
         line({
@@ -161,9 +178,39 @@ describe('generatedShareLine / manualShareLine', () => {
       ],
       () => false,
     );
-    expect(text).toContain('- 1× Pack 500g');
+    expect(text).toContain('- Salz: 1× Pack 500g');
     expect(text).not.toContain('0 g');
   });
+});
+
+it('includes the ingredient name for packed items in a real seed list', () => {
+  const catalog = CatalogRepository.loadBundled();
+  const result = calculateTrip(
+    {
+      personen: 2,
+      tage: 1,
+      antialkoholiker: 0,
+      breakfast: {},
+      snacks: { snack4: 1 },
+      dinners: {},
+      drinkRounds: {},
+      beverages: {},
+      nonFood: {},
+    },
+    {
+      foods: catalog.foods,
+      recipes: catalog.recipes,
+      shopping: catalog.shoppingItems,
+    },
+  );
+
+  const text = buildShareText(
+    'Kykladen',
+    groupsFromLines(result.lines),
+    () => false,
+  );
+
+  expect(text).toContain('- Baguette: 1× Pack 200g (150 g)');
 });
 
 describe('buildShareText', () => {
@@ -209,11 +256,11 @@ describe('buildShareText', () => {
         'Ansicht: Nur offene Einträge',
         '',
         'Molkereiprodukte',
-        '- 2× Pack 200g (400 g)',
+        '- Bergkäse: 2× Pack 200g (400 g)',
         '- Oliven: 2 Stück',
         '',
         'Getränke',
-        '- 64× Flasche 1500ml (94,8 L)',
+        '- Wasser: 64× Flasche 1500ml (94,8 L)',
       ].join('\n'),
     );
     expect(text).not.toContain('€');
@@ -245,10 +292,10 @@ describe('buildShareText', () => {
     );
 
     expect(doneText).toContain('Ansicht: Nur erledigte Einträge');
-    expect(doneText).toContain('- 2× Pack 200g (400 g)');
+    expect(doneText).toContain('- Bergkäse: 2× Pack 200g (400 g)');
     expect(doneText).not.toContain('open');
     expect(allText).toContain('Ansicht: Alle Einträge');
-    expect(allText?.match(/- 2× Pack 200g \(400 g\)/g)).toHaveLength(2);
+    expect(allText?.match(/- Bergkäse: 2× Pack 200g \(400 g\)/g)).toHaveLength(2);
   });
 
   it('returns null when nothing is left to buy', () => {

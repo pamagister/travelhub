@@ -744,8 +744,8 @@ describe('share-as-text (P5-W04)', () => {
     expect(text).toContain('Molkereiprodukte');
     expect(text).toContain('- Frische Milch: 1 L');
     expect(text).toContain('- Oliven: 2 Stück');
-    expect(text).toContain('- 1× Pack 100g (100 g)');
-    expect(text).not.toContain('2× Pack 200g');
+    expect(text).toContain('- Salami: 1× Pack 100g (100 g)');
+    expect(text).not.toContain('Bergkäse');
     expect(text).not.toContain('€');
     expect(text).not.toContain('kJ');
     expect(screen.getByText(/Zwischenablage kopiert/)).toBeInTheDocument();
@@ -760,7 +760,7 @@ describe('share-as-text (P5-W04)', () => {
     const text = (share.mock.calls[0][0] as ShareData).text ?? '';
     expect(text).toContain('Ansicht: Alle Einträge');
     expect(text).toContain('- Frische Milch: 1 L');
-    expect(text).toContain('- 2× Pack 200g (400 g)');
+    expect(text).toContain('- Bergkäse: 2× Pack 200g (400 g)');
   });
 
   it('shares only completed items when the completed filter is selected', async () => {
@@ -772,7 +772,7 @@ describe('share-as-text (P5-W04)', () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     const text = writeText.mock.calls[0][0] as string;
     expect(text).toContain('Ansicht: Nur erledigte Einträge');
-    expect(text).toContain('- 2× Pack 200g (400 g)');
+    expect(text).toContain('- Bergkäse: 2× Pack 200g (400 g)');
     expect(text).not.toContain('- Frische Milch: 1 L');
   });
 

@@ -8,7 +8,7 @@
  * no kJ values by default (D12).
  *
  * Line formats:
- * - packed generated: `- {packs}× {packLabel} ({displayAmount} {unit})`
+ * - packed generated: `- {name}: {packs}× {packLabel} ({displayAmount} {unit})`
  * - loose generated:  `- {name}: {displayAmount} {unit}`
  * - unknown-quantity-only lines (totalBasis 0): without the amount part
  * - manual:           `- {name}: {amount} {unit}`
@@ -66,10 +66,11 @@ export function generatedShareLine(line: ShoppingLine): string {
   const amount = `${formatNumber(remaining.amount)} ${remaining.unit}`;
   if (line.packs !== null) {
     const label = line.packLabel ?? line.name;
+    const packText = `${formatNumber(line.packs, 0)}× ${label}`;
     // Unknown-quantity-only lines have no amount to show, only the pack.
     return line.totalBasis > 0
-      ? `- ${formatNumber(line.packs, 0)}× ${label} (${amount})`
-      : `- ${formatNumber(line.packs, 0)}× ${label}`;
+      ? `- ${line.name}: ${packText} (${amount})`
+      : `- ${line.name}: ${packText}`;
   }
   return line.totalBasis > 0 ? `- ${line.name}: ${amount}` : `- ${line.name}`;
 }
