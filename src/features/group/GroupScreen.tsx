@@ -1521,51 +1521,56 @@ export default function GroupScreen({
       </details></section>
           {isAdmin && (
             <section className="panel settings-panel" aria-labelledby="archive-heading">
-              <h2 id="archive-heading">
-                {isArchived ? 'Gruppe wieder aktivieren' : 'Gruppe archivieren'}
-              </h2>
-              <p>
-                {isArchived
-                  ? 'Die Gruppe wird wieder oben auf der Startseite angezeigt.'
-                  : 'Die Gruppe bleibt für alle Mitglieder geöffnet, wird auf der Startseite aber in die archivierte Liste verschoben.'}
-              </p>
-              {confirmingArchive ? (
-                <div role="alertdialog" aria-label="Archivieren bestätigen">
-                  <p>
-                    {isArchived
-                      ? 'Gruppe wirklich wieder aktivieren?'
-                      : 'Gruppe wirklich archivieren?'}
-                  </p>
+              <details className="category-section">
+                <summary className="category-summary">
+                  <h2 id="archive-heading">
+                    🗄️ Gruppe {isArchived ? 'aktivieren' : 'archivieren'}
+                  </h2>
+                  <DisclosureToggle />
+                </summary>
+                <p>
+                  {isArchived
+                    ? 'Die Gruppe wird wieder oben auf der Startseite angezeigt.'
+                    : 'Die Gruppe bleibt für alle Mitglieder geöffnet, wird auf der Startseite aber in die archivierte Liste verschoben.'}
+                </p>
+                {confirmingArchive ? (
+                  <div role="alertdialog" aria-label="Archivieren bestätigen">
+                    <p>
+                      {isArchived
+                        ? 'Gruppe wirklich wieder aktivieren?'
+                        : 'Gruppe wirklich archivieren?'}
+                    </p>
+                    <Button
+                      variant="primary"
+                      type="button"
+                      onClick={() => void handleArchiveToggle()}
+                      disabled={archiving}
+                    >
+                      {archiving
+                        ? 'Wird gespeichert …'
+                        : isArchived
+                          ? 'Ja, wieder aktivieren'
+                          : 'Ja, archivieren'}
+                    </Button>{' '}
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      onClick={() => setConfirmingArchive(false)}
+                      disabled={archiving}
+                    >
+                      Abbrechen
+                    </Button>
+                  </div>
+                ) : (
                   <Button
-                    variant="primary"
+                    variant={isArchived ? 'primary' : 'secondary'}
                     type="button"
-                    onClick={() => void handleArchiveToggle()}
-                    disabled={archiving}
+                    onClick={() => setConfirmingArchive(true)}
                   >
-                    {archiving
-                      ? 'Wird gespeichert …'
-                      : isArchived
-                        ? 'Ja, wieder aktivieren'
-                        : 'Ja, archivieren'}
-                  </Button>{' '}
-                  <Button
-                    variant="secondary"
-                    type="button"
-                    onClick={() => setConfirmingArchive(false)}
-                    disabled={archiving}
-                  >
-                    Abbrechen
+                    {isArchived ? 'Gruppe aktivieren' : 'Gruppe archivieren'}
                   </Button>
-                </div>
-              ) : (
-                <Button
-                  variant={isArchived ? 'primary' : 'secondary'}
-                  type="button"
-                  onClick={() => setConfirmingArchive(true)}
-                >
-                  {isArchived ? 'Gruppe wieder aktivieren' : 'Gruppe archivieren'}
-                </Button>
-              )}
+                )}
+              </details>
             </section>
           )}
           {isAdmin && (

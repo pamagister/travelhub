@@ -458,6 +458,13 @@ describe('GroupScreen', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    expect(screen.getByRole('heading', { name: '🗄️ Gruppe archivieren' })).toBeInTheDocument();
+    const archiveDetails = screen.getByRole('heading', { name: '🗄️ Gruppe archivieren' }).closest('details');
+    expect(archiveDetails).not.toHaveAttribute('open');
+    fireEvent.click(
+      screen.getByRole('heading', { name: '🗄️ Gruppe archivieren' }).closest('summary') as HTMLElement,
+    );
+    expect(screen.getByText(/Die Gruppe bleibt für alle Mitglieder geöffnet/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Gruppe archivieren' }));
     expect(group.setArchived).not.toHaveBeenCalled();
     expect(screen.getByText('Gruppe wirklich archivieren?')).toBeInTheDocument();
@@ -479,7 +486,11 @@ describe('GroupScreen', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Gruppe wieder aktivieren' }));
+    expect(screen.getByRole('heading', { name: '🗄️ Gruppe aktivieren' })).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('heading', { name: '🗄️ Gruppe aktivieren' }).closest('summary') as HTMLElement,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Gruppe aktivieren' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ja, wieder aktivieren' }));
     await waitFor(() => expect(archivedGroup.setArchived).toHaveBeenCalledWith(false));
   });
