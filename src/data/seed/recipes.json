@@ -2354,7 +2354,7 @@
   },
   {
     "countOnly": false,
-    "description": "Kartoffeln mit Quark.",
+    "description": "Kartoffeln mit Quark. Typisch Lausitz!",
     "id": "abend13",
     "ingredients": [
       {
@@ -3619,7 +3619,7 @@
         "unit": "g"
       },
       {
-        "amountPerPerson": 1020,
+        "amountPerPerson": 1000,
         "foodId": "mehl",
         "foodName": "Mehl",
         "unit": "g"
