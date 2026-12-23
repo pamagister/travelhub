@@ -5,6 +5,7 @@
  * control they describe. Content switches with the current section.
  */
 import type { ReactNode } from 'react';
+import { PwaInstallHint } from '../../components/PwaInstallHint';
 
 export interface SectionHelpEntry {
   /** Purpose sentence shown under the heading. */
@@ -207,6 +208,7 @@ export function SectionHelpPanel({ section, label }: SectionHelpPanelProps): Rea
           </ul>
         </div>
       ))}
+      {section === 'start' && <PwaInstallHint variant="help" />}
       {section === 'start' && <div className="support-developer"><h3>TravelHub unterstützen</h3><p>TravelHub bleibt kostenlos. Wenn Dir das Projekt gefällt, kannst Du die Entwicklung freiwillig mit einem Kaffee unterstützen. Daraus entstehen keine Vorteile oder zusätzlichen Ansprüche.</p><a href="https://www.paypal.com/paypalme/PaulDD" target="_blank" rel="noreferrer">Dem Entwickler einen Kaffee ausgeben</a></div>}
     </section>
   );

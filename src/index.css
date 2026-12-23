@@ -1166,6 +1166,21 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .art-spark { position: absolute; color: var(--color-accent-gold); font-size: 24px; }
 .spark-one { top: 35px; right: 20%; }.spark-two { bottom: 30px; left: 18%; color: var(--color-text-muted); }
 .home-notice { margin-top: 18px; }
+/* Mobile PWA install hint (home row + Start-help block). Visibility is
+   gated in PwaInstallHint; these rules only carry the presentation. */
+.pwa-install-hint { margin: 20px 5.5% 0; padding: 12px 14px; border: 1px solid var(--color-primary-soft-border); border-radius: 12px; background: var(--color-primary-soft); box-sizing: border-box; }
+.pwa-install-hint-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pwa-install-hint-copy { flex: 1 1 180px; min-width: 0; }
+.pwa-install-hint-copy strong { display: block; color: var(--color-text); font-size: 14px; }
+.pwa-install-hint-copy span { display: block; margin-top: 2px; color: var(--color-text-secondary); font-size: 12px; line-height: 1.45; }
+.pwa-install-hint-row > button { flex: 0 0 auto; }
+.pwa-install-manual { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-primary-soft-border); color: var(--color-text-secondary); font-size: 13px; line-height: 1.5; }
+.pwa-install-manual ol { margin: 0; padding-left: 1.25rem; }
+.pwa-install-manual li { margin: 0.2rem 0; }
+.pwa-install-manual p { margin: 0.5rem 0 0; }
+.pwa-install-manual svg { width: 16px; height: 16px; vertical-align: -3px; }
+.pwa-install-help { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--color-border-soft); }
+.pwa-install-help .pwa-install-manual { border-top: 0; }
 .home-groups { padding: 35px 5.5% 28px; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .section-heading h2 { margin: 7px 0 0; color: var(--color-text); font-size: 23px; letter-spacing: -.7px; }
@@ -1239,7 +1254,7 @@ button.secondary-action:disabled { opacity: 0.6; cursor: default; }
 @media (max-width: 760px) {
   .home-layout { padding: 0 18px 22px; }.home-topbar { height: 64px; }.topbar-caption { font-size: 10px; }
   .home-hero { min-height: auto; grid-template-columns: 1fr; padding: 42px 5% 24px; }.hero-copy h1 { font-size: 42px; }.hero-art { height: 180px; margin-top: 5px; }.art-orbit { width: 180px; height: 180px; }.orbit-two { width: 230px; height: 230px; }.art-card { transform: scale(.85) rotate(-5deg); }
-  .home-groups { padding: 28px 2% 22px; }.section-heading h2 { font-size: 20px; }.home-secondary { grid-template-columns: 1fr; padding: 0 2%; }
+  .home-groups { padding: 28px 2% 22px; }.pwa-install-hint { margin: 16px 2% 0; }.section-heading h2 { font-size: 20px; }.home-secondary { grid-template-columns: 1fr; padding: 0 2%; }
   .group-shell { display: flex; flex-direction: column; gap: 14px; padding: 0 16px 28px; }
   .group-header { min-height: 72px; margin-bottom: 0; padding: 8px 0 10px; }.group-header h1 { font-size: 20px; }
   .group-sidebar { position: sticky; z-index: 5; top: 0; min-height: 0; margin: 0 -16px; padding: 7px 12px; border-width: 0 0 1px; border-radius: 0; box-shadow: var(--shadow-menu); }

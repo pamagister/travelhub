@@ -12,6 +12,7 @@ import { Button } from '../../components/Button';
 import { IconButton } from '../../components/IconButton';
 import { requestPasswordReset } from '../../services/auth';
 import LegalLinks from '../../components/LegalLinks';
+import { PwaInstallHint } from '../../components/PwaInstallHint';
 import type { GroupInfo, Unsubscribe } from '../../data/models';
 import {
   listLocalGroups,
@@ -247,6 +248,8 @@ export default function HomeScreen({ createGroup, importGroup, onOpenGroup, inva
           <span className="art-spark spark-one">✳</span><span className="art-spark spark-two">✦</span>
         </div>
       </section>
+
+      <PwaInstallHint />
 
       {invalidLink && <p className="error home-notice" role="alert">Der Link ist ungültig. Bitte prüfe die Gruppen-ID.</p>}
 
