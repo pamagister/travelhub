@@ -410,6 +410,181 @@ describe('shopping list layout (UI pass)', () => {
   });
 });
 
+describe('category progress', () => {
+  function categoryPanel(category: string): HTMLElement {
+    const panel = screen
+      .getByRole('heading', { name: category })
+      .closest('section.panel') as HTMLElement | null;
+    if (!panel) {
+      throw new Error(`Missing panel for ${category}`);
+    }
+    return panel;
+  }
+
+  it('shows 0/total for each category before the first purchase', () => {
+    renderShopping();
+    expect(
+      within(categoryPanel('Molkereiprodukte')).getByText('0/2'),
+    ).toBeInTheDocument();
+    expect(
+      within(categoryPanel('Fleisch- und Wurstwaren')).getByText('0/1'),
+    ).toBeInTheDocument();
+  });
+
+  it('updates the partial count when an item is checked', async () => {
+    renderShopping();
+    fireEvent.click(screen.getByLabelText('Bergkäse erledigt'));
+    await waitFor(() =>
+      expect(
+        within(categoryPanel('Molkereiprodukte')).getByText('1/2'),
+      ).toBeInTheDocument(),
+    );
+    expect(
+      within(categoryPanel('Fleisch- und Wurstwaren')).getByText('0/1'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows only a checkmark when all items in a category are bought', () => {
+    const fake = fakeRepos({
+      selections: SYNTH_SELECTIONS,
+      shoppingState: {
+        'kaese-synth': {
+          completed: true,
+          completedBy: 'member-2',
+          completedByName: 'Anna',
+          completedAt: 1,
+        },
+        'milch-synth': {
+          completed: true,
+          completedBy: 'member-2',
+          completedByName: 'Anna',
+          completedAt: 1,
+        },
+      },
+    });
+    renderShopping({ fake });
+    const milkPanel = categoryPanel('Molkereiprodukte');
+    expect(within(milkPanel).getByText('✓')).toBeInTheDocument();
+    expect(within(milkPanel).queryByText('2/2')).not.toBeInTheDocument();
+    expect(milkPanel.querySelector('summary')).toHaveAttribute(
+      'aria-label',
+      'Molkereiprodukte: alle in dieser Kategorie gekauft. Ein- oder ausklappen',
+    );
+    expect(
+      within(categoryPanel('Fleisch- und Wurstwaren')).getByText('0/1'),
+    ).toBeInTheDocument();
+  });
+
+  it('includes manual items and manual items with amount 0 in the denominator', () => {
+    const fake = fakeRepos({
+      selections: SYNTH_SELECTIONS,
+      shoppingState: {
+        'kaese-synth': {
+          completed: true,
+          completedBy: 'member-2',
+          completedByName: 'Anna',
+          completedAt: 1,
+        },
+        'milch-synth': {
+          completed: true,
+          completedBy: 'member-2',
+          completedByName: 'Anna',
+          completedAt: 1,
+        },
+      },
+      manualItems: {
+        'm-zero': {
+          id: 'm-zero',
+          name: 'Extra Käse',
+          amount: 0,
+          unit: 'g',
+          category: 'Molkereiprodukte',
+          createdBy: 'member-1',
+          createdAt: 3,
+        },
+      },
+    });
+    renderShopping({ fake });
+    expect(
+      within(categoryPanel('Molkereiprodukte')).getByText('2/3'),
+    ).toBeInTheDocument();
+  });
+
+  it('recalculates when a manual item is added and deleted', async () => {
+    renderShopping();
+    const milkPanel = categoryPanel('Molkereiprodukte');
+    expect(within(milkPanel).getByText('0/2')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Name'), {
+      target: { value: 'Extra Käse' },
+    });
+    fireEvent.change(screen.getByLabelText('Menge'), {
+      target: { value: '200' },
+    });
+    fireEvent.change(screen.getByLabelText('Einheit'), {
+      target: { value: 'g' },
+    });
+    fireEvent.change(screen.getByLabelText('Kategorie'), {
+      target: { value: 'Molkereiprodukte' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Wunsch hinzufügen' }));
+
+    await waitFor(() =>
+      expect(within(milkPanel).getByText('0/3')).toBeInTheDocument(),
+    );
+
+    const row = screen.getByText('Extra Käse').closest('li')!;
+    fireEvent.click(within(row).getByRole('button', { name: /löschen/i }));
+    fireEvent.click(within(row).getByRole('button', { name: 'Ja, löschen' }));
+    await waitFor(() =>
+      expect(within(milkPanel).getByText('0/2')).toBeInTheDocument(),
+    );
+  });
+
+  it('does not count excluded items in the category', () => {
+    const fake = fakeRepos({
+      selections: SYNTH_SELECTIONS,
+      overrides: { 'kaese-synth': { excluded: true } },
+      shoppingState: {
+        'kaese-synth': {
+          completed: true,
+          completedBy: 'member-2',
+          completedByName: 'Anna',
+          completedAt: 1,
+        },
+      },
+    });
+    renderShopping({ fake });
+    expect(
+      within(categoryPanel('Molkereiprodukte')).getByText('0/1'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Ausgeschlossen (1)')).toBeInTheDocument();
+  });
+
+  it('keeps the category count independent of the list filter', () => {
+    const fake = fakeRepos({
+      selections: SYNTH_SELECTIONS,
+      shoppingState: {
+        'milch-synth': {
+          completed: true,
+          completedBy: 'member-2',
+          completedByName: 'Anna',
+          completedAt: 1,
+        },
+      },
+    });
+    renderShopping({ fake });
+    const milkPanel = categoryPanel('Molkereiprodukte');
+    expect(within(milkPanel).getByText('1/2')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Offen' }));
+    expect(within(milkPanel).getByText('1/2')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Erledigt' }));
+    expect(within(milkPanel).getByText('1/2')).toBeInTheDocument();
+  });
+});
+
 describe('overrides (P5-W03, D9)', () => {
   it('options start collapsed behind the round expand button (#10)', () => {
     renderShopping();

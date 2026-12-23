@@ -105,10 +105,34 @@ function shoppingSourceLabel(line: ShoppingLine, source: ShoppingLineSource): st
   return 'Eingeplante Non-Food-Menge';
 }
 
-interface CategoryGroup {
+export interface CategoryGroup {
   category: string;
   generated: ShoppingLine[];
   manual: ManualItem[];
+}
+
+export interface CategoryProgress {
+  done: number;
+  total: number;
+}
+
+/**
+ * Count completed versus total rows in a category. Generated lines are
+ * keyed by itemId, manual items by their prefixed shopping-state key.
+ * Excluded items are not part of the group and therefore not counted.
+ */
+export function categoryProgress(
+  group: CategoryGroup,
+  isCompletedKey: (itemKey: string) => boolean,
+): CategoryProgress {
+  let done = 0;
+  for (const line of group.generated) {
+    if (isCompletedKey(line.itemId)) done += 1;
+  }
+  for (const item of group.manual) {
+    if (isCompletedKey(manualShoppingStateKey(item.id))) done += 1;
+  }
+  return { done, total: group.generated.length + group.manual.length };
 }
 
 /** Parse a Vorcrew input (German decimals allowed); empty/invalid → 0. */
@@ -901,23 +925,30 @@ export default function ShoppingScreen({
           if (items.length === 0) {
             return null;
           }
+          const progress = categoryProgress(group, isCompletedKey);
+          const complete =
+            progress.total > 0 && progress.done === progress.total;
+          const progressLabel = complete
+            ? 'alle in dieser Kategorie gekauft'
+            : `${progress.done} von ${progress.total} gekauft`;
           return (
             <section
               key={group.category}
               className="panel shopping-category-panel"
               aria-labelledby={`shopping-category-${groupIndex}`}
             >
-              <details
-                className="shopping-category category-section"
-              >
+              <details className="shopping-category category-section">
                 <summary
                   className="category-summary"
-                  aria-label={`${group.category} ein- oder ausklappen`}
+                  aria-label={`${group.category}: ${progressLabel}. Ein- oder ausklappen`}
                 >
                   <h3 id={`shopping-category-${groupIndex}`}>
                     <span aria-hidden="true">{CATEGORY_ICONS[group.category] ?? '🛒'} </span>
                     {group.category}
                   </h3>
+                  <span className="shopping-category-hint" aria-hidden="true">
+                    {complete ? '✓' : `${progress.done}/${progress.total}`}
+                  </span>
                   <DisclosureToggle />
                 </summary>
                 <ul className="shopping-list">
